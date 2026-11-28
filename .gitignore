@@ -1,2 +1,5 @@
 .DS_Store
 .claude/
+dist/
+aice-website-v2/
+__pycache__/

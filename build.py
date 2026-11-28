@@ -1,0 +1,351 @@
+#!/usr/bin/env python3
+"""
+AICE – statischer Seiten-Generator (nur Python-Standardbibliothek).
+
+  python3 build.py            -> baut alles nach dist/
+  SITE_URL=https://www.aice.at python3 build.py
+
+Jede Seite liegt in src/pages/**.html und beginnt mit einem Meta-Kommentar:
+
+<!--
+title: Seitentitel | AICE                (Pflicht, max. ~60 Zeichen)
+description: Meta-Description            (Pflicht, max. ~155 Zeichen)
+nav: leistungen                          (aktiver Menüpunkt: leistungen|branchen|angebot|ratgeber|ueber-uns|kontakt)
+crumbs: Leistungen=/leistungen.html; Online Stores
+type: page | service | article           (steuert strukturierte Daten)
+date: 2026-11-28                         (nur Artikel)
+cta: no                                  (Standard-CTA-Band am Ende weglassen)
+noindex: yes                             (nicht in Sitemap, robots noindex)
+-->
+
+Platzhalter im Seiteninhalt:
+  {{crumbs}}            Breadcrumb-Navigation
+  {{kontaktformular}}   Kontaktformular (Netlify Forms)
+  {{cta}}               CTA-Band an eigener Stelle
+  {{ratgeber_liste}}    automatisch erzeugte Liste aller Ratgeber-Artikel
+"""
+import html
+import json
+import os
+import re
+import shutil
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).parent
+SRC = ROOT / "src"
+DIST = ROOT / "dist"
+SITE_URL = os.environ.get("SITE_URL", "https://www.DEINE-DOMAIN.at").rstrip("/")
+TODAY = date.today().isoformat()
+
+# ---------------------------------------------------------------------------
+# Navigation & Footer – nur hier pflegen
+# ---------------------------------------------------------------------------
+NAV = [
+    ("leistungen", "Leistungen", "/leistungen.html"),
+    ("branchen", "Branchen", "/branchen.html"),
+    ("angebot", "Angebot", "/angebot.html"),
+    ("ratgeber", "Ratgeber", "/ratgeber/"),
+    ("ueber-uns", "Über uns", "/ueber-uns.html"),
+    ("kontakt", "Kontakt", "/kontakt.html"),
+]
+
+FOOTER = [
+    ("Leistungen", [
+        ("Online Stores", "/online-stores.html"),
+        ("Webseiten", "/webseiten.html"),
+        ("Google Ads", "/google-ads.html"),
+        ("Meta Ads", "/meta-ads.html"),
+        ("SEO für Shops", "/seo.html"),
+        ("Shop-Optimierung", "/shop-optimierung.html"),
+        ("Shopify-Umzug", "/shopify-umzug.html"),
+        ("Branding", "/branding.html"),
+        ("Blogs", "/blogs.html"),
+    ]),
+    ("Branchen", [
+        ("Kunstgalerien", "/kunstgalerien.html"),
+        ("Künstler:innen", "/kuenstler.html"),
+        ("Mode", "/mode.html"),
+        ("Kosmetik", "/kosmetik.html"),
+        ("Manufakturen", "/manufakturen.html"),
+        ("Feinkost", "/feinkost.html"),
+    ]),
+    ("Standorte", [
+        ("Shopify-Agentur Wien", "/shopify-agentur-wien.html"),
+        ("Shopify-Agentur Mainz", "/shopify-agentur-mainz.html"),
+    ]),
+    ("AICE", [
+        ("Angebot", "/angebot.html"),
+        ("Über uns", "/ueber-uns.html"),
+        ("Ratgeber", "/ratgeber/"),
+        ("FAQ", "/faq.html"),
+        ("Kontakt", "/kontakt.html"),
+    ]),
+]
+
+ORG = {
+    "@type": "ProfessionalService",
+    "@id": SITE_URL + "/#org",
+    "name": "AICE",
+    "url": SITE_URL + "/",
+    "logo": SITE_URL + "/assets/logo.jpg",
+    "image": SITE_URL + "/assets/logo.jpg",
+    "description": "AICE baut Shopify-Online-Shops und betreut Werbung auf Google und Meta für Selbstständige und kleine Marken in Österreich und Deutschland.",
+    "areaServed": ["AT", "DE", "CH"],
+    "address": [
+        {"@type": "PostalAddress", "addressLocality": "Wien", "addressCountry": "AT"},
+        {"@type": "PostalAddress", "addressLocality": "Mainz", "addressCountry": "DE"},
+    ],
+    "knowsAbout": ["Shopify", "E-Commerce", "Google Ads", "Meta Ads", "SEO", "Webdesign"],
+}
+
+MENU_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
+
+# ---------------------------------------------------------------------------
+
+
+def parse_page(path):
+    raw = path.read_text(encoding="utf-8")
+    m = re.match(r"\s*<!--(.*?)-->", raw, re.S)
+    if not m:
+        raise SystemExit(f"{path}: Meta-Kommentar fehlt")
+    meta = {}
+    for line in m.group(1).strip().splitlines():
+        if ":" in line:
+            k, v = line.split(":", 1)
+            meta[k.strip()] = v.strip()
+    for req in ("title", "description"):
+        if req not in meta:
+            raise SystemExit(f"{path}: '{req}' fehlt")
+    meta["body"] = raw[m.end():].strip()
+    rel = path.relative_to(SRC / "pages").as_posix()
+    meta["rel"] = rel
+    meta["url_path"] = "/" + (rel[:-len("index.html")] if rel.endswith("index.html") else rel)
+    return meta
+
+
+def canonical(p):
+    return SITE_URL + p["url_path"]
+
+
+def crumbs_list(p):
+    items = [("Start", "/")]
+    for part in [c.strip() for c in p.get("crumbs", "").split(";") if c.strip()]:
+        if "=" in part:
+            name, href = part.split("=", 1)
+            items.append((name.strip(), href.strip()))
+        else:
+            items.append((part, None))
+    return items
+
+
+def crumbs_html(p):
+    items = crumbs_list(p)
+    lis = []
+    for name, href in items:
+        if href:
+            lis.append(f'<li><a href="{href}">{html.escape(name)}</a></li>')
+        else:
+            lis.append(f'<li aria-current="page">{html.escape(name)}</li>')
+    return f'<nav class="crumbs" aria-label="Brotkrumen"><ol>{"".join(lis)}</ol></nav>'
+
+
+def strip_tags(s):
+    s = re.sub(r"<[^>]+>", " ", s)
+    return re.sub(r"\s+", " ", html.unescape(s)).strip()
+
+
+def json_ld(p, body):
+    graph = [ORG]
+    if p["url_path"] != "/":
+        items = crumbs_list(p)
+        graph.append({
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": i + 1, "name": n,
+                 "item": SITE_URL + (h if h else p["url_path"])}
+                for i, (n, h) in enumerate(items)
+            ],
+        })
+    t = p.get("type", "page")
+    h1 = strip_tags((re.search(r"<h1[^>]*>(.*?)</h1>", body, re.S) or [None, p["title"]])[1])
+    if t == "service":
+        graph.append({
+            "@type": "Service", "name": h1, "description": p["description"],
+            "provider": {"@id": SITE_URL + "/#org"}, "areaServed": ["AT", "DE", "CH"],
+            "url": canonical(p),
+        })
+    if t == "article":
+        graph.append({
+            "@type": "Article", "headline": h1, "description": p["description"],
+            "datePublished": p.get("date", TODAY), "dateModified": p.get("updated", p.get("date", TODAY)),
+            "author": {"@type": "Organization", "name": "AICE", "url": SITE_URL + "/"},
+            "publisher": {"@id": SITE_URL + "/#org"},
+            "mainEntityOfPage": canonical(p), "inLanguage": "de",
+        })
+    faqs = re.findall(r"<details[^>]*>\s*<summary>(.*?)</summary>(.*?)</details>", body, re.S)
+    if faqs:
+        graph.append({
+            "@type": "FAQPage",
+            "mainEntity": [
+                {"@type": "Question", "name": strip_tags(q),
+                 "acceptedAnswer": {"@type": "Answer", "text": strip_tags(a)}}
+                for q, a in faqs
+            ],
+        })
+    data = {"@context": "https://schema.org", "@graph": graph}
+    return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False) + "</script>"
+
+
+def nav_html(active):
+    act = ' class="active" aria-current="page"'
+    links = "".join(
+        f'<a href="{href}"{act if key == active else ""}>{label}</a>'
+        for key, label, href in NAV
+    )
+    return f'''<header class="nav"><div class="wrap">
+<a class="nav-logo" href="/" aria-label="AICE Startseite"><img src="/assets/logo.jpg" alt="AICE" width="46" height="46"></a>
+<nav class="nav-links" id="nav-links" aria-label="Hauptmenü">{links}<a class="btn btn-primary" href="/kontakt.html">Erstgespräch buchen</a></nav>
+<a class="btn btn-primary nav-cta" href="/kontakt.html">Erstgespräch buchen</a>
+<button class="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">{MENU_ICON}</button>
+</div></header>'''
+
+
+def footer_html():
+    cols = "".join(
+        f'<div class="foot-col"><h4>{title}</h4>' + "".join(f'<a href="{h}">{n}</a>' for n, h in links) + "</div>"
+        for title, links in FOOTER
+    )
+    return f'''<footer><div class="wrap">
+<div class="foot-top">
+  <div class="foot-col">
+    <a class="nav-logo" href="/"><img src="/assets/logo.jpg" alt="AICE" width="46" height="46" loading="lazy"></a>
+    <p style="max-width:260px;font-size:14.5px;margin-top:16px;color:#9cb6bc">AICE. Online-Shops und Werbeanzeigen aus Wien und Mainz. Für Selbstständige und kleine Marken in Österreich, Deutschland und der Schweiz.</p>
+  </div>
+  {cols}
+</div>
+<div class="foot-bottom"><span>© {date.today().year} AICE · Wien und Mainz</span><span><a href="/impressum.html">Impressum</a> · <a href="/datenschutz.html">Datenschutz</a></span></div>
+</div></footer>'''
+
+
+CTA = '''<section class="section"><div class="wrap">
+<div class="cta-band reveal">
+  <h2>Lass uns über dein Projekt sprechen.</h2>
+  <p>Kostenloses Erstgespräch, 15 bis 30 Minuten, unverbindlich. Du gehst mit klaren nächsten Schritten und einer ehrlichen Einschätzung raus.</p>
+  <a class="btn btn-primary" href="/kontakt.html">Kostenloses Erstgespräch buchen</a>
+</div>
+</div></section>'''
+
+
+def ratgeber_liste(pages):
+    arts = sorted(
+        [p for p in pages if p["rel"].startswith("ratgeber/") and p["rel"] != "ratgeber/index.html"],
+        key=lambda p: p.get("date", ""), reverse=True,
+    )
+    cards = []
+    for p in arts:
+        h = p.get("card_title") or p["title"].split(" | ")[0]
+        cards.append(
+            f'<a class="branche-card reveal" href="{p["url_path"]}"><div class="kicker">{html.escape(p.get("kicker", "Ratgeber"))}</div>'
+            f'<h3>{html.escape(h)}</h3><p>{html.escape(p["description"])}</p><span>Weiterlesen →</span></a>'
+        )
+    return '<div class="cards">' + "".join(cards) + "</div>"
+
+
+def render(p, pages, partials):
+    body = p["body"]
+    body = body.replace("{{crumbs}}", crumbs_html(p))
+    body = body.replace("{{kontaktformular}}", partials["kontaktformular"])
+    body = body.replace("{{cta}}", CTA)
+    if "{{ratgeber_liste}}" in body:
+        body = body.replace("{{ratgeber_liste}}", ratgeber_liste(pages))
+    if p.get("cta", "yes") != "no" and "cta-band" not in body:
+        body += "\n" + CTA
+    robots = "noindex, follow" if p.get("noindex") == "yes" else "index, follow"
+    title = html.escape(p["title"])
+    desc = html.escape(p["description"])
+    og_type = "article" if p.get("type") == "article" else "website"
+    return f'''<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<meta name="robots" content="{robots}">
+<link rel="canonical" href="{canonical(p)}">
+<meta property="og:type" content="{og_type}">
+<meta property="og:locale" content="de_AT">
+<meta property="og:site_name" content="AICE">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="{canonical(p)}">
+<meta property="og:image" content="{SITE_URL}/assets/logo.jpg">
+<meta name="theme-color" content="#12283f">
+<link rel="icon" href="/assets/logo.jpg" type="image/jpeg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+{json_ld(p, body)}
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+{nav_html(p.get("nav", ""))}
+<main id="inhalt">
+{body}
+</main>
+{footer_html()}
+<script src="/assets/main.js" defer></script>
+</body>
+</html>
+'''
+
+
+def main():
+    if DIST.exists():
+        shutil.rmtree(DIST)
+    shutil.copytree(SRC / "assets", DIST / "assets")
+    partials = {f.stem: f.read_text(encoding="utf-8") for f in (SRC / "partials").glob("*.html")}
+    pages = [parse_page(f) for f in sorted((SRC / "pages").rglob("*.html"))]
+
+    warnings = []
+    for p in pages:
+        out = DIST / p["rel"]
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(render(p, pages, partials), encoding="utf-8")
+        if len(p["title"]) > 65:
+            warnings.append(f'Titel zu lang ({len(p["title"])}): {p["rel"]}')
+        if len(p["description"]) > 160:
+            warnings.append(f'Description zu lang ({len(p["description"])}): {p["rel"]}')
+
+    # Interne Links prüfen
+    known = {p["url_path"] for p in pages} | {"/"}
+    for p in pages:
+        for href in re.findall(r'href="(/[^"#?]*)', p["body"]):
+            if href.startswith("/assets/"):
+                continue
+            if href not in known:
+                warnings.append(f"Toter Link in {p['rel']}: {href}")
+    for _, links in FOOTER:
+        for _, href in links:
+            if href not in known:
+                warnings.append(f"Toter Footer-Link: {href}")
+
+    # Sitemap & robots.txt
+    urls = "".join(
+        f"<url><loc>{canonical(p)}</loc><lastmod>{p.get('updated', p.get('date', TODAY))}</lastmod></url>"
+        for p in pages if p.get("noindex") != "yes"
+    )
+    (DIST / "sitemap.xml").write_text(
+        f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n',
+        encoding="utf-8")
+    (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n", encoding="utf-8")
+
+    print(f"{len(pages)} Seiten nach dist/ gebaut (SITE_URL={SITE_URL})")
+    for w in warnings:
+        print("  WARNUNG:", w)
+
+
+if __name__ == "__main__":
+    main()

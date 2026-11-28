@@ -1,0 +1,28 @@
+<div class="form-card">
+  <form name="kontakt" method="POST" action="/danke.html" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+    <input type="hidden" name="form-name" value="kontakt">
+    <p hidden><label>Nicht ausfüllen: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+    <div class="form-row">
+      <div><label for="f-name">Dein Name</label><input id="f-name" name="name" type="text" autocomplete="name" placeholder="Max Mustermann" required></div>
+      <div><label for="f-email">E-Mail</label><input id="f-email" name="email" type="email" autocomplete="email" placeholder="max@beispiel.at" required></div>
+    </div>
+    <label for="f-thema">Worum geht es?</label>
+    <select id="f-thema" name="thema">
+      <option>Neuen Shop aufbauen</option>
+      <option>Bestehenden Shop verbessern</option>
+      <option>Shop zu Shopify umziehen</option>
+      <option>Werbung schalten</option>
+      <option>Webseite oder Blog</option>
+      <option>Consulting / Strategie-Call</option>
+      <option>Etwas anderes</option>
+    </select>
+    <label for="f-msg">Deine Nachricht</label>
+    <textarea id="f-msg" name="nachricht" placeholder="Erzähl kurz von deinem Produkt und was du vorhast..." required></textarea>
+    <button class="btn btn-primary" type="submit">Nachricht senden →</button>
+    <p class="form-hint">Mit dem Absenden stimmst du zu, dass wir dich zu deiner Anfrage kontaktieren. Keine Weitergabe an Dritte. Mehr in der <a href="/datenschutz.html">Datenschutzerklärung</a>.</p>
+    <div class="form-success" role="status">
+      <h3>Danke, deine Nachricht ist da!</h3>
+      <p>Wir melden uns innerhalb von 24 Stunden persönlich bei dir.</p>
+    </div>
+  </form>
+</div>
