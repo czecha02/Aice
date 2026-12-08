@@ -42,6 +42,7 @@ TODAY = date.today().isoformat()
 # Navigation & Footer – nur hier pflegen
 # ---------------------------------------------------------------------------
 NAV = [
+    ("ki", "KI erklärt", "/ki-fuer-online-shops.html"),
     ("so-gehts", "So geht's", "/#so-gehts"),
     ("fragen", "Fragen", "/#fragen"),
     ("ratgeber", "Ratgeber", "/ratgeber/"),
@@ -58,6 +59,16 @@ FOOTER = [
         ("Shopify-Umzug", "/shopify-umzug.html"),
         ("Branding", "/branding.html"),
         ("Blogs", "/blogs.html"),
+    ]),
+    ("KI für Shops", [
+        ("KI für Online-Shops", "/ki-fuer-online-shops.html"),
+        ("KI-Produkttexte", "/ki-produkttexte.html"),
+        ("KI-Produktbilder", "/ki-produktbilder.html"),
+        ("KI-Chatbot", "/ki-chatbot.html"),
+        ("KI in der Werbung", "/ki-werbeanzeigen.html"),
+        ("In ChatGPT gefunden werden", "/ki-sichtbarkeit.html"),
+        ("KI-Automatisierung", "/ki-automatisierung.html"),
+        ("KI-Workshop", "/ki-workshop.html"),
     ]),
     ("Branchen", [
         ("Kunstgalerien", "/kunstgalerien.html"),
@@ -321,6 +332,14 @@ def main():
             warnings.append(f'Titel zu lang ({len(p["title"])}): {p["rel"]}')
         if len(p["description"]) > 160:
             warnings.append(f'Description zu lang ({len(p["description"])}): {p["rel"]}')
+
+    # Wortzahl (für SEO-Umfang): STATS=1 python3 build.py
+    if os.environ.get("STATS"):
+        for p in sorted(pages, key=lambda x: x["rel"]):
+            txt = re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", p["body"], flags=re.S))
+            words = len(re.findall(r"\w+", txt))
+            links = len(set(re.findall(r'href="(/[^"#?]*)', p["body"])))
+            print(f"{words:6d} Wörter  {links:3d} int. Links  {p['rel']}")
 
     # Interne Links prüfen
     known = {p["url_path"] for p in pages} | {"/"}

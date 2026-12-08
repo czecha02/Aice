@@ -25,6 +25,7 @@ python3 build.py && python3 -m http.server 5173 --directory dist
 ```
 
 Dann http://localhost:5173 öffnen. Das Skript warnt bei toten Links und zu langen Titeln/Descriptions.
+`STATS=1 python3 build.py` zeigt pro Seite Wortzahl und interne Links.
 
 ## Neue Seite anlegen
 
