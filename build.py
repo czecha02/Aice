@@ -42,13 +42,19 @@ TODAY = date.today().isoformat()
 # Navigation & Footer – nur hier pflegen
 # ---------------------------------------------------------------------------
 NAV = [
-    ("ki", "KI erklärt", "/ki-fuer-online-shops.html"),
-    ("so-gehts", "So geht's", "/#so-gehts"),
-    ("fragen", "Fragen", "/#fragen"),
+    ("starten", "Shop starten", "/shop-starten.html"),
+    ("sprint", "Umsatz-Sprint", "/umsatz-sprint.html"),
     ("ratgeber", "Ratgeber", "/ratgeber/"),
+    ("ueber-uns", "Über uns", "/ueber-uns.html"),
 ]
 
 FOOTER = [
+    ("Produkte", [
+        ("Shop-Start mit Warteliste", "/shop-starten.html"),
+        ("Umsatz-Sprint", "/umsatz-sprint.html"),
+        ("Shopify an Website anbinden", "/shopify-an-website-anbinden.html"),
+        ("Angebot & Ablauf", "/angebot.html"),
+    ]),
     ("Leistungen", [
         ("Online Stores", "/online-stores.html"),
         ("Webseiten", "/webseiten.html"),
@@ -83,7 +89,6 @@ FOOTER = [
         ("Shopify-Agentur Mainz", "/shopify-agentur-mainz.html"),
     ]),
     ("AICE", [
-        ("Angebot", "/angebot.html"),
         ("Über uns", "/ueber-uns.html"),
         ("Ratgeber", "/ratgeber/"),
         ("FAQ", "/faq.html"),
@@ -228,7 +233,7 @@ def footer_html():
 <div class="foot-top">
   <div class="foot-col">
     <a class="nav-logo" href="/"><img src="/assets/logo.jpg" alt="AICE" width="46" height="46" loading="lazy"></a>
-    <p style="max-width:260px;font-size:14.5px;margin-top:16px;color:#9cb6bc">AICE. Online-Shops und Werbeanzeigen aus Wien und Mainz. Für Selbstständige und kleine Marken in Österreich, Deutschland und der Schweiz.</p>
+    <p style="max-width:260px;font-size:14.5px;margin-top:16px;color:#9cb6bc">AICE. Boutique-Agentur aus Wien und Mainz für Shopify, Social Media, Sales-Funnels und Online-Werbung. Für Selbstständige und kleine Marken in Österreich, Deutschland und der Schweiz.</p>
   </div>
   {cols}
 </div>
