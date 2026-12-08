@@ -23,6 +23,13 @@ Platzhalter im Seiteninhalt:
   {{kontaktformular}}   Kontaktformular (Netlify Forms)
   {{cta}}               CTA-Band an eigener Stelle
   {{ratgeber_liste}}    automatisch erzeugte Liste aller Ratgeber-Artikel
+  {{kalender}}          Termin-Box (Link aus site.json)
+  {{team_karten}}       Team kompakt (Startseite)
+  {{team_personen}}     Team ausführlich (Über uns)
+  {{geschichte}}        Eure Geschichte (Über uns)
+  {{impressum}}         Impressums-Angaben
+
+Persönliche Angaben (Kalender, Team, Kontakt, Impressum) stehen in site.json.
 """
 import html
 import json
@@ -37,6 +44,7 @@ SRC = ROOT / "src"
 DIST = ROOT / "dist"
 SITE_URL = os.environ.get("SITE_URL", "https://www.aice.at").rstrip("/")
 TODAY = date.today().isoformat()
+SITE = json.loads((ROOT / "site.json").read_text(encoding="utf-8"))
 
 # ---------------------------------------------------------------------------
 # Navigation & Footer – nur hier pflegen
@@ -111,6 +119,14 @@ ORG = {
     ],
     "knowsAbout": ["Shopify", "E-Commerce", "Google Ads", "Meta Ads", "SEO", "Webdesign"],
 }
+
+if SITE.get("email"):
+    ORG["email"] = SITE["email"]
+if SITE.get("telefon"):
+    ORG["telephone"] = SITE["telefon"]
+_founders = [t["name"] for t in SITE.get("team", []) if t.get("name")]
+if _founders:
+    ORG["founder"] = [{"@type": "Person", "name": n} for n in _founders]
 
 MENU_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
 
@@ -224,6 +240,16 @@ def nav_html(active):
 </div></header>'''
 
 
+def kontakt_zeile():
+    teile = []
+    if SITE.get("email"):
+        teile.append(f'<a href="mailto:{html.escape(SITE["email"])}">{html.escape(SITE["email"])}</a>')
+    if SITE.get("telefon"):
+        tel = re.sub(r"[^+0-9]", "", SITE["telefon"])
+        teile.append(f'<a href="tel:{tel}">{html.escape(SITE["telefon"])}</a>')
+    return (" · " + " · ".join(teile)) if teile else ""
+
+
 def footer_html():
     cols = "".join(
         f'<div class="foot-col"><h4>{title}</h4>' + "".join(f'<a href="{h}">{n}</a>' for n, h in links) + "</div>"
@@ -237,7 +263,7 @@ def footer_html():
   </div>
   {cols}
 </div>
-<div class="foot-bottom"><span>© {date.today().year} AICE · Wien und Mainz</span><span><a href="/impressum.html">Impressum</a> · <a href="/datenschutz.html">Datenschutz</a></span></div>
+<div class="foot-bottom"><span>© {date.today().year} AICE · Wien und Mainz{kontakt_zeile()}</span><span><a href="/impressum.html">Impressum</a> · <a href="/datenschutz.html">Datenschutz</a></span></div>
 </div></footer>'''
 
 
@@ -270,12 +296,101 @@ def asset_v(name):
     return hashlib.md5((SRC / "assets" / name).read_bytes()).hexdigest()[:8]
 
 
+# ---------------------------------------------------------------------------
+# Bausteine aus site.json
+
+PERSON_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c.8-4.4 4.3-7 8.5-7s7.7 2.6 8.5 7z"/></svg>'
+E = html.escape
+
+
+def _foto(t):
+    if t.get("foto"):
+        return f'<img src="/assets/{E(t["foto"])}" alt="{E(t.get("name") or "Team")}" loading="lazy">'
+    return PERSON_SVG
+
+
+def kalender_html():
+    url = SITE.get("kalender_url", "").strip()
+    if url:
+        return ('<div class="cal-box"><b>Termin wählen</b><p>Such dir direkt einen freien 15-Minuten-Termin aus. '
+                'Der Kalender öffnet sich in einem neuen Tab.</p>'
+                f'<a class="btn btn-primary" href="{E(url)}" target="_blank" rel="noopener">Kalender öffnen →</a></div>')
+    return '<div class="cal-ph"><b>Termin wählen</b>[ PLATZHALTER: Kalender-Link in site.json eintragen ]</div>'
+
+
+def team_karten():
+    out = []
+    for t in SITE.get("team", []):
+        out.append(f'<div class="fn-face reveal"><div class="fn-avatar">{_foto(t)}</div>'
+                   f'<b>{E(t.get("name") or "[Name]")}</b><span>{E(t.get("stadt", ""))} · {E(t.get("rolle", ""))}</span></div>')
+    return '<div class="fn-faces">' + "".join(out) + "</div>"
+
+
+def team_personen():
+    out = []
+    for t in SITE.get("team", []):
+        text = E(t["text"]) if t.get("text") else (
+            "[2–3 Sätze: Wer du bist, wie du zu E-Commerce gekommen bist und was du bei AICE machst.]"
+            '</p><p style="margin-top:12px"><span class="ph">Platzhalter: Text in site.json</span>')
+        out.append(f'<div class="person reveal"><div class="photo">{_foto(t)}</div><div class="body">'
+                   f'<h3>{E(t.get("name") or "[Name]")}</h3><div class="role">{E(t.get("rolle", ""))} · {E(t.get("stadt", ""))}</div>'
+                   f'<p>{text}</p></div></div>')
+    return '<div class="team">' + "".join(out) + "</div>"
+
+
+def geschichte_html():
+    g = SITE.get("geschichte", "").strip()
+    if not g:
+        return ("<p>[Eure Geschichte in zwei, drei Absätzen: wie ihr euch kennengelernt habt, welcher erste eigene Shop "
+                "der Auslöser war und warum ihr daraus eine Agentur gemacht habt. Eintragen in site.json.]</p>")
+    return "".join(f"<p>{E(a.strip())}</p>" for a in re.split(r"\n\s*\n", g) if a.strip())
+
+
+def impressum_html():
+    i = SITE.get("impressum", {})
+    v = lambda k, ph: E(i[k]) if i.get(k) else ph
+    zeilen = [
+        f'<p><strong>{v("firma", "[Firmenname / Name]")}</strong><br>{v("strasse", "[Straße Nr.]")}<br>{v("plz_ort", "[PLZ Ort]")}<br>{v("land", "[Land]")}</p>',
+        f'<p>E-Mail: {E(SITE["email"]) if SITE.get("email") else "[E-Mail]"}<br>Telefon: {E(SITE["telefon"]) if SITE.get("telefon") else "[Telefon]"}</p>',
+        f'<p>Unternehmensgegenstand: {v("unternehmensgegenstand", "[z. B. Webdesign und Online-Marketing]")}'
+        + (f'<br>UID-Nummer: {E(i["uid"])}' if i.get("uid") else "<br>UID-Nummer: [falls vorhanden]")
+        + (f'<br>Firmenbuch: {E(i["firmenbuch"])}' if i.get("firmenbuch") else "")
+        + (f'<br>Gewerbebehörde: {E(i["gewerbebehoerde"])}' if i.get("gewerbebehoerde") else "")
+        + "</p>",
+        f'<p>Verantwortlich für den Inhalt: {v("verantwortlich", "[Name]")}</p>',
+    ]
+    return "\n".join(zeilen)
+
+
+def offene_angaben():
+    fehlt = []
+    if not SITE.get("kalender_url"):
+        fehlt.append("Kalender-Link")
+    if not SITE.get("email"):
+        fehlt.append("E-Mail")
+    for n, t in enumerate(SITE.get("team", []), 1):
+        for k in ("name", "text", "foto"):
+            if not t.get(k):
+                fehlt.append(f"Team {n}: {k}")
+    if not SITE.get("geschichte"):
+        fehlt.append("Geschichte")
+    for k in ("firma", "strasse", "plz_ort", "land", "verantwortlich"):
+        if not SITE.get("impressum", {}).get(k):
+            fehlt.append(f"Impressum: {k}")
+    return fehlt
+
+
 def render(p, pages, partials):
     body = p["body"]
     body = body.replace("{{crumbs}}", crumbs_html(p))
     for name, part in partials.items():
         body = body.replace("{{" + name + "}}", part)
     body = body.replace("{{cta}}", CTA)
+    body = (body.replace("{{kalender}}", kalender_html())
+                .replace("{{team_karten}}", team_karten())
+                .replace("{{team_personen}}", team_personen())
+                .replace("{{geschichte}}", geschichte_html())
+                .replace("{{impressum}}", impressum_html()))
     if "{{ratgeber_liste}}" in body:
         body = body.replace("{{ratgeber_liste}}", ratgeber_liste(pages))
     if p.get("cta", "yes") != "no" and "cta-band" not in body:
@@ -337,6 +452,10 @@ def main():
             warnings.append(f'Titel zu lang ({len(p["title"])}): {p["rel"]}')
         if len(p["description"]) > 160:
             warnings.append(f'Description zu lang ({len(p["description"])}): {p["rel"]}')
+
+    fehlt = offene_angaben()
+    if fehlt:
+        print("  Noch offen in site.json: " + ", ".join(fehlt))
 
     # Wortzahl (für SEO-Umfang): STATS=1 python3 build.py
     if os.environ.get("STATS"):

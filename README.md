@@ -35,15 +35,14 @@ Dann http://localhost:5173 öffnen. Das Skript warnt bei toten Links und zu lang
 3. Ratgeber-Artikel in `src/pages/ratgeber/` erscheinen automatisch in der Ratgeber-Übersicht.
 4. `python3 build.py` ausführen.
 
-## Platzhalter vor dem Livegang
+## Persönliche Angaben (site.json)
 
-| Was | Wo |
-|---|---|
-| Team-Namen, Fotos, Texte | `src/pages/ueber-uns.html`, Abschnitt „Über uns“ in `src/pages/index.html` |
-| Eure Geschichte | `src/pages/ueber-uns.html` |
-| Kalender-Buchungslink | `cal-ph` in `index.html` und `kontakt.html` |
-| Impressum, Datenschutz | `src/pages/impressum.html`, `src/pages/datenschutz.html` (Pflicht, rechtlich prüfen lassen) |
-| Eigene Domain | Netlify-Umgebungsvariable `SITE_URL` (für Canonical-URLs und Sitemap) |
+Kalender-Link, E-Mail, Telefon, Team (Name, Stadt, Rolle, Text, Foto), eure Geschichte und die
+Impressums-Angaben stehen gesammelt in `site.json`. Fotos nach `src/assets/` legen und nur den
+Dateinamen eintragen (z. B. `"foto": "team-1.jpg"`). Leere Felder bleiben als Platzhalter sichtbar,
+`python3 build.py` listet, was noch fehlt.
+
+Außerdem vor dem Livegang: `src/pages/datenschutz.html` erstellen und Impressum rechtlich prüfen lassen.
 
 Preise werden bewusst nicht angezeigt („Festpreis nach Erstgespräch“).
 

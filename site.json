@@ -1,0 +1,38 @@
+{
+  "_hinweis": "Hier alle persönlichen Angaben eintragen. Leere Felder bleiben auf der Website als Platzhalter sichtbar. Danach: python3 build.py",
+
+  "kalender_url": "",
+  "email": "",
+  "telefon": "",
+
+  "team": [
+    {
+      "name": "",
+      "stadt": "Wien",
+      "rolle": "Shop-Aufbau & Design",
+      "text": "",
+      "foto": ""
+    },
+    {
+      "name": "",
+      "stadt": "Mainz",
+      "rolle": "Werbung & Umsatz",
+      "text": "",
+      "foto": ""
+    }
+  ],
+
+  "geschichte": "",
+
+  "impressum": {
+    "firma": "",
+    "strasse": "",
+    "plz_ort": "",
+    "land": "",
+    "unternehmensgegenstand": "",
+    "uid": "",
+    "firmenbuch": "",
+    "gewerbebehoerde": "",
+    "verantwortlich": ""
+  }
+}
