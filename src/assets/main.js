@@ -62,22 +62,13 @@ if (quiz) {
   const back = quiz.querySelector("[data-quiz-back]");
   const bar = quiz.querySelector("[data-quiz-bar]");
   const num = quiz.querySelector("[data-quiz-num]");
-  const TOTAL = 4;
+  const TOTAL = steps.length;
   let current = 1;
-
-  const ziel = () => (quiz.querySelector('input[name="ziel"]:checked') || {}).value;
-  const stepEl = n => n === 2
-    ? steps.find(s => s.dataset.step === "2" && s.dataset.branch === ziel())
-    : steps.find(s => s.dataset.step === String(n));
+  const stepEl = n => steps[n - 1];
 
   function show(n) {
     current = n;
-    steps.forEach(s => {
-      const on = s === stepEl(n);
-      s.classList.toggle("is-active", on);
-      // Nur die Antworten des gewählten Zweigs mitsenden
-      if (s.dataset.step === "2") s.querySelectorAll("input").forEach(i => (i.disabled = s.dataset.branch !== ziel()));
-    });
+    steps.forEach((s, i) => s.classList.toggle("is-active", i === n - 1));
     bar.style.width = (n / TOTAL) * 100 + "%";
     num.textContent = n;
     back.hidden = n === 1;
@@ -98,17 +89,13 @@ if (quiz) {
 
   // Ein Klick auf eine Antwort = weiter
   quiz.addEventListener("change", e => {
-    if (e.target.type === "radio" && current < 3) setTimeout(() => show(current + 1), 220);
+    if (e.target.type === "radio" && current < TOTAL) setTimeout(() => show(current + 1), 220);
   });
-  quiz.querySelectorAll("[data-quiz-next]").forEach(b => b.addEventListener("click", () => { if (valid(current)) show(current + 1); }));
   back.addEventListener("click", () => show(Math.max(1, current - 1)));
-  quiz.addEventListener("keydown", e => {
-    if (e.key === "Enter" && e.target.tagName === "INPUT" && current === 3) { e.preventDefault(); if (valid(3)) show(4); }
-  });
 
   quiz.addEventListener("submit", async e => {
     e.preventDefault();
-    if (!valid(4)) return;
+    if (!valid(TOTAL)) return;
     const btn = quiz.querySelector("button[type=submit]");
     if (!IS_LOCAL) {
       btn.disabled = true;

@@ -4,72 +4,34 @@
     <p hidden><label>Nicht ausfüllen: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
 
     <div class="quiz-top">
-      <span class="quiz-count">Frage <b data-quiz-num>1</b> von 4</span>
+      <span class="quiz-count">Schritt <b data-quiz-num>1</b> von 2</span>
       <div class="quiz-bar"><i data-quiz-bar></i></div>
     </div>
 
     <fieldset class="quiz-step is-active" data-step="1">
-      <legend>Wo stehst du gerade?</legend>
-      <label class="quiz-opt"><input type="radio" name="ziel" value="Shop starten" required><span><b>Ich will einen Online-Shop starten</b><small>Noch kein Shop oder Start in den nächsten Monaten</small></span></label>
-      <label class="quiz-opt"><input type="radio" name="ziel" value="Mehr verkaufen"><span><b>Ich habe einen Shop und will mehr verkaufen</b><small>Besucher:innen sind da, aber zu wenige kaufen</small></span></label>
-      <label class="quiz-opt"><input type="radio" name="ziel" value="Mehr Reichweite"><span><b>Ich will mehr Reichweite und Kund:innen</b><small>Über Social Media und Online-Werbung</small></span></label>
-      <label class="quiz-opt"><input type="radio" name="ziel" value="Shopify an Website"><span><b>Ich habe eine Website und will verkaufen</b><small>Shopify an die bestehende Seite anbinden</small></span></label>
+      <legend>Hast du schon einen Online-Shop?</legend>
+      <label class="quiz-opt"><input type="radio" name="ziel" value="Shop starten" required><span><b>Nein, ich will starten</b><small>Shop-Start mit Warteliste</small></span></label>
+      <label class="quiz-opt"><input type="radio" name="ziel" value="Mehr verkaufen"><span><b>Ja, ich will mehr verkaufen</b><small>Umsatz-Sprint in 30 Tagen</small></span></label>
     </fieldset>
 
-    <fieldset class="quiz-step" data-step="2" data-branch="Mehr Reichweite">
-      <legend>Wo machst du schon Werbung?</legend>
-      <label class="quiz-opt"><input type="radio" name="detail" value="Noch nirgends"><span><b>Noch nirgends</b></span></label>
-      <label class="quiz-opt"><input type="radio" name="detail" value="Instagram / Facebook"><span><b>Instagram oder Facebook</b></span></label>
-      <label class="quiz-opt"><input type="radio" name="detail" value="Google"><span><b>Google</b></span></label>
-      <label class="quiz-opt"><input type="radio" name="detail" value="Mehrere Kanäle"><span><b>Auf mehreren Kanälen</b></span></label>
-    </fieldset>
-
-    <fieldset class="quiz-step" data-step="2" data-branch="Shop starten">
-      <legend>Wann willst du starten?</legend>
-      <label class="quiz-opt"><input type="radio" name="detail" value="In den nächsten 4 Wochen"><span><b>In den nächsten 4 Wochen</b></span></label>
-      <label class="quiz-opt"><input type="radio" name="detail" value="In 1 bis 3 Monaten"><span><b>In 1 bis 3 Monaten</b></span></label>
-      <label class="quiz-opt"><input type="radio" name="detail" value="Später, ich plane noch"><span><b>Später, ich plane noch</b></span></label>
-    </fieldset>
-    <fieldset class="quiz-step" data-step="2" data-branch="Mehr verkaufen">
-      <legend>Wo hakt es am meisten?</legend>
-      <label class="quiz-opt"><input type="radio" name="detail" value="Zu wenig Besucher"><span><b>Zu wenig Besucher:innen</b></span></label>
-      <label class="quiz-opt"><input type="radio" name="detail" value="Besucher, aber wenig Käufe"><span><b>Besucher:innen, aber wenig Käufe</b></span></label>
-      <label class="quiz-opt"><input type="radio" name="detail" value="Werbung bringt zu wenig"><span><b>Werbung kostet mehr, als sie bringt</b></span></label>
-      <label class="quiz-opt"><input type="radio" name="detail" value="Weiß ich nicht genau"><span><b>Weiß ich nicht genau</b></span></label>
-    </fieldset>
-    <fieldset class="quiz-step" data-step="2" data-branch="Shopify an Website">
-      <legend>Womit ist deine Website gebaut?</legend>
-      <label class="quiz-opt"><input type="radio" name="detail" value="WordPress"><span><b>WordPress</b></span></label>
-      <label class="quiz-opt"><input type="radio" name="detail" value="Wix"><span><b>Wix</b></span></label>
-      <label class="quiz-opt"><input type="radio" name="detail" value="Squarespace"><span><b>Squarespace</b></span></label>
-      <label class="quiz-opt"><input type="radio" name="detail" value="Anderes / weiß nicht"><span><b>Anderes oder weiß ich nicht</b></span></label>
-    </fieldset>
-
-    <fieldset class="quiz-step" data-step="3">
-      <legend>Was verkaufst du?</legend>
-      <label class="quiz-label" for="qz-produkt">Kurz in ein paar Worten</label>
-      <input class="quiz-input" id="qz-produkt" name="produkt" type="text" placeholder="z. B. handgemachte Keramik, Naturkosmetik, Kunstdrucke" required>
-      <label class="quiz-label" for="qz-link">Link zu Shop, Website oder Instagram <small>(optional)</small></label>
-      <input class="quiz-input" id="qz-link" name="link" type="text" placeholder="instagram.com/deinlabel">
-      <button class="btn btn-primary quiz-next" type="button" data-quiz-next>Weiter →</button>
-    </fieldset>
-
-    <fieldset class="quiz-step" data-step="4">
-      <legend>Fast geschafft. Wohin dürfen wir dir antworten?</legend>
-      <label class="quiz-label" for="qz-name">Dein Vorname</label>
+    <fieldset class="quiz-step" data-step="2">
+      <legend>Wohin dürfen wir dir antworten?</legend>
+      <label class="quiz-label" for="qz-name">Vorname</label>
       <input class="quiz-input" id="qz-name" name="name" type="text" autocomplete="given-name" placeholder="Max" required>
       <label class="quiz-label" for="qz-email">E-Mail</label>
       <input class="quiz-input" id="qz-email" name="email" type="email" autocomplete="email" placeholder="max@beispiel.at" required>
+      <label class="quiz-label" for="qz-link">Shop, Website oder Instagram <small>(optional)</small></label>
+      <input class="quiz-input" id="qz-link" name="link" type="text" placeholder="instagram.com/deinlabel">
       <button class="btn btn-primary quiz-next" type="submit">Kostenlose Einschätzung anfordern →</button>
-      <p class="quiz-hint">Kostenlos und unverbindlich. Wir nutzen deine Angaben nur für deine Anfrage. Mehr in der <a href="/datenschutz.html">Datenschutzerklärung</a>.</p>
+      <p class="quiz-hint">Kostenlos und unverbindlich. Mehr in der <a href="/datenschutz.html">Datenschutzerklärung</a>.</p>
     </fieldset>
 
     <button class="quiz-back" type="button" data-quiz-back hidden>← Zurück</button>
 
     <div class="quiz-done" role="status">
       <div class="quiz-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-      <h3>Danke<span data-quiz-name></span>, das sieht spannend aus!</h3>
-      <p>Letzter Schritt: Such dir einen Termin für deinen kostenlosen 15-Minuten-Call aus. Dort bekommst du eine ehrliche Einschätzung und erfährst, wie deine kostenlose Vorschau aussehen kann.</p>
+      <h3>Danke<span data-quiz-name></span>!</h3>
+      <p>Such dir jetzt einen Termin für deinen kostenlosen 15-Minuten-Call aus.</p>
       {{kalender_button}}
     </div>
   </form>
