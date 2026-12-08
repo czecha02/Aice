@@ -226,14 +226,19 @@ def json_ld(p, body):
     return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False) + "</script>"
 
 
-def nav_html(active):
+def nav_html(active, minimal=False):
+    if minimal:
+        return '''<header class="nav nav-min"><div class="wrap">
+<a class="nav-logo wordmark" href="/" aria-label="AICE Startseite">AICE</a>
+<a class="btn btn-primary" href="#termin">Kostenlose Einschätzung</a>
+</div></header>'''
     act = ' class="active" aria-current="page"'
     links = "".join(
         f'<a href="{href}"{act if key == active else ""}>{label}</a>'
         for key, label, href in NAV
     )
     return f'''<header class="nav"><div class="wrap">
-<a class="nav-logo" href="/" aria-label="AICE Startseite"><img src="/assets/logo.jpg" alt="AICE" width="46" height="46"></a>
+<a class="nav-logo wordmark" href="/" aria-label="AICE Startseite">AICE</a>
 <nav class="nav-links" id="nav-links" aria-label="Hauptmenü">{links}<a class="btn btn-primary" href="/#termin">15 Min buchen</a></nav>
 <a class="btn btn-primary nav-cta" href="/#termin">15 Min buchen</a>
 <button class="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">{MENU_ICON}</button>
@@ -258,7 +263,7 @@ def footer_html():
     return f'''<footer><div class="wrap">
 <div class="foot-top">
   <div class="foot-col">
-    <a class="nav-logo" href="/"><img src="/assets/logo.jpg" alt="AICE" width="46" height="46" loading="lazy"></a>
+    <a class="nav-logo wordmark" href="/">AICE</a>
     <p style="max-width:260px;font-size:14.5px;margin-top:16px;color:#9cb6bc">AICE. Boutique-Agentur aus Wien und Mainz für Shopify, Social Media, Sales-Funnels und Online-Werbung. Für Selbstständige und kleine Marken in Österreich, Deutschland und der Schweiz.</p>
   </div>
   {cols}
@@ -316,6 +321,30 @@ def kalender_html():
                 'Der Kalender öffnet sich in einem neuen Tab.</p>'
                 f'<a class="btn btn-primary" href="{E(url)}" target="_blank" rel="noopener">Kalender öffnen →</a></div>')
     return '<div class="cal-ph"><b>Termin wählen</b>[ PLATZHALTER: Kalender-Link in site.json eintragen ]</div>'
+
+
+def kalender_button():
+    url = SITE.get("kalender_url", "").strip()
+    if url:
+        return f'<a class="btn btn-primary quiz-cal" href="{E(url)}" target="_blank" rel="noopener">Termin im Kalender wählen →</a>'
+    return '<p class="quiz-hint">Wir melden uns innerhalb von 24 Stunden persönlich bei dir mit Terminvorschlägen.</p>'
+
+
+def plaetze_html():
+    t = SITE.get("freie_plaetze", "").strip()
+    return f'<div class="hero-badge"><span class="dot"></span> {E(t)}</div>' if t else ""
+
+
+def stimmen_html():
+    st = [x for x in SITE.get("stimmen", []) if x.get("text") and x.get("name")]
+    if not st:
+        return ""
+    karten = "".join(
+        f'<figure class="fx-quote reveal"><blockquote>„{E(x["text"])}“</blockquote>'
+        f'<figcaption><b>{E(x["name"])}</b>{(" · " + E(x["firma"])) if x.get("firma") else ""}</figcaption></figure>'
+        for x in st)
+    return ('<section class="fn-section"><div class="wrap"><div class="fn-head"><div class="fn-eyebrow">Stimmen</div>'
+            '<h2>Was Kund:innen sagen.</h2></div><div class="fx-quotes">' + karten + '</div></div></section>')
 
 
 def team_karten():
@@ -390,7 +419,10 @@ def render(p, pages, partials):
                 .replace("{{team_karten}}", team_karten())
                 .replace("{{team_personen}}", team_personen())
                 .replace("{{geschichte}}", geschichte_html())
-                .replace("{{impressum}}", impressum_html()))
+                .replace("{{impressum}}", impressum_html())
+                .replace("{{kalender_button}}", kalender_button())
+                .replace("{{plaetze}}", plaetze_html())
+                .replace("{{stimmen}}", stimmen_html()))
     if "{{ratgeber_liste}}" in body:
         body = body.replace("{{ratgeber_liste}}", ratgeber_liste(pages))
     if p.get("cta", "yes") != "no" and "cta-band" not in body:
@@ -415,17 +447,17 @@ def render(p, pages, partials):
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{canonical(p)}">
 <meta property="og:image" content="{SITE_URL}/assets/logo.jpg">
-<meta name="theme-color" content="#12283f">
+<meta name="theme-color" content="#0f2a52">
 <link rel="icon" href="/assets/logo.jpg" type="image/jpeg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css?v={asset_v("style.css")}">
 {json_ld(p, body)}
 </head>
 <body>
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
-{nav_html(p.get("nav", ""))}
+{nav_html(p.get("nav", ""), p.get("header") == "minimal")}
 <main id="inhalt">
 {body}
 </main>

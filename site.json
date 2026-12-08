@@ -1,10 +1,9 @@
 {
-  "_hinweis": "Hier alle persönlichen Angaben eintragen. Leere Felder bleiben auf der Website als Platzhalter sichtbar. Danach: python3 build.py",
-
+  "_hinweis": "Hier alle persönlichen Angaben eintragen. Leere Felder bleiben als Platzhalter sichtbar bzw. werden ausgeblendet. freie_plaetze z. B. 'Aktuell 2 freie Projektplätze im Januar' (nur wenn es stimmt). stimmen: nur echte Kundenzitate mit Erlaubnis. Danach: python3 build.py",
   "kalender_url": "",
   "email": "",
   "telefon": "",
-
+  "freie_plaetze": "",
   "team": [
     {
       "name": "",
@@ -21,9 +20,7 @@
       "foto": ""
     }
   ],
-
   "geschichte": "",
-
   "impressum": {
     "firma": "",
     "strasse": "",
@@ -34,5 +31,12 @@
     "firmenbuch": "",
     "gewerbebehoerde": "",
     "verantwortlich": ""
-  }
+  },
+  "stimmen": [
+    {
+      "text": "",
+      "name": "",
+      "firma": ""
+    }
+  ]
 }
