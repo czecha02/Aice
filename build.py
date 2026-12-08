@@ -35,7 +35,7 @@ from pathlib import Path
 ROOT = Path(__file__).parent
 SRC = ROOT / "src"
 DIST = ROOT / "dist"
-SITE_URL = os.environ.get("SITE_URL", "https://www.DEINE-DOMAIN.at").rstrip("/")
+SITE_URL = os.environ.get("SITE_URL", "https://www.aice.at").rstrip("/")
 TODAY = date.today().isoformat()
 
 # ---------------------------------------------------------------------------
@@ -205,8 +205,8 @@ def nav_html(active):
     )
     return f'''<header class="nav"><div class="wrap">
 <a class="nav-logo" href="/" aria-label="AICE Startseite"><img src="/assets/logo.jpg" alt="AICE" width="46" height="46"></a>
-<nav class="nav-links" id="nav-links" aria-label="Hauptmenü">{links}<a class="btn btn-primary" href="/kontakt.html">Erstgespräch buchen</a></nav>
-<a class="btn btn-primary nav-cta" href="/kontakt.html">Erstgespräch buchen</a>
+<nav class="nav-links" id="nav-links" aria-label="Hauptmenü">{links}<a class="btn btn-primary" href="/kontakt.html#termin">15 Min buchen</a></nav>
+<a class="btn btn-primary nav-cta" href="/kontakt.html#termin">15 Min buchen</a>
 <button class="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">{MENU_ICON}</button>
 </div></header>'''
 
@@ -230,9 +230,9 @@ def footer_html():
 
 CTA = '''<section class="section"><div class="wrap">
 <div class="cta-band reveal">
-  <h2>Lass uns über dein Projekt sprechen.</h2>
-  <p>Kostenloses Erstgespräch, 15 bis 30 Minuten, unverbindlich. Du gehst mit klaren nächsten Schritten und einer ehrlichen Einschätzung raus.</p>
-  <a class="btn btn-primary" href="/kontakt.html">Kostenloses Erstgespräch buchen</a>
+  <h2>Erst sehen, dann entscheiden.</h2>
+  <p>Buch dir 15 Minuten. Passt es, bauen wir dir eine kostenlose Vorschau deines Shops. Du zahlst erst, wenn du zufrieden bist.</p>
+  <a class="btn btn-primary" href="/kontakt.html#termin">15 Min buchen →</a>
 </div>
 </div></section>'''
 
