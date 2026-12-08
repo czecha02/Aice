@@ -42,12 +42,9 @@ TODAY = date.today().isoformat()
 # Navigation & Footer – nur hier pflegen
 # ---------------------------------------------------------------------------
 NAV = [
-    ("leistungen", "Leistungen", "/leistungen.html"),
-    ("branchen", "Branchen", "/branchen.html"),
-    ("angebot", "Angebot", "/angebot.html"),
+    ("so-gehts", "So geht's", "/#so-gehts"),
+    ("fragen", "Fragen", "/#fragen"),
     ("ratgeber", "Ratgeber", "/ratgeber/"),
-    ("ueber-uns", "Über uns", "/ueber-uns.html"),
-    ("kontakt", "Kontakt", "/kontakt.html"),
 ]
 
 FOOTER = [
@@ -205,8 +202,8 @@ def nav_html(active):
     )
     return f'''<header class="nav"><div class="wrap">
 <a class="nav-logo" href="/" aria-label="AICE Startseite"><img src="/assets/logo.jpg" alt="AICE" width="46" height="46"></a>
-<nav class="nav-links" id="nav-links" aria-label="Hauptmenü">{links}<a class="btn btn-primary" href="/kontakt.html#termin">15 Min buchen</a></nav>
-<a class="btn btn-primary nav-cta" href="/kontakt.html#termin">15 Min buchen</a>
+<nav class="nav-links" id="nav-links" aria-label="Hauptmenü">{links}<a class="btn btn-primary" href="/#termin">15 Min buchen</a></nav>
+<a class="btn btn-primary nav-cta" href="/#termin">15 Min buchen</a>
 <button class="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">{MENU_ICON}</button>
 </div></header>'''
 
@@ -232,7 +229,7 @@ CTA = '''<section class="section"><div class="wrap">
 <div class="cta-band reveal">
   <h2>Erst sehen, dann entscheiden.</h2>
   <p>Buch dir 15 Minuten. Passt es, bauen wir dir eine kostenlose Vorschau deines Shops. Du zahlst erst, wenn du zufrieden bist.</p>
-  <a class="btn btn-primary" href="/kontakt.html#termin">15 Min buchen →</a>
+  <a class="btn btn-primary" href="/#termin">15 Min buchen →</a>
 </div>
 </div></section>'''
 
@@ -252,10 +249,16 @@ def ratgeber_liste(pages):
     return '<div class="cards">' + "".join(cards) + "</div>"
 
 
+def asset_v(name):
+    import hashlib
+    return hashlib.md5((SRC / "assets" / name).read_bytes()).hexdigest()[:8]
+
+
 def render(p, pages, partials):
     body = p["body"]
     body = body.replace("{{crumbs}}", crumbs_html(p))
-    body = body.replace("{{kontaktformular}}", partials["kontaktformular"])
+    for name, part in partials.items():
+        body = body.replace("{{" + name + "}}", part)
     body = body.replace("{{cta}}", CTA)
     if "{{ratgeber_liste}}" in body:
         body = body.replace("{{ratgeber_liste}}", ratgeber_liste(pages))
@@ -286,7 +289,7 @@ def render(p, pages, partials):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/style.css?v={asset_v("style.css")}">
 {json_ld(p, body)}
 </head>
 <body>
@@ -296,7 +299,7 @@ def render(p, pages, partials):
 {body}
 </main>
 {footer_html()}
-<script src="/assets/main.js" defer></script>
+<script src="/assets/main.js?v={asset_v("main.js")}" defer></script>
 </body>
 </html>
 '''
