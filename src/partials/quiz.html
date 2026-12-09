@@ -4,17 +4,33 @@
     <p hidden><label>Nicht ausfüllen: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
 
     <div class="quiz-top">
-      <span class="quiz-count">Schritt <b data-quiz-num>1</b> von 2</span>
+      <span class="quiz-count">Schritt <b data-quiz-num>1</b> von 3</span>
       <div class="quiz-bar"><i data-quiz-bar></i></div>
     </div>
 
     <fieldset class="quiz-step is-active" data-step="1">
-      <legend>Hast du schon einen Online-Shop?</legend>
-      <label class="quiz-opt"><input type="radio" name="ziel" value="Shop starten" required><span><b>Nein, ich will starten</b><small>Shop-Start mit Warteliste</small></span></label>
-      <label class="quiz-opt"><input type="radio" name="ziel" value="Mehr verkaufen"><span><b>Ja, ich will mehr verkaufen</b><small>Umsatz-Sprint in 30 Tagen</small></span></label>
+      <legend>Wo stehst du gerade?</legend>
+      <label class="quiz-opt"><input type="radio" name="ziel" value="Shop starten" required><span><b>Ich will einen Online-Shop starten</b><small>Neue Marke oder neues Produkt</small></span></label>
+      <label class="quiz-opt"><input type="radio" name="ziel" value="Geschäft online bringen"><span><b>Ich habe ein Geschäft und will online verkaufen</b><small>Vom Laden oder Atelier zum eigenen Online-Shop</small></span></label>
+      <label class="quiz-opt"><input type="radio" name="ziel" value="Mehr verkaufen"><span><b>Ich habe einen Online-Shop und will mehr verkaufen</b><small>Umsatz-Sprint in 30 Tagen</small></span></label>
     </fieldset>
 
     <fieldset class="quiz-step" data-step="2">
+      <legend>Erzähl kurz, worum es geht.</legend>
+      <label class="quiz-label" for="qz-produkt">Was verkaufst du?</label>
+      <input class="quiz-input" id="qz-produkt" name="produkt" type="text" placeholder="z. B. Keramik, Naturkosmetik, Mode" required>
+      <span class="quiz-label">Was sollen wir für dich machen? <small>(mehrere möglich)</small></span>
+      <div class="quiz-chips">
+        <label><input type="checkbox" name="leistung" value="Shop aufbauen"><span>Shop aufbauen</span></label>
+        <label><input type="checkbox" name="leistung" value="Social Media"><span>Social Media</span></label>
+        <label><input type="checkbox" name="leistung" value="Online-Werbung"><span>Online-Werbung</span></label>
+        <label><input type="checkbox" name="leistung" value="Mehr Verkäufe im Shop"><span>Mehr Verkäufe im Shop</span></label>
+        <label><input type="checkbox" name="leistung" value="Weiß ich noch nicht"><span>Weiß ich noch nicht</span></label>
+      </div>
+      <button class="btn btn-primary quiz-next" type="button" data-quiz-next>Weiter →</button>
+    </fieldset>
+
+    <fieldset class="quiz-step" data-step="3">
       <legend>Wohin dürfen wir dir antworten?</legend>
       <label class="quiz-label" for="qz-name">Vorname</label>
       <input class="quiz-input" id="qz-name" name="name" type="text" autocomplete="given-name" placeholder="Max" required>

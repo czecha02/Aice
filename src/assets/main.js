@@ -1,3 +1,5 @@
+// Farbvariante zum Vergleichen: ?look=1..4
+{ const l = new URLSearchParams(location.search).get("look"); if (l) document.body.dataset.look = l; }
 // AICE – gemeinsames Script
 
 // Mobile-Menü
@@ -92,6 +94,10 @@ if (quiz) {
     if (e.target.type === "radio" && current < TOTAL) setTimeout(() => show(current + 1), 220);
   });
   back.addEventListener("click", () => show(Math.max(1, current - 1)));
+  quiz.querySelectorAll("[data-quiz-next]").forEach(b => b.addEventListener("click", () => { if (valid(current)) show(current + 1); }));
+  quiz.addEventListener("keydown", e => {
+    if (e.key === "Enter" && e.target.tagName === "INPUT" && current < TOTAL) { e.preventDefault(); if (valid(current)) show(current + 1); }
+  });
 
   quiz.addEventListener("submit", async e => {
     e.preventDefault();

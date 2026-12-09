@@ -359,7 +359,7 @@ main{overflow-x:clip}
 .fn-final .fn-eyebrow{color:var(--sun)}.fn-final .fn-eyebrow::before{background:var(--sun)}
 .fn-final h2{color:#fff;font-size:clamp(34px,4.4vw,50px);margin:14px 0 16px}
 .fn-final p{color:#c9d3e6;font-size:18px;margin-bottom:26px}
-.fn-final .cal-ph{background:rgba(255,255,255,.05);border-color:rgba(198,255,58,.55);color:#c9d3e6}
+.fn-final .cal-ph{background:rgba(255,255,255,.05);border-color:color-mix(in srgb,var(--neon) 55%,transparent);color:#c9d3e6}
 .fn-final .cal-ph b{color:var(--sun)}
 .fn-final .fn-alt{font-size:15px;margin-bottom:14px}
 .fn-final .form-card{color:var(--text)}
@@ -383,7 +383,7 @@ main{overflow-x:clip}
 .fn-offer-card.dark{background:var(--ink);border-color:var(--ink);color:#c9d3e6}
 .fn-offer-card.dark h3{color:#fff}
 .fn-offer-tag{display:inline-block;align-self:flex-start;font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);background:var(--soft);border-radius:999px;padding:5px 12px;margin-bottom:18px}
-.fn-offer-card.dark .fn-offer-tag{background:rgba(198,255,58,.14);color:var(--sun)}
+.fn-offer-card.dark .fn-offer-tag{background:color-mix(in srgb,var(--neon) 14%,transparent);color:var(--sun)}
 .fn-offer-card h3{font-size:clamp(24px,2.6vw,30px);margin-bottom:6px}
 .fn-offer-claim{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:19px;color:var(--blue);margin-bottom:14px}
 .fn-offer-card.dark .fn-offer-claim{color:var(--sun)}
@@ -399,7 +399,7 @@ main{overflow-x:clip}
 .fn-avatar{overflow:hidden}.fn-avatar img{width:100%;height:100%;object-fit:cover}
 .cal-box{border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;background:var(--card)}
 .cal-box b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}.cal-box p{color:var(--muted);font-size:15px;margin-bottom:14px}
-.fn-final .cal-box{background:rgba(255,255,255,.06);border-color:rgba(198,255,58,.55)}.fn-final .cal-box b{color:var(--sun)}.fn-final .cal-box p{color:#c9d3e6}
+.fn-final .cal-box{background:rgba(255,255,255,.06);border-color:color-mix(in srgb,var(--neon) 55%,transparent)}.fn-final .cal-box b{color:var(--sun)}.fn-final .cal-box p{color:#c9d3e6}
 
 /* =========================================================
    MARKE: Schriftzug, Buttons
@@ -493,7 +493,7 @@ footer .wordmark{color:var(--cream)}
 .fx-offer-ctas .btn{border-radius:999px}
 .fx-guarantee{background:var(--ink);color:var(--cream);padding:64px 0}
 .fx-guarantee-in{display:grid;grid-template-columns:auto 1fr auto;gap:32px;align-items:center}
-.fx-seal{width:84px;height:84px;border-radius:50%;border:1.5px solid rgba(198,255,58,.55);display:grid;place-items:center;color:var(--sun)}
+.fx-seal{width:84px;height:84px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--neon) 55%,transparent);display:grid;place-items:center;color:var(--sun)}
 .fx-seal svg{width:40px;height:40px}
 .fx-guarantee h2{color:var(--cream);font-size:clamp(24px,3vw,32px);margin-bottom:8px}
 .fx-guarantee p{color:#c9d3e6;max-width:640px}
@@ -545,20 +545,20 @@ footer .wordmark{color:var(--cream)}
 .fx-bullets b{color:#fff}
 .fx-bullets li::before{background:var(--neon) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%230f2a52' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/15px no-repeat}
 .fx-who{color:#9fb0c8;border-top-color:rgba(255,255,255,.14)}
-.fx-hero .hero-badge{background:rgba(198,255,58,.12);color:var(--neon);border:1px solid rgba(198,255,58,.4)}
+.fx-hero .hero-badge{background:color-mix(in srgb,var(--neon) 12%,transparent);color:var(--neon);border:1px solid color-mix(in srgb,var(--neon) 40%,transparent)}
 
 /* Quiz-Karte mit Sticker */
 .fx-quiz-wrap{overflow:visible;border:2px solid var(--ink);box-shadow:8px 8px 0 var(--neon-2),0 30px 70px rgba(0,0,0,.25)}
 .fx-quiz-head{border-radius:19px 19px 0 0;position:relative}
 .fx-quiz-head b{color:#fff}
 .fx-quiz-head span{color:var(--neon)}
-.fx-quiz-wrap::before{content:"2 Klicks";position:absolute;top:-22px;right:-18px;z-index:2;background:var(--neon);color:var(--ink);font:700 13px/1 'Inter',sans-serif;letter-spacing:.02em;padding:12px 14px;border-radius:999px;border:2px solid var(--ink);transform:rotate(8deg);animation:wobble 3.5s ease-in-out infinite}
+.fx-quiz-wrap::before{content:"nur 1 Minute";position:absolute;top:-22px;right:-18px;z-index:2;background:var(--neon);color:var(--ink);font:700 13px/1 'Inter',sans-serif;letter-spacing:.02em;padding:12px 14px;border-radius:999px;border:2px solid var(--ink);transform:rotate(8deg);animation:wobble 3.5s ease-in-out infinite}
 @keyframes wobble{0%,100%{transform:rotate(8deg)}50%{transform:rotate(-4deg) scale(1.06)}}
 .quiz-bar{background:var(--bg2)}
 .quiz-bar i{background:linear-gradient(90deg,var(--neon-2),var(--neon))}
 .quiz-opt span{background:var(--bg)}
 .quiz-opt:hover span{border-color:var(--ink);transform:translateX(3px) rotate(-.4deg)}
-.quiz-opt input:checked+span{background:#f4ffd9;border-color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.quiz-opt input:checked+span{background:color-mix(in srgb,var(--neon) 18%,#fff);border-color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
 .quiz-opt input:checked+span::before{border-color:var(--ink);background:var(--neon)}
 .quiz-check{background:var(--neon);color:var(--ink);border:2px solid var(--ink);animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{from{transform:scale(.3) rotate(-30deg)}to{transform:none}}
@@ -576,14 +576,14 @@ footer .wordmark{color:var(--cream)}
 .fx-pnum{opacity:1;color:transparent;-webkit-text-stroke:1.5px var(--neon-2);font-size:50px}
 .fx-pillars a:nth-child(2) .fx-pnum{-webkit-text-stroke-color:var(--ink)}
 .fx-pillars a:nth-child(3) .fx-pnum{-webkit-text-stroke-color:#18b8d0}
-.fx-seal{color:var(--neon);border-color:rgba(198,255,58,.55)}
+.fx-seal{color:var(--neon);border-color:color-mix(in srgb,var(--neon) 55%,transparent)}
 .fx-guarantee .btn-light{background:var(--neon);color:var(--ink);border:2px solid var(--neon)}
 .fx-final{background:var(--ink);position:relative;overflow:hidden;border-top:0}
 .fx-final::before{content:"";position:absolute;width:600px;height:600px;border-radius:50%;background:var(--neon-2);filter:blur(120px);opacity:.3;top:-300px;right:-200px}
 .fx-final .wrap{position:relative}
 .fx-final h2{color:#fff}
 .fx-final p{color:#c9d3e6}
-.fx-final .btn-light{background:var(--neon);color:var(--ink);border:2px solid var(--neon);box-shadow:0 0 0 0 rgba(198,255,58,.6);animation:ring 2.4s infinite}
+.fx-final .btn-light{background:var(--neon);color:var(--ink);border:2px solid var(--neon);box-shadow:0 0 0 0 color-mix(in srgb,var(--neon) 60%,transparent);animation:ring 2.4s infinite}
 @keyframes ring{70%{box-shadow:0 0 0 16px rgba(198,255,58,0)}100%{box-shadow:0 0 0 0 rgba(198,255,58,0)}}
 @media(max-width:700px){
   .fx-sticky{background:var(--neon);color:var(--ink);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
@@ -596,9 +596,9 @@ footer .wordmark{color:var(--cream)}
    STARTSEITE KOMPLETT IM NEON-LOOK (nur Seiten mit .fx-hero)
    ========================================================= */
 body:has(.fx-hero){background:#0b2145}
-body:has(.fx-hero) .nav-min{background:rgba(11,33,69,.82);border-bottom:1px solid rgba(198,255,58,.18)}
+body:has(.fx-hero) .nav-min{background:rgba(11,33,69,.82);border-bottom:1px solid color-mix(in srgb,var(--neon) 18%,transparent)}
 body:has(.fx-hero) .nav-min .wordmark{color:#fff}
-.fx-hero .mark,main:has(.fx-hero) .mark{background:none;color:var(--neon);text-shadow:0 0 22px rgba(198,255,58,.45)}
+.fx-hero .mark,main:has(.fx-hero) .mark{background:none;color:var(--neon);text-shadow:0 0 22px color-mix(in srgb,var(--neon) 45%,transparent)}
 main:has(.fx-hero) .fn-section{background:var(--ink);color:#c9d3e6;position:relative;overflow:hidden}
 main:has(.fx-hero) .fn-section.alt{background:#0b2145}
 main:has(.fx-hero) .fn-section h2,main:has(.fx-hero) .fn-section h3,main:has(.fx-hero) .fx-turn{color:#fff}
@@ -610,25 +610,25 @@ main:has(.fx-hero) .fn-section>.wrap{position:relative}
 
 /* Glas-Karten mit Neon-Rand */
 main:has(.fx-hero) .fx-pains div,main:has(.fx-hero) .fx-pillars a,main:has(.fx-hero) .fn-step,main:has(.fx-hero) .fn-face,main:has(.fx-hero) .fn-offer-card,main:has(.fx-hero) .fx-quote{background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.16);color:#c9d3e6;backdrop-filter:blur(6px)}
-main:has(.fx-hero) .fx-pains div:nth-child(1){border-color:var(--neon);box-shadow:0 0 0 1px rgba(198,255,58,.2),0 0 28px rgba(198,255,58,.18)}
+main:has(.fx-hero) .fx-pains div:nth-child(1){border-color:var(--neon);box-shadow:0 0 0 1px color-mix(in srgb,var(--neon) 20%,transparent),0 0 28px color-mix(in srgb,var(--neon) 18%,transparent)}
 main:has(.fx-hero) .fx-pains div:nth-child(2){border-color:var(--neon-2);box-shadow:0 0 28px rgba(255,79,179,.22)}
 main:has(.fx-hero) .fx-pains div:nth-child(3){border-color:var(--neon-3);box-shadow:0 0 28px rgba(56,232,255,.2)}
 main:has(.fx-hero) .fx-pains b,main:has(.fx-hero) .fn-face b,main:has(.fx-hero) .fx-quote blockquote{color:#fff}
 main:has(.fx-hero) .fx-pains p,main:has(.fx-hero) .fx-pillars p,main:has(.fx-hero) .fn-step p,main:has(.fx-hero) .fn-face span,main:has(.fx-hero) .fx-quote figcaption{color:#b9c7de}
-main:has(.fx-hero) .fx-pillars a:hover,main:has(.fx-hero) .fn-step:hover{border-color:var(--neon);box-shadow:0 0 34px rgba(198,255,58,.25);transform:translateY(-6px) rotate(-.6deg)}
+main:has(.fx-hero) .fx-pillars a:hover,main:has(.fx-hero) .fn-step:hover{border-color:var(--neon);box-shadow:0 0 34px color-mix(in srgb,var(--neon) 25%,transparent);transform:translateY(-6px) rotate(-.6deg)}
 main:has(.fx-hero) .fx-pmore,main:has(.fx-hero) .fn-offer-more{color:var(--neon)}
 main:has(.fx-hero) .fx-pillars a:nth-child(2) .fx-pnum{-webkit-text-stroke-color:var(--neon)}
 main:has(.fx-hero) .fx-pillars a:nth-child(3) .fx-pnum{-webkit-text-stroke-color:var(--neon-3)}
 main:has(.fx-hero) .fn-step::before{color:transparent;-webkit-text-stroke:1.5px var(--neon-2);opacity:1;font-size:46px}
 main:has(.fx-hero) .fn-step:nth-child(2)::before{-webkit-text-stroke-color:var(--neon)}
 main:has(.fx-hero) .fn-step:nth-child(3)::before{-webkit-text-stroke-color:var(--neon-3)}
-main:has(.fx-hero) .fn-avatar{background:rgba(198,255,58,.12);color:var(--neon)}
+main:has(.fx-hero) .fn-avatar{background:color-mix(in srgb,var(--neon) 12%,transparent);color:var(--neon)}
 
 /* Produkte */
-main:has(.fx-hero) .fn-offer-card{border-color:var(--neon);box-shadow:0 0 30px rgba(198,255,58,.15)}
+main:has(.fx-hero) .fn-offer-card{border-color:var(--neon);box-shadow:0 0 30px color-mix(in srgb,var(--neon) 15%,transparent)}
 main:has(.fx-hero) .fn-offer-card.dark{background:rgba(255,79,179,.08);border-color:var(--neon-2);box-shadow:0 0 30px rgba(255,79,179,.2)}
 main:has(.fx-hero) .fn-offer-card h3{color:#fff}
-main:has(.fx-hero) .fn-offer-tag{background:rgba(198,255,58,.14);color:var(--neon)}
+main:has(.fx-hero) .fn-offer-tag{background:color-mix(in srgb,var(--neon) 14%,transparent);color:var(--neon)}
 main:has(.fx-hero) .fn-offer-card.dark .fn-offer-tag{background:rgba(255,79,179,.16);color:#ff8fd0}
 main:has(.fx-hero) .fn-offer-claim{color:var(--neon)}
 main:has(.fx-hero) .fn-offer-card.dark .fn-offer-claim,main:has(.fx-hero) .fn-offer-card.dark .fn-offer-more{color:#ff8fd0}
@@ -676,10 +676,10 @@ main:has(.fx-hero) .fn-step:nth-child(2)::before,
 main:has(.fx-hero) .fn-step:nth-child(3)::before{-webkit-text-stroke-color:var(--neon)}
 main:has(.fx-hero) .fn-offer-card{border-color:rgba(255,255,255,.16);box-shadow:none}
 main:has(.fx-hero) .fn-offer-card.dark{background:rgba(255,255,255,.05);border-color:var(--neon);box-shadow:none}
-main:has(.fx-hero) .fn-offer-card.dark .fn-offer-tag{background:rgba(198,255,58,.14);color:var(--neon)}
+main:has(.fx-hero) .fn-offer-card.dark .fn-offer-tag{background:color-mix(in srgb,var(--neon) 14%,transparent);color:var(--neon)}
 main:has(.fx-hero) .fn-offer-card.dark .fn-offer-claim,main:has(.fx-hero) .fn-offer-card.dark .fn-offer-more{color:var(--neon)}
 main:has(.fx-hero) .fn-offer-card.dark .btn-light{background:var(--neon);color:var(--ink);border-color:var(--neon)}
-main:has(.fx-hero) .fx-guarantee{background:#0b2145;color:#c9d3e6;border-top:1px solid rgba(198,255,58,.35);border-bottom:1px solid rgba(198,255,58,.35)}
+main:has(.fx-hero) .fx-guarantee{background:#0b2145;color:#c9d3e6;border-top:1px solid color-mix(in srgb,var(--neon) 35%,transparent);border-bottom:1px solid color-mix(in srgb,var(--neon) 35%,transparent)}
 main:has(.fx-hero) .fx-guarantee h2{color:#fff}
 main:has(.fx-hero) .fx-guarantee p{color:#b9c7de}
 main:has(.fx-hero) .fx-seal{color:var(--neon);border:1.5px solid var(--neon);transform:none}
@@ -687,4 +687,34 @@ main:has(.fx-hero) .fx-guarantee .btn-light{background:var(--neon);color:var(--i
 main:has(.fx-hero) .fx-final{background:var(--ink)}
 .fx-final::before{display:none}
 .fx-final .btn-light{animation:none}
-body:has(.fx-hero) footer{border-image:none;border-top:1px solid rgba(198,255,58,.35)}
+body:has(.fx-hero) footer{border-image:none;border-top:1px solid color-mix(in srgb,var(--neon) 35%,transparent)}
+
+/* Umfrage: Mehrfachauswahl als Chips */
+.quiz-chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 2px}
+.quiz-chips label{cursor:pointer}
+.quiz-chips input{position:absolute;opacity:0;pointer-events:none}
+.quiz-chips span{display:inline-block;padding:9px 14px;border:1.5px solid var(--line);border-radius:999px;font-size:14px;font-weight:500;color:var(--ink);background:var(--bg);transition:all .15s}
+.quiz-chips label:hover span{border-color:var(--ink)}
+.quiz-chips input:checked+span{background:var(--neon);border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.quiz-chips input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+
+/* =========================================================
+   VERLAUF & LEUCHTEN (dezent) + Farbvarianten ?look=1..4
+   ========================================================= */
+:root{--neon-2:#8b5cf6;--neon-3:#22d3ee}
+body[data-look="2"]{--neon:#5eead4;--neon-2:#3b82f6;--neon-3:#22d3ee}
+body[data-look="3"]{--neon:#ffb3d9;--neon-2:#ff5fa2;--neon-3:#ffb547}
+body[data-look="4"]{--neon:#a5b4ff;--neon-2:#6d5dfc;--neon-3:#38bdf8}
+.fx-hero::before{opacity:.32}
+.fx-hero::after{opacity:.22}
+.fx-hero .mark,main:has(.fx-hero) .mark{text-shadow:0 0 18px color-mix(in srgb,var(--neon) 35%,transparent)}
+main:has(.fx-hero) .fn-section::before{display:block;opacity:.12}
+main:has(.fx-hero) .fx-pains div:nth-child(1){box-shadow:0 0 24px color-mix(in srgb,var(--neon) 12%,transparent);border-color:color-mix(in srgb,var(--neon) 45%,transparent)}
+main:has(.fx-hero) .fx-pains div:nth-child(2){box-shadow:0 0 24px color-mix(in srgb,var(--neon-2) 16%,transparent);border-color:color-mix(in srgb,var(--neon-2) 55%,transparent)}
+main:has(.fx-hero) .fx-pains div:nth-child(3){box-shadow:0 0 24px color-mix(in srgb,var(--neon-3) 14%,transparent);border-color:color-mix(in srgb,var(--neon-3) 50%,transparent)}
+main:has(.fx-hero) .fx-pillars a:hover,main:has(.fx-hero) .fn-step:hover{box-shadow:0 0 28px color-mix(in srgb,var(--neon) 18%,transparent)}
+main:has(.fx-hero) .fn-offer-card.dark{box-shadow:0 0 30px color-mix(in srgb,var(--neon) 14%,transparent)}
+main:has(.fx-hero) .fx-final{background:linear-gradient(135deg,#0f2a52 0%,color-mix(in srgb,var(--neon-2) 28%,#0f2a52) 100%)}
+.fx-final::before{display:block;opacity:.16;background:var(--neon-3)}
+body:has(.fx-hero) footer{border-top:2px solid;border-image:linear-gradient(90deg,var(--neon-2),var(--neon),var(--neon-3)) 1}
+.fx-quiz-wrap{box-shadow:6px 6px 0 var(--neon),0 0 60px color-mix(in srgb,var(--neon-2) 25%,transparent),0 24px 60px rgba(0,0,0,.22)}
