@@ -701,7 +701,8 @@ body:has(.fx-hero) footer{border-image:none;border-top:1px solid color-mix(in sr
 /* =========================================================
    VERLAUF & LEUCHTEN (dezent) + Farbvarianten ?look=1..4
    ========================================================= */
-:root{--neon-2:#8b5cf6;--neon-3:#22d3ee}
+:root{--neon:#a5b4ff;--neon-2:#6d5dfc;--neon-3:#38bdf8}
+body[data-look="1"]{--neon:#c6ff3a;--neon-2:#8b5cf6;--neon-3:#22d3ee}
 body[data-look="2"]{--neon:#5eead4;--neon-2:#3b82f6;--neon-3:#22d3ee}
 body[data-look="3"]{--neon:#ffb3d9;--neon-2:#ff5fa2;--neon-3:#ffb547}
 body[data-look="4"]{--neon:#a5b4ff;--neon-2:#6d5dfc;--neon-3:#38bdf8}
