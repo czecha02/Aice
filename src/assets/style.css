@@ -650,3 +650,41 @@ main:has(.fx-hero) .fx-seal{color:var(--ink);border:2px solid var(--ink);transfo
 main:has(.fx-hero) .fx-guarantee .btn-light{background:var(--ink);color:var(--neon);border-color:var(--ink);box-shadow:4px 4px 0 var(--neon-2)}
 main:has(.fx-hero) .fx-final{background:linear-gradient(135deg,#0f2a52 0%,#2a1250 100%)}
 body:has(.fx-hero) footer{border-top:3px solid;border-image:linear-gradient(90deg,var(--neon-2),var(--neon),var(--neon-3)) 1}
+
+/* =========================================================
+   RUHIGER: weniger Glow, eine Akzentfarbe (Lime), Pink nur sparsam
+   ========================================================= */
+.fx-hero::before{opacity:.22}
+.fx-hero::after{opacity:.14}
+.fx-hero .mark,main:has(.fx-hero) .mark{text-decoration:none;text-shadow:none}
+.fx-quiz-wrap{box-shadow:6px 6px 0 var(--neon),0 24px 60px rgba(0,0,0,.22)}
+.fx-quiz-wrap::before{animation:none;transform:rotate(6deg)}
+.quiz-bar i{background:var(--neon)}
+.fx-trust span::before{content:"✓";color:var(--ink)}
+main:has(.fx-hero) .fn-section::before{display:none}
+main:has(.fx-hero) .fx-pains div,
+main:has(.fx-hero) .fx-pains div:nth-child(1),
+main:has(.fx-hero) .fx-pains div:nth-child(2),
+main:has(.fx-hero) .fx-pains div:nth-child(3){transform:none;border-color:rgba(255,255,255,.14);box-shadow:none}
+main:has(.fx-hero) .fx-pains div:hover{transform:none}
+main:has(.fx-hero) .fx-pillars a:hover,main:has(.fx-hero) .fn-step:hover{transform:translateY(-4px);box-shadow:none;border-color:var(--neon)}
+main:has(.fx-hero) .fx-pnum,
+main:has(.fx-hero) .fx-pillars a:nth-child(2) .fx-pnum,
+main:has(.fx-hero) .fx-pillars a:nth-child(3) .fx-pnum,
+main:has(.fx-hero) .fn-step::before,
+main:has(.fx-hero) .fn-step:nth-child(2)::before,
+main:has(.fx-hero) .fn-step:nth-child(3)::before{-webkit-text-stroke-color:var(--neon)}
+main:has(.fx-hero) .fn-offer-card{border-color:rgba(255,255,255,.16);box-shadow:none}
+main:has(.fx-hero) .fn-offer-card.dark{background:rgba(255,255,255,.05);border-color:var(--neon);box-shadow:none}
+main:has(.fx-hero) .fn-offer-card.dark .fn-offer-tag{background:rgba(198,255,58,.14);color:var(--neon)}
+main:has(.fx-hero) .fn-offer-card.dark .fn-offer-claim,main:has(.fx-hero) .fn-offer-card.dark .fn-offer-more{color:var(--neon)}
+main:has(.fx-hero) .fn-offer-card.dark .btn-light{background:var(--neon);color:var(--ink);border-color:var(--neon)}
+main:has(.fx-hero) .fx-guarantee{background:#0b2145;color:#c9d3e6;border-top:1px solid rgba(198,255,58,.35);border-bottom:1px solid rgba(198,255,58,.35)}
+main:has(.fx-hero) .fx-guarantee h2{color:#fff}
+main:has(.fx-hero) .fx-guarantee p{color:#b9c7de}
+main:has(.fx-hero) .fx-seal{color:var(--neon);border:1.5px solid var(--neon);transform:none}
+main:has(.fx-hero) .fx-guarantee .btn-light{background:var(--neon);color:var(--ink);border-color:var(--neon);box-shadow:none}
+main:has(.fx-hero) .fx-final{background:var(--ink)}
+.fx-final::before{display:none}
+.fx-final .btn-light{animation:none}
+body:has(.fx-hero) footer{border-image:none;border-top:1px solid rgba(198,255,58,.35)}
