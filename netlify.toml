@@ -18,3 +18,9 @@
   for = "/assets/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
+
+# Altes Produkt umbenannt
+[[redirects]]
+  from = "/umsatz-sprint.html"
+  to = "/entwicklung.html"
+  status = 301

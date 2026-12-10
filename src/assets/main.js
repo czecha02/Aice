@@ -124,7 +124,7 @@ if (quiz) {
     track("quiz_gesendet");
   });
 
-  // Buttons auf der Seite, die eine Antwort vorauswählen (z. B. "Umsatz-Sprint anfragen")
+  // Buttons auf der Seite, die eine Antwort vorauswählen (z. B. "Projekt anfragen")
   document.querySelectorAll("[data-quiz-pick]").forEach(a => a.addEventListener("click", () => {
     const r = quiz.querySelector(`input[name="ziel"][value="${a.dataset.quizPick}"]`);
     if (r && !quiz.classList.contains("sent")) { r.checked = true; show(2); }
