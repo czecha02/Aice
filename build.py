@@ -52,14 +52,16 @@ SITE = json.loads((ROOT / "site.json").read_text(encoding="utf-8"))
 NAV = [
     ("starten", "Shop starten", "/shop-starten.html"),
     ("entwicklung", "Entwicklung", "/entwicklung.html"),
+    ("ads", "Ads & SEO", "/paid-ads.html"),
     ("ratgeber", "Ratgeber", "/ratgeber/"),
     ("ueber-uns", "Über uns", "/ueber-uns.html"),
 ]
 
 FOOTER = [
     ("Produkte", [
-        ("Shop-Start mit Warteliste", "/shop-starten.html"),
-        ("Entwicklung & Umsetzung", "/entwicklung.html"),
+        ("Online-Store aufsetzen", "/shop-starten.html"),
+        ("Store-Entwicklung", "/entwicklung.html"),
+        ("Paid Ads & SEO", "/paid-ads.html"),
         ("Shopify an Website anbinden", "/shopify-an-website-anbinden.html"),
         ("Angebot & Ablauf", "/angebot.html"),
     ]),
