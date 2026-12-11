@@ -3,7 +3,7 @@
 AICE – statischer Seiten-Generator (nur Python-Standardbibliothek).
 
   python3 build.py            -> baut alles nach dist/
-  SITE_URL=https://www.aice.de python3 build.py
+  SITE_URL=https://www.myaice.de python3 build.py
 
 Jede Seite liegt in src/pages/**.html und beginnt mit einem Meta-Kommentar:
 
@@ -42,7 +42,7 @@ from pathlib import Path
 ROOT = Path(__file__).parent
 SRC = ROOT / "src"
 DIST = ROOT / "dist"
-SITE_URL = os.environ.get("SITE_URL", "https://www.aice.de").rstrip("/")
+SITE_URL = os.environ.get("SITE_URL", "https://www.myaice.de").rstrip("/")
 TODAY = date.today().isoformat()
 SITE = json.loads((ROOT / "site.json").read_text(encoding="utf-8"))
 

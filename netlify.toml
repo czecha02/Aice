@@ -3,7 +3,7 @@
   publish = "dist"
 
 # Eigene Domain später als Umgebungsvariable SITE_URL in Netlify setzen
-# (Site configuration → Environment variables), z. B. https://www.aice.de
+# (Site configuration → Environment variables), z. B. https://www.myaice.de
 [build.environment]
   PYTHON_VERSION = "3.11"
 
