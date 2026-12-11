@@ -50,7 +50,7 @@ Preise werden bewusst nicht angezeigt („Festpreis nach Erstgespräch“).
 
 1. Auf netlify.com mit GitHub anmelden → **Add new site → Import an existing project → GitHub → `czecha02/Aice`**.
 2. Build-Einstellungen kommen aus `netlify.toml` (`python3 build.py`, Ordner `dist`) → **Deploy**.
-3. **Site configuration → Environment variables**: `SITE_URL` = deine Domain (z. B. `https://www.aice.at`), danach neu deployen.
+3. **Site configuration → Environment variables**: `SITE_URL` = deine Domain (z. B. `https://www.aice.de`), danach neu deployen.
 4. Formular: **Forms → Enable form detection**, dann **Form notifications → Email** einrichten.
 5. Domain: **Domain management → Add a domain**, DNS-Einträge beim Domain-Anbieter setzen.
 6. Nach dem Livegang: Domain in der **Google Search Console** anmelden und `sitemap.xml` einreichen.
