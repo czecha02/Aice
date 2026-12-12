@@ -449,7 +449,6 @@ def render(p, pages, partials):
     funnel = p.get("style") == "funnel"
     body_cls = ' class="pz"' if funnel else ""
     funnel_head = (
-        '<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">\n'
         f'<link rel="stylesheet" href="/assets/funnel.css?v={asset_v("funnel.css")}">'
     ) if funnel else ""
     return f'''<!DOCTYPE html>
