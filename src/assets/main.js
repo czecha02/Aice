@@ -29,7 +29,7 @@ document.querySelectorAll(".reveal").forEach(el => io.observe(el));
 
 // Kontaktformular (Netlify Forms). Lokal wird nichts gesendet.
 const IS_LOCAL = location.protocol === "file:" || ["localhost", "127.0.0.1", ""].includes(location.hostname);
-document.querySelectorAll("form[data-netlify]:not([data-quiz]), form[data-endpoint]:not([data-quiz])").forEach(form => {
+document.querySelectorAll("form[data-netlify]:not([data-quiz]), form[data-endpoint]:not([data-quiz]), form[data-mailto]:not([data-quiz])").forEach(form => {
   form.addEventListener("submit", async e => {
     e.preventDefault();
     let ok = true;
@@ -40,7 +40,8 @@ document.querySelectorAll("form[data-netlify]:not([data-quiz]), form[data-endpoi
     });
     if (!ok) return;
     const btn = form.querySelector("button[type=submit]");
-    if (!IS_LOCAL) {
+    if (form.dataset.mailto) openMail(form);
+    else if (!IS_LOCAL) {
       btn.disabled = true;
       try {
         const res = await sendForm(form);
@@ -64,6 +65,23 @@ function sendForm(form) {
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams(new FormData(form)).toString()
   });
+}
+
+// Ohne Formular-Dienst: Antworten als fertige E-Mail im E-Mail-Programm öffnen
+const FELDER = { ziel: "Ziel", stand: "Stand", produkt: "Was ich verkaufe / vorhabe", leistung: "Was passieren soll",
+  plattform: "Plattform", start: "Start", name: "Name", email: "E-Mail", link: "Shop / Website / Instagram",
+  thema: "Thema", nachricht: "Nachricht" };
+function openMail(form) {
+  const data = new FormData(form), werte = {};
+  for (const [k, v] of data) {
+    if (!FELDER[k] || !String(v).trim()) continue;
+    (werte[k] = werte[k] || []).push(String(v).trim());
+  }
+  const zeilen = Object.keys(FELDER).filter(k => werte[k]).map(k => FELDER[k] + ": " + werte[k].join(", "));
+  const betreff = (data.get("_subject") || "Anfrage über myaice.de") + (werte.ziel ? " – " + werte.ziel[0] : "");
+  const text = "Hallo AICE,\n\nhier meine Anfrage:\n\n" + zeilen.join("\n") + "\n\nViele Grüße\n" + (werte.name ? werte.name[0] : "");
+  location.href = "mailto:" + form.dataset.mailto + "?subject=" + encodeURIComponent(betreff) + "&body=" + encodeURIComponent(text);
+  track("mail_geoeffnet");
 }
 
 // Thema aus URL vorauswählen (z. B. kontakt.html?thema=Werbung schalten)
@@ -119,7 +137,8 @@ if (quiz) {
     e.preventDefault();
     if (!valid(TOTAL)) return;
     const btn = quiz.querySelector("button[type=submit]");
-    if (!IS_LOCAL) {
+    if (quiz.dataset.mailto) openMail(quiz);
+    else if (!IS_LOCAL) {
       btn.disabled = true;
       try {
         const res = await sendForm(quiz);

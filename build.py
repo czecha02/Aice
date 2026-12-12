@@ -10,7 +10,7 @@ Jede Seite liegt in src/pages/**.html und beginnt mit einem Meta-Kommentar:
 <!--
 title: Seitentitel | AICE                (Pflicht, max. ~60 Zeichen)
 description: Meta-Description            (Pflicht, max. ~155 Zeichen)
-nav: leistungen                          (aktiver Menüpunkt: leistungen|branchen|angebot|ratgeber|ueber-uns|kontakt)
+nav: leistungen                          (aktiver Menüpunkt: starten|entwicklung|ads|blog|ratgeber|ueber-uns)
 crumbs: Leistungen=/leistungen.html; Online Stores
 type: page | service | article           (steuert strukturierte Daten)
 date: 2026-11-28                         (nur Artikel)
@@ -25,6 +25,9 @@ Platzhalter im Seiteninhalt:
   {{kontaktformular}}   Kontaktformular (Netlify Forms)
   {{cta}}               CTA-Band an eigener Stelle
   {{ratgeber_liste}}    automatisch erzeugte Liste aller Ratgeber-Artikel
+  {{blog_liste}}        Liste aller Blogartikel (src/pages/blog/, mit date und kicker)
+  {{neu_im_blog}}       die drei neuesten Blogartikel (Startseite)
+  {{logo}}              Wortmarke ΛICE
   {{kalender}}          Termin-Box (Link aus site.json)
   {{team_karten}}       Team kompakt (Startseite)
   {{team_personen}}     Team ausführlich (Über uns)
@@ -55,6 +58,7 @@ NAV = [
     ("starten", "Shop starten", "/shop-starten.html"),
     ("entwicklung", "Entwicklung", "/entwicklung.html"),
     ("ads", "Ads & SEO", "/paid-ads.html"),
+    ("blog", "Blog", "/blog/"),
     ("ratgeber", "Ratgeber", "/ratgeber/"),
     ("ueber-uns", "Über uns", "/ueber-uns.html"),
 ]
@@ -102,6 +106,7 @@ FOOTER = [
     ]),
     ("AICE", [
         ("Über uns", "/ueber-uns.html"),
+        ("Blog", "/blog/"),
         ("Ratgeber", "/ratgeber/"),
         ("FAQ", "/faq.html"),
         ("Kontakt", "/kontakt.html"),
@@ -113,8 +118,8 @@ ORG = {
     "@id": SITE_URL + "/#org",
     "name": "AICE",
     "url": SITE_URL + "/",
-    "logo": SITE_URL + "/assets/logo.jpg",
-    "image": SITE_URL + "/assets/logo.jpg",
+    "logo": SITE_URL + "/assets/logo-512.png",
+    "image": SITE_URL + "/assets/logo-512.png",
     "description": "AICE baut Shopify-Online-Shops und betreut Werbung auf Google und Meta für Selbstständige und kleine Marken in Österreich und Deutschland.",
     "areaServed": ["AT", "DE", "CH"],
     "address": [
@@ -230,10 +235,16 @@ def json_ld(p, body):
     return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False) + "</script>"
 
 
+# Wortmarke wie im Logo: Λ als Vektor (A ohne Querstrich), dahinter ICE in Cinzel
+LAMBDA_SVG = ('<svg class="lm-a" viewBox="0 0 76 100" aria-hidden="true">'
+              '<path d="M33 0h9.5L76 100H58.5L36.2 30.5 12.5 100H0z" fill="currentColor"/></svg>')
+LOGO = f'<span class="lm" aria-label="AICE">{LAMBDA_SVG}<span class="lm-t" aria-hidden="true">ICE</span></span>'
+
+
 def nav_html(active, minimal=False):
     if minimal:
-        return '''<header class="nav nav-min"><div class="wrap">
-<a class="nav-logo wordmark" href="/" aria-label="AICE Startseite">AICE</a>
+        return f'''<header class="nav nav-min"><div class="wrap">
+<a class="nav-logo wordmark" href="/" aria-label="AICE Startseite">{LOGO}</a>
 <a class="btn btn-primary" href="#termin">Kostenlose Einschätzung</a>
 </div></header>'''
     act = ' class="active" aria-current="page"'
@@ -242,7 +253,7 @@ def nav_html(active, minimal=False):
         for key, label, href in NAV
     )
     return f'''<header class="nav"><div class="wrap">
-<a class="nav-logo wordmark" href="/" aria-label="AICE Startseite">AICE</a>
+<a class="nav-logo wordmark" href="/" aria-label="AICE Startseite">{LOGO}</a>
 <nav class="nav-links" id="nav-links" aria-label="Hauptmenü">{links}<a class="btn btn-primary" href="/#termin">15 Min buchen</a></nav>
 <a class="btn btn-primary nav-cta" href="/#termin">15 Min buchen</a>
 <button class="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">{MENU_ICON}</button>
@@ -267,8 +278,8 @@ def footer_html():
     return f'''<footer><div class="wrap">
 <div class="foot-top">
   <div class="foot-col">
-    <a class="nav-logo wordmark" href="/">AICE</a>
-    <p style="max-width:260px;font-size:14.5px;margin-top:16px;color:#9cb6bc">AICE. Boutique-Agentur aus Wien und Mainz für Shopify, Social Media, Sales-Funnels und Online-Werbung. Für Selbstständige und kleine Marken in Österreich, Deutschland und der Schweiz.</p>
+    <a class="nav-logo wordmark" href="/" aria-label="AICE Startseite">{LOGO}</a>
+    <p style="max-width:260px;font-size:14.5px;margin-top:16px;color:#9cb6bc">Agentur mit KI aus Wien und Mainz: Online-Stores, KI-Integration, Paid Ads und SEO für Marken und Betriebe in Deutschland, Österreich und der Schweiz.</p>
   </div>
   {cols}
 </div>
@@ -285,19 +296,62 @@ CTA = '''<section class="section"><div class="wrap">
 </div></section>'''
 
 
-def ratgeber_liste(pages):
-    arts = sorted(
-        [p for p in pages if p["rel"].startswith("ratgeber/") and p["rel"] != "ratgeber/index.html"],
-        key=lambda p: p.get("date", ""), reverse=True,
+def artikel(pages, ordner):
+    return sorted(
+        [p for p in pages if p["rel"].startswith(ordner + "/") and not p["rel"].endswith("index.html")],
+        key=lambda p: (p.get("date", ""), p.get("order", "0")), reverse=True,
     )
+
+
+def artikel_karten(arts, cls="cards"):
     cards = []
     for p in arts:
         h = p.get("card_title") or p["title"].split(" | ")[0]
+        art = "Blog" if p["rel"].startswith("blog/") else "Ratgeber"
         cards.append(
-            f'<a class="branche-card reveal" href="{p["url_path"]}"><div class="kicker">{html.escape(p.get("kicker", "Ratgeber"))}</div>'
+            f'<a class="branche-card reveal" href="{p["url_path"]}"><div class="kicker">{art} · {html.escape(p.get("kicker", ""))}</div>'
             f'<h3>{html.escape(h)}</h3><p>{html.escape(p["description"])}</p><span>Weiterlesen →</span></a>'
         )
-    return '<div class="cards">' + "".join(cards) + "</div>"
+    return f'<div class="{cls}">' + "".join(cards) + "</div>"
+
+
+def ratgeber_liste(pages):
+    return artikel_karten(artikel(pages, "ratgeber"))
+
+
+def blog_liste(pages):
+    return artikel_karten(artikel(pages, "blog"))
+
+
+def neu_im_blog(pages, n=3):
+    return artikel_karten(artikel(pages, "blog")[:n], "pz-posts")
+
+
+# Leistungsseiten: passende Artikel automatisch unten einblenden (nach Kicker der Artikel)
+THEMEN = [
+    ("ki-", ["KI", "Plug & Play"]),
+    ("entwicklung", ["KI", "Plug & Play", "Shop-Aufbau"]),
+    ("google-ads", ["Werbung", "Mehr Umsatz"]), ("meta-ads", ["Werbung", "Mehr Umsatz"]),
+    ("paid-ads", ["Werbung", "Mehr Umsatz", "KI"]), ("seo", ["KI", "Content", "Werbung"]),
+    ("blogs", ["Content", "KI"]), ("shop-optimierung", ["Optimierung", "Mehr Umsatz", "Plug & Play"]),
+    ("shop", ["Shop-Aufbau", "Shop starten", "Plattformen", "Kosten"]),
+    ("online-stores", ["Shop-Aufbau", "Shop starten", "Plattformen", "Kosten"]),
+    ("webseiten", ["Shop-Aufbau", "Content"]),
+]
+
+
+def passend_block(p, pages):
+    if p.get("type") != "service":
+        return ""
+    name = p["rel"]
+    themen = next((t for pre, t in THEMEN if name.startswith(pre)), ["Shop starten", "Mehr Umsatz", "Plug & Play", "Shop-Aufbau"])
+    pool = artikel(pages, "blog") + artikel(pages, "ratgeber")
+    treffer = [a for a in pool if a.get("kicker") in themen and a["url_path"] not in p["body"]][:3]
+    if not treffer:
+        return ""
+    return ('<section class="section alt passend"><div class="wrap"><div class="eyebrow">Wissen</div>'
+            '<h2>Passend dazu: Ratgeber und Lösungen.</h2>' + artikel_karten(treffer) +
+            '<p class="passend-more"><a href="/blog/">Alle Blogartikel →</a> <a href="/ratgeber/">Alle Ratgeber →</a></p></div></section>')
 
 
 def asset_v(name):
@@ -333,14 +387,26 @@ def kalender_html():
 
 
 def formular_ziel(part):
-    """Ohne formular_endpoint: Netlify Forms. Mit Endpunkt (z. B. Formspree): Formulare senden dorthin,
-    funktioniert auf jedem Hosting (Cloudflare Pages, Netlify, ...)."""
+    """Wohin Formulare senden:
+    - formular_endpoint gesetzt (Formspree oder FormSubmit): direkter Versand an die E-Mail, ohne E-Mail-Programm.
+    - leer: Die Antworten werden beim Absenden als fertige E-Mail an site.json/email vorbereitet (mailto),
+      damit keine Anfrage verloren geht, solange kein getesteter Dienst eingerichtet ist."""
     url = SITE.get("formular_endpoint", "").strip()
-    if not url:
-        return part
-    return (part.replace('action="/danke.html" data-netlify="true"', f'action="{E(url)}" data-endpoint="{E(url)}"')
-                .replace(' netlify-honeypot="bot-field"', "")
-                .replace('name="bot-field"', 'name="_gotcha"'))
+    mail = SITE.get("email", "")
+    if url:
+        honey = "_honey" if "formsubmit.co" in url else "_gotcha"
+        part = (part.replace('action="/danke.html" data-netlify="true"', f'action="{E(url)}" data-endpoint="{E(url)}"')
+                    .replace('name="bot-field"', f'name="{honey}"'))
+        submit, hint, done = ("Kostenlose Einschätzung anfordern",
+                              "Kostenlos und unverbindlich. Deine Angaben gehen direkt an uns.",
+                              "Deine Anfrage ist bei uns. Wir melden uns innerhalb von 24 Stunden persönlich.")
+    else:
+        part = part.replace('action="/danke.html" data-netlify="true"', f'action="mailto:{E(mail)}" data-mailto="{E(mail)}"')
+        submit, hint, done = ("Anfrage per E-Mail senden",
+                              f"Beim Absenden öffnet sich dein E-Mail-Programm mit deinen Antworten an {E(mail)}. Du musst nur noch auf Senden klicken.",
+                              "Dein E-Mail-Programm hat sich mit deinen Antworten geöffnet. Bitte dort noch auf Senden klicken. Wir melden uns innerhalb von 24 Stunden.")
+    return (part.replace(' netlify-honeypot="bot-field"', "")
+                .replace("{{quiz_submit}}", submit).replace("{{quiz_hint}}", hint).replace("{{quiz_done}}", done))
 
 
 def mailto(betreff, text=""):
@@ -349,44 +415,6 @@ def mailto(betreff, text=""):
     if text:
         q += "&body=" + quote(text)
     return f'mailto:{SITE.get("email", "")}?{q}'
-
-
-MAIL_VORLAGE = "Hallo AICE,\n\nwas ich verkaufe oder vorhabe:\n\nwas ich brauche:\n\nShop, Website oder Instagram (optional):\n\nViele Grüße\n"
-
-
-def quiz_mail():
-    """Funnel ohne Formular: jede Option öffnet eine vorbereitete E-Mail."""
-    mail = E(SITE.get("email", ""))
-    opts = [
-        ("Online-Store aufsetzen", "Neu starten oder dein Geschäft online bringen"),
-        ("KI integrieren", "KI-Agenten, API-Anbindungen und Entwicklung für deinen Shop"),
-        ("Paid Ads & SEO", "Mehr Kund:innen über Google, Meta, SEO und KI-Suche"),
-    ]
-    teile = []
-    for n, (titel, sub) in enumerate(opts):
-        if n:
-            teile.append('<div class="pz-or" aria-hidden="true"><span>oder</span></div>')
-        teile.append(f'<a class="pz-opt" href="{E(mailto("Anfrage: " + titel, MAIL_VORLAGE))}"><span>{E(titel)}</span><em>{E(sub)}</em></a>')
-    teile.append(f'<a class="pz-opt pz-opt-custom" href="{E(mailto("Anfrage: Custom-Lösung", MAIL_VORLAGE))}"><span>Etwas anderes? Custom-Lösung anfragen →</span><em>Gemeinsam entwickelt, genau für dein Business</em></a>')
-    return f'''<div class="quiz pz-funnel pz-mailfunnel" id="termin">
-  <div class="quiz-step is-active">
-    <h2 class="pz-legend"><small>Kostenlos und unverbindlich. Antwort innerhalb von 24 Stunden.</small>Los geht's.</h2>
-    {"".join(teile)}
-    <p class="quiz-hint">Ein Klick öffnet dein E-Mail-Programm mit einer kurzen Vorlage. Oder schreib direkt an <a href="mailto:{mail}">{mail}</a>.</p>
-  </div>
-</div>'''
-
-
-def kontakt_mail():
-    mail = E(SITE.get("email", ""))
-    tel = SITE.get("telefon", "")
-    tel_html = f'<p>Telefon: <a href="tel:{re.sub(r"[^+0-9]", "", tel)}">{E(tel)}</a></p>' if tel else ""
-    return f'''<div class="form-card">
-  <h3>Schreib uns eine E-Mail</h3>
-  <p>Erzähl kurz, was du verkaufst oder vorhast und wobei wir helfen sollen. Wir antworten innerhalb von 24 Stunden.</p>
-  <p><a class="btn btn-primary" href="{E(mailto("Anfrage über myaice.de", MAIL_VORLAGE))}">E-Mail an {mail}</a></p>
-  {tel_html}
-</div>'''
 
 
 def kalender_button():
@@ -502,9 +530,12 @@ def render(p, pages, partials):
                 .replace("{{impressum}}", impressum_html())
                 .replace("{{kalender_button}}", kalender_button())
                 .replace("{{plaetze}}", plaetze_html())
-                .replace("{{stimmen}}", stimmen_html()))
+                .replace("{{stimmen}}", stimmen_html())
+                .replace("{{logo}}", LOGO))
     if "{{ratgeber_liste}}" in body:
         body = body.replace("{{ratgeber_liste}}", ratgeber_liste(pages))
+    body = body.replace("{{blog_liste}}", blog_liste(pages)).replace("{{neu_im_blog}}", neu_im_blog(pages))
+    body += passend_block(p, pages)
     if p.get("cta", "yes") != "no" and "cta-band" not in body:
         body += "\n" + CTA
     robots = "noindex, follow" if p.get("noindex") == "yes" else "index, follow"
@@ -532,12 +563,14 @@ def render(p, pages, partials):
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{canonical(p)}">
-<meta property="og:image" content="{SITE_URL}/assets/logo.jpg">
+<meta property="og:image" content="{SITE_URL}/assets/og.png">
 <meta name="theme-color" content="#0f2a52">
-<link rel="icon" href="/assets/logo.jpg" type="image/jpeg">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/logo-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500&text=ICE&display=block" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css?v={asset_v("style.css")}">
 {funnel_head}
 {json_ld(p, body)}
@@ -560,10 +593,6 @@ def main():
         shutil.rmtree(DIST)
     shutil.copytree(SRC / "assets", DIST / "assets")
     partials = {f.stem: formular_ziel(f.read_text(encoding="utf-8")) for f in (SRC / "partials").glob("*.html")}
-    if not SITE.get("formular_endpoint", "").strip():
-        # Kein getesteter Formular-Empfang: Formulare offline, stattdessen E-Mail-Links
-        partials["quiz"] = quiz_mail()
-        partials["kontaktformular"] = kontakt_mail()
     pages = [parse_page(f) for f in sorted((SRC / "pages").rglob("*.html"))]
 
     warnings = []

@@ -1,50 +1,87 @@
 <div class="quiz pz-funnel" id="termin">
   <form class="quiz-form" name="funnel" method="POST" action="/danke.html" data-netlify="true" data-quiz netlify-honeypot="bot-field" novalidate>
     <input type="hidden" name="form-name" value="funnel">
+    <input type="hidden" name="_subject" value="Neue Anfrage über myaice.de">
     <p hidden><label>Nicht ausfüllen: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
 
     <div class="quiz-top">
-      <span class="quiz-count">Schritt <b data-quiz-num>1</b> / 3</span>
+      <span class="quiz-count">Schritt <b data-quiz-num>1</b> / 5</span>
       <div class="quiz-bar"><i data-quiz-bar></i></div>
     </div>
 
     <fieldset class="quiz-step is-active" data-step="1">
-      <legend><small>Kostenlos und unverbindlich. Dauert unter einer Minute.</small>Los geht's.</legend>
+      <legend><small>Fünf kurze Fragen, damit wir uns vorbereitet melden.</small>Los geht's.</legend>
       <label class="pz-opt"><input type="radio" name="ziel" value="Online-Store aufsetzen" required><span>Online-Store aufsetzen</span><em>Neu starten oder dein Geschäft online bringen</em></label>
       <div class="pz-or" aria-hidden="true"><span>oder</span></div>
-      <label class="pz-opt"><input type="radio" name="ziel" value="KI integrieren"><span>KI integrieren</span><em>KI-Agenten, API-Anbindungen und Entwicklung für deinen Shop</em></label>
+      <label class="pz-opt"><input type="radio" name="ziel" value="KI integrieren"><span>KI integrieren</span><em>KI-Agenten, Automationen und Anbindungen</em></label>
       <div class="pz-or" aria-hidden="true"><span>oder</span></div>
-      <label class="pz-opt"><input type="radio" name="ziel" value="Paid Ads &amp; SEO"><span>Paid Ads &amp; SEO</span><em>Mehr Kund:innen über Google, Meta, SEO und KI-Suche</em></label>
-      <label class="pz-opt pz-opt-custom"><input type="radio" name="ziel" value="Custom-Lösung"><span>Etwas anderes? Custom-Lösung anfragen →</span><em>Gemeinsam entwickelt, genau für dein Business</em></label>
+      <label class="pz-opt"><input type="radio" name="ziel" value="Paid Ads &amp; SEO"><span>Paid Ads &amp; SEO</span><em>Mehr Kund:innen über Google, Meta und KI-Suche</em></label>
+      <label class="pz-opt pz-opt-custom"><input type="radio" name="ziel" value="Custom-Lösung"><span>Etwas anderes? Custom-Lösung →</span><em>Gemeinsam entwickelt, genau für dein Business</em></label>
     </fieldset>
 
     <fieldset class="quiz-step" data-step="2">
-      <legend>Erzähl kurz, worum es geht.</legend>
+      <legend>Wo stehst du gerade?</legend>
+      <div class="pz-list">
+        <label class="pz-row"><input type="radio" name="stand" value="Idee, noch nichts online" required><span>Ich habe eine Idee, aber noch nichts online</span></label>
+        <label class="pz-row"><input type="radio" name="stand" value="Laden oder Betrieb, noch kein Online-Verkauf"><span>Ich habe einen Laden oder Betrieb, verkaufe aber noch nicht online</span></label>
+        <label class="pz-row"><input type="radio" name="stand" value="Website ohne Shop"><span>Ich habe eine Website, aber keinen Shop</span></label>
+        <label class="pz-row"><input type="radio" name="stand" value="Shop läuft, soll wachsen"><span>Mein Shop läuft und soll wachsen</span></label>
+        <label class="pz-row"><input type="radio" name="stand" value="Shop läuft, Abläufe sollen effizienter werden"><span>Mein Shop läuft, die Abläufe kosten zu viel Zeit</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="quiz-step" data-step="3">
+      <legend>Worum geht es genau?</legend>
       <label class="quiz-label" for="qz-produkt">Was verkaufst du oder was hast du vor?</label>
-      <input class="quiz-input" id="qz-produkt" name="produkt" type="text" placeholder="z. B. Keramik-Shop, Modelabel, Laden in Mainz" required>
-      <span class="quiz-label">Was brauchst du? <small>(mehrere möglich)</small></span>
+      <input class="quiz-input" id="qz-produkt" name="produkt" type="text" placeholder="z. B. Keramik-Shop, Modelabel, Café in Mainz" required>
+      <span class="quiz-label">Was soll passieren? <small>(mehrere möglich)</small></span>
       <div class="quiz-chips">
         <label><input type="checkbox" name="leistung" value="Shop aufbauen"><span>Shop aufbauen</span></label>
-        <label><input type="checkbox" name="leistung" value="KI-Agent im Store"><span>KI-Agent im Store</span></label>
-        <label><input type="checkbox" name="leistung" value="API-Anbindung"><span>API-Anbindung</span></label>
+        <label><input type="checkbox" name="leistung" value="Shop überarbeiten"><span>Shop überarbeiten</span></label>
+        <label><input type="checkbox" name="leistung" value="KI-Berater im Shop"><span>KI-Berater im Shop</span></label>
+        <label><input type="checkbox" name="leistung" value="Support automatisieren"><span>Support automatisieren</span></label>
+        <label><input type="checkbox" name="leistung" value="Tools und Systeme verbinden"><span>Tools verbinden</span></label>
         <label><input type="checkbox" name="leistung" value="Google Ads"><span>Google Ads</span></label>
         <label><input type="checkbox" name="leistung" value="Meta Ads"><span>Meta Ads</span></label>
         <label><input type="checkbox" name="leistung" value="SEO und KI-Suche"><span>SEO &amp; KI-Suche</span></label>
         <label><input type="checkbox" name="leistung" value="Weiß ich noch nicht"><span>Weiß ich noch nicht</span></label>
       </div>
+      <label class="quiz-label" for="qz-plattform">Plattform</label>
+      <select class="quiz-input quiz-select" id="qz-plattform" name="plattform">
+        <option value="Noch keine">Noch keine</option>
+        <option value="Shopify">Shopify</option>
+        <option value="WooCommerce / WordPress">WooCommerce / WordPress</option>
+        <option value="Wix / Squarespace / Jimdo">Wix, Squarespace, Jimdo</option>
+        <option value="Etsy / Marktplatz">Etsy oder Marktplatz</option>
+        <option value="Andere">Andere</option>
+      </select>
       <button class="pz-btn quiz-next" type="button" data-quiz-next>Weiter</button>
     </fieldset>
 
-    <fieldset class="quiz-step" data-step="3">
-      <legend>Wohin dürfen wir dir antworten?</legend>
-      <label class="quiz-label" for="qz-name">Vorname</label>
-      <input class="quiz-input" id="qz-name" name="name" type="text" autocomplete="given-name" placeholder="Max" required>
-      <label class="quiz-label" for="qz-email">E-Mail</label>
-      <input class="quiz-input" id="qz-email" name="email" type="email" autocomplete="email" placeholder="max@beispiel.de" required>
+    <fieldset class="quiz-step" data-step="4">
+      <legend>Wann soll es losgehen?</legend>
+      <div class="pz-list">
+        <label class="pz-row"><input type="radio" name="start" value="So schnell wie möglich" required><span>So schnell wie möglich</span></label>
+        <label class="pz-row"><input type="radio" name="start" value="In den nächsten 1 bis 3 Monaten"><span>In den nächsten 1 bis 3 Monaten</span></label>
+        <label class="pz-row"><input type="radio" name="start" value="Später in diesem Jahr"><span>Später in diesem Jahr</span></label>
+        <label class="pz-row"><input type="radio" name="start" value="Erst mal informieren"><span>Ich informiere mich erst mal</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="quiz-step" data-step="5">
+      <legend>Wohin dürfen wir antworten?</legend>
+      <div class="quiz-pair">
+        <div><label class="quiz-label" for="qz-name">Vorname</label>
+        <input class="quiz-input" id="qz-name" name="name" type="text" autocomplete="given-name" placeholder="Max" required></div>
+        <div><label class="quiz-label" for="qz-email">E-Mail</label>
+        <input class="quiz-input" id="qz-email" name="email" type="email" autocomplete="email" placeholder="max@beispiel.de" required></div>
+      </div>
       <label class="quiz-label" for="qz-link">Shop, Website oder Instagram <small>(optional)</small></label>
       <input class="quiz-input" id="qz-link" name="link" type="text" placeholder="instagram.com/deinlabel">
-      <button class="pz-btn quiz-next" type="submit">Kostenlose Einschätzung anfordern</button>
-      <p class="quiz-hint">Kostenlos und unverbindlich. Mehr in der <a href="/datenschutz.html">Datenschutzerklärung</a>.</p>
+      <label class="quiz-label" for="qz-msg">Noch etwas, das wir wissen sollten? <small>(optional)</small></label>
+      <textarea class="quiz-input quiz-area" id="qz-msg" name="nachricht" rows="2" placeholder="Wünsche, Fragen, Ideen"></textarea>
+      <button class="pz-btn quiz-next" type="submit">{{quiz_submit}}</button>
+      <p class="quiz-hint">{{quiz_hint}} Mehr in der <a href="/datenschutz.html">Datenschutzerklärung</a>.</p>
     </fieldset>
 
     <button class="quiz-back" type="button" data-quiz-back hidden>← Zurück</button>
@@ -52,7 +89,7 @@
     <div class="quiz-done" role="status">
       <div class="quiz-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
       <h3>Danke<span data-quiz-name></span>.</h3>
-      <p>Such dir jetzt einen Termin für deinen kostenlosen 15-Minuten-Call aus.</p>
+      <p data-done-text>{{quiz_done}}</p>
       {{kalender_button}}
     </div>
   </form>

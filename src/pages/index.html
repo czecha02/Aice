@@ -16,7 +16,7 @@ style: funnel
 <header class="pz-hero">
   <!-- Hintergrund: später durch Foto oder Video ersetzbar (style="--hero-img:url(/assets/hero.jpg)") -->
   <div class="pz-hero-in">
-    <p class="pz-word">AICE</p>
+    <p class="pz-word">{{logo}}</p>
     <h1>Die Agentur mit KI,<br>die dein Business <em>wachsen</em>&nbsp;lässt.</h1>
         <a class="pz-cta" href="#termin">Jetzt starten</a>
     <p class="pz-sub">Kostenlose Einschätzung · 15-Minuten-Call · Zahlung bei Zufriedenheit</p>
@@ -70,13 +70,30 @@ style: funnel
     <a href="/kunstgalerien.html">Galerien</a>
     <a href="/branchen.html">Dienstleister &amp; Studios</a>
   </div>
-  <div class="pz-custom reveal">
-    <div>
+</div></section>
+
+<section class="pz-sec" id="loesungen"><div class="pz-wrap">
+  <p class="pz-label">Lösungen</p>
+  <h2>Fertig eingerichtet oder gemeinsam entwickelt.</h2>
+  <div class="pz-solutions">
+    <article class="reveal">
+      <p class="pz-num">Plug &amp; Play</p>
+      <h3>Erprobte Bausteine, in Tagen live.</h3>
+      <ul>
+        <li>KI-Produktberater im Shop</li>
+        <li>Antwortvorschläge im Support</li>
+        <li>Produkttext- und Bild-Workflow</li>
+        <li>Warteliste und Launch-Seite</li>
+        <li>Google-Feed und Tracking mit Einwilligung</li>
+      </ul>
+      <a class="pz-link" href="/blog/plug-and-play-ki-bausteine.html">Alle Bausteine im Blog →</a>
+    </article>
+    <article class="reveal pz-solutions-dark">
       <p class="pz-num">Custom</p>
       <h3>Deine Idee passt in keine Schublade?</h3>
-      <p>Dann entwickeln wir gemeinsam eine Custom-Lösung: eigene KI-Agenten, Anbindungen an deine Systeme, interne Tools oder ein Shop-Konzept, das es so noch nicht gibt. Erst verstehen, dann zusammen bauen.</p>
-    </div>
-    <a class="pz-cta" href="#termin" data-quiz-pick="Custom-Lösung">Custom-Lösung anfragen <span aria-hidden="true">→</span></a>
+      <p>Dann entwickeln wir gemeinsam: eigene KI-Agenten, Anbindungen an deine Systeme, interne Tools oder ein Shop-Konzept, das es so noch nicht gibt. Erst verstehen, dann zusammen bauen.</p>
+      <a class="pz-cta" href="#termin" data-quiz-pick="Custom-Lösung">Custom-Lösung anfragen</a>
+    </article>
   </div>
 </div></section>
 
@@ -84,11 +101,18 @@ style: funnel
   <p class="pz-label">So arbeiten wir</p>
   <h2>Erst sehen, dann investieren.</h2>
   <ol class="pz-steps">
-    <li class="reveal"><span class="pz-num">01</span><h3>Kurz sprechen</h3><p>Du schreibst uns oben kurz, worum es geht, und wir vereinbaren einen kostenlosen 15-Minuten-Call. Wir sagen dir ehrlich, wo dein größter Hebel liegt.</p></li>
+    <li class="reveal"><span class="pz-num">01</span><h3>Kurz sprechen</h3><p>Du beantwortest oben fünf kurze Fragen. Wir melden uns innerhalb von 24 Stunden und sagen dir im kostenlosen 15-Minuten-Call ehrlich, wo dein größter Hebel liegt.</p></li>
     <li class="reveal"><span class="pz-num">02</span><h3>Kostenlos vorab sehen</h3><p>Du bekommst eine Vorschau deines Shops oder einen Kurz-Check mit deinen größten Umsatzbremsen, bevor du dich entscheidest.</p></li>
     <li class="reveal"><span class="pz-num">03</span><h3>Umsetzen, dann zahlen</h3><p>Passt es für dich, setzen wir zum Festpreis um. Bezahlt wird erst, wenn du zufrieden bist.</p></li>
   </ol>
   <p class="pz-why">KI übernimmt bei uns die Routine: Texte, Varianten, Auswertungen. Strategie, Gestaltung und jede Entscheidung bleiben bei Menschen. So bekommst du die Qualität einer Boutique-Agentur, aber schneller.</p>
+</div></section>
+
+<section class="pz-sec pz-alt" id="wissen"><div class="pz-wrap">
+  <p class="pz-label">Aus dem Blog</p>
+  <h2>Was gerade funktioniert.</h2>
+  {{neu_im_blog}}
+  <p class="pz-more"><a class="pz-link" href="/blog/">Zum Blog →</a><a class="pz-link" href="/ratgeber/">Zum Ratgeber →</a></p>
 </div></section>
 
 <section class="pz-sec" id="fragen"><div class="pz-wrap pz-narrow">
