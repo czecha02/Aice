@@ -327,6 +327,17 @@ def kalender_html():
     return '<div class="cal-ph"><b>Termin wählen</b>[ PLATZHALTER: Kalender-Link in site.json eintragen ]</div>'
 
 
+def formular_ziel(part):
+    """Ohne formular_endpoint: Netlify Forms. Mit Endpunkt (z. B. Formspree): Formulare senden dorthin,
+    funktioniert auf jedem Hosting (Cloudflare Pages, Netlify, ...)."""
+    url = SITE.get("formular_endpoint", "").strip()
+    if not url:
+        return part
+    return (part.replace('action="/danke.html" data-netlify="true"', f'action="{E(url)}" data-endpoint="{E(url)}"')
+                .replace(' netlify-honeypot="bot-field"', "")
+                .replace('name="bot-field"', 'name="_gotcha"'))
+
+
 def kalender_button():
     url = SITE.get("kalender_url", "").strip()
     if url:
@@ -483,7 +494,7 @@ def main():
     if DIST.exists():
         shutil.rmtree(DIST)
     shutil.copytree(SRC / "assets", DIST / "assets")
-    partials = {f.stem: f.read_text(encoding="utf-8") for f in (SRC / "partials").glob("*.html")}
+    partials = {f.stem: formular_ziel(f.read_text(encoding="utf-8")) for f in (SRC / "partials").glob("*.html")}
     pages = [parse_page(f) for f in sorted((SRC / "pages").rglob("*.html"))]
 
     warnings = []
@@ -520,6 +531,12 @@ def main():
         for _, href in links:
             if href not in known:
                 warnings.append(f"Toter Footer-Link: {href}")
+
+    # Cloudflare Pages: Weiterleitungen und Header (Netlify nutzt netlify.toml)
+    (DIST / "_redirects").write_text("/umsatz-sprint.html /entwicklung.html 301\n", encoding="utf-8")
+    (DIST / "_headers").write_text(
+        "/*\n  X-Frame-Options: DENY\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n"
+        "/assets/*\n  Cache-Control: public, max-age=604800\n", encoding="utf-8")
 
     # Sitemap & robots.txt
     urls = "".join(

@@ -46,7 +46,24 @@ Außerdem vor dem Livegang: `src/pages/datenschutz.html` erstellen und Impressum
 
 Preise werden bewusst nicht angezeigt („Festpreis nach Erstgespräch“).
 
-## Hosting auf Netlify
+## Hosting auf Cloudflare Pages (aktuell für myaice.de)
+
+**Formulare (einmalig):** Cloudflare hat keine eingebauten Formulare. Darum laufen Umfrage und Kontaktformular über Formspree.
+1. Auf formspree.io ein Konto anlegen → **New Form** (z. B. „AICE Anfragen“) → die Adresse kopieren, z. B. `https://formspree.io/f/abcdwxyz`.
+2. In `site.json` eintragen: `"formular_endpoint": "https://formspree.io/f/abcdwxyz"`, committen und pushen.
+3. Formspree schickt jede Anfrage per E-Mail. Beim ersten Test die Bestätigungs-Mail von Formspree annehmen.
+
+Ohne Eintrag in `formular_endpoint` nutzen die Formulare weiterhin Netlify Forms.
+
+**Mit GitHub verbinden:** dann geht jeder Push automatisch live.
+1. Cloudflare-Dashboard → **Workers & Pages → Create → Pages → Connect to Git** → Repo `czecha02/Aice`.
+2. Build command: `python3 build.py` · Build output directory: `dist` · Umgebungsvariable `SITE_URL` = `https://www.myaice.de`.
+3. Unter **Custom domains** `www.myaice.de` hinzufügen (die bisherige, von Hand hochgeladene Seite dort vorher entfernen).
+4. Bei Hostinger `myaice.de` (ohne www) auf `https://www.myaice.de` weiterleiten.
+
+Weiterleitungen und Sicherheits-Header erzeugt `build.py` automatisch als `dist/_redirects` und `dist/_headers`.
+
+## Hosting auf Netlify (Alternative)
 
 1. Auf netlify.com mit GitHub anmelden → **Add new site → Import an existing project → GitHub → `czecha02/Aice`**.
 2. Build-Einstellungen kommen aus `netlify.toml` (`python3 build.py`, Ordner `dist`) → **Deploy**.

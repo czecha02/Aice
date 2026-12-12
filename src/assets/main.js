@@ -29,7 +29,7 @@ document.querySelectorAll(".reveal").forEach(el => io.observe(el));
 
 // Kontaktformular (Netlify Forms). Lokal wird nichts gesendet.
 const IS_LOCAL = location.protocol === "file:" || ["localhost", "127.0.0.1", ""].includes(location.hostname);
-document.querySelectorAll("form[data-netlify]:not([data-quiz])").forEach(form => {
+document.querySelectorAll("form[data-netlify]:not([data-quiz]), form[data-endpoint]:not([data-quiz])").forEach(form => {
   form.addEventListener("submit", async e => {
     e.preventDefault();
     let ok = true;
@@ -43,11 +43,7 @@ document.querySelectorAll("form[data-netlify]:not([data-quiz])").forEach(form =>
     if (!IS_LOCAL) {
       btn.disabled = true;
       try {
-        const res = await fetch("/", {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: new URLSearchParams(new FormData(form)).toString()
-        });
+        const res = await sendForm(form);
         if (!res.ok) throw new Error(res.status);
       } catch {
         btn.disabled = false;
@@ -58,6 +54,17 @@ document.querySelectorAll("form[data-netlify]:not([data-quiz])").forEach(form =>
     form.classList.add("sent");
   });
 });
+
+// Senden: an eigenen Endpunkt (z. B. Formspree, für Cloudflare Pages) oder an Netlify Forms
+function sendForm(form) {
+  const url = form.dataset.endpoint;
+  if (url) return fetch(url, { method: "POST", headers: { Accept: "application/json" }, body: new FormData(form) });
+  return fetch("/", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams(new FormData(form)).toString()
+  });
+}
 
 // Thema aus URL vorauswählen (z. B. kontakt.html?thema=Werbung schalten)
 const thema = new URLSearchParams(location.search).get("thema");
@@ -115,11 +122,7 @@ if (quiz) {
     if (!IS_LOCAL) {
       btn.disabled = true;
       try {
-        const res = await fetch("/", {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: new URLSearchParams(new FormData(quiz)).toString()
-        });
+        const res = await sendForm(quiz);
         if (!res.ok) throw new Error(res.status);
       } catch {
         btn.disabled = false;
