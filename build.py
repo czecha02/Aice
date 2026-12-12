@@ -16,6 +16,8 @@ type: page | service | article           (steuert strukturierte Daten)
 date: 2026-11-28                         (nur Artikel)
 cta: no                                  (Standard-CTA-Band am Ende weglassen)
 noindex: yes                             (nicht in Sitemap, robots noindex)
+header: minimal | none                   (schlanker Kopf / gar kein Menü)
+style: funnel                            (Funnel-Look der Startseite, lädt funnel.css)
 -->
 
 Platzhalter im Seiteninhalt:
@@ -433,6 +435,12 @@ def render(p, pages, partials):
     title = html.escape(p["title"])
     desc = html.escape(p["description"])
     og_type = "article" if p.get("type") == "article" else "website"
+    funnel = p.get("style") == "funnel"
+    body_cls = ' class="pz"' if funnel else ""
+    funnel_head = (
+        '<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">\n'
+        f'<link rel="stylesheet" href="/assets/funnel.css?v={asset_v("funnel.css")}">'
+    ) if funnel else ""
     return f'''<!DOCTYPE html>
 <html lang="de">
 <head>
@@ -455,11 +463,12 @@ def render(p, pages, partials):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css?v={asset_v("style.css")}">
+{funnel_head}
 {json_ld(p, body)}
 </head>
-<body>
+<body{body_cls}>
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
-{nav_html(p.get("nav", ""), p.get("header") == "minimal")}
+{"" if p.get("header") == "none" else nav_html(p.get("nav", ""), p.get("header") == "minimal")}
 <main id="inhalt">
 {body}
 </main>

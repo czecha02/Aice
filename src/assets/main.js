@@ -2,6 +2,15 @@
 { const l = new URLSearchParams(location.search).get("look"); if (l) document.body.dataset.look = l; }
 // AICE – gemeinsames Script
 
+// Terminal-Zeile der Startseite: Text tippen
+document.querySelectorAll("[data-type]").forEach(el => {
+  const text = el.dataset.type;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = text; return; }
+  let i = 0;
+  const tick = () => { el.textContent = text.slice(0, ++i); if (i < text.length) setTimeout(tick, 55 + Math.random() * 60); };
+  setTimeout(tick, 450);
+});
+
 // Mobile-Menü
 const nav = document.querySelector(".nav");
 const toggle = document.querySelector(".nav-toggle");

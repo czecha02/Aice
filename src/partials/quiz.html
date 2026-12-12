@@ -1,34 +1,37 @@
-<div class="quiz" id="termin">
+<div class="quiz pz-funnel" id="termin">
   <form class="quiz-form" name="funnel" method="POST" action="/danke.html" data-netlify="true" data-quiz netlify-honeypot="bot-field" novalidate>
     <input type="hidden" name="form-name" value="funnel">
     <p hidden><label>Nicht ausfüllen: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
 
     <div class="quiz-top">
-      <span class="quiz-count">Schritt <b data-quiz-num>1</b> von 3</span>
+      <span class="quiz-count">Schritt <b data-quiz-num>1</b> / 3</span>
       <div class="quiz-bar"><i data-quiz-bar></i></div>
     </div>
 
     <fieldset class="quiz-step is-active" data-step="1">
-      <legend>Wo stehst du gerade?</legend>
-      <label class="quiz-opt"><input type="radio" name="ziel" value="Shop starten" required><span><b>Ich will einen Online-Shop starten</b><small>Neue Marke oder neues Produkt</small></span></label>
-      <label class="quiz-opt"><input type="radio" name="ziel" value="Geschäft online bringen"><span><b>Ich habe ein Geschäft und will online verkaufen</b><small>Vom Laden oder Atelier zum eigenen Online-Shop</small></span></label>
-      <label class="quiz-opt"><input type="radio" name="ziel" value="Shop weiterentwickeln"><span><b>Ich habe einen Online-Shop und will ihn weiterentwickeln</b><small>Entwicklung, technischer Aufbau, Umsetzung</small></span></label>
-      <label class="quiz-opt"><input type="radio" name="ziel" value="Paid Ads"><span><b>Ich will mehr Kund:innen und Sichtbarkeit</b><small>Google Ads, Meta, SEO und KI-Suche</small></span></label>
+      <legend><small>Kostenlos und unverbindlich. Dauert unter einer Minute.</small>Los geht's.</legend>
+      <label class="pz-opt"><input type="radio" name="ziel" value="Online-Store aufsetzen" required><span>Online-Store aufsetzen</span><em>Neu starten oder dein Geschäft online bringen</em></label>
+      <div class="pz-or" aria-hidden="true"><span>oder</span></div>
+      <label class="pz-opt"><input type="radio" name="ziel" value="KI integrieren"><span>KI integrieren</span><em>KI-Agenten, API-Anbindungen und Entwicklung für deinen Shop</em></label>
+      <div class="pz-or" aria-hidden="true"><span>oder</span></div>
+      <label class="pz-opt"><input type="radio" name="ziel" value="Paid Ads &amp; SEO"><span>Paid Ads &amp; SEO</span><em>Mehr Kund:innen über Google, Meta, SEO und KI-Suche</em></label>
     </fieldset>
 
     <fieldset class="quiz-step" data-step="2">
       <legend>Erzähl kurz, worum es geht.</legend>
-      <label class="quiz-label" for="qz-produkt">Was verkaufst du?</label>
-      <input class="quiz-input" id="qz-produkt" name="produkt" type="text" placeholder="z. B. Keramik, Naturkosmetik, Mode" required>
-      <span class="quiz-label">Was sollen wir für dich machen? <small>(mehrere möglich)</small></span>
+      <label class="quiz-label" for="qz-produkt">Was verkaufst du oder was hast du vor?</label>
+      <input class="quiz-input" id="qz-produkt" name="produkt" type="text" placeholder="z. B. Keramik-Shop, Modelabel, Laden in Mainz" required>
+      <span class="quiz-label">Was brauchst du? <small>(mehrere möglich)</small></span>
       <div class="quiz-chips">
         <label><input type="checkbox" name="leistung" value="Shop aufbauen"><span>Shop aufbauen</span></label>
-        <label><input type="checkbox" name="leistung" value="Social Media"><span>Social Media</span></label>
-        <label><input type="checkbox" name="leistung" value="Online-Werbung"><span>Online-Werbung</span></label>
-        <label><input type="checkbox" name="leistung" value="Mehr Verkäufe im Shop"><span>Mehr Verkäufe im Shop</span></label>
+        <label><input type="checkbox" name="leistung" value="KI-Agent im Store"><span>KI-Agent im Store</span></label>
+        <label><input type="checkbox" name="leistung" value="API-Anbindung"><span>API-Anbindung</span></label>
+        <label><input type="checkbox" name="leistung" value="Google Ads"><span>Google Ads</span></label>
+        <label><input type="checkbox" name="leistung" value="Meta Ads"><span>Meta Ads</span></label>
+        <label><input type="checkbox" name="leistung" value="SEO und KI-Suche"><span>SEO &amp; KI-Suche</span></label>
         <label><input type="checkbox" name="leistung" value="Weiß ich noch nicht"><span>Weiß ich noch nicht</span></label>
       </div>
-      <button class="btn btn-primary quiz-next" type="button" data-quiz-next>Weiter →</button>
+      <button class="pz-btn quiz-next" type="button" data-quiz-next>Weiter</button>
     </fieldset>
 
     <fieldset class="quiz-step" data-step="3">
@@ -36,10 +39,10 @@
       <label class="quiz-label" for="qz-name">Vorname</label>
       <input class="quiz-input" id="qz-name" name="name" type="text" autocomplete="given-name" placeholder="Max" required>
       <label class="quiz-label" for="qz-email">E-Mail</label>
-      <input class="quiz-input" id="qz-email" name="email" type="email" autocomplete="email" placeholder="max@beispiel.at" required>
+      <input class="quiz-input" id="qz-email" name="email" type="email" autocomplete="email" placeholder="max@beispiel.de" required>
       <label class="quiz-label" for="qz-link">Shop, Website oder Instagram <small>(optional)</small></label>
       <input class="quiz-input" id="qz-link" name="link" type="text" placeholder="instagram.com/deinlabel">
-      <button class="btn btn-primary quiz-next" type="submit">Kostenlose Einschätzung anfordern →</button>
+      <button class="pz-btn quiz-next" type="submit">Kostenlose Einschätzung anfordern</button>
       <p class="quiz-hint">Kostenlos und unverbindlich. Mehr in der <a href="/datenschutz.html">Datenschutzerklärung</a>.</p>
     </fieldset>
 
@@ -47,7 +50,7 @@
 
     <div class="quiz-done" role="status">
       <div class="quiz-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-      <h3>Danke<span data-quiz-name></span>!</h3>
+      <h3>Danke<span data-quiz-name></span>.</h3>
       <p>Such dir jetzt einen Termin für deinen kostenlosen 15-Minuten-Call aus.</p>
       {{kalender_button}}
     </div>
