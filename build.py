@@ -324,6 +324,11 @@ def kalender_html():
         return ('<div class="cal-box"><b>Termin wählen</b><p>Such dir direkt einen freien 15-Minuten-Termin aus. '
                 'Der Kalender öffnet sich in einem neuen Tab.</p>'
                 f'<a class="btn btn-primary" href="{E(url)}" target="_blank" rel="noopener">Kalender öffnen →</a></div>')
+    mail = E(SITE.get("email", ""))
+    if mail:
+        return ('<div class="cal-box"><b>Termin anfragen</b><p>Schreib uns kurz, wann es dir passt. '
+                'Wir melden uns innerhalb von 24 Stunden mit Terminvorschlägen.</p>'
+                f'<a class="btn btn-primary" href="{E(mailto("Terminanfrage 15-Minuten-Call"))}">E-Mail an {mail}</a></div>')
     return '<div class="cal-ph"><b>Termin wählen</b>[ PLATZHALTER: Kalender-Link in site.json eintragen ]</div>'
 
 
@@ -336,6 +341,52 @@ def formular_ziel(part):
     return (part.replace('action="/danke.html" data-netlify="true"', f'action="{E(url)}" data-endpoint="{E(url)}"')
                 .replace(' netlify-honeypot="bot-field"', "")
                 .replace('name="bot-field"', 'name="_gotcha"'))
+
+
+def mailto(betreff, text=""):
+    from urllib.parse import quote
+    q = "subject=" + quote(betreff)
+    if text:
+        q += "&body=" + quote(text)
+    return f'mailto:{SITE.get("email", "")}?{q}'
+
+
+MAIL_VORLAGE = "Hallo AICE,\n\nwas ich verkaufe oder vorhabe:\n\nwas ich brauche:\n\nShop, Website oder Instagram (optional):\n\nViele Grüße\n"
+
+
+def quiz_mail():
+    """Funnel ohne Formular: jede Option öffnet eine vorbereitete E-Mail."""
+    mail = E(SITE.get("email", ""))
+    opts = [
+        ("Online-Store aufsetzen", "Neu starten oder dein Geschäft online bringen"),
+        ("KI integrieren", "KI-Agenten, API-Anbindungen und Entwicklung für deinen Shop"),
+        ("Paid Ads & SEO", "Mehr Kund:innen über Google, Meta, SEO und KI-Suche"),
+    ]
+    teile = []
+    for n, (titel, sub) in enumerate(opts):
+        if n:
+            teile.append('<div class="pz-or" aria-hidden="true"><span>oder</span></div>')
+        teile.append(f'<a class="pz-opt" href="{E(mailto("Anfrage: " + titel, MAIL_VORLAGE))}"><span>{E(titel)}</span><em>{E(sub)}</em></a>')
+    teile.append(f'<a class="pz-opt pz-opt-custom" href="{E(mailto("Anfrage: Custom-Lösung", MAIL_VORLAGE))}"><span>Etwas anderes? Custom-Lösung anfragen →</span><em>Gemeinsam entwickelt, genau für dein Business</em></a>')
+    return f'''<div class="quiz pz-funnel pz-mailfunnel" id="termin">
+  <div class="quiz-step is-active">
+    <h2 class="pz-legend"><small>Kostenlos und unverbindlich. Antwort innerhalb von 24 Stunden.</small>Los geht's.</h2>
+    {"".join(teile)}
+    <p class="quiz-hint">Ein Klick öffnet dein E-Mail-Programm mit einer kurzen Vorlage. Oder schreib direkt an <a href="mailto:{mail}">{mail}</a>.</p>
+  </div>
+</div>'''
+
+
+def kontakt_mail():
+    mail = E(SITE.get("email", ""))
+    tel = SITE.get("telefon", "")
+    tel_html = f'<p>Telefon: <a href="tel:{re.sub(r"[^+0-9]", "", tel)}">{E(tel)}</a></p>' if tel else ""
+    return f'''<div class="form-card">
+  <h3>Schreib uns eine E-Mail</h3>
+  <p>Erzähl kurz, was du verkaufst oder vorhast und wobei wir helfen sollen. Wir antworten innerhalb von 24 Stunden.</p>
+  <p><a class="btn btn-primary" href="{E(mailto("Anfrage über myaice.de", MAIL_VORLAGE))}">E-Mail an {mail}</a></p>
+  {tel_html}
+</div>'''
 
 
 def kalender_button():
@@ -391,18 +442,32 @@ def geschichte_html():
 
 
 def impressum_html():
+    """Angaben nach § 5 DDG. Optionale Felder erscheinen nur, wenn sie ausgefüllt sind."""
     i = SITE.get("impressum", {})
     v = lambda k, ph: E(i[k]) if i.get(k) else ph
     zeilen = [
+        f'<h2>Angaben gemäß § 5 DDG</h2>',
         f'<p><strong>{v("firma", "[Firmenname / Name]")}</strong><br>{v("strasse", "[Straße Nr.]")}<br>{v("plz_ort", "[PLZ Ort]")}<br>{v("land", "[Land]")}</p>',
-        f'<p>E-Mail: {E(SITE["email"]) if SITE.get("email") else "[E-Mail]"}<br>Telefon: {E(SITE["telefon"]) if SITE.get("telefon") else "[Telefon]"}</p>',
-        f'<p>Unternehmensgegenstand: {v("unternehmensgegenstand", "[z. B. Webdesign und Online-Marketing]")}'
-        + (f'<br>UID-Nummer: {E(i["uid"])}' if i.get("uid") else "<br>UID-Nummer: [falls vorhanden]")
-        + (f'<br>Firmenbuch: {E(i["firmenbuch"])}' if i.get("firmenbuch") else "")
-        + (f'<br>Gewerbebehörde: {E(i["gewerbebehoerde"])}' if i.get("gewerbebehoerde") else "")
+        f'<h2>Kontakt</h2>',
+        '<p>E-Mail: '
+        + (f'<a href="mailto:{E(SITE["email"])}">{E(SITE["email"])}</a>' if SITE.get("email") else "[E-Mail]")
+        + (f'<br>Telefon: {E(SITE["telefon"])}' if SITE.get("telefon") else "")
         + "</p>",
-        f'<p>Verantwortlich für den Inhalt: {v("verantwortlich", "[Name]")}</p>',
     ]
+    extra = []
+    if i.get("w_idnr"):
+        extra.append(f'Wirtschafts-Identifikationsnummer: {E(i["w_idnr"])}')
+    if i.get("uid"):
+        extra.append(f'Umsatzsteuer-Identifikationsnummer: {E(i["uid"])}')
+    if i.get("unternehmensgegenstand"):
+        extra.append(f'Unternehmensgegenstand: {E(i["unternehmensgegenstand"])}')
+    if i.get("firmenbuch"):
+        extra.append(f'Register: {E(i["firmenbuch"])}')
+    if i.get("gewerbebehoerde"):
+        extra.append(f'Zuständige Behörde: {E(i["gewerbebehoerde"])}')
+    if extra:
+        zeilen.append("<p>" + "<br>".join(extra) + "</p>")
+    zeilen.append(f'<h2>Verantwortlich für den Inhalt</h2><p>{v("verantwortlich", "[Name]")}</p>')
     return "\n".join(zeilen)
 
 
@@ -495,6 +560,10 @@ def main():
         shutil.rmtree(DIST)
     shutil.copytree(SRC / "assets", DIST / "assets")
     partials = {f.stem: formular_ziel(f.read_text(encoding="utf-8")) for f in (SRC / "partials").glob("*.html")}
+    if not SITE.get("formular_endpoint", "").strip():
+        # Kein getesteter Formular-Empfang: Formulare offline, stattdessen E-Mail-Links
+        partials["quiz"] = quiz_mail()
+        partials["kontaktformular"] = kontakt_mail()
     pages = [parse_page(f) for f in sorted((SRC / "pages").rglob("*.html"))]
 
     warnings = []

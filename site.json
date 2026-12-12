@@ -2,8 +2,8 @@
   "_hinweis": "Hier alle persönlichen Angaben eintragen. Leere Felder bleiben als Platzhalter sichtbar bzw. werden ausgeblendet. freie_plaetze z. B. 'Aktuell 2 freie Projektplätze im Januar' (nur wenn es stimmt). stimmen: nur echte Kundenzitate mit Erlaubnis. Danach: python3 build.py",
   "formular_endpoint": "",
   "kalender_url": "",
-  "email": "",
-  "telefon": "",
+  "email": "hallo@myaice.de",
+  "telefon": "+49 177 7616553",
   "freie_plaetze": "",
   "team": [
     {
@@ -23,15 +23,16 @@
   ],
   "geschichte": "",
   "impressum": {
-    "firma": "",
-    "strasse": "",
-    "plz_ort": "",
-    "land": "",
+    "firma": "Aik Czech (AICE)",
+    "strasse": "Eibenweg 39",
+    "plz_ort": "55128 Mainz",
+    "land": "Deutschland",
     "unternehmensgegenstand": "",
     "uid": "",
     "firmenbuch": "",
     "gewerbebehoerde": "",
-    "verantwortlich": ""
+    "verantwortlich": "Aik Czech, Eibenweg 39, 55128 Mainz",
+    "w_idnr": ""
   },
   "stimmen": [
     {

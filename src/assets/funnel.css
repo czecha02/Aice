@@ -266,3 +266,9 @@
 @media(max-width:600px){.pz-term{font-size:13px;padding:8px 16px 10px}.pz-ticker{font-size:11px;letter-spacing:.1em}.pz-opt span,.pz-btn{letter-spacing:.08em;padding:19px 12px}}
 @media(prefers-reduced-motion:reduce){.pz-caret{animation:none}}
 .pz-hero h1{max-width:16ch;margin-left:auto;margin-right:auto}
+/* Funnel ohne Formular (E-Mail-Links) */
+.pz-mailfunnel .pz-legend{font:400 clamp(50px,6.4vw,78px)/1 var(--pz-serif);color:var(--pz-ink);margin-bottom:56px;letter-spacing:-.015em}
+.pz-mailfunnel .pz-legend small{display:block;font:400 clamp(19px,2vw,25px)/1.3 var(--pz-serif);text-align:center;margin-bottom:10px;letter-spacing:0}
+.pz-mailfunnel a.pz-opt{text-decoration:none}
+.pz-mailfunnel .quiz-hint{margin-top:40px;font-size:15px}
+.pz-mailfunnel .quiz-hint a{color:var(--pz-ink)}
