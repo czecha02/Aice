@@ -75,7 +75,9 @@ export async function onRequestPost({ request, env }) {
       const token = await versiegeln({ ...daten, ki }, env);
       await sende({ e: 'fertig', ki, token });
     } catch (e) {
-      const meldung = e instanceof KiFehler ? e.message : 'Der KI-Deep-Dive ist fehlgeschlagen.';
+      console.error('ki-fehler', e && e.status, e && e.name, String((e && e.message) || '').slice(0, 400));
+      const art = e && e.status ? ` (KI-Dienst: Fehler ${e.status}${e.status === 401 ? ', Schlüssel ungültig' : e.status === 400 && /credit/i.test(String(e.message)) ? ', kein Guthaben' : ''})` : '';
+      const meldung = e instanceof KiFehler ? e.message : 'Der KI-Deep-Dive ist fehlgeschlagen' + art + '.';
       await sende({ e: 'fehler', meldung, naechster: 'Der technische Check oben bleibt gültig. Den Deep Dive später mit einer neuen Prüfung erneut versuchen.' });
     } finally {
       offen = false;
