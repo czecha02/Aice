@@ -26,7 +26,6 @@ style: neu
 </header>
 
 <section id="start" class="hero" aria-labelledby="hero-titel">
-  <div class="hero-licht" aria-hidden="true"></div>
   <div class="wrap hero-in">
     <p class="hero-marke"><img src="/assets/neu/img/wortmarke-weiss-gross.png" width="1287" height="358" alt=""></p>
     <p class="eyebrow eyebrow-hell">Shopify · Websites · Werbung · KI · Analytics</p>
@@ -68,27 +67,13 @@ style: neu
   <div class="wrap">
     <p class="zeige eyebrow">Leistungen</p>
     <h2 class="zeige" id="leistungen-titel">Was wir für dich bauen.</h2>
-    <div class="leistungen">
-      <div class="leistungen-liste" role="tablist" aria-label="Leistung auswählen" aria-orientation="vertical">
-        <button type="button" role="tab" id="tab-shop" aria-controls="panel-shop" aria-selected="true">
-          <span class="l-nr">01</span><span class="l-name">Shopify-Shops</span><span class="l-kurz">Aufbau, Umzug, Weiterentwicklung</span>
-        </button>
-        <button type="button" role="tab" id="tab-web" aria-controls="panel-web" aria-selected="false" tabindex="-1">
-          <span class="l-nr">02</span><span class="l-name">Websites</span><span class="l-kurz">Auftritt für Marke, Studio, Galerie</span>
-        </button>
-        <button type="button" role="tab" id="tab-ads" aria-controls="panel-ads" aria-selected="false" tabindex="-1">
-          <span class="l-nr">03</span><span class="l-name">Werbung &amp; SEO</span><span class="l-kurz">Google, Meta, Auffindbarkeit</span>
-        </button>
-        <button type="button" role="tab" id="tab-ki" aria-controls="panel-ki" aria-selected="false" tabindex="-1">
-          <span class="l-nr">04</span><span class="l-name">KI-Automatisierung</span><span class="l-kurz">Weniger Routine, gleiche Kontrolle</span>
-        </button>
-        <button type="button" role="tab" id="tab-bi" aria-controls="panel-bi" aria-selected="false" tabindex="-1">
-          <span class="l-nr">05</span><span class="l-name">Analytics &amp; BI</span><span class="l-kurz">Zahlen verstehen, mit KI und Dashboards</span>
-        </button>
-      </div>
-
-      <div class="leistungen-panels">
-        <div role="tabpanel" id="panel-shop" aria-labelledby="tab-shop" class="l-panel" tabindex="0">
+    <div class="akk zeige-gruppe">
+      <div class="akk-item ist-offen">
+        <h3 class="akk-titel"><button type="button" class="akk-kopf" id="akk-shop" aria-expanded="true" aria-controls="akk-inhalt-shop">
+          <span class="l-nr">01</span><span class="akk-text"><span class="l-name">Shopify-Shops</span><span class="l-kurz">Aufbau, Umzug, Weiterentwicklung</span></span><span class="akk-zeichen" aria-hidden="true"><i></i><i></i></span>
+        </button></h3>
+        <div class="akk-inhalt" id="akk-inhalt-shop" role="region" aria-labelledby="akk-shop">
+          <div class="akk-innen"><div class="l-panel">
           <div class="l-visual schema schema-shop" role="img" aria-label="Schematische Darstellung: Produktübersicht eines Shops mit Warenkorb">
             <div class="s-shopkopf"><span class="s-logo"></span><span class="s-korb">Warenkorb · 2</span></div>
             <div class="s-produkte"><span></span><span></span><span></span></div>
@@ -97,12 +82,19 @@ style: neu
             <p class="s-hinweis">Schematische Darstellung</p>
           </div>
           <div class="l-text">
-            <h3>Ein Shop, der verkauft und sich leicht pflegen lässt.</h3>
+            <h4>Ein Shop, der verkauft und sich leicht pflegen lässt.</h4>
             <ul class="haken"><li>Design passend zu deiner Marke</li><li>Zahlung, Versand, Rechtstexte eingebunden</li><li>Übergabe mit Einweisung</li></ul>
             <a class="link-pfeil" href="/online-stores.html">Mehr zu Online-Stores</a>
           </div>
+          </div></div>
         </div>
-        <div role="tabpanel" id="panel-web" aria-labelledby="tab-web" class="l-panel" tabindex="0" hidden>
+      </div>
+      <div class="akk-item">
+        <h3 class="akk-titel"><button type="button" class="akk-kopf" id="akk-web" aria-expanded="false" aria-controls="akk-inhalt-web">
+          <span class="l-nr">02</span><span class="akk-text"><span class="l-name">Websites</span><span class="l-kurz">Auftritt für Marke, Studio, Galerie</span></span><span class="akk-zeichen" aria-hidden="true"><i></i><i></i></span>
+        </button></h3>
+        <div class="akk-inhalt" id="akk-inhalt-web" role="region" aria-labelledby="akk-web" inert>
+          <div class="akk-innen"><div class="l-panel">
           <div class="l-visual schema schema-web" role="img" aria-label="Schematische Darstellung: Aufbau einer Website mit Kopf, Bildbereich, Inhalten und Anfrage">
             <div class="s-web-kopf"><span class="s-logo"></span><span class="s-nav"><i></i><i></i><i></i></span></div>
             <div class="s-web-bild"></div>
@@ -111,12 +103,19 @@ style: neu
             <p class="s-hinweis">Schematische Darstellung</p>
           </div>
           <div class="l-text">
-            <h3>Eine Website, die zeigt, wofür du stehst.</h3>
+            <h4>Eine Website, die zeigt, wofür du stehst.</h4>
             <ul class="haken"><li>Texte und Aufbau mit dir gemeinsam</li><li>Für Handy zuerst gebaut</li><li>Shop-Anbindung später möglich</li></ul>
             <a class="link-pfeil" href="/webseiten.html">Mehr zu Websites</a>
           </div>
+          </div></div>
         </div>
-        <div role="tabpanel" id="panel-ads" aria-labelledby="tab-ads" class="l-panel" tabindex="0" hidden>
+      </div>
+      <div class="akk-item">
+        <h3 class="akk-titel"><button type="button" class="akk-kopf" id="akk-ads" aria-expanded="false" aria-controls="akk-inhalt-ads">
+          <span class="l-nr">03</span><span class="akk-text"><span class="l-name">Werbung &amp; SEO</span><span class="l-kurz">Google, Meta, Auffindbarkeit</span></span><span class="akk-zeichen" aria-hidden="true"><i></i><i></i></span>
+        </button></h3>
+        <div class="akk-inhalt" id="akk-inhalt-ads" role="region" aria-labelledby="akk-ads" inert>
+          <div class="akk-innen"><div class="l-panel">
           <div class="l-visual schema schema-ads" role="img" aria-label="Schematische Darstellung: Suchanzeige und Kampagnenübersicht">
             <div class="s-anzeige"><span class="s-tag">Anzeige</span><span class="s-titel">Vintage Schals aus Wien</span><span class="s-zeile">Geprüfte Einzelstücke · Versand in 1–2 Tagen</span></div>
             <div class="s-reihe"><span>Suche</span><span class="s-balken s-w72"></span></div>
@@ -125,12 +124,19 @@ style: neu
             <p class="s-hinweis">Schematische Darstellung, keine echten Werte</p>
           </div>
           <div class="l-text">
-            <h3>Werbung, die du verstehst und steuern kannst.</h3>
+            <h4>Werbung, die du verstehst und steuern kannst.</h4>
             <ul class="haken"><li>Konten laufen auf dich</li><li>Monatlicher Bericht in Klartext</li><li>Website-Check als Startpunkt</li></ul>
             <a class="link-pfeil" href="/paid-ads.html">Mehr zu Werbung</a>
           </div>
+          </div></div>
         </div>
-        <div role="tabpanel" id="panel-ki" aria-labelledby="tab-ki" class="l-panel" tabindex="0" hidden>
+      </div>
+      <div class="akk-item">
+        <h3 class="akk-titel"><button type="button" class="akk-kopf" id="akk-ki" aria-expanded="false" aria-controls="akk-inhalt-ki">
+          <span class="l-nr">04</span><span class="akk-text"><span class="l-name">KI-Automatisierung</span><span class="l-kurz">Weniger Routine, gleiche Kontrolle</span></span><span class="akk-zeichen" aria-hidden="true"><i></i><i></i></span>
+        </button></h3>
+        <div class="akk-inhalt" id="akk-inhalt-ki" role="region" aria-labelledby="akk-ki" inert>
+          <div class="akk-innen"><div class="l-panel">
           <div class="l-visual schema schema-ki" role="img" aria-label="Schematische Darstellung: Ablauf von der Kundenfrage über einen KI-Entwurf zur Freigabe durch dich">
             <div class="s-schritt"><b>1</b><span>Kundenfrage oder neues Produkt</span></div>
             <div class="s-pfeil" aria-hidden="true"></div>
@@ -140,12 +146,19 @@ style: neu
             <p class="s-hinweis">Schematische Darstellung</p>
           </div>
           <div class="l-text">
-            <h3>KI für die Routine. Entscheidungen bleiben bei dir.</h3>
+            <h4>KI für die Routine. Entscheidungen bleiben bei dir.</h4>
             <ul class="haken"><li>Klein starten, Wirkung prüfen</li><li>Freigabe durch dich, wo es zählt</li><li>Datenschutz von Anfang an mitgedacht</li></ul>
             <a class="link-pfeil" href="/ki-automatisierung.html">Mehr zu KI-Automatisierung</a>
           </div>
+          </div></div>
         </div>
-        <div role="tabpanel" id="panel-bi" aria-labelledby="tab-bi" class="l-panel" tabindex="0" hidden>
+      </div>
+      <div class="akk-item">
+        <h3 class="akk-titel"><button type="button" class="akk-kopf" id="akk-bi" aria-expanded="false" aria-controls="akk-inhalt-bi">
+          <span class="l-nr">05</span><span class="akk-text"><span class="l-name">Analytics &amp; BI</span><span class="l-kurz">Zahlen verstehen, mit KI und Dashboards</span></span><span class="akk-zeichen" aria-hidden="true"><i></i><i></i></span>
+        </button></h3>
+        <div class="akk-inhalt" id="akk-inhalt-bi" role="region" aria-labelledby="akk-bi" inert>
+          <div class="akk-innen"><div class="l-panel">
           <div class="l-visual schema schema-ki" role="img" aria-label="Schematische Darstellung: Daten aus Shop, Werbung und Warenwirtschaft fließen in ein Dashboard, KI fasst zusammen, du entscheidest">
             <div class="s-schritt"><b>1</b><span>Daten aus Shop, Werbung und Warenwirtschaft</span></div>
             <div class="s-pfeil" aria-hidden="true"></div>
@@ -155,10 +168,11 @@ style: neu
             <p class="s-hinweis">Schematische Darstellung</p>
           </div>
           <div class="l-text">
-            <h3>Deine Zahlen an einem Ort. Verständlich statt verstreut.</h3>
+            <h4>Deine Zahlen an einem Ort. Verständlich statt verstreut.</h4>
             <ul class="haken"><li>Tracking sauber einrichten, mit Einwilligung</li><li>Dashboards und BI-Berichte für deine Kennzahlen</li><li>KI-Auswertungen, die Auffälligkeiten erklären</li></ul>
             <button type="button" class="link-pfeil link-knopf" data-oeffnet="projekt" aria-haspopup="dialog">Analytics anfragen</button>
           </div>
+          </div></div>
         </div>
       </div>
     </div>
@@ -181,7 +195,7 @@ style: neu
         <p class="lead-klein">Eine Adresse, feste Prüfungen, jeder Befund mit Beleg und nächstem Schritt.</p>
         <p class="check-ohne-ki"><span>Ohne KI</span> Feste, nachprüfbare Prüfungen. Kein KI-Dienst, kein Konto.</p>
       </div>
-      <form class="check-eingabe glanz-rahmen js-live-check" novalidate>
+      <form class="check-eingabe js-live-check" novalidate>
         <label for="check-url">Adresse deiner Seite</label>
         <div class="check-zeile">
           <input id="check-url" name="url" type="text" inputmode="url" autocomplete="url" placeholder="dein-shop.de" required>

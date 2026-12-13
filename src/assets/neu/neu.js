@@ -78,7 +78,8 @@
       if (offen) schliessen({ fokusZurueck: false, scrollZurueck: false });
       if (!weitergabe) { ausloeser = trigger || document.activeElement; scrollY = window.scrollY; }
       document.documentElement.classList.add('dialog-offen');
-      dlg.showModal();
+      if (dlg._zu) { clearTimeout(dlg._zu); dlg._zu = null; dlg.classList.remove('schliesst'); }
+      if (!dlg.open) dlg.showModal();
       offen = dlg;
       $$('[data-oeffnet="' + id + '"][aria-expanded]').forEach(function (b) { b.setAttribute('aria-expanded', 'true'); });
       fokusErstes(dlg);
@@ -90,7 +91,12 @@
       if (!offen) return;
       var dlg = offen;
       offen = null;
-      if (dlg.open) dlg.close();
+      if (dlg.open) {
+        if (Bewegung.an()) {
+          dlg.classList.add('schliesst');
+          dlg._zu = setTimeout(function () { dlg._zu = null; dlg.classList.remove('schliesst'); if (dlg.open && offen !== dlg) dlg.close(); }, 220);
+        } else dlg.close();
+      }
       $$('[data-oeffnet="' + dlg.id + '"][aria-expanded]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
       if (opt.scrollZurueck === false) { document.dispatchEvent(new CustomEvent('aice:dialog', { detail: { id: dlg.id, offen: false } })); return; }
       document.documentElement.classList.remove('dialog-offen');
@@ -152,27 +158,23 @@
     return { oeffnen: oeffnen, schliessen: schliessen, offen: function () { return offen; }, springeNach: function (z) { naechstesZiel = z; } };
   })();
 
-  /* ------------------------------------------------------------ Leistungen: Tabs mit Pfeiltasten */
+  /* ------------------------------------------------------------ Leistungen: Ziehharmonika mit + / − (immer nur einer offen) */
   (function () {
-    var tabs = $$('.leistungen-liste [role="tab"]');
-    function waehle(tab, fokus) {
-      tabs.forEach(function (t) {
-        var an = t === tab;
-        t.setAttribute('aria-selected', an ? 'true' : 'false');
-        t.tabIndex = an ? 0 : -1;
-        document.getElementById(t.getAttribute('aria-controls')).hidden = !an;
-      });
-      if (fokus) tab.focus();
+    var items = $$('.akk-item');
+    function setze(item, an) {
+      var kopf = $('.akk-kopf', item), inhalt = $('.akk-inhalt', item);
+      item.classList.toggle('ist-offen', an);
+      kopf.setAttribute('aria-expanded', an ? 'true' : 'false');
+      if (an) inhalt.removeAttribute('inert'); else inhalt.setAttribute('inert', '');
     }
-    tabs.forEach(function (t, i) {
-      t.addEventListener('click', function () { waehle(t, false); });
-      t.addEventListener('keydown', function (e) {
-        var n = null;
-        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') n = tabs[(i + 1) % tabs.length];
-        if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') n = tabs[(i - 1 + tabs.length) % tabs.length];
-        if (e.key === 'Home') n = tabs[0];
-        if (e.key === 'End') n = tabs[tabs.length - 1];
-        if (n) { e.preventDefault(); waehle(n, true); }
+    items.forEach(function (item) {
+      $('.akk-kopf', item).addEventListener('click', function () {
+        var an = !item.classList.contains('ist-offen');
+        items.forEach(function (i) { if (i !== item) setze(i, false); });
+        setze(item, an);
+        if (an && item.getBoundingClientRect().top < 70) {
+          setTimeout(function () { item.scrollIntoView({ behavior: Bewegung.an() ? 'smooth' : 'instant', block: 'start' }); }, 60);
+        }
       });
     });
   })();
@@ -232,6 +234,7 @@
     function wert(n) { var el = form.elements[n]; return el ? String(el.value || '').trim() : ''; }
 
     function zeigeSchritt(n, fokus) {
+      form.setAttribute('data-richtung', n < schritt ? 'zurueck' : 'vor');
       schritt = n;
       $$('[data-schritt]', form).forEach(function (s) { s.hidden = Number(s.getAttribute('data-schritt')) !== n; });
       $('.js-schritt-nr', form).textContent = n <= 4 ? String(n) : (n === 5 ? 'Zusammenfassung' : 'Fertig');
@@ -491,15 +494,17 @@
       ziele.forEach(function (z) { io.observe(z); });
     }
 
-    // Licht folgt der Maus im Hero (nur feine Zeiger, nur mit Bewegung)
-    var hero = $('.hero');
-    if (hero && window.matchMedia('(pointer:fine)').matches) {
-      hero.addEventListener('pointermove', function (e) {
-        if (!Bewegung.an()) return;
-        var r = hero.getBoundingClientRect();
-        hero.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
-        hero.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
-      });
-    }
+    // Klick-Welle auf Knöpfen und Auswahlfeldern
+    document.addEventListener('pointerdown', function (e) {
+      if (!Bewegung.an() || e.button > 0) return;
+      var el = e.target.closest('.btn, .akk-kopf, .weg, .chip span, .option span, .link-beispiel');
+      if (!el || el.disabled) return;
+      var r = el.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2;
+      var w = document.createElement('span');
+      w.className = 'welle';
+      w.style.cssText = 'width:' + d + 'px;height:' + d + 'px;left:' + (e.clientX - r.left - d / 2) + 'px;top:' + (e.clientY - r.top - d / 2) + 'px';
+      el.appendChild(w);
+      setTimeout(function () { if (w.parentNode) w.parentNode.removeChild(w); }, 650);
+    });
   })();
 })();

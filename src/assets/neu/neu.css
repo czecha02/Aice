@@ -733,3 +733,79 @@ h1,h2,h3{overflow-wrap:break-word;hyphens:auto}
 
 /* Link-Optik für Knöpfe */
 .link-knopf{background:none;border-width:0 0 1.5px;border-style:solid;border-color:currentColor;padding:8px 0 0;color:inherit;cursor:pointer;font:inherit;font-weight:600}
+
+/* ===== Ruhigere Effekte: kein Glanz-Rahmen, kein Maus-Licht, kein Schimmer ===== */
+.lader-balken i::after{display:none}
+.hero::after{opacity:.55}
+
+/* ===== Leistungen als Ziehharmonika mit + / − ===== */
+.akk{margin-top:36px;border-top:1px solid var(--line)}
+.akk-item{border-bottom:1px solid var(--line);transition:background-color .4s ease}
+.akk-item.ist-offen{background:linear-gradient(180deg,rgba(94,234,212,.09),rgba(94,234,212,0) 70%)}
+.akk-titel{margin:0;font:inherit}
+.akk-kopf{position:relative;overflow:hidden;width:100%;display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:78px;padding:20px 8px 20px 6px;border:0;background:none;color:inherit;text-align:left;cursor:pointer}
+.akk-kopf .l-nr{grid-row:auto;line-height:1}
+.akk-text{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px}
+.akk-kopf .l-name{color:var(--navy);transition:transform .4s cubic-bezier(.2,.7,.1,1)}
+.akk-kopf:hover .l-name{transform:translateX(6px)}
+.akk-zeichen{position:relative;flex:none;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--navy);display:grid;place-items:center;transition:background-color .3s ease,border-color .3s ease,transform .5s cubic-bezier(.2,.7,.1,1)}
+.akk-zeichen i{position:absolute;width:15px;height:2px;border-radius:2px;background:var(--navy);transition:transform .5s cubic-bezier(.2,.7,.1,1),background-color .3s ease}
+.akk-zeichen i:last-child{transform:rotate(90deg)}
+.akk-kopf:hover .akk-zeichen{background:var(--mint);border-color:var(--mint)}
+.ist-offen .akk-zeichen,.ist-offen .akk-kopf:hover .akk-zeichen{background:var(--navy);border-color:var(--navy);transform:rotate(180deg)}
+.ist-offen .akk-zeichen i{background:#fff}
+.ist-offen .akk-zeichen i:last-child{transform:rotate(0deg)}
+.akk-inhalt{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s cubic-bezier(.2,.7,.1,1)}
+.ist-offen .akk-inhalt{grid-template-rows:1fr}
+.akk-innen{min-height:0;overflow:hidden}
+.akk .l-panel{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:clamp(20px,3vw,44px);padding:4px 8px 34px 70px;animation:none!important;opacity:0;transform:translateY(14px);transition:opacity .3s ease,transform .5s cubic-bezier(.2,.7,.1,1)}
+.ist-offen .l-panel{opacity:1;transform:none;transition-delay:.12s}
+.l-text h4{font:400 clamp(24px,2.4vw,30px)/1.15 var(--serif);color:var(--navy);margin:0 0 14px}
+@media(max-width:860px){
+  .akk-kopf{grid-template-columns:34px minmax(0,1fr) auto}
+  .akk-text{flex-direction:column;gap:2px}
+  .akk .l-panel{grid-template-columns:1fr;padding:0 6px 28px}
+}
+
+/* ===== Funnel als Fenster in der Mitte, mit Schritt-Übergängen ===== */
+.panel-projekt{width:min(720px,calc(100% - 32px));height:fit-content;max-height:min(900px,calc(100dvh - 48px));margin:auto;border:1px solid var(--line);border-radius:24px;box-shadow:0 50px 120px -40px rgba(11,24,48,.6);overflow:hidden}
+.panel-projekt .panel-in{height:auto;max-height:min(900px,calc(100dvh - 48px))}
+.panel-projekt::backdrop{background:rgba(11,24,48,.5);backdrop-filter:blur(6px)}
+@media(max-width:600px){
+  .panel-projekt{width:100%;margin:auto 0 0;border-radius:24px 24px 0 0;border-width:1px 0 0;max-height:94dvh}
+  .panel-projekt .panel-in{max-height:94dvh}
+}
+@media (prefers-reduced-motion:no-preference){
+  .panel-projekt[open]{animation:fenster-rein .5s cubic-bezier(.2,.8,.2,1)}
+  .panel-projekt[open]::backdrop{animation:schleier-rein .4s ease}
+  .panel-projekt.schliesst{animation:fenster-raus .22s ease forwards}
+  .panel-projekt.schliesst::backdrop{animation:schleier-raus .22s ease forwards}
+  .panel-projekt [data-richtung="vor"] .schritt:not([hidden]),.panel-projekt .ansicht:not([hidden]){animation:schritt-vor .45s cubic-bezier(.2,.8,.2,1) both}
+  .panel-projekt [data-richtung="zurueck"] .schritt:not([hidden]){animation:schritt-zurueck .45s cubic-bezier(.2,.8,.2,1) both}
+  .panel-projekt .chip input:checked+span,.panel-projekt .option input:checked+span{animation:antippen .35s ease}
+  .panel-projekt .chip input:checked+span::before,.panel-projekt .option input:checked+span::before{animation:haken-rein .35s cubic-bezier(.3,1.6,.5,1)}
+  .panel-projekt .weg{transition:border-color .2s ease,box-shadow .3s ease,transform .3s cubic-bezier(.2,.7,.1,1)}
+  .panel-projekt .weg:active{transform:scale(.985)}
+}
+@media (prefers-reduced-motion:no-preference) and (max-width:600px){
+  .panel-projekt[open]{animation:blatt-rein .45s cubic-bezier(.2,.8,.2,1)}
+}
+@keyframes fenster-rein{from{opacity:0;transform:translateY(28px) scale(.96)}}
+@keyframes fenster-raus{to{opacity:0;transform:translateY(14px) scale(.98)}}
+@keyframes blatt-rein{from{transform:translateY(100%)}}
+@keyframes schleier-rein{from{opacity:0}}
+@keyframes schleier-raus{to{opacity:0}}
+@keyframes schritt-vor{from{opacity:0;transform:translateX(40px)}}
+@keyframes schritt-zurueck{from{opacity:0;transform:translateX(-40px)}}
+@keyframes antippen{40%{transform:scale(.96)}}
+@keyframes haken-rein{from{transform:scale(.3)}}
+
+/* ===== Klick-Welle und Druck-Gefühl ===== */
+.btn,.akk-kopf,.weg,.chip span,.option span,.link-beispiel{position:relative;overflow:hidden}
+.btn{transition:background-color .2s ease,color .2s ease,border-color .2s ease,transform .15s ease}
+.btn:active:not(:disabled){transform:scale(.97)}
+.welle{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.2;transform:scale(0);animation:welle .6s cubic-bezier(.2,.7,.1,1) forwards}
+@keyframes welle{to{transform:scale(1);opacity:0}}
+.bewegung-aus .panel-projekt,.bewegung-aus .panel-projekt *,.bewegung-aus .panel-projekt::backdrop{animation:none!important}
+.bewegung-aus .akk-inhalt,.bewegung-aus .akk .l-panel,.bewegung-aus .akk-zeichen,.bewegung-aus .akk-zeichen i{transition:none}
+@media (prefers-reduced-motion:reduce){.akk-inhalt,.akk .l-panel,.akk-zeichen,.akk-zeichen i{transition:none}.welle{display:none}}
