@@ -1,11 +1,34 @@
 /* POST /api/website-check/freischalten  {"token": "…", "email": "…", "sprache": "de"|"en"}
    Öffnet den versiegelten Snapshot erst mit gültiger E-Mail-Adresse. Meldungen in der Sprache der Anfrage;
    der Report selbst ist bereits in der Sprache, mit der die Prüfung gestartet wurde (daten.sprache).
-   Die Adresse wird nur geprüft: nicht gespeichert, nicht geloggt, nicht weitergegeben, kein Versand. */
+   Nach erfolgreicher Freischaltung geht eine Benachrichtigung an AICE (hallo@myaice.de, über denselben
+   FormSubmit-Endpunkt wie das Kontaktformular): E-Mail, geprüfte Seite, Kurzbefund, Sprache, Zeitpunkt.
+   Nicht bei lokalen Testdaten (*.aice.test) und nicht von localhost. Sonst nichts gespeichert oder geloggt. */
 import { oeffnen, pruefeEmail, antwortJson, leseAnfrage } from '../../../lib/check-siegel.mjs';
 import { spracheAus, serverText } from '../../../lib/website-check.mjs';
 
-export async function onRequestPost({ request, env }) {
+const MELDUNG_AN = 'https://formsubmit.co/ajax/hallo@myaice.de';
+
+async function benachrichtige(report, email, sprache) {
+  const r = (report.checks && report.checks[0] && report.checks[0].report) || {};
+  try {
+    await fetch(MELDUNG_AN, {
+      method: 'POST',
+      headers: { accept: 'application/json', 'content-type': 'application/json', origin: 'https://www.myaice.de', referer: 'https://www.myaice.de/' },
+      body: JSON.stringify({
+        _subject: 'Website-Check genutzt: ' + (r.domain || r.final_url || ''),
+        _template: 'table', _captcha: 'false',
+        'E-Mail': email,
+        'Geprüfte Seite': r.final_url || r.domain || '',
+        Ergebnis: r.kurzbefund || '',
+        Sprache: sprache === 'en' ? 'Englisch' : 'Deutsch',
+        Zeitpunkt: new Date().toLocaleString('de-DE', { timeZone: 'Europe/Berlin' }),
+      }),
+    });
+  } catch (e) { /* Versandfehler stören die Freischaltung nicht */ }
+}
+
+export async function onRequestPost({ request, env, waitUntil }) {
   const { antwort, body } = await leseAnfrage(request, 400000);
   if (antwort) return antwort;
   const S = (text) => serverText(text, spracheAus(body.sprache));
@@ -14,6 +37,9 @@ export async function onRequestPost({ request, env }) {
   const s = await oeffnen(body.token, env);
   if (s.fehler === 'abgelaufen') return antwortJson(410, { fehler: S('Dieser Report ist abgelaufen. Bitte die Prüfung neu starten.') });
   if (s.fehler) return antwortJson(403, { fehler: S('Kein gültiger Report. Bitte die Prüfung neu starten.') });
+  const r0 = (s.report.checks && s.report.checks[0] && s.report.checks[0].report) || {};
+  const lokal = /^(localhost|127\.0\.0\.1)$/.test(new URL(request.url).hostname) || /\.aice\.test$/.test(r0.domain || '');
+  if (!lokal) waitUntil(benachrichtige(s.report, String(body.email).trim(), s.report.sprache || spracheAus(body.sprache)));
   return antwortJson(200, s.report);
 }
 
