@@ -445,16 +445,17 @@
             '<div class="wc-ki-bereich-inhalt"><p class="wc-ki-stand">' + esc(k.stand) + '</p>' +
               ((k.befunde || []).length ? '<p class="wc-ki-zwischen">Befunde</p><ul class="wc-ki-liste">' + k.befunde.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' : '') +
               '<p class="wc-ki-zwischen">Ausbaupunkte</p><ul class="wc-ki-ausbau">' + (k.ausbau || []).map(function (a) {
-                return '<li><div class="wc-ki-ausbau-kopf"><b>' + esc(a.titel) + '</b>' + wirkung(a.wirkung) + '</div><p><b>Warum:</b> ' + esc(a.warum) + '</p><p><b>Erster Schritt:</b> ' + esc(a.erster_schritt) + '</p></li>';
+                return '<li><div class="wc-ki-ausbau-kopf"><b>' + esc(a.titel) + '</b>' + wirkung(a.wirkung) + '</div><dl class="wc-ki-raster"><div><dt>Warum</dt><dd>' + esc(a.warum) + '</dd></div><div><dt>Erster Schritt</dt><dd>' + esc(a.erster_schritt) + '</dd></div></dl></li>';
               }).join('') + '</ul></div></details>';
         }).join('') + '</div>' +
 
       '<div class="wc-ki-block"><h4>Geschäftsmodell und neue Strategien</h4>' +
         (sy.geschaeftsmodell && sy.geschaeftsmodell.einordnung ? '<p>' + esc(sy.geschaeftsmodell.einordnung) + '</p>' : '') +
         ((sy.geschaeftsmodell && sy.geschaeftsmodell.hebel || []).length ? '<ul class="wc-ki-liste">' + sy.geschaeftsmodell.hebel.map(function (h) { return '<li><b>' + esc(h.titel) + ':</b> ' + esc(h.text) + '</li>'; }).join('') + '</ul>' : '') +
-        '<div class="wc-ki-strategien">' + (sy.strategien || []).map(function (s) {
-          return '<div class="wc-ki-strategie"><p class="wc-ki-strategie-titel">' + esc(s.titel) + '</p><p>' + esc(s.idee) + '</p><p><b>Warum:</b> ' + esc(s.warum) + '</p><p><b>Erster Schritt:</b> ' + esc(s.erster_schritt) + '</p></div>';
-        }).join('') + '</div></div>' +
+        '<ol class="wc-ki-strategien">' + (sy.strategien || []).map(function (s, i) {
+          return '<li class="wc-ki-strategie"><span class="wc-ki-strategie-nr" aria-hidden="true">' + String(i + 1).padStart(2, '0') + '</span><div><p class="wc-ki-strategie-titel">' + esc(s.titel) + '</p><p class="wc-ki-strategie-idee">' + esc(s.idee) + '</p>' +
+            '<dl class="wc-ki-raster"><div><dt>Warum</dt><dd>' + esc(s.warum) + '</dd></div><div><dt>Erster Schritt</dt><dd>' + esc(s.erster_schritt) + '</dd></div></dl></div></li>';
+        }).join('') + '</ol></div>' +
 
       '<div class="wc-ki-block"><h4>Deine nächsten Schritte</h4><ol class="wc-ki-schritte-liste">' + (sy.naechste_schritte || []).map(function (s) {
           return '<li><div class="wc-ki-ausbau-kopf"><b>' + esc(s.titel) + '</b>' + wirkung(s.wirkung) + '</div><p class="wc-prio-bereich">' + esc(BEREICH_NAME[s.bereich] || '') + '</p><p>' + esc(s.text) + '</p></li>';
