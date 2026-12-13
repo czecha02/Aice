@@ -605,7 +605,7 @@ def render(p, pages, partials):
         f'<link rel="stylesheet" href="/assets/neu/neu.css?v={asset_v("neu/neu.css")}">')
     alt_scripts = f'<script src="/assets/main.js?v={asset_v("main.js")}" defer></script>'
     neu_scripts = "\n".join(
-        f'<script src="/assets/neu/{n}?v={asset_v("neu/" + n)}" defer></script>' for n in ("demo-report.js", "report.js", "neu.js"))
+        f'<script src="/assets/neu/{n}?v={asset_v("neu/" + n)}" defer></script>' for n in ("demo-report.js", "report.js", "neu.js", "check.js"))
     return f'''<!DOCTYPE html>
 <html lang="de">
 <head>

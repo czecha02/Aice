@@ -28,9 +28,9 @@ style: neu
 <section id="start" class="hero" aria-labelledby="hero-titel">
   <div class="wrap hero-in">
     <p class="hero-marke"><img src="/assets/neu/img/wortmarke-weiss-gross.png" width="1287" height="358" alt=""></p>
-    <p class="eyebrow eyebrow-hell">Shopify · Websites · Werbung · KI · Analytics</p>
-    <h1 id="hero-titel"><span class="zeile"><span>Ein guter Shop sieht gut aus.</span></span> <em class="zeile"><span>Und macht dir weniger Arbeit.</span></em></h1>
-    <p class="lead">Shops, Websites und Werbung, dazu KI für die Routine. Damit du dich um dein Geschäft kümmern kannst.</p>
+    <p class="eyebrow eyebrow-hell">Shops · Werbung · KI · Analytics</p>
+    <h1 id="hero-titel"><span class="zeile"><span>Dein Shop soll verkaufen.</span></span> <em class="zeile"><span>Den Rest machen wir leichter.</span></em></h1>
+    <p class="lead">Wir bauen deinen Shop, bringen die richtige Kundschaft hin und zeigen dir mit KI und klaren Zahlen, was wirkt. Du kümmerst dich ums Geschäft.</p>
     <div class="hero-ctas">
       <button type="button" class="btn btn-mint btn-gross" data-oeffnet="projekt" aria-haspopup="dialog">Kostenlose Ersteinschätzung</button>
       <a class="btn btn-umriss-hell btn-gross" href="#check">Kostenloser Website-Check</a>
@@ -186,56 +186,75 @@ style: neu
   </div>
 </section>
 
-<section id="check" class="sektion sektion-hell" aria-labelledby="check-titel">
+<section id="check" class="sektion wc" aria-labelledby="check-titel">
   <div class="wrap">
-    <div class="check-kopf">
-      <div>
+    <div class="wc-start js-wc-start">
+      <div class="wc-start-haupt">
         <p class="eyebrow">Kostenloser Website-Check</p>
-        <h2 id="check-titel" tabindex="-1">Von der Adresse zu nachprüfbaren Belegen.</h2>
-        <p class="lead-klein">Eine Adresse, feste Prüfungen, jeder Befund mit Beleg und nächstem Schritt.</p>
-        <p class="check-ohne-ki"><span>Ohne KI</span> Feste, nachprüfbare Prüfungen. Kein KI-Dienst, kein Konto.</p>
-      </div>
-      <form class="check-eingabe js-live-check" novalidate>
-        <label for="check-url">Adresse deiner Seite</label>
-        <div class="check-zeile">
-          <input id="check-url" name="url" type="text" inputmode="url" autocomplete="url" placeholder="dein-shop.de" required>
-          <button type="submit" class="btn btn-navy js-check-start">Jetzt prüfen</button>
-        </div>
-        <p class="feld-fehler-hell js-check-fehler" role="alert" hidden></p>
-        <p class="mini">Kostenlos, sofort, ohne Anmeldung. Wir rufen nur diese eine Seite und ihre robots.txt ab und speichern nichts.</p>
-      </form>
-    </div>
-    <p class="check-beispiel-zeile"><button type="button" class="link-beispiel" id="check-beispiel">Beispielreport ansehen</button></p>
-    <div class="check-lader" id="check-lader" hidden>
-      <p class="check-lader-titel"><span class="check-lader-punkt" aria-hidden="true"></span><span class="js-lader-titel">Prüfung läuft</span></p>
-      <div class="lader-balken" aria-hidden="true"><i class="js-lader"></i></div>
-      <ol class="lader-schritte">
-        <li data-schritt="1">Adresse prüfen</li><li data-schritt="2">Seite abrufen</li><li data-schritt="3">robots.txt lesen</li><li data-schritt="4">Report erstellen</li>
-      </ol>
-    </div>
-    <div class="check-report" id="check-report" aria-live="polite"></div>
-    <div class="check-aktionen" id="check-aktionen" hidden>
-      <div class="check-aktionen-knoepfe">
-        <button type="button" class="btn btn-umriss js-check-pdf">Als PDF speichern</button>
-        <button type="button" class="btn btn-umriss js-check-neu">Andere Seite prüfen</button>
-      </div>
-      <form class="check-mail js-formular" name="website-check" method="POST" action="/danke.html" data-netlify="true" novalidate>
-        <input type="hidden" name="_subject" value="Website-Check: persönliche Einschätzung angefragt">
-        <p hidden><label>Nicht ausfüllen: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
-        <input type="hidden" name="website" class="js-check-mail-url" value="">
-        <input type="hidden" name="nachricht" class="js-check-mail-befund" value="">
-        <div class="js-formular-felder">
-          <label for="check-mail">Persönliche Einschätzung dazu? Wir schauen drüber und melden uns innerhalb von 48 Stunden.</label>
-          <div class="check-zeile">
-            <input id="check-mail" name="email" type="email" autocomplete="email" placeholder="du@beispiel.de" required>
-            <button type="submit" class="btn btn-mint">Einschätzung anfordern</button>
+        <h2 id="check-titel" tabindex="-1">Was kann deine Website besser machen?</h2>
+        <p class="wc-lead">Wir rufen eine Seite deiner Website ab und prüfen feste, nachvollziehbare Punkte: Inhalte, Technik, barrierearme Grundlagen und Vertrauen. Jeder Befund kommt mit Beleg und nächstem Schritt. Ohne KI, ohne Konto.</p>
+        <form class="wc-form js-wc-form" novalidate>
+          <label class="wc-label" for="check-url">Adresse deiner Website</label>
+          <div class="wc-zeile">
+            <input id="check-url" name="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="dein-shop.de" aria-describedby="wc-url-hinweis" required>
+            <button type="submit" class="wc-btn js-wc-start-btn">Website prüfen</button>
           </div>
-          <p class="feld-fehler-hell js-formular-fehler" role="alert" hidden></p>
-          <p class="mini">Freiwillig. Deine E-Mail und die geprüfte Adresse gehen direkt an uns. Mehr in der <a href="/datenschutz.html">Datenschutzerklärung</a>.</p>
-        </div>
-        <div class="formular-danke js-formular-danke" role="status" tabindex="-1" hidden><b>Danke!</b> {{check_done}}</div>
-      </form>
+          <p class="wc-fehler js-wc-url-fehler" id="wc-url-fehler" hidden></p>
+          <p class="wc-hinweis" id="wc-url-hinweis">Für den vollständigen Report und das PDF brauchst du eine E-Mail-Adresse.</p>
+        </form>
+        <p class="wc-klein">Wir rufen nur diese eine Seite und ihre robots.txt ab und speichern nichts. <button type="button" class="wc-link js-wc-beispiel">Beispielreport ansehen</button></p>
+      </div>
+      <aside class="wc-vorschau" aria-labelledby="wc-vorschau-titel">
+        <p class="wc-vorschau-marke" id="wc-vorschau-titel">Beispiel: Diese Bereiche prüfen wir</p>
+        <ol class="wc-vorschau-liste">
+          <li><b>Inhalte &amp; Antworten</b><span>Überschriften, lesbarer Text, Hinweise für Suchmaschinen und KI-Crawler</span></li>
+          <li><b>Technik &amp; Struktur</b><span>HTTPS, Seitentitel, Beschreibung, Canonical, Indexierungs-Signale</span></li>
+          <li><b>Barrierearme Grundlagen</b><span>Sprache, Alternativtexte, Zoom, Linktexte, Seitenbereiche</span></li>
+          <li><b>Sichtbarkeit &amp; Vertrauen</b><span>Impressum, Datenschutz, Kontakt, Vorschau beim Teilen</span></li>
+        </ol>
+        <p class="wc-vorschau-fuss">Keine Messwerte: Die Ergebnisse siehst du erst nach der Prüfung deiner Seite.</p>
+      </aside>
     </div>
+
+    <div class="wc-lauf js-wc-lauf" hidden>
+      <p class="wc-ueber js-wc-lauf-ueber">Prüfung läuft</p>
+      <p class="wc-domain js-wc-domain" tabindex="-1"></p>
+      <div class="wc-balken js-wc-balken" role="progressbar" aria-label="Fortschritt der Prüfung" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0 Prozent"><i></i></div>
+      <p class="wc-stand"><b class="js-wc-prozent">0 %</b> <span aria-hidden="true">·</span> <span class="js-wc-phase">Adresse prüfen</span></p>
+      <ol class="wc-schritte">
+        <li data-id="adresse"><span class="wc-schritt-sym" aria-hidden="true"></span><span class="wc-schritt-name">Adresse prüfen</span><span class="wc-schritt-zustand">ausstehend</span></li>
+        <li data-id="abruf"><span class="wc-schritt-sym" aria-hidden="true"></span><span class="wc-schritt-name">Seite abrufen</span><span class="wc-schritt-zustand">ausstehend</span></li>
+        <li data-id="auswertung"><span class="wc-schritt-sym" aria-hidden="true"></span><span class="wc-schritt-name">Signale auswerten</span><span class="wc-schritt-zustand">ausstehend</span></li>
+        <li data-id="fertig"><span class="wc-schritt-sym" aria-hidden="true"></span><span class="wc-schritt-name">Report fertig</span><span class="wc-schritt-zustand">ausstehend</span></li>
+      </ol>
+      <p class="sr-only js-wc-live" aria-live="polite"></p>
+
+      <div class="wc-fehlerbox js-wc-fehlerbox" role="alert" hidden>
+        <p class="wc-fehlerbox-titel"><span aria-hidden="true">✕</span> <span class="js-wc-fehler-meldung"></span></p>
+        <p class="js-wc-fehler-detail"></p>
+        <p><b>Nächster Schritt:</b> <span class="js-wc-fehler-naechster"></span></p>
+      </div>
+
+      <form class="wc-mail js-wc-mail" novalidate hidden>
+        <p class="wc-mail-titel js-wc-mail-titel" tabindex="-1">Dein Report ist gleich da</p>
+        <p class="wc-mail-text js-wc-mail-text">Mit deiner E-Mail-Adresse schaltest du den vollständigen Report und das PDF frei. Der Report öffnet sich hier, wir verschicken nichts.</p>
+        <label class="wc-label" for="wc-email">E-Mail-Adresse</label>
+        <div class="wc-zeile">
+          <input id="wc-email" name="email" type="email" autocomplete="email" spellcheck="false" aria-describedby="wc-mail-hinweis" required>
+          <button type="submit" class="wc-btn js-wc-mail-btn">Report freischalten</button>
+        </div>
+        <p class="wc-fehler js-wc-mail-fehler" id="wc-mail-fehler" hidden></p>
+        <p class="wc-hinweis" id="wc-mail-hinweis"><span class="js-wc-mail-vorschau" hidden>Lokale Vorschau: nur Test-Adressen wie name@example.com. </span>Nur die E-Mail-Adresse, kein Newsletter.</p>
+        <p class="wc-wartet js-wc-wartet" role="status" hidden><span aria-hidden="true">◷</span> Dein Check läuft noch. Der Report öffnet sich, sobald er fertig ist.</p>
+      </form>
+
+      <p class="wc-lauf-aktionen">
+        <button type="button" class="wc-link js-wc-abbrechen">Prüfung abbrechen</button>
+        <button type="button" class="wc-link js-wc-neu-lauf" hidden>Andere Seite prüfen</button>
+      </p>
+    </div>
+
+    <div class="wc-ergebnis js-wc-ergebnis" hidden></div>
   </div>
 </section>
 

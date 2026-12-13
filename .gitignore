@@ -6,3 +6,4 @@ __pycache__/
 mockups/
 .wrangler/
 entwurf/nachweise/
+.dev.vars
