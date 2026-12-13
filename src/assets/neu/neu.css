@@ -1038,3 +1038,12 @@ h1,h2,h3{overflow-wrap:break-word;hyphens:auto}
 .panel-projekt .chip input:checked+span,.panel-projekt .option input:checked+span{box-shadow:none;border-color:var(--mint-2)}
 .panel-projekt .chip input:focus-visible+span,.panel-projekt .option input:focus-visible+span{outline:none}
 .tastatur .panel-projekt .chip input:focus-visible+span,.tastatur .panel-projekt .option input:focus-visible+span{outline:2px solid var(--navy);outline-offset:2px}
+
+/* Team: großes Porträt, Name und Rolle */
+.person-gross{display:grid;grid-template-columns:minmax(140px,44%) minmax(0,1fr);gap:0;padding:0;overflow:hidden;align-items:stretch}
+.person-gross .person-foto{width:100%;height:100%;min-height:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 30%;border-radius:0;background:#e6e8ec}
+.person-text{display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(18px,3vw,32px)}
+.person-rolle{margin:0 0 8px!important;font:600 12.5px/1.4 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--navy)}
+.person-rolle::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mint);margin-right:8px;vertical-align:1px}
+.person-gross h3{font-size:clamp(28px,3vw,38px);line-height:1.05;margin:0}
+.person-gross .mini{margin-top:10px!important}
