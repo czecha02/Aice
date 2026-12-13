@@ -941,3 +941,7 @@ h1,h2,h3{overflow-wrap:break-word;hyphens:auto}
 .wc [tabindex="-1"]:focus,.wc [tabindex="-1"]:focus-visible{outline:none}
 @media(max-width:520px){.wc-schritte{grid-template-columns:1fr 1fr}.wc-schritte li{padding:10px}}
 @media(max-width:359px){.wc-schritte{grid-template-columns:1fr}}
+
+/* Team: Porträt statt Monogramm */
+.person{align-items:center}
+.person-foto{flex:none;width:clamp(116px,13vw,168px);height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:14px;background:#e9edf4}
