@@ -219,7 +219,7 @@ document.querySelector('.hero-check').addEventListener('submit', function (e) {
           <p class="wc-fehler js-wc-url-fehler" id="wc-url-fehler" hidden></p>
           <p class="wc-hinweis" id="wc-url-hinweis">You need an email address for the full report and the PDF.</p>
         </form>
-        <p class="wc-klein">We only fetch this one page and its robots.txt, and we store nothing. <button type="button" class="wc-link js-wc-beispiel">View sample report</button></p>
+        <p class="wc-klein">We only fetch this one page and its robots.txt. <button type="button" class="wc-link js-wc-beispiel">View sample report</button></p>
       </div>
       <aside class="wc-vorschau" aria-labelledby="wc-vorschau-titel">
         <p class="wc-vorschau-marke" id="wc-vorschau-titel">How the check works</p>
@@ -252,14 +252,14 @@ document.querySelector('.hero-check').addEventListener('submit', function (e) {
 
       <form class="wc-mail js-wc-mail" novalidate hidden>
         <p class="wc-mail-titel js-wc-mail-titel" tabindex="-1">Your report is almost ready</p>
-        <p class="wc-mail-text js-wc-mail-text">Enter your email address to unlock the full report and the PDF. The report opens right here, we don't send anything.</p>
+        <p class="wc-mail-text js-wc-mail-text">Enter your email address to unlock the full report and the PDF. The report opens right here.</p>
         <label class="wc-label" for="wc-email">Email address</label>
         <div class="wc-zeile">
           <input id="wc-email" name="email" type="email" autocomplete="email" spellcheck="false" aria-describedby="wc-mail-hinweis" required>
           <button type="submit" class="wc-btn js-wc-mail-btn">Unlock report</button>
         </div>
         <p class="wc-fehler js-wc-mail-fehler" id="wc-mail-fehler" hidden></p>
-        <p class="wc-hinweis" id="wc-mail-hinweis"><span class="js-wc-mail-vorschau" hidden>Local preview: test addresses such as name@example.com only. </span>Just your email address, no newsletter.</p>
+        <p class="wc-hinweis" id="wc-mail-hinweis"><span class="js-wc-mail-vorschau" hidden>Local preview: test addresses such as name@example.com only. </span>Your address and the checked page are sent to us so we can follow up if you have questions. No newsletter.</p>
         <p class="wc-wartet js-wc-wartet" role="status" hidden><span aria-hidden="true">◷</span> Your check is still running. The report will open as soon as it's finished.</p>
       </form>
 

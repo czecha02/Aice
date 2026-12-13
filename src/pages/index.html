@@ -219,7 +219,7 @@ document.querySelector('.hero-check').addEventListener('submit', function (e) {
           <p class="wc-fehler js-wc-url-fehler" id="wc-url-fehler" hidden></p>
           <p class="wc-hinweis" id="wc-url-hinweis">Für den vollständigen Report und das PDF brauchst du eine E-Mail-Adresse.</p>
         </form>
-        <p class="wc-klein">Wir rufen nur diese eine Seite und ihre robots.txt ab und speichern nichts. <button type="button" class="wc-link js-wc-beispiel">Beispielreport ansehen</button></p>
+        <p class="wc-klein">Wir rufen nur diese eine Seite und ihre robots.txt ab. <button type="button" class="wc-link js-wc-beispiel">Beispielreport ansehen</button></p>
       </div>
       <aside class="wc-vorschau" aria-labelledby="wc-vorschau-titel">
         <p class="wc-vorschau-marke" id="wc-vorschau-titel">So läuft der Check</p>
@@ -252,14 +252,14 @@ document.querySelector('.hero-check').addEventListener('submit', function (e) {
 
       <form class="wc-mail js-wc-mail" novalidate hidden>
         <p class="wc-mail-titel js-wc-mail-titel" tabindex="-1">Dein Report ist gleich da</p>
-        <p class="wc-mail-text js-wc-mail-text">Mit deiner E-Mail-Adresse schaltest du den vollständigen Report und das PDF frei. Der Report öffnet sich hier, wir verschicken nichts.</p>
+        <p class="wc-mail-text js-wc-mail-text">Mit deiner E-Mail-Adresse schaltest du den vollständigen Report und das PDF frei. Der Report öffnet sich hier.</p>
         <label class="wc-label" for="wc-email">E-Mail-Adresse</label>
         <div class="wc-zeile">
           <input id="wc-email" name="email" type="email" autocomplete="email" spellcheck="false" aria-describedby="wc-mail-hinweis" required>
           <button type="submit" class="wc-btn js-wc-mail-btn">Report freischalten</button>
         </div>
         <p class="wc-fehler js-wc-mail-fehler" id="wc-mail-fehler" hidden></p>
-        <p class="wc-hinweis" id="wc-mail-hinweis"><span class="js-wc-mail-vorschau" hidden>Lokale Vorschau: nur Test-Adressen wie name@example.com. </span>Nur die E-Mail-Adresse, kein Newsletter.</p>
+        <p class="wc-hinweis" id="wc-mail-hinweis"><span class="js-wc-mail-vorschau" hidden>Lokale Vorschau: nur Test-Adressen wie name@example.com. </span>Deine Adresse und die geprüfte Seite gehen an uns, damit wir uns bei Fragen melden können. Kein Newsletter.</p>
         <p class="wc-wartet js-wc-wartet" role="status" hidden><span aria-hidden="true">◷</span> Dein Check läuft noch. Der Report öffnet sich, sobald er fertig ist.</p>
       </form>
 

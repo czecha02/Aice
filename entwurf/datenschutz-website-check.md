@@ -37,3 +37,7 @@ Auf unserer Startseite kannst du eine öffentliche Webadresse prüfen lassen. Da
 **KI-Analyse.** Nach der Freischaltung erstellt eine KI (derzeit OpenAI, L.L.C., USA; alternativ Claude von Anthropic, PBC, USA) eine vertiefte Analyse. Dafür übermitteln wir an den KI-Anbieter: die geprüfte Webadresse und die Ergebnisse des technischen Checks. Die KI ruft die Seite selbst ab und sucht im Web nach öffentlichen Informationen zum Angebot und zu Wettbewerbern. Deine E-Mail-Adresse und deine IP-Adresse geben wir nicht an den KI-Anbieter weiter. Gefundene Wettbewerber-Seiten rufen wir für einen technischen Vergleich je einmal ab. *[Grundlage der Übermittlung in die USA und Speicherdauer beim KI-Anbieter laut aktuellem Vertrag ergänzen.]*
 
 Offener Punkt für die Prüfung: OpenAI (bzw. Anthropic) als Empfänger und Drittlandübermittlung aufnehmen; Hinweis am Formular, dass die Analyse KI-gestützt ist.
+
+
+## Nachtrag 13.12.2026: Benachrichtigung an AICE
+Seit diesem Stand schickt die Website nach dem Freischalten eine E-Mail an hallo@myaice.de mit der eingegebenen E-Mail-Adresse, der geprüften Webadresse, dem Kurzbefund, der Sprache und dem Zeitpunkt. Versand über FormSubmit (formsubmit.co), denselben Dienst wie beim Kontaktformular. Zweck: Rückfragen und Kontaktaufnahme. In der Datenschutzerklärung zu ergänzen: Zweck, Rechtsgrundlage (z. B. Art. 6 Abs. 1 lit. b oder f DSGVO, oder Einwilligung), Empfänger FormSubmit inkl. Drittlandübermittlung, Speicherdauer im Postfach. Die Hinweise unter dem E-Mail-Feld sagen das bereits kurz.

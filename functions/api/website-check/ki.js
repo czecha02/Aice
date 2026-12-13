@@ -109,12 +109,13 @@ export async function onRequestPost({ request, env }) {
         await sende({ e: 'zwischen', zwischen, weiter: phase === 'recherche' ? 'test' : 'bericht' });
       }
     } catch (e) {
-      console.error('ki-fehler', e && e.status, e && e.name, String((e && e.message) || '').slice(0, 400));
+      console.error('ki-fehler', e && e.status, e && e.code, e && e.name, String((e && e.message) || '').slice(0, 400));
       const en = sprache === 'en';
-      const limit = e && (e.status === 429 || /credit|quota|billing/i.test(String(e.message)));
+      const guthaben = e && (e.code === 'insufficient_quota' || /credit|quota|billing/i.test(String(e.message)));
+      const tempo = e && e.status === 429 && !guthaben;
       const art = e && e.status ? (en
-        ? ` (AI service: error ${e.status}${e.status === 401 ? ', invalid key' : e.status === 404 ? ', model not available' : limit ? ', credit or limit used up' : ''})`
-        : ` (KI-Dienst: Fehler ${e.status}${e.status === 401 ? ', Schlüssel ungültig' : e.status === 404 ? ', Modell nicht verfügbar' : limit ? ', Guthaben oder Limit erschöpft' : ''})`) : '';
+        ? ` (AI service: error ${e.status}${e.status === 401 ? ', invalid key' : e.status === 404 ? ', model not available' : guthaben ? ', credit used up' : tempo ? ', too many requests right now' : ''})`
+        : ` (KI-Dienst: Fehler ${e.status}${e.status === 401 ? ', Schlüssel ungültig' : e.status === 404 ? ', Modell nicht verfügbar' : guthaben ? ', Guthaben aufgebraucht' : tempo ? ', gerade zu viele Anfragen' : ''})`) : '';
       const meldung = e instanceof KiFehler ? e.text(sprache) : (en ? 'The AI deep dive failed' : 'Der KI-Deep-Dive ist fehlgeschlagen') + art + '.';
       await sende({ e: 'fehler', meldung, naechster: S('Der technische Check oben bleibt gültig. Den Deep Dive später mit einer neuen Prüfung erneut versuchen.') });
     } finally {
