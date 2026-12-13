@@ -68,7 +68,7 @@ function sendForm(form) {
 }
 
 // Ohne Formular-Dienst: Antworten als fertige E-Mail im E-Mail-Programm öffnen
-const FELDER = { ziel: "Ziel", stand: "Stand", produkt: "Was ich verkaufe / vorhabe", leistung: "Was passieren soll",
+const FELDER = { website: "Website-Check für", ziel: "Ziel", stand: "Stand", produkt: "Was ich verkaufe / vorhabe", leistung: "Was passieren soll",
   plattform: "Plattform", start: "Start", name: "Name", email: "E-Mail", link: "Shop / Website / Instagram",
   thema: "Thema", nachricht: "Nachricht" };
 function openMail(form) {

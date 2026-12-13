@@ -397,6 +397,10 @@ def formular_ziel(part):
         honey = "_honey" if "formsubmit.co" in url else "_gotcha"
         part = (part.replace('action="/danke.html" data-netlify="true"', f'action="{E(url)}" data-endpoint="{E(url)}"')
                     .replace('name="bot-field"', f'name="{honey}"'))
+        if "formsubmit.co" in url:
+            # FormSubmit: E-Mail als Tabelle, kein Captcha-Zwischenschritt
+            part = part.replace('<input type="hidden" name="_subject"',
+                                '<input type="hidden" name="_template" value="table">\n    <input type="hidden" name="_captcha" value="false">\n    <input type="hidden" name="_subject"')
         submit, hint, done = ("Kostenlose Einschätzung anfordern",
                               "Kostenlos und unverbindlich. Deine Angaben gehen direkt an uns.",
                               "Deine Anfrage ist bei uns. Wir melden uns innerhalb von 24 Stunden persönlich.")
@@ -405,7 +409,9 @@ def formular_ziel(part):
         submit, hint, done = ("Anfrage per E-Mail senden",
                               f"Beim Absenden öffnet sich dein E-Mail-Programm mit deinen Antworten an {E(mail)}. Du musst nur noch auf Senden klicken.",
                               "Dein E-Mail-Programm hat sich mit deinen Antworten geöffnet. Bitte dort noch auf Senden klicken. Wir melden uns innerhalb von 24 Stunden.")
-    return (part.replace(' netlify-honeypot="bot-field"', "")
+    check_done = ("Wir prüfen deine Seite und schicken dir das Ergebnis innerhalb von 48 Stunden." if url else
+                  "Dein E-Mail-Programm hat sich geöffnet. Bitte dort noch auf Senden klicken.")
+    return (part.replace(' netlify-honeypot="bot-field"', "").replace("{{check_done}}", check_done)
                 .replace("{{quiz_submit}}", submit).replace("{{quiz_hint}}", hint).replace("{{quiz_done}}", done))
 
 

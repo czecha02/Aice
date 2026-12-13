@@ -1,6 +1,6 @@
 {
   "_hinweis": "Hier alle persönlichen Angaben eintragen. Leere Felder bleiben als Platzhalter sichtbar bzw. werden ausgeblendet. freie_plaetze z. B. 'Aktuell 2 freie Projektplätze im Januar' (nur wenn es stimmt). stimmen: nur echte Kundenzitate mit Erlaubnis. Danach: python3 build.py",
-  "formular_endpoint": "",
+  "formular_endpoint": "https://formsubmit.co/ajax/hallo@myaice.de",
   "kalender_url": "",
   "email": "hallo@myaice.de",
   "telefon": "+49 177 7616553",

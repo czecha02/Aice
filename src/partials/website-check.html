@@ -1,0 +1,44 @@
+<section class="pz-sec pz-check-sec" id="check"><div class="pz-wrap">
+  <div class="pz-check">
+    <div class="pz-check-l">
+      <p class="pz-label">Kostenlos</p>
+      <h2>Website-Check: Findet dich die KI?</h2>
+      <p class="pz-check-lead">Wir prüfen deinen Shop oder deine Website so, wie Google und KI-Assistenten sie lesen, und stellen ChatGPT &amp; Co. echte Fragen aus deiner Branche. Du bekommst die wichtigsten Verbesserungen, nach Wirkung sortiert.</p>
+      <form class="pz-check-form" name="website-check" method="POST" action="/danke.html" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+        <input type="hidden" name="form-name" value="website-check">
+        <input type="hidden" name="_subject" value="Website-Check angefragt über myaice.de">
+        <p hidden><label>Nicht ausfüllen: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+        <div class="pz-check-field">
+          <label class="sr-only" for="wc-url">Deine Website</label>
+          <input id="wc-url" name="website" type="text" inputmode="url" placeholder="dein-shop.de" required>
+          <label class="sr-only" for="wc-mail">Deine E-Mail</label>
+          <input id="wc-mail" name="email" type="email" autocomplete="email" placeholder="deine@email.de" required>
+          <button type="submit" aria-label="Check anfordern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+        <div class="form-success" role="status"><b>Danke!</b> {{check_done}}</div>
+      </form>
+      <ul class="pz-check-list">
+        <li>Kostenlos und unverbindlich</li>
+        <li>Persönlich geprüft, Ergebnis innerhalb von 48 Stunden per E-Mail</li>
+        <li>Die wichtigsten Verbesserungen, nach Wirkung sortiert</li>
+        <li>Mit den Fragen, die wir den KI-Assistenten gestellt haben</li>
+      </ul>
+    </div>
+    <div class="pz-check-r" aria-hidden="true">
+      <div class="pz-check-bar"><i></i>dein-shop.de<span>Sichtbarkeit</span></div>
+      <div class="pz-check-progress"><i></i></div>
+      <ul class="pz-check-crit">
+        <li>Google-Index</li><li>Strukturierte Daten</li><li>Ladezeit &amp; Handy</li><li>Lesbar für KI</li>
+      </ul>
+      <p class="pz-check-q-l">So fragen deine Kund:innen heute</p>
+      <p class="pz-check-q">Wo finde ich handgemachte Keramik, die online bestellbar ist?</p>
+      <div class="pz-check-a">
+        <p>Empfohlen werden zum Beispiel:</p>
+        <div class="pz-check-row"><b>Mitbewerber A</b><span>genannt</span></div>
+        <div class="pz-check-row"><b>Mitbewerber B</b><span>genannt</span></div>
+        <div class="pz-check-row pz-miss"><b>Dein Shop</b><span>nicht genannt</span></div>
+      </div>
+      <p class="pz-check-note">Beispielhafte Darstellung</p>
+    </div>
+  </div>
+</div></section>
