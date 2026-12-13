@@ -410,3 +410,10 @@
     });
   })();
 })();
+
+/* Fokusrahmen im Funnel nur zeigen, wenn mit der Tastatur bedient wird */
+(function () {
+  var h = document.documentElement;
+  document.addEventListener('keydown', function (e) { if (e.key === 'Tab' || e.key === ' ' || e.key.indexOf('Arrow') === 0) h.classList.add('tastatur'); }, true);
+  document.addEventListener('pointerdown', function () { h.classList.remove('tastatur'); }, true);
+})();

@@ -1033,3 +1033,8 @@ h1,h2,h3{overflow-wrap:break-word;hyphens:auto}
   .wc-ki-schritte-liste li{padding-left:52px}
 }
 @media (prefers-reduced-motion:reduce){.wc-ki-bereich .wc-pfeil::after{transition:none}}
+
+/* Projekt-Funnel: kein dicker Rahmen und kein Schein beim Anklicken; Fokusrahmen nur bei Tastaturbedienung */
+.panel-projekt .chip input:checked+span,.panel-projekt .option input:checked+span{box-shadow:none;border-color:var(--mint-2)}
+.panel-projekt .chip input:focus-visible+span,.panel-projekt .option input:focus-visible+span{outline:none}
+.tastatur .panel-projekt .chip input:focus-visible+span,.tastatur .panel-projekt .option input:focus-visible+span{outline:2px solid var(--navy);outline-offset:2px}
