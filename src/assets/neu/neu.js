@@ -368,40 +368,104 @@
   if (/^#(termin|anfrage)$/.test(location.hash)) Dialoge.oeffnen('projekt');
   addEventListener('hashchange', function () { if (/^#(termin|anfrage)$/.test(location.hash)) Dialoge.oeffnen('projekt'); });
 
-  /* ------------------------------------------------------------ Website-Check: Beispielreport (ohne Abruf) */
+  /* ------------------------------------------------------------ Website-Check: Live-Prüfung und Beispielreport */
   (function () {
-    var btn = $('#check-beispiel');
+    var form = $('form.js-live-check');
+    var feld = $('#check-url');
+    var startBtn = $('.js-check-start');
+    var fehler = $('.js-check-fehler');
     var box = $('#check-report');
     var lader = $('#check-lader');
     var balken = $('.js-lader');
-    function zeigeReport() {
+    var schritte = $$('[data-schritt]', lader);
+    var aktionen = $('#check-aktionen');
+    var beispielBtn = $('#check-beispiel');
+    var mailForm = $('form.check-mail');
+    var letzter = null;
+    var laeuft = false;
+
+    function setzeSchritt(i) {
+      schritte.forEach(function (s, n) { s.classList.toggle('ist-fertig', n < i); s.classList.toggle('ist-aktiv', n === i); });
+      balken.style.transform = 'scaleX(' + Math.min(1, i / schritte.length) + ')';
+    }
+
+    function zeige(data) {
+      letzter = data;
       lader.hidden = true;
-      window.AICEReport.render(box, window.AICE_BEISPIEL, {});
+      box.classList.remove('report-rein');
+      window.AICEReport.render(box, data, {});
+      void box.offsetWidth;
       box.classList.add('report-rein');
-      $('#check-aktionen').hidden = false;
-      btn.textContent = 'Beispielreport wird angezeigt';
-      btn.disabled = true;
-      var h = box.querySelector('.report-domain');
+      var r = data.checks[0].report || {};
+      var echt = r.art !== 'beispiel';
+      aktionen.hidden = false;
+      mailForm.hidden = !echt || r.status === 'fehler';
+      $('.js-check-mail-url', mailForm).value = r.final_url || r.validierte_url || r.eingabe || '';
+      $('.js-check-mail-befund', mailForm).value = r.kurzbefund || '';
+      var h = box.querySelector('.report-domain') || box.querySelector('h3, h4');
       if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: false }); }
     }
-    btn.addEventListener('click', function () {
-      if (!window.AICE_BEISPIEL || !window.AICEReport || btn.disabled) return;
-      btn.disabled = true;
-      btn.textContent = 'Beispiel läuft …';
-      // Ohne Bewegung: sofort anzeigen. Mit Bewegung: kurzer, klar als Vorschau markierter Ablauf.
-      if (!Bewegung.an()) { zeigeReport(); return; }
-      var schritte = $$('[data-schritt]', lader);
+
+    function fehlerAnzeigen(text) {
+      lader.hidden = true;
+      fehler.textContent = text;
+      fehler.hidden = false;
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (laeuft) return;
+      var url = feld.value.trim();
+      if (!url) { fehler.textContent = 'Bitte gib die Adresse deiner Seite ein, z. B. dein-shop.de.'; fehler.hidden = false; feld.setAttribute('aria-invalid', 'true'); feld.focus(); return; }
+      feld.setAttribute('aria-invalid', 'false');
+      fehler.hidden = true;
+      laeuft = true;
+      startBtn.disabled = true;
+      startBtn.textContent = 'Prüfung läuft …';
+      aktionen.hidden = true;
+      box.textContent = '';
+      $('.js-lader-titel').textContent = 'Prüfung läuft: ' + url;
       lader.hidden = false;
-      var i = 0;
-      (function weiter() {
-        schritte.forEach(function (s, n) { s.classList.toggle('ist-fertig', n < i); s.classList.toggle('ist-aktiv', n === i); });
-        balken.style.transform = 'scaleX(' + (i / schritte.length) + ')';
-        if (i >= schritte.length) { setTimeout(zeigeReport, 250); return; }
-        i += 1;
-        setTimeout(weiter, 380);
-      })();
+      // Ablaufanzeige: wandert bis Schritt 3 und wartet dort auf die Antwort
+      var i = 0; setzeSchritt(0);
+      var takt = setInterval(function () { if (i < 2) { i += 1; setzeSchritt(i); } }, Bewegung.an() ? 700 : 0);
+      fetch('/api/website-check', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ url: url }) })
+        .then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (d) { if (!res.ok) throw new Error(d.fehler || 'Die Prüfung ist gerade nicht erreichbar.'); return d; });
+        })
+        .then(function (d) {
+          clearInterval(takt);
+          setzeSchritt(3);
+          setTimeout(function () { setzeSchritt(4); setTimeout(function () { zeige(d); }, Bewegung.an() ? 250 : 0); }, Bewegung.an() ? 300 : 0);
+        }, function (err) {
+          clearInterval(takt);
+          fehlerAnzeigen(err.message || 'Die Prüfung ist gerade nicht erreichbar. Bitte versuche es später erneut.');
+        })
+        .then(function () { laeuft = false; startBtn.disabled = false; startBtn.textContent = 'Jetzt prüfen'; });
+    });
+
+    beispielBtn.addEventListener('click', function () {
+      if (!window.AICE_BEISPIEL || laeuft) return;
+      fehler.hidden = true;
+      zeige(window.AICE_BEISPIEL);
+    });
+
+    $('.js-check-neu').addEventListener('click', function () {
+      box.textContent = ''; aktionen.hidden = true; letzter = null;
+      feld.value = ''; feld.focus();
+      $('#check').scrollIntoView({ behavior: Bewegung.an() ? 'smooth' : 'auto', block: 'start' });
+    });
+
+    // PDF: derselbe Report in der Druckansicht (nur in diesem Tab gespeichert, nichts geht an uns)
+    $('.js-check-pdf').addEventListener('click', function () {
+      if (!letzter) return;
+      var beispiel = letzter.checks[0].report && letzter.checks[0].report.art === 'beispiel';
+      if (beispiel) { window.open('/beispielreport.html?beispiel=1', '_blank', 'noopener'); return; }
+      try { sessionStorage.setItem('aice-report', JSON.stringify(letzter)); } catch (e) { window.print(); return; }
+      window.open('/beispielreport.html?bericht=1', '_blank');
     });
   })();
+
   /* ------------------------------------------------------------ Effekte: Fortschritt, Kopfzeile, Einblenden, Licht */
   (function () {
     var bar = $('.js-fortschritt');

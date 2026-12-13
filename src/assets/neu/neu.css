@@ -709,3 +709,24 @@ h1,h2,h3{overflow-wrap:break-word;hyphens:auto}
 .fuss-unten{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;margin-top:40px;padding-top:20px;border-top:1px solid #1d2c45;font-size:13.5px;color:#8391a6}
 .fuss-unten a{color:#c3cddc}
 @media (max-width:900px){.fuss-oben{grid-template-columns:minmax(0,1fr)}.fuss .fuss-spalten{grid-template-columns:repeat(2,minmax(0,1fr))}.fuss .fuss-spalte a{padding:9px 0}}
+
+/* Hero schlanker: weniger Höhe, kleinere Wortmarke und Überschrift */
+.hero{padding:clamp(40px,6vw,76px) 0 clamp(44px,6vw,80px)}
+.hero-marke{margin:0 0 clamp(18px,3vw,32px)}
+.hero-marke img{width:clamp(160px,24vw,300px)}
+.hero .eyebrow{margin-bottom:12px}
+.hero h1{font-size:clamp(34px,4.6vw,62px);line-height:1.05;margin-bottom:16px}
+.hero .lead{font-size:clamp(16.5px,1.4vw,19px)}
+.hero-ctas{margin:24px 0 16px}
+.hero h1{max-width:24ch}
+
+/* Live-Check */
+.link-beispiel{background:none;border:0;padding:6px 0;font:inherit;font-size:15px;font-weight:600;color:var(--navy-3);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px}
+.link-beispiel:hover{color:var(--navy)}
+.check-beispiel-zeile{margin:10px 0 0}
+.check-aktionen{display:grid;gap:22px}
+.check-aktionen-knoepfe{display:flex;flex-wrap:wrap;gap:10px}
+.check-mail{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;max-width:760px}
+.check-mail label{display:block;font-weight:600;margin-bottom:10px;color:var(--navy)}
+.check-mail .mini{margin:10px 0 0}
+.check-mail .mini a{color:inherit}

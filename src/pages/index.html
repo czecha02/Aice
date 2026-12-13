@@ -161,28 +161,21 @@ style: neu
         <p class="eyebrow">Kostenloser Website-Check</p>
         <h2 id="check-titel" tabindex="-1">Von der Adresse zu nachprüfbaren Belegen.</h2>
         <p class="lead-klein">Eine Adresse, feste Prüfungen, jeder Befund mit Beleg und nächstem Schritt.</p>
-        <p class="check-ohne-ki"><span>Ohne KI</span> Feste, nachprüfbare Prüfungen. Kein KI-Dienst.</p>
+        <p class="check-ohne-ki"><span>Ohne KI</span> Feste, nachprüfbare Prüfungen. Kein KI-Dienst, kein Konto.</p>
       </div>
-      <form class="check-eingabe glanz-rahmen js-formular" name="website-check" method="POST" action="/danke.html" data-netlify="true" novalidate>
-        <input type="hidden" name="_subject" value="Website-Check angefragt über myaice.de">
-        <p hidden><label>Nicht ausfüllen: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
-        <div class="js-formular-felder">
-          <label for="check-url">Adresse deiner Seite</label>
-          <div class="check-zeile"><input id="check-url" name="website" type="text" inputmode="url" autocomplete="url" placeholder="dein-shop.de" required></div>
-          <label for="check-mail" class="check-label-2">Deine E-Mail für den Report</label>
-          <div class="check-zeile">
-            <input id="check-mail" name="email" type="email" autocomplete="email" placeholder="du@beispiel.de" required>
-            <button type="submit" class="btn btn-navy">Check anfordern</button>
-          </div>
-          <p class="feld-fehler-hell js-formular-fehler" role="alert" hidden></p>
-          <p class="mini">Kostenlos. Report innerhalb von 48 Stunden per E-Mail. Mehr in der <a href="/datenschutz.html">Datenschutzerklärung</a>.</p>
+      <form class="check-eingabe glanz-rahmen js-live-check" novalidate>
+        <label for="check-url">Adresse deiner Seite</label>
+        <div class="check-zeile">
+          <input id="check-url" name="url" type="text" inputmode="url" autocomplete="url" placeholder="dein-shop.de" required>
+          <button type="submit" class="btn btn-navy js-check-start">Jetzt prüfen</button>
         </div>
-        <div class="formular-danke js-formular-danke" role="status" tabindex="-1" hidden><b>Danke!</b> {{check_done}}</div>
+        <p class="feld-fehler-hell js-check-fehler" role="alert" hidden></p>
+        <p class="mini">Kostenlos, sofort, ohne Anmeldung. Wir rufen nur diese eine Seite und ihre robots.txt ab und speichern nichts.</p>
       </form>
     </div>
-    <p class="check-beispiel-zeile"><button type="button" class="btn btn-umriss" id="check-beispiel">Beispielreport ansehen</button> <span class="mini">So sieht ein Report aus. Beispiel-Domain, kein Live-Scan.</span></p>
+    <p class="check-beispiel-zeile"><button type="button" class="link-beispiel" id="check-beispiel">Beispielreport ansehen</button></p>
     <div class="check-lader" id="check-lader" hidden>
-      <p class="check-lader-titel"><span class="check-lader-punkt" aria-hidden="true"></span>Beispiel-Ablauf <span class="mini">(Vorschau, keine echte Prüfung)</span></p>
+      <p class="check-lader-titel"><span class="check-lader-punkt" aria-hidden="true"></span><span class="js-lader-titel">Prüfung läuft</span></p>
       <div class="lader-balken" aria-hidden="true"><i class="js-lader"></i></div>
       <ol class="lader-schritte">
         <li data-schritt="1">Adresse prüfen</li><li data-schritt="2">Seite abrufen</li><li data-schritt="3">robots.txt lesen</li><li data-schritt="4">Report erstellen</li>
@@ -190,7 +183,26 @@ style: neu
     </div>
     <div class="check-report" id="check-report" aria-live="polite"></div>
     <div class="check-aktionen" id="check-aktionen" hidden>
-      <a class="btn btn-umriss" href="/beispielreport.html?beispiel=1" target="_blank" rel="noopener">Beispiel als PDF</a>
+      <div class="check-aktionen-knoepfe">
+        <button type="button" class="btn btn-umriss js-check-pdf">Als PDF speichern</button>
+        <button type="button" class="btn btn-umriss js-check-neu">Andere Seite prüfen</button>
+      </div>
+      <form class="check-mail js-formular" name="website-check" method="POST" action="/danke.html" data-netlify="true" novalidate>
+        <input type="hidden" name="_subject" value="Website-Check: persönliche Einschätzung angefragt">
+        <p hidden><label>Nicht ausfüllen: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+        <input type="hidden" name="website" class="js-check-mail-url" value="">
+        <input type="hidden" name="nachricht" class="js-check-mail-befund" value="">
+        <div class="js-formular-felder">
+          <label for="check-mail">Persönliche Einschätzung dazu? Wir schauen drüber und melden uns innerhalb von 48 Stunden.</label>
+          <div class="check-zeile">
+            <input id="check-mail" name="email" type="email" autocomplete="email" placeholder="du@beispiel.de" required>
+            <button type="submit" class="btn btn-mint">Einschätzung anfordern</button>
+          </div>
+          <p class="feld-fehler-hell js-formular-fehler" role="alert" hidden></p>
+          <p class="mini">Freiwillig. Deine E-Mail und die geprüfte Adresse gehen direkt an uns. Mehr in der <a href="/datenschutz.html">Datenschutzerklärung</a>.</p>
+        </div>
+        <div class="formular-danke js-formular-danke" role="status" tabindex="-1" hidden><b>Danke!</b> {{check_done}}</div>
+      </form>
     </div>
   </div>
 </section>
