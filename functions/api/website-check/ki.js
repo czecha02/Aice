@@ -61,9 +61,12 @@ export async function onRequestPost({ request, env }) {
   const abbruch = new AbortController();
   if (request.signal) request.signal.addEventListener('abort', () => { offen = false; abbruch.abort(); });
 
+  let puls;
   (async () => {
     try {
       await sende({ e: 'start' });
+      // Lebenszeichen: Cloudflare trennt Antworten, die länger als ~100 s nichts senden
+      puls = setInterval(() => { sende({ e: 'puls' }); }, 20000);
       let ki;
       if (test) {
         for (const id of ['profil', 'fragen', 'wettbewerb', 'strategie']) { await sende({ e: 'schritt', id }); await warte(700); }
@@ -80,6 +83,7 @@ export async function onRequestPost({ request, env }) {
       const meldung = e instanceof KiFehler ? e.message : 'Der KI-Deep-Dive ist fehlgeschlagen' + art + '.';
       await sende({ e: 'fehler', meldung, naechster: 'Der technische Check oben bleibt gültig. Den Deep Dive später mit einer neuen Prüfung erneut versuchen.' });
     } finally {
+      clearInterval(puls);
       offen = false;
       try { await schreiber.close(); } catch (e) { /* zu */ }
     }
