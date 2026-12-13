@@ -355,6 +355,19 @@ def passend_block(p, pages):
             '<p class="passend-more"><a href="/blog/">Alle Blogartikel →</a> <a href="/ratgeber/">Alle Ratgeber →</a></p></div></section>')
 
 
+def erzeuge_laien():
+    """Einfache Erklärungen aus lib/laien.mjs für die Webansicht bereitstellen (eine Quelle für Web und PDF)."""
+    import re
+    q = (ROOT / "lib" / "laien.mjs").read_text(encoding="utf-8")
+    laien = re.search(r"export const LAIEN = (\{.*?\n\});", q, re.S).group(1)
+    status = re.search(r"export const STATUS_EINFACH = (\{.*?\});", q, re.S).group(1)
+    ziel = SRC / "assets" / "neu" / "laien.js"
+    inhalt = ("/* Automatisch erzeugt von build.py aus lib/laien.mjs – nicht von Hand ändern. */\n"
+              f"window.AICE_LAIEN = {laien};\nwindow.AICE_STATUS_EINFACH = {status};\n")
+    if not ziel.exists() or ziel.read_text(encoding="utf-8") != inhalt:
+        ziel.write_text(inhalt, encoding="utf-8")
+
+
 def asset_v(name):
     import hashlib
     return hashlib.md5((SRC / "assets" / name).read_bytes()).hexdigest()[:8]
@@ -606,7 +619,7 @@ def render(p, pages, partials):
         f'<link rel="stylesheet" href="/assets/neu/neu.css?v={asset_v("neu/neu.css")}">')
     alt_scripts = f'<script src="/assets/main.js?v={asset_v("main.js")}" defer></script>'
     neu_scripts = "\n".join(
-        f'<script src="/assets/neu/{n}?v={asset_v("neu/" + n)}" defer></script>' for n in ("demo-report.js", "report.js", "neu.js", "check.js"))
+        f'<script src="/assets/neu/{n}?v={asset_v("neu/" + n)}" defer></script>' for n in ("demo-report.js", "laien.js", "report.js", "neu.js", "check.js"))
     return f'''<!DOCTYPE html>
 <html lang="de">
 <head>
@@ -645,6 +658,7 @@ def render(p, pages, partials):
 
 
 def main():
+    erzeuge_laien()
     if DIST.exists():
         shutil.rmtree(DIST)
     shutil.copytree(SRC / "assets", DIST / "assets")

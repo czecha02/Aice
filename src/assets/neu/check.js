@@ -299,96 +299,216 @@
   }
   el.neuLauf.addEventListener('click', neu);
 
-  /* ---------------------------------------------------------------- Ergebnis */
+  /* ---------------------------------------------------------------- Ergebnis: ein Bericht aus technischem Check und KI-Analyse */
+  var LAIEN = window.AICE_LAIEN || {};
+  var EINFACH = window.AICE_STATUS_EINFACH || STATUS;
+  function einfachStatus(s) {
+    var t = EINFACH[s] || STATUS[s] || ['·', s || 'Unbekannt'];
+    return '<span class="wc-st wc-st-' + esc(s) + '"><span class="wc-st-sym" aria-hidden="true">' + t[0] + '</span>' + esc(t[1]) + '</span>';
+  }
+  function laie(b) { return LAIEN[b.id] || [b.titel, '', b.naechster_schritt || '']; }
+
+  /* Ein technischer Prüfpunkt, in einfachen Worten; die Messdetails stehen darunter für Fachleute */
   function befundHtml(b) {
+    var l = laie(b);
     return '<li class="wc-befund"><details>' +
-      '<summary><span class="wc-befund-titel">' + esc(b.titel) + '</span>' + statusHtml(b.status) + '<span class="wc-pfeil" aria-hidden="true"></span></summary>' +
+      '<summary><span class="wc-befund-titel">' + esc(l[0]) + '</span>' + einfachStatus(b.status) + '<span class="wc-pfeil" aria-hidden="true"></span></summary>' +
       '<div class="wc-befund-inhalt">' +
-        '<p>' + esc(b.beobachtung) + '</p>' +
-        '<dl class="wc-beleg">' +
+        (l[1] ? '<p class="wc-laie-was">' + esc(l[1]) + '</p>' : '') +
+        '<dl class="wc-ki-raster wc-laie">' +
+          '<div><dt>Was wir gesehen haben</dt><dd>' + esc(b.beobachtung) + '</dd></div>' +
+          (b.status !== 'ok' && b.status !== 'na' && l[2] ? '<div><dt>So gehst du es an</dt><dd>' + esc(l[2]) + '</dd></div>' : '') +
+        '</dl>' +
+        '<details class="wc-technik"><summary>Technische Details für deine Agentur</summary><dl class="wc-beleg">' +
+          '<div><dt>Prüfpunkt</dt><dd>' + esc(b.titel) + '</dd></div>' +
           '<div><dt>Messwert</dt><dd>' + esc(b.beleg || 'Nicht gemessen') + '</dd></div>' +
           '<div><dt>Fundstelle und Methode</dt><dd>' + esc(b.quelle || '–') + '</dd></div>' +
-          (b.grund ? '<div><dt>Warum es zählt</dt><dd>' + esc(b.grund) + '</dd></div>' : '') +
-          (b.status !== 'ok' && b.naechster_schritt ? '<div><dt>Nächster Schritt</dt><dd>' + esc(b.naechster_schritt) + '</dd></div>' : '') +
-        '</dl></div></details></li>';
+          (b.status !== 'ok' && b.naechster_schritt ? '<div><dt>Technischer nächster Schritt</dt><dd>' + esc(b.naechster_schritt) + '</dd></div>' : '') +
+        '</dl></details></div></details></li>';
   }
 
-  function zeigeErgebnis(daten, opt) {
-    var r = daten.checks[0].report;
-    var beispiel = !!(daten.beispiel || r.art === 'beispiel');
-    var teil = r.status === 'teilreport';
-    var kats = r.kategorien || [];
-    var prios = r.prioritaeten || [];
-    var html =
-      (beispiel ? '<p class="wc-demo"><span aria-hidden="true">◆</span> Beispielreport / kein Live-Check. Erfundene Beispieldaten.</p>' : '') +
+  var BEREICH_NAME = { shop: 'Shop & Entwicklung', werbung: 'Werbung & SEO', ki: 'KI & Automatisierung', analytics: 'Analytics & BI', gestaltung: 'Gestaltung & Inhalte' };
+  var BEWERTUNG = { gut: 'Gut', ausbaufaehig: 'Ausbaufähig', fehlt: 'Fehlt', unklar: 'Nicht erkennbar' };
+  var WIRKUNG = { hoch: 'Hohe Wirkung', mittel: 'Mittlere Wirkung', niedrig: 'Kleinere Wirkung' };
+  function wirkung(w) { return '<span class="wc-wirkung wc-wirkung-' + esc(w) + '">' + esc(WIRKUNG[w] || w) + '</span>'; }
+  function bewertung(b) { return '<span class="wc-bew wc-bew-' + esc(b) + '">' + esc(BEWERTUNG[b] || b) + '</span>'; }
+  function vergleichZelle(s) {
+    if (s === 'fehler') return '<span class="wc-st wc-st-nicht_geprueft"><span class="wc-st-sym" aria-hidden="true">–</span>Nicht prüfbar</span>';
+    return einfachStatus(s);
+  }
+  function kapitel(nr, id, titel, inhalt, zusatz) {
+    return '<section class="wc-block wc-kap" aria-labelledby="' + id + '"><p class="wc-kap-nr">' + nr + '</p><h3 id="' + id + '">' + esc(titel) + '</h3>' + (zusatz ? '<p class="wc-erklaerung">' + zusatz + '</p>' : '') + inhalt + '</section>';
+  }
+  function punkteLeiste(k) {
+    return '<span class="wc-leiste" aria-hidden="true">' + (k.punkte || []).map(function (p) { return '<i class="wc-leiste-' + esc(p.bewertung) + '"></i>'; }).join('') + '</span>';
+  }
+
+  function kopfHtml(r, ki, beispiel) {
+    var teil = r.status === 'teilreport', sy = ki && ki.synthese;
+    var marke = !ki ? '' : (ki.beispiel || beispiel ? 'Beispiel · erfundene Daten' : (ki.testdaten ? 'Lokale Testdaten · keine echte KI-Analyse' : 'Erstellt mit KI (' + (ki.anbieter || 'Claude') + ') und Websuche · Einschätzung, bitte prüfen'));
+    return (beispiel ? '<p class="wc-demo"><span aria-hidden="true">◆</span> Beispielreport / kein Live-Check. Erfundene Beispieldaten.</p>' : '') +
       '<header class="wc-kopf">' +
-        '<p class="wc-ueber">Website-Check' + (teil ? ' · <span class="wc-teil">Teilreport</span>' : '') + '</p>' +
+        '<p class="wc-ueber">AICE Website-Report' + (teil ? ' · <span class="wc-teil">Teilreport</span>' : '') + '</p>' +
         '<h2 class="wc-ergebnis-domain" tabindex="-1">' + esc(r.domain || r.eingabe) + '</h2>' +
+        (marke ? '<p class="wc-ki-marke">' + esc(marke) + '</p>' : '') +
         '<dl class="wc-eckdaten">' +
-          '<div><dt>Geprüft am</dt><dd>' + zeitText(r.erstellt) + '</dd></div>' +
-          '<div><dt>Geprüfte Endadresse</dt><dd class="wc-url">' + esc(r.final_url || '–') + '</dd></div>' +
-          '<div><dt>Umfang</dt><dd>' + (teil ? 'Teilreport: nicht alle Punkte konnten geprüft werden' : 'Diese eine Seite und ihre robots.txt') + '</dd></div>' +
+          '<div><dt>Erstellt am</dt><dd>' + zeitText(r.erstellt) + '</dd></div>' +
+          '<div><dt>Geprüfte Adresse</dt><dd class="wc-url">' + esc(r.final_url || '–') + '</dd></div>' +
+          '<div><dt>Grundlage</dt><dd>' + (ki ? 'Technischer Check der Seite, Recherche im Web, Kundenfragen-Test, Wettbewerbsvergleich' : 'Technischer Check dieser einen Seite') + '</dd></div>' +
         '</dl>' +
-        '<div class="wc-kurz"><p class="wc-kurz-titel">Kurzbefund</p><p>' + esc(r.kurzbefund) + '</p></div>' +
+        (sy && sy.titel ? '<p class="wc-ki-titel">' + esc(sy.titel) + '</p><p class="wc-ki-kurz">' + esc(sy.kurzbefund) + '</p>'
+          : '<div class="wc-kurz"><p class="wc-kurz-titel">Kurzbefund</p><p>' + esc(r.kurzbefund) + '</p></div>') +
         '<div class="wc-knoepfe">' +
-          '<button type="button" class="wc-btn js-wc-pdf">PDF herunterladen</button>' +
+          '<button type="button" class="wc-btn js-wc-pdf">Report als PDF</button>' +
           '<button type="button" class="wc-btn wc-btn-zweit js-wc-neu">Andere Seite prüfen</button>' +
         '</div>' +
         '<p class="wc-hinweis js-wc-pdf-hinweis">Öffnet den Druckdialog. Dort „Als PDF sichern“ wählen.</p>' +
-      '</header>' +
-      '<section class="wc-block wc-ki js-wc-ki" aria-label="KI-Deep-Dive" aria-live="off"></section>' +
-      '<section class="wc-block" aria-labelledby="wc-prios">' +
-        '<h3 id="wc-prios">Technischer Check: wichtigste Maßnahmen</h3>' +
-        (prios.length ? '<ol class="wc-prios">' + prios.map(function (p) {
-          return '<li><div class="wc-prio-kopf"><span class="wc-prio-titel">' + esc(p.titel) + '</span>' + statusHtml(p.status) + '</div>' +
-            '<p class="wc-prio-bereich">' + esc(p.kategorie) + '</p>' +
-            '<p><b>Warum:</b> ' + esc(p.grund) + '</p><p><b>Nächster Schritt:</b> ' + esc(p.naechster_schritt) + '</p></li>';
-        }).join('') + '</ol>' : '<p>Keine der geprüften Grundlagen fehlt. Aus diesem Check ergibt sich keine belegte Maßnahme.</p>') +
-      '</section>' +
-      '<section class="wc-block" aria-labelledby="wc-bereiche">' +
-        '<h3 id="wc-bereiche">Prüfbereiche</h3>' +
-        '<p class="wc-erklaerung">Gezählt werden „Erfüllt“, „Fehlt“ und „Hinweis“. „Nicht geprüft“ zählt nicht mit und ist kein Fehler. Belege per Klick.</p>' +
+      '</header>';
+  }
+
+  function methodeHtml(r, ki) {
+    return '<section class="wc-block wc-grenzen" aria-labelledby="wc-methode">' +
+      '<h3 id="wc-methode">So ist dieser Report entstanden</h3>' +
+      (ki ? '<p>Eine KI hat dein Angebot und deine Wettbewerber im Web recherchiert, typische Kundenfragen an eine KI mit Websuche gestellt und alles entlang derselben festen Prüfpunkte in fünf Bereichen bewertet. Die Bewertungen sind Einschätzungen und keine Garantie. Bitte prüfe sie, bevor du danach handelst.</p>' : '') +
+      '<p><b>Technischer Check:</b> ' + esc(r.methode) + '</p>' +
+      '<ul>' + (r.nicht_gemessen || []).map(function (n) { return '<li><b>' + esc(n.titel) + ':</b> ' + esc(n.grund) + '</li>'; }).join('') + '</ul>' +
+      (ki && (ki.quellen || []).length ? '<details class="wc-ki-quellen"><summary>Quellen der Recherche (' + ki.quellen.length + ')<span class="wc-pfeil" aria-hidden="true"></span></summary><ul>' +
+        ki.quellen.map(function (q) { return /^https?:\/\//.test(q.url) ? '<li><a href="' + esc(q.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + esc(q.titel) + '</a></li>' : ''; }).join('') + '</ul></details>' : '') +
+    '</section>';
+  }
+
+  /* Nur technischer Check (Beispiel ohne KI, KI nicht verfügbar oder fehlgeschlagen) */
+  function technikHtml(r) {
+    var kats = r.kategorien || [], prios = r.prioritaeten || [];
+    return kapitel('01', 'wc-prios', 'Das solltest du zuerst angehen',
+        (prios.length ? '<ol class="wc-ki-schritte-liste">' + prios.map(function (p) {
+          var l = LAIEN[p.id] || [p.titel, p.grund, p.naechster_schritt];
+          return '<li><div class="wc-ki-ausbau-kopf"><b>' + esc(l[0]) + '</b>' + einfachStatus(p.status) + '</div><p>' + esc(l[1] || p.grund) + '</p><p><b>So gehst du es an:</b> ' + esc(l[2] || p.naechster_schritt) + '</p></li>';
+        }).join('') + '</ol>' : '<p>Keine der geprüften Grundlagen fehlt.</p>')) +
+      kapitel('02', 'wc-bereiche', 'Alle Prüfpunkte',
         kats.map(function (k) {
           return '<div class="wc-bereich"><div class="wc-bereich-kopf"><h4>' + esc(k.titel) + '</h4><p>' +
-            (k.geprueft ? '<b>' + esc(k.erfuellt) + '</b> von ' + esc(k.geprueft) + ' erfüllt' : 'Nicht gemessen') + '</p></div>' +
+            (k.geprueft ? '<b>' + esc(k.erfuellt) + '</b> von ' + esc(k.geprueft) + ' passen' : 'Nicht gemessen') + '</p></div>' +
             '<ul class="wc-befunde">' + (k.befunde || []).map(befundHtml).join('') + '</ul></div>';
-        }).join('') +
-      '</section>' +
-      '<section class="wc-block wc-grenzen" aria-labelledby="wc-methode">' +
-        '<h3 id="wc-methode">Methode und Grenzen</h3>' +
-        '<p>' + esc(r.methode) + '</p>' +
-        '<ul>' + (r.nicht_gemessen || []).map(function (n) { return '<li><b>' + esc(n.titel) + ':</b> ' + esc(n.grund) + '</li>'; }).join('') + '</ul>' +
-      '</section>';
+        }).join(''), 'Jeder Punkt ist in einfachen Worten erklärt. Zum Aufklappen.');
+  }
+
+  /* Der ganze Bericht mit KI-Analyse */
+  function berichtHtml(r, ki) {
+    var sy = ki.synthese || {}, p = ki.profil || {}, sb = ki.sichtbarkeit || { fragen: [] }, v = ki.vergleich || { spalten: [], zeilen: [] };
+    var kats = sy.kategorien || [];
+    var befundNach = {};
+    (r.kategorien || []).forEach(function (k) { (k.befunde || []).forEach(function (b) { befundNach[b.id] = b; }); });
+    var n = 0; function nr() { n++; return (n < 10 ? '0' : '') + n; }
+
+    var uebersicht = '<ol class="wc-uebersicht">' + kats.map(function (k) {
+        return '<li><a href="#wc-ber-' + esc(k.id) + '" class="js-wc-sprung" data-ziel="' + esc(k.id) + '"><span class="wc-ueb-name">' + esc(k.titel || BEREICH_NAME[k.id]) + '</span>' + punkteLeiste(k) +
+          '<span class="wc-ueb-zahl">' + (k.bewertet ? '<b>' + esc(k.gut) + '</b> von ' + esc(k.bewertet) + ' gut' : 'Nicht bewertbar') + '</span></a></li>';
+      }).join('') + '</ol>' +
+      '<p class="wc-legende"><i class="wc-leiste-gut"></i>Gut <i class="wc-leiste-ausbaufaehig"></i>Ausbaufähig <i class="wc-leiste-fehlt"></i>Fehlt <i class="wc-leiste-unklar"></i>Nicht erkennbar</p>' +
+      '<div class="wc-ki-zwei"><div><h4>Das läuft gut</h4><ul class="wc-ki-liste wc-plus">' + (sy.staerken || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
+        '<div><h4>Das bremst dich</h4><ul class="wc-ki-liste wc-minus">' + (sy.bremsen || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div></div>';
+
+    var geschaeft = '<dl class="wc-ki-profil">' +
+        [['Unternehmen', p.firma], ['Was du anbietest', p.kurzbeschreibung], ['Zielgruppe', p.zielgruppe], ['Geschäftsmodell', p.geschaeftsmodell],
+         ['Preisniveau', p.preisniveau], ['Was dich abhebt', p.usp]].filter(function (x) { return x[1]; })
+          .map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>' +
+      ((p.angebot || []).length ? '<ul class="wc-ki-angebot">' + p.angebot.map(function (a) {
+        return '<li><b>' + esc(a.name) + '</b>' + (a.preis ? ' <span class="wc-ki-preis">' + esc(a.preis) + '</span>' : '') + (a.beschreibung ? '<br>' + esc(a.beschreibung) : '') + '</li>';
+      }).join('') + '</ul>' : '');
+
+    var bereiche = kats.map(function (k, i) {
+      return '<details class="wc-ki-bereich" id="wc-ber-' + esc(k.id) + '"' + (i === 0 ? ' open' : '') + '><summary><span class="wc-ki-nr">' + (i + 1) + '</span><span class="wc-ki-bereich-titel">' + esc(k.titel || BEREICH_NAME[k.id]) + '</span>' +
+          '<span class="wc-ki-anzahl">' + (k.bewertet ? esc(k.gut) + ' von ' + esc(k.bewertet) + ' gut' : '') + '</span><span class="wc-pfeil" aria-hidden="true"></span></summary>' +
+        '<div class="wc-ki-bereich-inhalt"><p class="wc-ki-stand">' + esc(k.stand) + '</p>' +
+          '<ol class="wc-punkte">' + (k.punkte || []).map(function (pt) {
+            var technik = (pt.technik || []).map(function (id) { return befundNach[id]; }).filter(Boolean);
+            return '<li class="wc-punkt"><div class="wc-punkt-kopf"><b>' + esc(pt.titel) + '</b>' + bewertung(pt.bewertung) + '</div>' +
+              (pt.befund ? '<p>' + esc(pt.befund) + '</p>' : '') +
+              (pt.verbesserung ? '<p class="wc-besser"><span>So wird es besser</span>' + esc(pt.verbesserung) + '</p>' : '') +
+              (technik.length ? '<p class="wc-ki-zwischen">Technisch geprüft</p><ul class="wc-befunde">' + technik.map(befundHtml).join('') + '</ul>' : '') +
+            '</li>';
+          }).join('') + '</ol>' +
+          ((k.ausbau || []).length ? '<p class="wc-ki-zwischen">Was du ausbauen kannst</p><ul class="wc-ki-ausbau">' + k.ausbau.map(function (a) {
+            return '<li><div class="wc-ki-ausbau-kopf"><b>' + esc(a.titel) + '</b>' + wirkung(a.wirkung) + '</div><dl class="wc-ki-raster"><div><dt>Warum</dt><dd>' + esc(a.warum) + '</dd></div><div><dt>Erster Schritt</dt><dd>' + esc(a.erster_schritt) + '</dd></div></dl></li>';
+          }).join('') + '</ul>' : '') +
+        '</div></details>';
+    }).join('');
+
+    var fragen = '<ul class="wc-ki-fragen">' + (sb.fragen || []).map(function (f) {
+        var badge = f.genannt === null ? '<span class="wc-st wc-st-nicht_geprueft"><span class="wc-st-sym" aria-hidden="true">–</span>Nicht getestet</span>'
+          : f.genannt ? '<span class="wc-st wc-st-ok"><span class="wc-st-sym" aria-hidden="true">✓</span>Genannt' + (f.platz ? ' · Platz ' + esc(f.platz) : '') + '</span>'
+          : '<span class="wc-st wc-st-fehlt"><span class="wc-st-sym" aria-hidden="true">✕</span>Nicht genannt</span>';
+        return '<li><div class="wc-ki-frage-kopf"><span>„' + esc(f.frage) + '“</span>' + badge + '</div>' +
+          ((f.stattdessen || []).length ? '<p class="wc-ki-statt">Stattdessen genannt: ' + f.stattdessen.map(function (e) { return esc(e.name); }).join(', ') + '</p>' : '') + '</li>';
+      }).join('') + '</ul>';
+
+    var wettbewerb = (sy.wettbewerb && sy.wettbewerb.einordnung ? '<p>' + esc(sy.wettbewerb.einordnung) + '</p>' : '') +
+      (v.spalten.length > 1 ? '<div class="wc-tabelle-rahmen" tabindex="0" role="region" aria-label="Vergleich mit Wettbewerbern"><table class="wc-vergleich"><thead><tr><th scope="col">Prüfpunkt</th>' +
+          v.spalten.map(function (s) { return '<th scope="col"' + (s.eigen ? ' class="wc-eigen"' : '') + '>' + esc(s.eigen ? 'Du' : s.name) + '<span class="wc-dom">' + esc(s.domain) + '</span></th>'; }).join('') +
+        '</tr></thead><tbody>' + v.zeilen.map(function (z) {
+          return '<tr><th scope="row">' + esc((LAIEN[z.id] || [z.titel])[0]) + '</th>' + z.werte.map(function (w, i) { return '<td' + (v.spalten[i].eigen ? ' class="wc-eigen"' : '') + '>' + vergleichZelle(w) + '</td>'; }).join('') + '</tr>';
+        }).join('') + '<tr class="wc-summe"><th scope="row">Passt</th>' + v.spalten.map(function (s) {
+          return '<td' + (s.eigen ? ' class="wc-eigen"' : '') + '>' + (s.status === 'fehler' ? '–' : '<b>' + esc(s.erfuellt) + '</b> von ' + esc(s.gezaehlt)) + '</td>';
+        }).join('') + '</tr></tbody></table></div>' : '') +
+      ((sy.wettbewerb && sy.wettbewerb.punkte || []).length ? '<ul class="wc-ki-liste">' + sy.wettbewerb.punkte.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '');
+
+    var strategie = (sy.geschaeftsmodell && sy.geschaeftsmodell.einordnung ? '<p>' + esc(sy.geschaeftsmodell.einordnung) + '</p>' : '') +
+      ((sy.geschaeftsmodell && sy.geschaeftsmodell.hebel || []).length ? '<ul class="wc-ki-liste">' + sy.geschaeftsmodell.hebel.map(function (h) { return '<li><b>' + esc(h.titel) + ':</b> ' + esc(h.text) + '</li>'; }).join('') + '</ul>' : '') +
+      '<ol class="wc-ki-strategien">' + (sy.strategien || []).map(function (s, i) {
+        return '<li class="wc-ki-strategie"><span class="wc-ki-strategie-nr" aria-hidden="true">' + (i < 9 ? '0' : '') + (i + 1) + '</span><div><p class="wc-ki-strategie-titel">' + esc(s.titel) + '</p><p class="wc-ki-strategie-idee">' + esc(s.idee) + '</p>' +
+          '<dl class="wc-ki-raster"><div><dt>Warum</dt><dd>' + esc(s.warum) + '</dd></div><div><dt>Erster Schritt</dt><dd>' + esc(s.erster_schritt) + '</dd></div></dl></div></li>';
+      }).join('') + '</ol>';
+
+    var schritte = '<ol class="wc-ki-schritte-liste">' + (sy.naechste_schritte || []).map(function (s) {
+        return '<li><div class="wc-ki-ausbau-kopf"><b>' + esc(s.titel) + '</b>' + wirkung(s.wirkung) + '</div><p class="wc-prio-bereich">' + esc(BEREICH_NAME[s.bereich] || '') + '</p><p>' + esc(s.text) + '</p></li>';
+      }).join('') + '</ol>';
+
+    return kapitel(nr(), 'wc-k-ueberblick', 'Überblick', uebersicht, 'Jeder Bereich wird an denselben festen Prüfpunkten gemessen. Klick auf einen Bereich, um zu den Details zu springen.') +
+      kapitel(nr(), 'wc-k-geschaeft', 'Dein Geschäft auf einen Blick', geschaeft) +
+      kapitel(nr(), 'wc-k-bereiche', 'Deine 5 Bereiche im Detail', bereiche, 'Pro Prüfpunkt: was wir gesehen haben, wie es besser wird und, wo vorhanden, die technischen Messungen in einfachen Worten.') +
+      kapitel(nr(), 'wc-k-fragen', 'Was KI-Assistenten deinen Kunden antworten', fragen,
+        'Wir haben ' + esc(sb.getestet) + ' typische Kundenfragen an eine KI mit Websuche gestellt, ohne deine Seite zu erwähnen. Genannt wurdest du in <b>' + esc(sb.genannt) + ' von ' + esc(sb.getestet) + '</b> Antworten. Gezählt wird im Code, nicht geschätzt.') +
+      kapitel(nr(), 'wc-k-wettbewerb', 'Du im Vergleich', wettbewerb) +
+      kapitel(nr(), 'wc-k-strategie', 'Geschäftsmodell und neue Strategien', strategie) +
+      kapitel(nr(), 'wc-k-schritte', 'Deine nächsten Schritte', schritte);
+  }
+
+  function zeigeErgebnis(daten, opt) {
+    opt = opt || {};
+    var r = daten.checks[0].report;
+    var beispiel = !!(daten.beispiel || r.art === 'beispiel');
+    z.daten = daten;
+    var html;
+    if (daten.ki) html = kopfHtml(r, daten.ki, beispiel) + berichtHtml(r, daten.ki) + methodeHtml(r, daten.ki);
+    else if (opt.echt) html = kopfHtml(r, null, beispiel).replace('<div class="wc-knoepfe">', '<div class="wc-knoepfe" hidden>').replace('<p class="wc-hinweis js-wc-pdf-hinweis">', '<p class="wc-hinweis js-wc-pdf-hinweis" hidden>') + '<section class="wc-block js-wc-ki" aria-live="polite"></section>';
+    else html = kopfHtml(r, null, beispiel) + (opt.hinweis ? '<section class="wc-block js-wc-ki">' + opt.hinweis + '</section>' : '') + technikHtml(r) + methodeHtml(r, null);
     el.ergebnis.innerHTML = html;
     zeige('ergebnis');
     $('.js-wc-neu', el.ergebnis).addEventListener('click', neu);
     $('.js-wc-pdf', el.ergebnis).addEventListener('click', function () { pdf(beispiel ? { beispiel: true } : { token: z.token, email: z.email }, this); });
-    fokus($('.wc-ergebnis-domain', el.ergebnis));
-    sage((beispiel ? 'Beispielreport geöffnet. ' : 'Report freigeschaltet. ') + (r.kurzbefund || ''));
-    if (opt && opt.echt) { el.wartet.hidden = true; }
-    if (daten.ki) zeigeKi(daten.ki, beispiel);
-    else if (opt && opt.echt) starteKi();
+    Array.prototype.forEach.call(el.ergebnis.querySelectorAll('.js-wc-sprung'), function (a) {
+      a.addEventListener('click', function () { var d = document.getElementById('wc-ber-' + a.getAttribute('data-ziel')); if (d) d.open = true; });
+    });
+    if (opt.echt) el.wartet.hidden = true;
+    if (!opt.still) fokus($('.wc-ergebnis-domain', el.ergebnis));
+    if (!daten.ki && opt.echt) { sage('Report freigeschaltet. Die Analyse läuft.'); starteKi(); }
+    else sage((beispiel ? 'Beispielreport geöffnet. ' : 'Report fertig. ') + ((daten.ki && daten.ki.synthese && daten.ki.synthese.titel) || r.kurzbefund || ''));
   }
 
-  /* ---------------------------------------------------------------- KI-Deep-Dive (nach der Freischaltung) */
+  /* ---------------------------------------------------------------- Analyse nach der Freischaltung: ein Fortschritt, am Ende ein Bericht */
   var KI_SCHRITTE = [
+    { id: 'technik', name: 'Technischer Check der Seite' },
     { id: 'profil', name: 'Angebot, Geschäftsmodell und Wettbewerber recherchieren' },
     { id: 'fragen', name: 'Kundenfragen an eine KI mit Websuche stellen' },
-    { id: 'wettbewerb', name: 'Wettbewerber technisch prüfen' },
-    { id: 'strategie', name: 'Strategie und Ausbaupunkte ausarbeiten' },
+    { id: 'wettbewerb', name: 'Wettbewerber technisch vergleichen' },
+    { id: 'strategie', name: 'Alle 5 Bereiche bewerten und Strategie ausarbeiten' },
   ];
-  var BEREICH_NAME = { shop: 'Shop & Entwicklung', werbung: 'Werbung & SEO', ki: 'KI & Automatisierung', analytics: 'Analytics & BI', gestaltung: 'Gestaltung & Inhalte' };
-  var WIRKUNG = { hoch: 'Hohe Wirkung', mittel: 'Mittlere Wirkung', niedrig: 'Kleinere Wirkung' };
-  function wirkung(w) { return '<span class="wc-wirkung wc-wirkung-' + esc(w) + '">' + esc(WIRKUNG[w] || w) + '</span>'; }
-  function vergleichZelle(s) {
-    if (s === 'fehler') return '<span class="wc-st wc-st-nicht_geprueft"><span class="wc-st-sym" aria-hidden="true">–</span>Nicht prüfbar</span>';
-    return statusHtml(s);
-  }
 
   function kiLaufHtml(fertig, aktiv) {
-    return '<div class="wc-ki-lauf"><p class="wc-ueber">KI-Deep-Dive läuft</p>' +
-      '<h3>Wir schauen uns ' + esc('dein Geschäft') + ' genauer an</h3>' +
-      '<p class="wc-erklaerung">Das dauert meist 1 bis 3 Minuten. Der technische Check unten ist schon fertig.</p>' +
+    return '<div class="wc-ki-lauf"><p class="wc-ueber">Dein Report wird erstellt</p>' +
+      '<h3>Wir gehen dein Geschäft Punkt für Punkt durch</h3>' +
+      '<p class="wc-erklaerung">Das dauert meist 3 bis 5 Minuten. Du kannst die Seite offen lassen und nebenbei weiterarbeiten.</p>' +
       '<ol class="wc-ki-schritte">' + KI_SCHRITTE.map(function (s) {
         var st = fertig[s.id] ? 'fertig' : (aktiv === s.id ? 'aktiv' : 'offen');
         var sym = st === 'fertig' ? '✓' : (st === 'aktiv' ? '●' : '○');
@@ -397,91 +517,17 @@
       }).join('') + '</ol></div>';
   }
 
-  function kiHtml(ki, beispiel) {
-    var sy = ki.synthese || {}, p = ki.profil || {}, sb = ki.sichtbarkeit || { fragen: [] }, v = ki.vergleich || { spalten: [], zeilen: [] };
-    var marke = ki.beispiel || beispiel ? 'Beispiel · erfundene Daten' : (ki.testdaten ? 'Lokale Testdaten · keine echte KI-Analyse' : 'Erstellt mit KI (' + (ki.anbieter || 'Claude') + ') und Websuche · Einschätzung, bitte prüfen');
-    return '<div class="wc-ki-kopf"><p class="wc-ueber">KI-Deep-Dive</p><p class="wc-ki-marke">' + esc(marke) + '</p>' +
-        '<h3 class="wc-ki-titel" tabindex="-1">' + esc(sy.titel) + '</h3><p class="wc-ki-kurz">' + esc(sy.kurzbefund) + '</p></div>' +
-
-      '<div class="wc-ki-block"><h4>Dein Geschäft auf einen Blick</h4><dl class="wc-ki-profil">' +
-        [['Unternehmen', p.firma], ['Was du anbietest', p.kurzbeschreibung], ['Zielgruppe', p.zielgruppe], ['Geschäftsmodell', p.geschaeftsmodell],
-         ['Preisniveau', p.preisniveau], ['Was dich abhebt', p.usp]].filter(function (x) { return x[1]; })
-          .map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') +
-        '</dl>' +
-        ((p.angebot || []).length ? '<ul class="wc-ki-angebot">' + p.angebot.map(function (a) {
-          return '<li><b>' + esc(a.name) + '</b>' + (a.preis ? ' <span class="wc-ki-preis">' + esc(a.preis) + '</span>' : '') + (a.beschreibung ? '<br>' + esc(a.beschreibung) : '') + '</li>';
-        }).join('') + '</ul>' : '') + '</div>' +
-
-      '<div class="wc-ki-block"><h4>Was KI-Assistenten deinen Kunden antworten</h4>' +
-        '<p class="wc-erklaerung">Wir haben ' + esc(sb.getestet) + ' typische Kundenfragen an eine KI mit Websuche gestellt, ohne deine Seite zu erwähnen. ' +
-        'Genannt wurdest du in <b>' + esc(sb.genannt) + ' von ' + esc(sb.getestet) + '</b> Antworten. Gezählt wird im Code, nicht geschätzt.</p>' +
-        '<ul class="wc-ki-fragen">' + (sb.fragen || []).map(function (f) {
-          var badge = f.genannt === null ? '<span class="wc-st wc-st-nicht_geprueft"><span class="wc-st-sym" aria-hidden="true">–</span>Nicht getestet</span>'
-            : f.genannt ? '<span class="wc-st wc-st-ok"><span class="wc-st-sym" aria-hidden="true">✓</span>Genannt' + (f.platz ? ' · Platz ' + esc(f.platz) : '') + '</span>'
-            : '<span class="wc-st wc-st-fehlt"><span class="wc-st-sym" aria-hidden="true">✕</span>Nicht genannt</span>';
-          return '<li><div class="wc-ki-frage-kopf"><span>„' + esc(f.frage) + '“</span>' + badge + '</div>' +
-            ((f.stattdessen || []).length ? '<p class="wc-ki-statt">Stattdessen genannt: ' + f.stattdessen.map(function (e) { return esc(e.name); }).join(', ') + '</p>' : '') + '</li>';
-        }).join('') + '</ul></div>' +
-
-      (v.spalten.length > 1 ? '<div class="wc-ki-block"><h4>Du im Vergleich</h4>' +
-        (sy.wettbewerb && sy.wettbewerb.einordnung ? '<p>' + esc(sy.wettbewerb.einordnung) + '</p>' : '') +
-        '<div class="wc-tabelle-rahmen" tabindex="0" role="region" aria-label="Vergleich mit Wettbewerbern"><table class="wc-vergleich"><thead><tr><th scope="col">Prüfpunkt</th>' +
-          v.spalten.map(function (s) { return '<th scope="col"' + (s.eigen ? ' class="wc-eigen"' : '') + '>' + esc(s.eigen ? 'Du' : s.name) + '<span class="wc-dom">' + esc(s.domain) + '</span></th>'; }).join('') +
-        '</tr></thead><tbody>' + v.zeilen.map(function (z) {
-          return '<tr><th scope="row">' + esc(z.titel) + '</th>' + z.werte.map(function (w, i) { return '<td' + (v.spalten[i].eigen ? ' class="wc-eigen"' : '') + '>' + vergleichZelle(w) + '</td>'; }).join('') + '</tr>';
-        }).join('') + '<tr class="wc-summe"><th scope="row">Erfüllt</th>' + v.spalten.map(function (s) {
-          return '<td' + (s.eigen ? ' class="wc-eigen"' : '') + '>' + (s.status === 'fehler' ? '–' : '<b>' + esc(s.erfuellt) + '</b> von ' + esc(s.gezaehlt)) + '</td>';
-        }).join('') + '</tr></tbody></table></div>' +
-        ((sy.wettbewerb && sy.wettbewerb.punkte || []).length ? '<ul class="wc-ki-liste">' + sy.wettbewerb.punkte.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') +
-      '</div>' : '') +
-
-      '<div class="wc-ki-block wc-ki-zwei"><div><h4><span aria-hidden="true">+</span> Das läuft gut</h4><ul class="wc-ki-liste wc-plus">' + (sy.staerken || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
-        '<div><h4><span aria-hidden="true">–</span> Das bremst dich</h4><ul class="wc-ki-liste wc-minus">' + (sy.bremsen || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div></div>' +
-
-      '<div class="wc-ki-block"><h4>Deine 5 Bereiche</h4><p class="wc-erklaerung">Stand, Befunde und Punkte, die du ausbauen kannst. Zum Aufklappen.</p>' +
-        (sy.kategorien || []).map(function (k, i) {
-          return '<details class="wc-ki-bereich"' + (i === 0 ? ' open' : '') + '><summary><span class="wc-ki-nr">' + (i + 1) + '</span><span class="wc-ki-bereich-titel">' + esc(k.titel || BEREICH_NAME[k.id]) + '</span>' +
-              '<span class="wc-ki-anzahl">' + esc((k.ausbau || []).length) + ' Ausbaupunkte</span><span class="wc-pfeil" aria-hidden="true"></span></summary>' +
-            '<div class="wc-ki-bereich-inhalt"><p class="wc-ki-stand">' + esc(k.stand) + '</p>' +
-              ((k.befunde || []).length ? '<p class="wc-ki-zwischen">Befunde</p><ul class="wc-ki-liste">' + k.befunde.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' : '') +
-              '<p class="wc-ki-zwischen">Ausbaupunkte</p><ul class="wc-ki-ausbau">' + (k.ausbau || []).map(function (a) {
-                return '<li><div class="wc-ki-ausbau-kopf"><b>' + esc(a.titel) + '</b>' + wirkung(a.wirkung) + '</div><dl class="wc-ki-raster"><div><dt>Warum</dt><dd>' + esc(a.warum) + '</dd></div><div><dt>Erster Schritt</dt><dd>' + esc(a.erster_schritt) + '</dd></div></dl></li>';
-              }).join('') + '</ul></div></details>';
-        }).join('') + '</div>' +
-
-      '<div class="wc-ki-block"><h4>Geschäftsmodell und neue Strategien</h4>' +
-        (sy.geschaeftsmodell && sy.geschaeftsmodell.einordnung ? '<p>' + esc(sy.geschaeftsmodell.einordnung) + '</p>' : '') +
-        ((sy.geschaeftsmodell && sy.geschaeftsmodell.hebel || []).length ? '<ul class="wc-ki-liste">' + sy.geschaeftsmodell.hebel.map(function (h) { return '<li><b>' + esc(h.titel) + ':</b> ' + esc(h.text) + '</li>'; }).join('') + '</ul>' : '') +
-        '<ol class="wc-ki-strategien">' + (sy.strategien || []).map(function (s, i) {
-          return '<li class="wc-ki-strategie"><span class="wc-ki-strategie-nr" aria-hidden="true">' + String(i + 1).padStart(2, '0') + '</span><div><p class="wc-ki-strategie-titel">' + esc(s.titel) + '</p><p class="wc-ki-strategie-idee">' + esc(s.idee) + '</p>' +
-            '<dl class="wc-ki-raster"><div><dt>Warum</dt><dd>' + esc(s.warum) + '</dd></div><div><dt>Erster Schritt</dt><dd>' + esc(s.erster_schritt) + '</dd></div></dl></div></li>';
-        }).join('') + '</ol></div>' +
-
-      '<div class="wc-ki-block"><h4>Deine nächsten Schritte</h4><ol class="wc-ki-schritte-liste">' + (sy.naechste_schritte || []).map(function (s) {
-          return '<li><div class="wc-ki-ausbau-kopf"><b>' + esc(s.titel) + '</b>' + wirkung(s.wirkung) + '</div><p class="wc-prio-bereich">' + esc(BEREICH_NAME[s.bereich] || '') + '</p><p>' + esc(s.text) + '</p></li>';
-        }).join('') + '</ol></div>' +
-
-      ((ki.quellen || []).length ? '<details class="wc-ki-quellen"><summary>Quellen der Recherche (' + ki.quellen.length + ')<span class="wc-pfeil" aria-hidden="true"></span></summary><ul>' +
-        ki.quellen.map(function (q) { return /^https?:\/\//.test(q.url) ? '<li><a href="' + esc(q.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + esc(q.titel) + '</a></li>' : ''; }).join('') + '</ul></details>' : '');
-  }
-
-  function zeigeKi(ki, beispiel) {
-    var platz = $('.js-wc-ki', el.ergebnis);
-    if (!platz) return;
-    platz.innerHTML = kiHtml(ki, beispiel);
-  }
-
   function starteKi() {
     var meins = z;
     var platz = $('.js-wc-ki', el.ergebnis);
     if (!platz || !meins.token || !meins.email) return;
-    var fertig = {}, aktiv = 'profil';
+    var fertig = { technik: true }, aktiv = 'profil';
     platz.innerHTML = kiLaufHtml(fertig, aktiv);
     fetch('/api/website-check/ki', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', signal: meins.ac.signal,
       body: JSON.stringify({ token: meins.token, email: meins.email }),
     }).then(function (res) {
-      if (!res.ok || !res.body) return res.json().catch(function () { return {}; }).then(function (d) { kiFehler(meins, d.fehler || 'Der KI-Deep-Dive ist gerade nicht verfügbar.'); });
+      if (!res.ok || !res.body) return res.json().catch(function () { return {}; }).then(function (d) { kiFehler(meins, d.fehler || 'Die KI-Analyse ist gerade nicht verfügbar.'); });
       var reader = res.body.getReader(), dek = new TextDecoder(), puffer = '', ende = false;
       function weiter() {
         return reader.read().then(function (teil) {
@@ -492,37 +538,37 @@
             if (!zeile.trim()) return;
             var ev; try { ev = JSON.parse(zeile); } catch (e) { return; }
             if (ev.e === 'schritt') {
-              KI_SCHRITTE.forEach(function (s) { if (s.id === ev.id) { for (var i = 0; i < KI_SCHRITTE.length && KI_SCHRITTE[i].id !== ev.id; i++) fertig[KI_SCHRITTE[i].id] = true; aktiv = ev.id; } });
+              for (var i = 0; i < KI_SCHRITTE.length && KI_SCHRITTE[i].id !== ev.id; i++) fertig[KI_SCHRITTE[i].id] = true;
+              aktiv = ev.id;
               platz.innerHTML = kiLaufHtml(fertig, aktiv);
               var s = KI_SCHRITTE.filter(function (x) { return x.id === ev.id; })[0];
-              if (s) sage('Deep Dive: ' + s.name + '.');
+              if (s) sage(s.name + '.');
             } else if (ev.e === 'fertig' && ev.ki) {
               ende = true;
               if (typeof ev.token === 'string') meins.token = ev.token;
-              zeigeKi(ev.ki, false);
-              sage('KI-Deep-Dive fertig. ' + ((ev.ki.synthese && ev.ki.synthese.titel) || ''));
+              var d = meins.daten; d.ki = ev.ki;
+              zeigeErgebnis(d, {});
             } else if (ev.e === 'fehler') {
               ende = true; kiFehler(meins, ev.meldung, ev.naechster);
             }
           });
-          if (teil.done) { if (!ende) kiFehler(meins, 'Der KI-Deep-Dive wurde ohne Ergebnis beendet.'); return; }
+          if (teil.done) { if (!ende) kiFehler(meins, 'Die KI-Analyse wurde ohne Ergebnis beendet.'); return; }
           return weiter();
         });
       }
       return weiter();
     }).catch(function (e) {
       if (meins !== z || (e && e.name === 'AbortError')) return;
-      kiFehler(meins, 'Keine Verbindung zum KI-Deep-Dive.');
+      kiFehler(meins, 'Keine Verbindung zur KI-Analyse.');
     });
   }
 
+  /* Ohne KI-Ergebnis zeigen wir den technischen Check allein, mit Hinweis oben */
   function kiFehler(meins, meldung, naechster) {
-    if (meins !== z) return;
-    var platz = $('.js-wc-ki', el.ergebnis);
-    if (!platz) return;
-    platz.innerHTML = '<div class="wc-ki-lauf" role="alert"><p class="wc-ueber">KI-Deep-Dive</p><p><span class="wc-st wc-st-fehlt"><span class="wc-st-sym" aria-hidden="true">✕</span>Nicht möglich</span> ' + esc(meldung) + '</p>' +
-      '<p class="wc-erklaerung">' + esc(naechster || 'Der technische Check unten bleibt gültig.') + '</p></div>';
-    sage('KI-Deep-Dive nicht möglich. ' + meldung);
+    if (meins !== z || !meins.daten) return;
+    zeigeErgebnis(meins.daten, { still: true, hinweis: '<div class="wc-ki-lauf" role="alert"><p class="wc-ueber">KI-Analyse</p><p><span class="wc-st wc-st-fehlt"><span class="wc-st-sym" aria-hidden="true">✕</span>Nicht möglich</span> ' + esc(meldung) + '</p>' +
+      '<p class="wc-erklaerung">' + esc(naechster || 'Unten siehst du den technischen Check deiner Seite. Die KI-Analyse kannst du später mit einer neuen Prüfung erneut versuchen.') + '</p></div>' });
+    sage('KI-Analyse nicht möglich. ' + meldung);
   }
 
   /* ---------------------------------------------------------------- PDF: A4-Report vom Server, gedruckt in einem unsichtbaren Rahmen */
