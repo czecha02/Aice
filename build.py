@@ -17,7 +17,7 @@ date: 2026-11-28                         (nur Artikel)
 cta: no                                  (Standard-CTA-Band am Ende weglassen)
 noindex: yes                             (nicht in Sitemap, robots noindex)
 header: minimal | none                   (schlanker Kopf / gar kein Menü)
-style: funnel                            (Funnel-Look der Startseite, lädt funnel.css)
+style: funnel | neu                      (funnel: alter Funnel-Look; neu: Startseite im neuen Look, lädt assets/neu/)
 -->
 
 Platzhalter im Seiteninhalt:
@@ -523,6 +523,42 @@ def offene_angaben():
     return fehlt
 
 
+# ---------------------------------------------------------------------------
+# Startseite im neuen Look (style: neu): eigener Kopf im Seiteninhalt, eigene Styles,
+# Footer mit denselben Links wie überall (FOOTER).
+
+def kontakt_email_html():
+    m = SITE.get("email", "")
+    return f'<a href="mailto:{E(m)}">{E(m)}</a>' if m else ""
+
+
+def kontakt_telefon_html():
+    t = SITE.get("telefon", "")
+    return f'<a href="tel:{re.sub(r"[^+0-9]", "", t)}">{E(t)}</a>' if t else ""
+
+
+def blog_posts_neu(pages, n=4):
+    lis = "".join(
+        f'<li><a href="{p["url_path"]}"><span class="kicker">{E(p.get("kicker", "Blog"))}</span>'
+        f'<span class="post-titel">{E(p.get("card_title") or p["title"].split(" | ")[0])}</span></a></li>'
+        for p in artikel(pages, "blog")[:n])
+    return f'<ul class="posts zeige-gruppe">{lis}</ul>'
+
+
+def fuss_neu_html():
+    spalten = "".join(
+        f'<div class="fuss-spalte"><h4>{E(t)}</h4><ul>' + "".join(f'<li><a href="{h}">{E(n)}</a></li>' for n, h in links) + "</ul></div>"
+        for t, links in FOOTER)
+    return f'''<footer class="fuss fuss-gross"><div class="wrap">
+<div class="fuss-oben">
+  <div class="fuss-marke"><a href="/"><img src="/assets/neu/img/wortmarke-weiss.png" width="100" height="28" alt="AICE Startseite" loading="lazy"></a>
+  <p>Ein kleines Team aus Wien und Mainz: Online-Stores, KI-Integration, Paid Ads und SEO für Marken und Betriebe in Deutschland, Österreich und der Schweiz.</p></div>
+  <nav class="fuss-spalten" aria-label="Alle Seiten">{spalten}</nav>
+</div>
+<div class="fuss-unten"><span>© {date.today().year} AICE · Wien und Mainz{kontakt_zeile()}</span><span><a href="/impressum.html">Impressum</a> · <a href="/datenschutz.html">Datenschutz</a></span></div>
+</div></footer>'''
+
+
 def render(p, pages, partials):
     body = p["body"]
     body = body.replace("{{crumbs}}", crumbs_html(p))
@@ -541,6 +577,12 @@ def render(p, pages, partials):
     if "{{ratgeber_liste}}" in body:
         body = body.replace("{{ratgeber_liste}}", ratgeber_liste(pages))
     body = body.replace("{{blog_liste}}", blog_liste(pages)).replace("{{neu_im_blog}}", neu_im_blog(pages))
+    neu_look = p.get("style") == "neu"
+    if neu_look:
+        body = formular_ziel(body)
+        body = (body.replace("{{kontakt_email}}", kontakt_email_html())
+                    .replace("{{kontakt_telefon}}", kontakt_telefon_html())
+                    .replace("{{blog_posts_neu}}", blog_posts_neu(pages)))
     body += passend_block(p, pages)
     if p.get("cta", "yes") != "no" and "cta-band" not in body:
         body += "\n" + CTA
@@ -554,6 +596,16 @@ def render(p, pages, partials):
         '<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">\n'
         f'<link rel="stylesheet" href="/assets/funnel.css?v={asset_v("funnel.css")}">'
     ) if funnel else ""
+    alt_head = (
+        '<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">\n'
+        '<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500&text=ICE&display=block" rel="stylesheet">\n'
+        f'<link rel="stylesheet" href="/assets/style.css?v={asset_v("style.css")}">\n{funnel_head}')
+    neu_head = (
+        '<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">\n'
+        f'<link rel="stylesheet" href="/assets/neu/neu.css?v={asset_v("neu/neu.css")}">')
+    alt_scripts = f'<script src="/assets/main.js?v={asset_v("main.js")}" defer></script>'
+    neu_scripts = "\n".join(
+        f'<script src="/assets/neu/{n}?v={asset_v("neu/" + n)}" defer></script>' for n in ("demo-report.js", "report.js", "neu.js"))
     return f'''<!DOCTYPE html>
 <html lang="de">
 <head>
@@ -575,10 +627,7 @@ def render(p, pages, partials):
 <link rel="apple-touch-icon" href="/assets/logo-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500&text=ICE&display=block" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v={asset_v("style.css")}">
-{funnel_head}
+{neu_head if neu_look else alt_head}
 {json_ld(p, body)}
 </head>
 <body{body_cls}>
@@ -587,8 +636,8 @@ def render(p, pages, partials):
 <main id="inhalt">
 {body}
 </main>
-{footer_html()}
-<script src="/assets/main.js?v={asset_v("main.js")}" defer></script>
+{fuss_neu_html() if neu_look else footer_html()}
+{neu_scripts if neu_look else alt_scripts}
 </body>
 </html>
 '''
@@ -598,6 +647,11 @@ def main():
     if DIST.exists():
         shutil.rmtree(DIST)
     shutil.copytree(SRC / "assets", DIST / "assets")
+    statisch = SRC / "static"
+    if statisch.exists():
+        for f in statisch.iterdir():
+            if f.is_file():
+                shutil.copy2(f, DIST / f.name)
     partials = {f.stem: formular_ziel(f.read_text(encoding="utf-8")) for f in (SRC / "partials").glob("*.html")}
     pages = [parse_page(f) for f in sorted((SRC / "pages").rglob("*.html"))]
 
@@ -624,7 +678,7 @@ def main():
             print(f"{words:6d} Wörter  {links:3d} int. Links  {p['rel']}")
 
     # Interne Links prüfen
-    known = {p["url_path"] for p in pages} | {"/"}
+    known = {p["url_path"] for p in pages} | {"/"} | {"/" + f.name for f in (SRC / "static").glob("*")}
     for p in pages:
         for href in re.findall(r'href="(/[^"#?]*)', p["body"]):
             if href.startswith("/assets/"):
