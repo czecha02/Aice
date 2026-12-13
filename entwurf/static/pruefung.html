@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Prüfmotor (lokal) · AICE Website-Check</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/css/entwurf.css">
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+<div class="entwurf-leiste" role="region" aria-label="Hinweis">
+  <p><strong>Lokaler Prüfmotor.</strong> Nur auf diesem Rechner erreichbar. Versand geht ausschließlich an ein Test-Postfach im Arbeitsspeicher.</p>
+  <a class="btn-mini" href="/">Zur Entwurfs-Startseite</a>
+</div>
+<main id="inhalt" class="sektion sektion-hell">
+  <div class="wrap">
+    <p class="eyebrow">Website-Check · echter Prüfmotor</p>
+    <h1 class="pm-titel">Eine Adresse, ein Abruf, nachprüfbare Belege.</h1>
+    <p class="lead-klein">Geprüft wird genau die eingegebene öffentliche Seite plus robots.txt desselben Hosts. Kein Crawling, keine Formulare, keine internen Ziele. Kontaktdaten sind für den Report nicht nötig.</p>
+
+    <form class="pm-form" id="pm-form" novalidate>
+      <div class="pm-feld">
+        <label for="pm-url">Adresse (http oder https)</label>
+        <input id="pm-url" name="url" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://deine-seite.de" aria-describedby="pm-url-hilfe pm-url-fehler" required>
+        <p id="pm-url-hilfe" class="mini">Für lokale Tests mit <code>--fixtures</code>: z. B. <span class="js-fixture-beispiel">http://127.0.0.1:PORT/voll</span></p>
+        <p id="pm-url-fehler" class="feld-fehler-hell" hidden></p>
+      </div>
+      <details class="pm-vergleich" id="pm-vergleich">
+        <summary>Deine Seite im Vergleich (optional, bis zu zwei Adressen)</summary>
+        <p class="mini">Du wählst die Vergleichsseiten selbst. Wir suchen keine Wettbewerber und behaupten keine Empfehlungen von KI-Diensten. Jede Adresse wird einzeln mit denselben Grenzen geprüft.</p>
+        <label for="pm-v1">Vergleichsadresse 1</label>
+        <input id="pm-v1" type="text" inputmode="url" autocomplete="off" spellcheck="false">
+        <label for="pm-v2">Vergleichsadresse 2</label>
+        <input id="pm-v2" type="text" inputmode="url" autocomplete="off" spellcheck="false">
+      </details>
+      <div class="pm-knoepfe">
+        <button type="submit" class="btn btn-navy btn-gross" id="pm-start">Prüfung starten</button>
+        <button type="button" class="btn btn-umriss" id="pm-abbrechen" hidden>Abbrechen</button>
+      </div>
+    </form>
+
+    <section class="pm-status" id="pm-status" aria-label="Prüfschritte" hidden>
+      <ol class="pm-schritte">
+        <li data-stage="adresse"><span>Adresse wird geprüft</span></li>
+        <li data-stage="laden"><span>Seite wird geladen</span></li>
+        <li data-stage="auswerten"><span>Inhalte werden ausgewertet</span></li>
+        <li data-stage="fertig"><span>Report fertig</span></li>
+      </ol>
+      <p class="mini js-pm-validiert" aria-live="polite"></p>
+      <ul class="pm-vergleich-status js-pm-vstatus"></ul>
+      <p class="sr-only" aria-live="assertive" id="pm-ansage"></p>
+    </section>
+
+    <div id="pm-report" class="check-report"></div>
+
+    <section class="pm-nach" id="pm-nach" hidden aria-label="Report verwenden">
+      <div class="pm-nach-zeile">
+        <a class="btn btn-umriss" id="pm-pdf" href="#" target="_blank" rel="noopener">Als PDF speichern</a>
+        <button type="button" class="btn btn-navy" id="pm-mail-auf" aria-expanded="false" aria-controls="pm-mail">Report per E-Mail erhalten</button>
+      </div>
+      <form id="pm-mail" class="pm-mail" hidden novalidate>
+        <p class="mini"><strong>Lokaler Test:</strong> nur Testadressen wie <code>name@example.com</code> oder <code>name@postfach.test</code>. Zum Simulieren eines Fehlers <code>fehler@example.com</code>. Daten bleiben nur im Arbeitsspeicher dieses Servers.</p>
+        <label for="pm-email">E-Mail-Adresse</label>
+        <input id="pm-email" type="email" autocomplete="off" required aria-describedby="pm-email-fehler">
+        <p id="pm-email-fehler" class="feld-fehler-hell" hidden></p>
+        <label for="pm-name">Name <span class="mini">(optional)</span></label>
+        <input id="pm-name" type="text" autocomplete="off">
+        <label class="pm-check"><input type="checkbox" id="pm-rueckmeldung"> <span>Bitte meldet euch zu meinem Ergebnis. <span class="mini">Zweck: einmalige Rückmeldung zu diesem Report. Kein Newsletter, freiwillig.</span></span></label>
+        <p class="mini">Datenschutzhinweis, Rechtsgrundlage, Speicherfrist und Versanddienst werden vor einer Live-Schaltung festgelegt und freigegeben.</p>
+        <button type="submit" class="btn btn-mint" id="pm-senden">Report senden (Test)</button>
+        <ol class="pm-versand" id="pm-versand" hidden aria-live="polite">
+          <li data-v="versucht">Versand versucht</li>
+          <li data-v="angenommen">Vom Test-Server angenommen</li>
+          <li data-v="zugestellt">Im Test-Postfach zugestellt</li>
+        </ol>
+        <p class="js-pm-versand-detail mini" aria-live="polite"></p>
+        <button type="button" class="btn btn-umriss" id="pm-erneut" hidden>Erneut versuchen</button>
+      </form>
+      <details class="pm-postfach">
+        <summary>Test-Postfach ansehen</summary>
+        <div id="pm-postfach-inhalt" class="mini"></div>
+      </details>
+    </section>
+  </div>
+</main>
+<script src="/js/report.js"></script>
+<script src="/js/pruefung.js"></script>
+</body>
+</html>
