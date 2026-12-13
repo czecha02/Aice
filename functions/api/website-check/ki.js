@@ -7,7 +7,7 @@
    Ohne gültige E-Mail und gültigen Snapshot keine Analyse. Die E-Mail wird nicht an die KI übergeben,
    nicht gespeichert und nicht geloggt. Ohne Secret ANTHROPIC_API_KEY ist der Deep Dive abgeschaltet. */
 import { oeffnen, versiegeln, pruefeEmail, antwortJson, leseAnfrage } from '../../../lib/check-siegel.mjs';
-import { kiAnalyse, KiFehler } from '../../../lib/ki-analyse.mjs';
+import { kiAnalyse, KiFehler, waehleAnbieter } from '../../../lib/ki-analyse.mjs';
 import { kiBeispiel } from '../../../lib/ki-beispiel.mjs';
 
 const FENSTER_MS = 60 * 60 * 1000;
@@ -45,7 +45,7 @@ export async function onRequestPost({ request, env }) {
 
   const test = lokalTest(request, env, report);
   if (!test) {
-    if (!env.ANTHROPIC_API_KEY) return antwortJson(503, { fehler: 'Der KI-Deep-Dive ist gerade nicht verfügbar.' });
+    if (!waehleAnbieter(env)) return antwortJson(503, { fehler: 'Der KI-Deep-Dive ist gerade nicht verfügbar.' });
     const ip = request.headers.get('cf-connecting-ip') || 'unbekannt';
     if (verbraucht.has(report.id)) return antwortJson(409, { fehler: 'Für diesen Report läuft bereits ein Deep Dive.' });
     if (zuViele(ip)) return antwortJson(429, { fehler: 'Zu viele Deep Dives in kurzer Zeit. Bitte später erneut versuchen.' }, { 'retry-after': '3600' });
@@ -76,7 +76,7 @@ export async function onRequestPost({ request, env }) {
       await sende({ e: 'fertig', ki, token });
     } catch (e) {
       console.error('ki-fehler', e && e.status, e && e.name, String((e && e.message) || '').slice(0, 400));
-      const art = e && e.status ? ` (KI-Dienst: Fehler ${e.status}${e.status === 401 ? ', Schlüssel ungültig' : e.status === 400 && /credit/i.test(String(e.message)) ? ', kein Guthaben' : ''})` : '';
+      const art = e && e.status ? ` (KI-Dienst: Fehler ${e.status}${e.status === 401 ? ', Schlüssel ungültig' : (e.status === 429 || /credit|quota|billing/i.test(String(e.message))) ? ', Guthaben oder Limit erschöpft' : ''})` : '';
       const meldung = e instanceof KiFehler ? e.message : 'Der KI-Deep-Dive ist fehlgeschlagen' + art + '.';
       await sende({ e: 'fehler', meldung, naechster: 'Der technische Check oben bleibt gültig. Den Deep Dive später mit einer neuen Prüfung erneut versuchen.' });
     } finally {

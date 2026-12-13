@@ -399,7 +399,7 @@
 
   function kiHtml(ki, beispiel) {
     var sy = ki.synthese || {}, p = ki.profil || {}, sb = ki.sichtbarkeit || { fragen: [] }, v = ki.vergleich || { spalten: [], zeilen: [] };
-    var marke = ki.beispiel || beispiel ? 'Beispiel · erfundene Daten' : (ki.testdaten ? 'Lokale Testdaten · keine echte KI-Analyse' : 'Erstellt mit KI (Claude) und Websuche · Einschätzung, bitte prüfen');
+    var marke = ki.beispiel || beispiel ? 'Beispiel · erfundene Daten' : (ki.testdaten ? 'Lokale Testdaten · keine echte KI-Analyse' : 'Erstellt mit KI (' + (ki.anbieter || 'Claude') + ') und Websuche · Einschätzung, bitte prüfen');
     return '<div class="wc-ki-kopf"><p class="wc-ueber">KI-Deep-Dive</p><p class="wc-ki-marke">' + esc(marke) + '</p>' +
         '<h3 class="wc-ki-titel" tabindex="-1">' + esc(sy.titel) + '</h3><p class="wc-ki-kurz">' + esc(sy.kurzbefund) + '</p></div>' +
 

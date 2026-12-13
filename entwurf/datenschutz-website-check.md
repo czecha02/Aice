@@ -34,6 +34,6 @@ Auf unserer Startseite kannst du eine öffentliche Webadresse prüfen lassen. Da
 
 ## Ergänzung: KI-Deep-Dive (seit 13.12.2026 eingebaut)
 
-**KI-Analyse.** Nach der Freischaltung erstellt eine KI (Claude von Anthropic, PBC, USA) eine vertiefte Analyse. Dafür übermitteln wir an Anthropic: die geprüfte Webadresse und die Ergebnisse des technischen Checks. Die KI ruft die Seite selbst ab und sucht im Web nach öffentlichen Informationen zum Angebot und zu Wettbewerbern. Deine E-Mail-Adresse und deine IP-Adresse geben wir nicht an Anthropic weiter. Gefundene Wettbewerber-Seiten rufen wir für einen technischen Vergleich je einmal ab. *[Grundlage der Übermittlung in die USA und Speicherdauer bei Anthropic laut aktuellem Vertrag ergänzen.]*
+**KI-Analyse.** Nach der Freischaltung erstellt eine KI (derzeit OpenAI, L.L.C., USA; alternativ Claude von Anthropic, PBC, USA) eine vertiefte Analyse. Dafür übermitteln wir an den KI-Anbieter: die geprüfte Webadresse und die Ergebnisse des technischen Checks. Die KI ruft die Seite selbst ab und sucht im Web nach öffentlichen Informationen zum Angebot und zu Wettbewerbern. Deine E-Mail-Adresse und deine IP-Adresse geben wir nicht an den KI-Anbieter weiter. Gefundene Wettbewerber-Seiten rufen wir für einen technischen Vergleich je einmal ab. *[Grundlage der Übermittlung in die USA und Speicherdauer beim KI-Anbieter laut aktuellem Vertrag ergänzen.]*
 
-Offener Punkt für die Prüfung: Anthropic als Empfänger und Drittlandübermittlung aufnehmen; Hinweis am Formular, dass die Analyse KI-gestützt ist.
+Offener Punkt für die Prüfung: OpenAI (bzw. Anthropic) als Empfänger und Drittlandübermittlung aufnehmen; Hinweis am Formular, dass die Analyse KI-gestützt ist.
