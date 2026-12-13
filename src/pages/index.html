@@ -17,6 +17,7 @@ style: neu
   <div class="wrap kopf-in">
     <a class="kopf-marke" href="/"><img src="/assets/neu/img/wortmarke-navy.png" width="107" height="30" alt="AICE Startseite"></a>
     <div class="kopf-aktionen">
+      <a class="btn btn-umriss btn-kopf btn-kopf-check" href="#check">Website-Check</a>
       <button type="button" class="btn btn-mint btn-kopf" data-oeffnet="projekt" aria-haspopup="dialog">Projekt anfragen</button>
       <button type="button" class="btn btn-umriss btn-kopf" data-oeffnet="menue" aria-haspopup="dialog" aria-expanded="false" aria-controls="menue">
         <span class="menue-icon" aria-hidden="true"><i></i><i></i></span>Menü
@@ -31,13 +32,28 @@ style: neu
     <p class="eyebrow eyebrow-hell">Shops · Werbung · KI · Analytics</p>
     <h1 id="hero-titel"><span class="zeile"><span>Dein Shop soll verkaufen.</span></span> <em class="zeile"><span>Den Rest machen wir leichter.</span></em></h1>
     <p class="lead">Wir bauen deinen Shop, bringen die richtige Kundschaft hin und zeigen dir mit KI und klaren Zahlen, was wirkt. Du kümmerst dich ums Geschäft.</p>
+    <form class="hero-check" action="#check" novalidate>
+      <label for="hero-check-url"><b>Kostenloser Website-Check</b> · Ergebnis in Sekunden</label>
+      <div class="hero-check-zeile"><input id="hero-check-url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="dein-shop.de"><button type="submit" class="btn btn-mint">Prüfen</button></div>
+    </form>
     <div class="hero-ctas">
       <button type="button" class="btn btn-mint btn-gross" data-oeffnet="projekt" aria-haspopup="dialog">Kostenlose Ersteinschätzung</button>
-      <a class="btn btn-umriss-hell btn-gross" href="#check">Kostenloser Website-Check</a>
     </div>
     <p class="hero-fuss">Kleines Team · Wien und Mainz</p>
   </div>
 </section>
+<script>
+/* Hero-Feld: Adresse in den Website-Check übernehmen und starten */
+document.querySelector('.hero-check').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var wert = document.getElementById('hero-check-url').value.trim();
+  var ziel = document.getElementById('check-url'), form = document.querySelector('.js-wc-form');
+  document.getElementById('check').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (!wert || !ziel || !form) { if (ziel) ziel.focus(); return; }
+  ziel.value = wert;
+  form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true }));
+});
+</script>
 
 <section class="band band-lauf js-bewegt" aria-label="Leistungen">
   <ul class="sr-only">
@@ -193,7 +209,7 @@ style: neu
       <div class="wc-start-haupt">
         <p class="eyebrow">Kostenloser Website-Check</p>
         <h2 id="check-titel" tabindex="-1">Was kann deine Website besser machen?</h2>
-        <p class="wc-lead">Wir rufen eine Seite deiner Website ab und prüfen feste, nachvollziehbare Punkte: Inhalte, Technik, barrierearme Grundlagen und Vertrauen. Jeder Befund kommt mit Beleg und nächstem Schritt. Ohne KI, ohne Konto.</p>
+        <p class="wc-lead">Gratis. Du siehst, was gut ist, was fehlt und was du als Nächstes tust.</p>
         <form class="wc-form js-wc-form" novalidate>
           <label class="wc-label" for="check-url">Adresse deiner Website</label>
           <div class="wc-zeile">
@@ -206,14 +222,12 @@ style: neu
         <p class="wc-klein">Wir rufen nur diese eine Seite und ihre robots.txt ab und speichern nichts. <button type="button" class="wc-link js-wc-beispiel">Beispielreport ansehen</button></p>
       </div>
       <aside class="wc-vorschau" aria-labelledby="wc-vorschau-titel">
-        <p class="wc-vorschau-marke" id="wc-vorschau-titel">Beispiel: Diese Bereiche prüfen wir</p>
+        <p class="wc-vorschau-marke" id="wc-vorschau-titel">So läuft der Check</p>
         <ol class="wc-vorschau-liste">
-          <li><b>Inhalte &amp; Antworten</b><span>Überschriften, lesbarer Text, Hinweise für Suchmaschinen und KI-Crawler</span></li>
-          <li><b>Technik &amp; Struktur</b><span>HTTPS, Seitentitel, Beschreibung, Canonical, Indexierungs-Signale</span></li>
-          <li><b>Barrierearme Grundlagen</b><span>Sprache, Alternativtexte, Zoom, Linktexte, Seitenbereiche</span></li>
-          <li><b>Sichtbarkeit &amp; Vertrauen</b><span>Impressum, Datenschutz, Kontakt, Vorschau beim Teilen</span></li>
+          <li><b>Adresse eingeben</b><span>Technik-Check deiner Seite in Sekunden.</span></li>
+          <li><b>E-Mail eingeben</b><span>KI prüft 22 Punkte in 5 Bereichen, inklusive Wettbewerb. Dauer ca. 6 Minuten.</span></li>
+          <li><b>Report erhalten</b><span>Mit klaren nächsten Schritten, als PDF.</span></li>
         </ol>
-        <p class="wc-vorschau-fuss">Keine Messwerte: Die Ergebnisse siehst du erst nach der Prüfung deiner Seite.</p>
       </aside>
     </div>
 

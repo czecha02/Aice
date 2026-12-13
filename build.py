@@ -52,12 +52,101 @@ TODAY = date.today().isoformat()
 SITE = json.loads((ROOT / "site.json").read_text(encoding="utf-8"))
 
 # ---------------------------------------------------------------------------
+# Zweisprachig: deutsche Seiten in src/pages/, englische in src/pages/en/.
+# sprachen.json ordnet jede deutsche Adresse ihrer englischen zu (Sprachumschalter, hreflang).
+SPRACHEN = {k: v for k, v in json.loads((ROOT / "sprachen.json").read_text(encoding="utf-8")).items() if not k.startswith("_")}
+DE_VON_EN = {v: k for k, v in SPRACHEN.items()}
+SP = "de"  # Sprache der Seite, die gerade gebaut wird
+
+
+def nach_en(pfad):
+    basis, _, anker = pfad.partition("#")
+    return SPRACHEN.get(basis or "/", basis) + ("#" + anker if anker else "")
+
+
+def L(pfad):
+    """Interner Link in der aktuellen Sprache."""
+    return nach_en(pfad) if SP == "en" else pfad
+
+
+TEXTE = {
+    "de": {
+        "start": "Start", "brotkrumen": "Brotkrumen", "startseite": "AICE Startseite", "hauptmenue": "Hauptmenü",
+        "buchen": "15 Min buchen", "einschaetzung": "Kostenlose Einschätzung", "menue_auf": "Menü öffnen",
+        "skip": "Zum Inhalt springen", "fuss_text": "Ein kleines Team aus Wien und Mainz: Online-Stores, KI-Integration, Paid Ads und SEO für Marken und Betriebe in Deutschland, Österreich und der Schweiz.",
+        "orte": "Wien und Mainz", "impressum": "Impressum", "datenschutz": "Datenschutz", "alle_seiten": "Alle Seiten",
+        "cta_h": "Erst sehen, dann entscheiden.", "cta_p": "Buch dir 15 Minuten. Passt es, bauen wir dir eine kostenlose Vorschau deines Shops. Du zahlst erst, wenn du zufrieden bist.",
+        "cta_btn": "15 Min buchen →", "weiter": "Weiterlesen →", "blog": "Blog", "ratgeber": "Ratgeber",
+        "wissen": "Wissen", "passend": "Passend dazu: Ratgeber und Lösungen.", "alle_blog": "Alle Blogartikel →", "alle_ratgeber": "Alle Ratgeber →",
+        "sprache_kurz": "EN", "sprache_name": "English", "sprache_label": "Switch to English",
+    },
+    "en": {
+        "start": "Home", "brotkrumen": "Breadcrumb", "startseite": "AICE home", "hauptmenue": "Main menu",
+        "buchen": "Book 15 min", "einschaetzung": "Free assessment", "menue_auf": "Open menu",
+        "skip": "Skip to content", "fuss_text": "A small team from Vienna and Mainz: online stores, AI integration, paid ads and SEO for brands and businesses in Germany, Austria and Switzerland.",
+        "orte": "Vienna and Mainz", "impressum": "Legal notice", "datenschutz": "Privacy", "alle_seiten": "All pages",
+        "cta_h": "See it first, then decide.", "cta_p": "Book 15 minutes. If it’s a fit, we’ll build you a free preview of your shop. You only pay once you’re happy.",
+        "cta_btn": "Book 15 min →", "weiter": "Read more →", "blog": "Blog", "ratgeber": "Guide",
+        "wissen": "Knowledge", "passend": "Related guides and solutions.", "alle_blog": "All blog posts →", "alle_ratgeber": "All guides →",
+        "sprache_kurz": "DE", "sprache_name": "Deutsch", "sprache_label": "Auf Deutsch wechseln",
+    },
+}
+
+
+def T(k):
+    return TEXTE[SP][k]
+
+
+# Englische Beschriftungen für Navigation und Footer (Links kommen aus sprachen.json)
+LABEL_EN = {
+    "Shop starten": "Start a shop", "Entwicklung": "Development", "Ads & SEO": "Ads & SEO", "Blog": "Blog",
+    "Ratgeber": "Guides", "Über uns": "About us", "Produkte": "Products", "Online-Store aufsetzen": "Set up an online store",
+    "Store-Entwicklung": "Store development", "Paid Ads & SEO": "Paid ads & SEO", "Shopify an Website anbinden": "Connect Shopify to your website",
+    "Angebot & Ablauf": "Offer & process", "Leistungen": "Services", "Online Stores": "Online stores", "Webseiten": "Websites",
+    "Google Ads": "Google Ads", "Meta Ads": "Meta Ads", "SEO für Shops": "SEO for shops", "Shop-Optimierung": "Shop optimisation",
+    "Shopify-Umzug": "Shopify migration", "Branding": "Branding", "Blogs": "Blogs", "KI für Shops": "AI for shops",
+    "KI für Online-Shops": "AI for online shops", "KI-Produkttexte": "AI product descriptions", "KI-Produktbilder": "AI product images",
+    "KI-Chatbot": "AI chatbot", "KI in der Werbung": "AI in advertising", "In ChatGPT gefunden werden": "Get found in ChatGPT",
+    "KI-Automatisierung": "AI automation", "KI-Agenten": "AI agents", "KI-Workshop": "AI workshop", "Branchen": "Industries",
+    "Kunstgalerien": "Art galleries", "Künstler:innen": "Artists", "Mode": "Fashion", "Kosmetik": "Cosmetics",
+    "Manufakturen": "Makers & manufacturers", "Feinkost": "Fine food", "Standorte": "Locations",
+    "Shopify-Agentur Wien": "Shopify agency Vienna", "Shopify-Agentur Mainz": "Shopify agency Mainz", "AICE": "AICE",
+    "FAQ": "FAQ", "Kontakt": "Contact", "Website-Check": "Website check",
+}
+KICKER_EN = {"KI": "AI", "Plug & Play": "Plug & Play", "Shop-Aufbau": "Shop setup", "Werbung": "Advertising",
+             "Mehr Umsatz": "More revenue", "Content": "Content", "Optimierung": "Optimization",
+             "Shop starten": "Starting a shop", "Plattformen": "Platforms", "Kosten": "Costs", "Recht": "Legal"}
+
+
+def nav_liste():
+    return [(k, LABEL_EN.get(n, n) if SP == "en" else n, L(h)) for k, n, h in NAV]
+
+
+def footer_liste():
+    if SP == "de":
+        return FOOTER
+    return [(LABEL_EN.get(t, t), [(LABEL_EN.get(n, n), nach_en(h)) for n, h in links]) for t, links in FOOTER]
+
+
+def gegenstueck(p):
+    """Adresse derselben Seite in der anderen Sprache (oder None)."""
+    return SPRACHEN.get(p["url_path"]) if p["lang"] == "de" else DE_VON_EN.get(p["url_path"])
+
+
+def sprachwahl_html(p, cls="sprachwahl"):
+    ziel = gegenstueck(p) or ("/en/" if SP == "de" else "/")
+    andere = "en" if SP == "de" else "de"
+    return (f'<a class="{cls}" href="{ziel}" hreflang="{andere}" lang="{andere}" '
+            f'aria-label="{T("sprache_label")}" title="{T("sprache_name")}">{T("sprache_kurz")}</a>')
+
+# ---------------------------------------------------------------------------
 # Navigation & Footer – nur hier pflegen
 # ---------------------------------------------------------------------------
 NAV = [
     ("starten", "Shop starten", "/shop-starten.html"),
     ("entwicklung", "Entwicklung", "/entwicklung.html"),
     ("ads", "Ads & SEO", "/paid-ads.html"),
+    ("check", "Website-Check", "/#check"),
     ("blog", "Blog", "/blog/"),
     ("ratgeber", "Ratgeber", "/ratgeber/"),
     ("ueber-uns", "Über uns", "/ueber-uns.html"),
@@ -160,6 +249,7 @@ def parse_page(path):
     rel = path.relative_to(SRC / "pages").as_posix()
     meta["rel"] = rel
     meta["url_path"] = "/" + (rel[:-len("index.html")] if rel.endswith("index.html") else rel)
+    meta["lang"] = "en" if rel.startswith("en/") else "de"
     return meta
 
 
@@ -168,7 +258,7 @@ def canonical(p):
 
 
 def crumbs_list(p):
-    items = [("Start", "/")]
+    items = [(T("start"), L("/"))]
     for part in [c.strip() for c in p.get("crumbs", "").split(";") if c.strip()]:
         if "=" in part:
             name, href = part.split("=", 1)
@@ -186,7 +276,7 @@ def crumbs_html(p):
             lis.append(f'<li><a href="{href}">{html.escape(name)}</a></li>')
         else:
             lis.append(f'<li aria-current="page">{html.escape(name)}</li>')
-    return f'<nav class="crumbs" aria-label="Brotkrumen"><ol>{"".join(lis)}</ol></nav>'
+    return f'<nav class="crumbs" aria-label="{T('brotkrumen')}"><ol>{"".join(lis)}</ol></nav>'
 
 
 def strip_tags(s):
@@ -195,7 +285,7 @@ def strip_tags(s):
 
 
 def json_ld(p, body):
-    graph = [ORG]
+    graph = [dict(ORG, description="AICE builds Shopify online shops and runs Google and Meta advertising for independents and small brands in Austria and Germany.") if p["lang"] == "en" else ORG]
     if p["url_path"] != "/":
         items = crumbs_list(p)
         graph.append({
@@ -220,7 +310,7 @@ def json_ld(p, body):
             "datePublished": p.get("date", TODAY), "dateModified": p.get("updated", p.get("date", TODAY)),
             "author": {"@type": "Organization", "name": "AICE", "url": SITE_URL + "/"},
             "publisher": {"@id": SITE_URL + "/#org"},
-            "mainEntityOfPage": canonical(p), "inLanguage": "de",
+            "mainEntityOfPage": canonical(p), "inLanguage": p["lang"],
         })
     faqs = re.findall(r"<details[^>]*>\s*<summary>(.*?)</summary>(.*?)</details>", body, re.S)
     if faqs:
@@ -242,22 +332,22 @@ LAMBDA_SVG = ('<svg class="lm-a" viewBox="0 0 76 100" aria-hidden="true">'
 LOGO = f'<span class="lm" aria-label="AICE">{LAMBDA_SVG}<span class="lm-t" aria-hidden="true">ICE</span></span>'
 
 
-def nav_html(active, minimal=False):
+def nav_html(active, minimal=False, wahl=""):
     if minimal:
         return f'''<header class="nav nav-min"><div class="wrap">
-<a class="nav-logo wordmark" href="/" aria-label="AICE Startseite">{LOGO}</a>
-<a class="btn btn-primary" href="#termin">Kostenlose Einschätzung</a>
+<a class="nav-logo wordmark" href="{L("/")}" aria-label="{T("startseite")}">{LOGO}</a>
+<span class="nav-rechts">{wahl}<a class="btn btn-primary" href="#termin">{T("einschaetzung")}</a></span>
 </div></header>'''
     act = ' class="active" aria-current="page"'
     links = "".join(
         f'<a href="{href}"{act if key == active else ""}>{label}</a>'
-        for key, label, href in NAV
+        for key, label, href in nav_liste()
     )
     return f'''<header class="nav"><div class="wrap">
-<a class="nav-logo wordmark" href="/" aria-label="AICE Startseite">{LOGO}</a>
-<nav class="nav-links" id="nav-links" aria-label="Hauptmenü">{links}<a class="btn btn-primary" href="/#termin">15 Min buchen</a></nav>
-<a class="btn btn-primary nav-cta" href="/#termin">15 Min buchen</a>
-<button class="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="nav-links">{MENU_ICON}</button>
+<a class="nav-logo wordmark" href="{L("/")}" aria-label="{T("startseite")}">{LOGO}</a>
+<nav class="nav-links" id="nav-links" aria-label="{T("hauptmenue")}">{links}{wahl}<a class="btn btn-primary" href="{L("/#termin")}">{T("buchen")}</a></nav>
+<a class="btn btn-primary nav-cta" href="{L("/#termin")}">{T("buchen")}</a>
+<button class="nav-toggle" aria-label="{T("menue_auf")}" aria-expanded="false" aria-controls="nav-links">{MENU_ICON}</button>
 </div></header>'''
 
 
@@ -274,30 +364,33 @@ def kontakt_zeile():
 def footer_html():
     cols = "".join(
         f'<div class="foot-col"><h4>{title}</h4>' + "".join(f'<a href="{h}">{n}</a>' for n, h in links) + "</div>"
-        for title, links in FOOTER
+        for title, links in footer_liste()
     )
     return f'''<footer><div class="wrap">
 <div class="foot-top">
   <div class="foot-col">
-    <a class="nav-logo wordmark" href="/" aria-label="AICE Startseite">{LOGO}</a>
-    <p style="max-width:260px;font-size:14.5px;margin-top:16px;color:#9cb6bc">Ein kleines Team aus Wien und Mainz: Online-Stores, KI-Integration, Paid Ads und SEO für Marken und Betriebe in Deutschland, Österreich und der Schweiz.</p>
+    <a class="nav-logo wordmark" href="{L("/")}" aria-label="{T("startseite")}">{LOGO}</a>
+    <p style="max-width:260px;font-size:14.5px;margin-top:16px;color:#9cb6bc">{T("fuss_text")}</p>
   </div>
   {cols}
 </div>
-<div class="foot-bottom"><span>© {date.today().year} AICE · Wien und Mainz{kontakt_zeile()}</span><span><a href="/impressum.html">Impressum</a> · <a href="/datenschutz.html">Datenschutz</a></span></div>
+<div class="foot-bottom"><span>© {date.today().year} AICE · {T("orte")}{kontakt_zeile()}</span><span><a href="{L("/impressum.html")}">{T("impressum")}</a> · <a href="{L("/datenschutz.html")}">{T("datenschutz")}</a></span></div>
 </div></footer>'''
 
 
-CTA = '''<section class="section"><div class="wrap">
+def cta_html():
+    return f'''<section class="section"><div class="wrap">
 <div class="cta-band reveal">
-  <h2>Erst sehen, dann entscheiden.</h2>
-  <p>Buch dir 15 Minuten. Passt es, bauen wir dir eine kostenlose Vorschau deines Shops. Du zahlst erst, wenn du zufrieden bist.</p>
-  <a class="btn btn-primary" href="/#termin">15 Min buchen →</a>
+  <h2>{T("cta_h")}</h2>
+  <p>{T("cta_p")}</p>
+  <a class="btn btn-primary" href="{L("/#termin")}">{T("cta_btn")}</a>
 </div>
 </div></section>'''
 
 
 def artikel(pages, ordner):
+    if SP == "en":
+        ordner = "en/" + {"ratgeber": "guides"}.get(ordner, ordner)
     return sorted(
         [p for p in pages if p["rel"].startswith(ordner + "/") and not p["rel"].endswith("index.html")],
         key=lambda p: (p.get("date", ""), p.get("order", "0")), reverse=True,
@@ -308,10 +401,10 @@ def artikel_karten(arts, cls="cards"):
     cards = []
     for p in arts:
         h = p.get("card_title") or p["title"].split(" | ")[0]
-        art = "Blog" if p["rel"].startswith("blog/") else "Ratgeber"
+        art = T("blog") if "blog/" in p["rel"] else T("ratgeber")
         cards.append(
             f'<a class="branche-card reveal" href="{p["url_path"]}"><div class="kicker">{art} · {html.escape(p.get("kicker", ""))}</div>'
-            f'<h3>{html.escape(h)}</h3><p>{html.escape(p["description"])}</p><span>Weiterlesen →</span></a>'
+            f'<h3>{html.escape(h)}</h3><p>{html.escape(p["description"])}</p><span>{T("weiter")}</span></a>'
         )
     return f'<div class="{cls}">' + "".join(cards) + "</div>"
 
@@ -344,15 +437,17 @@ THEMEN = [
 def passend_block(p, pages):
     if p.get("type") != "service":
         return ""
-    name = p["rel"]
+    name = (DE_VON_EN.get(p["url_path"], p["url_path"]) if SP == "en" else p["url_path"]).lstrip("/")
     themen = next((t for pre, t in THEMEN if name.startswith(pre)), ["Shop starten", "Mehr Umsatz", "Plug & Play", "Shop-Aufbau"])
+    if SP == "en":
+        themen = [KICKER_EN.get(t, t) for t in themen]
     pool = artikel(pages, "blog") + artikel(pages, "ratgeber")
     treffer = [a for a in pool if a.get("kicker") in themen and a["url_path"] not in p["body"]][:3]
     if not treffer:
         return ""
-    return ('<section class="section alt passend"><div class="wrap"><div class="eyebrow">Wissen</div>'
-            '<h2>Passend dazu: Ratgeber und Lösungen.</h2>' + artikel_karten(treffer) +
-            '<p class="passend-more"><a href="/blog/">Alle Blogartikel →</a> <a href="/ratgeber/">Alle Ratgeber →</a></p></div></section>')
+    return (f'<section class="section alt passend"><div class="wrap"><div class="eyebrow">{T("wissen")}</div>'
+            f'<h2>{T("passend")}</h2>' + artikel_karten(treffer) +
+            f'<p class="passend-more"><a href="{L("/blog/")}">{T("alle_blog")}</a> <a href="{L("/ratgeber/")}">{T("alle_ratgeber")}</a></p></div></section>')
 
 
 def erzeuge_laien():
@@ -361,9 +456,13 @@ def erzeuge_laien():
     q = (ROOT / "lib" / "laien.mjs").read_text(encoding="utf-8")
     laien = re.search(r"export const LAIEN = (\{.*?\n\});", q, re.S).group(1)
     status = re.search(r"export const STATUS_EINFACH = (\{.*?\});", q, re.S).group(1)
+    # Englische Fassung für Seiten mit <html lang="en"> (check.js wählt anhand der Seitensprache)
+    laien_en = re.search(r"export const LAIEN_EN = (\{.*?\n\});", q, re.S).group(1)
+    status_en = re.search(r"export const STATUS_EINFACH_EN = (\{.*?\});", q, re.S).group(1)
     ziel = SRC / "assets" / "neu" / "laien.js"
     inhalt = ("/* Automatisch erzeugt von build.py aus lib/laien.mjs – nicht von Hand ändern. */\n"
-              f"window.AICE_LAIEN = {laien};\nwindow.AICE_STATUS_EINFACH = {status};\n")
+              f"window.AICE_LAIEN = {laien};\nwindow.AICE_STATUS_EINFACH = {status};\n"
+              f"window.AICE_LAIEN_EN = {laien_en};\nwindow.AICE_STATUS_EINFACH_EN = {status_en};\n")
     if not ziel.exists() or ziel.read_text(encoding="utf-8") != inhalt:
         ziel.write_text(inhalt, encoding="utf-8")
 
@@ -386,17 +485,27 @@ def _foto(t):
     return PERSON_SVG
 
 
+def D(de, en):
+    """Text in der Sprache der aktuellen Seite."""
+    return en if SP == "en" else de
+
+
+ROLLE_EN = {"Shop-Aufbau & Design": "Shop setup & design", "Werbung & Umsatz": "Advertising & revenue", "Wien": "Vienna"}
+
+
 def kalender_html():
     url = SITE.get("kalender_url", "").strip()
     if url:
-        return ('<div class="cal-box"><b>Termin wählen</b><p>Such dir direkt einen freien 15-Minuten-Termin aus. '
-                'Der Kalender öffnet sich in einem neuen Tab.</p>'
-                f'<a class="btn btn-primary" href="{E(url)}" target="_blank" rel="noopener">Kalender öffnen →</a></div>')
+        return (f'<div class="cal-box"><b>{D("Termin wählen", "Pick a time")}</b><p>'
+                + D("Such dir direkt einen freien 15-Minuten-Termin aus. Der Kalender öffnet sich in einem neuen Tab.",
+                    "Pick a free 15-minute slot right away. The calendar opens in a new tab.") + '</p>'
+                f'<a class="btn btn-primary" href="{E(url)}" target="_blank" rel="noopener">{D("Kalender öffnen →", "Open calendar →")}</a></div>')
     mail = E(SITE.get("email", ""))
     if mail:
-        return ('<div class="cal-box"><b>Termin anfragen</b><p>Schreib uns kurz, wann es dir passt. '
-                'Wir melden uns innerhalb von 24 Stunden mit Terminvorschlägen.</p>'
-                f'<a class="btn btn-primary" href="{E(mailto("Terminanfrage 15-Minuten-Call"))}">E-Mail an {mail}</a></div>')
+        return (f'<div class="cal-box"><b>{D("Termin anfragen", "Request a call")}</b><p>'
+                + D("Schreib uns kurz, wann es dir passt. Wir melden uns innerhalb von 24 Stunden mit Terminvorschlägen.",
+                    "Tell us briefly when suits you. We will get back to you within 24 hours with suggested times.") + '</p>'
+                f'<a class="btn btn-primary" href="{E(mailto(D("Terminanfrage 15-Minuten-Call", "15-minute call request")))}">{D("E-Mail an", "Email")} {mail}</a></div>')
     return '<div class="cal-ph"><b>Termin wählen</b>[ PLATZHALTER: Kalender-Link in site.json eintragen ]</div>'
 
 
@@ -415,16 +524,18 @@ def formular_ziel(part):
             # FormSubmit: E-Mail als Tabelle, kein Captcha-Zwischenschritt
             part = part.replace('<input type="hidden" name="_subject"',
                                 '<input type="hidden" name="_template" value="table">\n    <input type="hidden" name="_captcha" value="false">\n    <input type="hidden" name="_subject"')
-        submit, hint, done = ("Kostenlose Einschätzung anfordern",
-                              "Kostenlos und unverbindlich. Deine Angaben gehen direkt an uns.",
-                              "Deine Anfrage ist bei uns. Wir melden uns innerhalb von 24 Stunden persönlich.")
+        submit, hint, done = (D("Kostenlose Einschätzung anfordern", "Request a free assessment"),
+                              D("Kostenlos und unverbindlich. Deine Angaben gehen direkt an uns.", "Free and without obligation. Your details come straight to us."),
+                              D("Deine Anfrage ist bei uns. Wir melden uns innerhalb von 24 Stunden persönlich.", "We have your request. We will get back to you personally within 24 hours."))
     else:
         part = part.replace('action="/danke.html" data-netlify="true"', f'action="mailto:{E(mail)}" data-mailto="{E(mail)}"')
-        submit, hint, done = ("Anfrage per E-Mail senden",
-                              f"Beim Absenden öffnet sich dein E-Mail-Programm mit deinen Antworten an {E(mail)}. Du musst nur noch auf Senden klicken.",
-                              "Dein E-Mail-Programm hat sich mit deinen Antworten geöffnet. Bitte dort noch auf Senden klicken. Wir melden uns innerhalb von 24 Stunden.")
-    check_done = ("Wir prüfen deine Seite und schicken dir das Ergebnis innerhalb von 48 Stunden." if url else
-                  "Dein E-Mail-Programm hat sich geöffnet. Bitte dort noch auf Senden klicken.")
+        submit, hint, done = (D("Anfrage per E-Mail senden", "Send request by email"),
+                              D(f"Beim Absenden öffnet sich dein E-Mail-Programm mit deinen Antworten an {E(mail)}. Du musst nur noch auf Senden klicken.",
+                                f"When you submit, your email app opens with your answers addressed to {E(mail)}. Just press send."),
+                              D("Dein E-Mail-Programm hat sich mit deinen Antworten geöffnet. Bitte dort noch auf Senden klicken. Wir melden uns innerhalb von 24 Stunden.",
+                                "Your email app has opened with your answers. Please press send there. We will get back to you within 24 hours."))
+    check_done = (D("Wir prüfen deine Seite und schicken dir das Ergebnis innerhalb von 48 Stunden.", "We will check your site and send you the result within 48 hours.") if url else
+                  D("Dein E-Mail-Programm hat sich geöffnet. Bitte dort noch auf Senden klicken.", "Your email app has opened. Please press send there."))
     return (part.replace(' netlify-honeypot="bot-field"', "").replace("{{check_done}}", check_done)
                 .replace("{{quiz_submit}}", submit).replace("{{quiz_hint}}", hint).replace("{{quiz_done}}", done))
 
@@ -440,8 +551,8 @@ def mailto(betreff, text=""):
 def kalender_button():
     url = SITE.get("kalender_url", "").strip()
     if url:
-        return f'<a class="btn btn-primary quiz-cal" href="{E(url)}" target="_blank" rel="noopener">Termin im Kalender wählen →</a>'
-    return '<p class="quiz-hint">Wir melden uns innerhalb von 24 Stunden persönlich bei dir mit Terminvorschlägen.</p>'
+        return f'<a class="btn btn-primary quiz-cal" href="{E(url)}" target="_blank" rel="noopener">{D("Termin im Kalender wählen →", "Pick a time in the calendar →")}</a>'
+    return f'<p class="quiz-hint">{D("Wir melden uns innerhalb von 24 Stunden persönlich bei dir mit Terminvorschlägen.", "We will get back to you personally within 24 hours with suggested times.")}</p>'
 
 
 def plaetze_html():
@@ -457,32 +568,33 @@ def stimmen_html():
         f'<figure class="fx-quote reveal"><blockquote>„{E(x["text"])}“</blockquote>'
         f'<figcaption><b>{E(x["name"])}</b>{(" · " + E(x["firma"])) if x.get("firma") else ""}</figcaption></figure>'
         for x in st)
-    return ('<section class="fn-section"><div class="wrap"><div class="fn-head"><div class="fn-eyebrow">Stimmen</div>'
-            '<h2>Was Kund:innen sagen.</h2></div><div class="fx-quotes">' + karten + '</div></div></section>')
+    return (f'<section class="fn-section"><div class="wrap"><div class="fn-head"><div class="fn-eyebrow">{D("Stimmen", "Testimonials")}</div>'
+            f'<h2>{D("Was Kund:innen sagen.", "What clients say.")}</h2></div><div class="fx-quotes">' + karten + '</div></div></section>')
 
 
 def team_karten():
     out = []
     for t in SITE.get("team", []):
         out.append(f'<div class="fn-face reveal"><div class="fn-avatar">{_foto(t)}</div>'
-                   f'<b>{E(t.get("name") or "[Name]")}</b><span>{E(t.get("stadt", ""))} · {E(t.get("rolle", ""))}</span></div>')
+                   f'<b>{E(t.get("name") or "[Name]")}</b><span>{E(D(t.get("stadt", ""), ROLLE_EN.get(t.get("stadt", ""), t.get("stadt", ""))))} · {E(D(t.get("rolle", ""), ROLLE_EN.get(t.get("rolle", ""), t.get("rolle", ""))))}</span></div>')
     return '<div class="fn-faces">' + "".join(out) + "</div>"
 
 
 def team_personen():
     out = []
     for t in SITE.get("team", []):
-        text = E(t["text"]) if t.get("text") else (
-            "[2–3 Sätze: Wer du bist, wie du zu E-Commerce gekommen bist und was du bei AICE machst.]"
-            '</p><p style="margin-top:12px"><span class="ph">Platzhalter: Text in site.json</span>')
+        text = E(t.get("text_en") if SP == "en" and t.get("text_en") else t["text"]) if t.get("text") else (
+            D("[2–3 Sätze: Wer du bist, wie du zu E-Commerce gekommen bist und was du bei AICE machst.]",
+              "[2–3 sentences: who you are, how you got into e-commerce and what you do at AICE.]")
+            + '</p><p style="margin-top:12px"><span class="ph">' + D("Platzhalter: Text in site.json", "Placeholder: text in site.json") + '</span>')
         out.append(f'<div class="person reveal"><div class="photo">{_foto(t)}</div><div class="body">'
-                   f'<h3>{E(t.get("name") or "[Name]")}</h3><div class="role">{E(t.get("rolle", ""))} · {E(t.get("stadt", ""))}</div>'
+                   f'<h3>{E(t.get("name") or "[Name]")}</h3><div class="role">{E(D(t.get("rolle", ""), ROLLE_EN.get(t.get("rolle", ""), t.get("rolle", ""))))} · {E(D(t.get("stadt", ""), ROLLE_EN.get(t.get("stadt", ""), t.get("stadt", ""))))}</div>'
                    f'<p>{text}</p></div></div>')
     return '<div class="team">' + "".join(out) + "</div>"
 
 
 def geschichte_html():
-    g = SITE.get("geschichte", "").strip()
+    g = (SITE.get("geschichte_en", "") if SP == "en" else "").strip() or SITE.get("geschichte", "").strip()
     if not g:
         return ("<p>[Eure Geschichte in zwei, drei Absätzen: wie ihr euch kennengelernt habt, welcher erste eigene Shop "
                 "der Auslöser war und warum ihr daraus AICE gemacht habt. Eintragen in site.json.]</p>")
@@ -494,28 +606,28 @@ def impressum_html():
     i = SITE.get("impressum", {})
     v = lambda k, ph: E(i[k]) if i.get(k) else ph
     zeilen = [
-        f'<h2>Angaben gemäß § 5 DDG</h2>',
-        f'<p><strong>{v("firma", "[Firmenname / Name]")}</strong><br>{v("strasse", "[Straße Nr.]")}<br>{v("plz_ort", "[PLZ Ort]")}<br>{v("land", "[Land]")}</p>',
-        f'<h2>Kontakt</h2>',
-        '<p>E-Mail: '
+        f'<h2>{D("Angaben gemäß § 5 DDG", "Information pursuant to § 5 DDG (German Digital Services Act)")}</h2>',
+        f'<p><strong>{v("firma", "[Firmenname / Name]")}</strong><br>{v("strasse", "[Straße Nr.]")}<br>{v("plz_ort", "[PLZ Ort]")}<br>{D(v("land", "[Land]"), {"Deutschland": "Germany", "Österreich": "Austria"}.get(i.get("land", ""), v("land", "[Land]")))}</p>',
+        f'<h2>{D("Kontakt", "Contact")}</h2>',
+        '<p>' + D('E-Mail: ', 'Email: ')
         + (f'<a href="mailto:{E(SITE["email"])}">{E(SITE["email"])}</a>' if SITE.get("email") else "[E-Mail]")
-        + (f'<br>Telefon: {E(SITE["telefon"])}' if SITE.get("telefon") else "")
+        + (f'<br>{D("Telefon", "Phone")}: {E(SITE["telefon"])}' if SITE.get("telefon") else "")
         + "</p>",
     ]
     extra = []
     if i.get("w_idnr"):
-        extra.append(f'Wirtschafts-Identifikationsnummer: {E(i["w_idnr"])}')
+        extra.append(f'{D("Wirtschafts-Identifikationsnummer", "Business identification number")}: {E(i["w_idnr"])}')
     if i.get("uid"):
-        extra.append(f'Umsatzsteuer-Identifikationsnummer: {E(i["uid"])}')
+        extra.append(f'{D("Umsatzsteuer-Identifikationsnummer", "VAT ID")}: {E(i["uid"])}')
     if i.get("unternehmensgegenstand"):
-        extra.append(f'Unternehmensgegenstand: {E(i["unternehmensgegenstand"])}')
+        extra.append(f'{D("Unternehmensgegenstand", "Business purpose")}: {E(i["unternehmensgegenstand"])}')
     if i.get("firmenbuch"):
         extra.append(f'Register: {E(i["firmenbuch"])}')
     if i.get("gewerbebehoerde"):
-        extra.append(f'Zuständige Behörde: {E(i["gewerbebehoerde"])}')
+        extra.append(f'{D("Zuständige Behörde", "Competent authority")}: {E(i["gewerbebehoerde"])}')
     if extra:
         zeilen.append("<p>" + "<br>".join(extra) + "</p>")
-    zeilen.append(f'<h2>Verantwortlich für den Inhalt</h2><p>{v("verantwortlich", "[Name]")}</p>')
+    zeilen.append(f'<h2>{D("Verantwortlich für den Inhalt", "Responsible for content")}</h2><p>{v("verantwortlich", "[Name]")}</p>')
     return "\n".join(zeilen)
 
 
@@ -562,23 +674,36 @@ def blog_posts_neu(pages, n=4):
 def fuss_neu_html():
     spalten = "".join(
         f'<div class="fuss-spalte"><h4>{E(t)}</h4><ul>' + "".join(f'<li><a href="{h}">{E(n)}</a></li>' for n, h in links) + "</ul></div>"
-        for t, links in FOOTER)
+        for t, links in footer_liste())
     return f'''<footer class="fuss fuss-gross"><div class="wrap">
 <div class="fuss-oben">
-  <div class="fuss-marke"><a href="/"><img src="/assets/neu/img/wortmarke-weiss.png" width="100" height="28" alt="AICE Startseite" loading="lazy"></a>
-  <p>Ein kleines Team aus Wien und Mainz: Online-Stores, KI-Integration, Paid Ads und SEO für Marken und Betriebe in Deutschland, Österreich und der Schweiz.</p></div>
-  <nav class="fuss-spalten" aria-label="Alle Seiten">{spalten}</nav>
+  <div class="fuss-marke"><a href="{L("/")}"><img src="/assets/neu/img/wortmarke-weiss.png" width="100" height="28" alt="{T("startseite")}" loading="lazy"></a>
+  <p>{T("fuss_text")}</p></div>
+  <nav class="fuss-spalten" aria-label="{T("alle_seiten")}">{spalten}</nav>
 </div>
-<div class="fuss-unten"><span>© {date.today().year} AICE · Wien und Mainz{kontakt_zeile()}</span><span><a href="/impressum.html">Impressum</a> · <a href="/datenschutz.html">Datenschutz</a></span></div>
+<div class="fuss-unten"><span>© {date.today().year} AICE · {T("orte")}{kontakt_zeile()}</span><span><a href="{L("/impressum.html")}">{T("impressum")}</a> · <a href="{L("/datenschutz.html")}">{T("datenschutz")}</a></span></div>
 </div></footer>'''
 
 
-def render(p, pages, partials):
+def hreflang_html(p):
+    andere = gegenstueck(p)
+    if not andere or p.get("noindex") == "yes":
+        return ""
+    de, en = (p["url_path"], andere) if p["lang"] == "de" else (andere, p["url_path"])
+    return (f'<link rel="alternate" hreflang="de" href="{SITE_URL + de}">\n'
+            f'<link rel="alternate" hreflang="en" href="{SITE_URL + en}">\n'
+            f'<link rel="alternate" hreflang="x-default" href="{SITE_URL + de}">')
+
+
+def render(p, pages, partials_je):
+    global SP
+    SP = p["lang"]
+    partials = partials_je[SP]
     body = p["body"]
     body = body.replace("{{crumbs}}", crumbs_html(p))
     for name, part in partials.items():
         body = body.replace("{{" + name + "}}", part)
-    body = body.replace("{{cta}}", CTA)
+    body = body.replace("{{cta}}", cta_html())
     body = (body.replace("{{kalender}}", kalender_html())
                 .replace("{{team_karten}}", team_karten())
                 .replace("{{team_personen}}", team_personen())
@@ -592,14 +717,16 @@ def render(p, pages, partials):
         body = body.replace("{{ratgeber_liste}}", ratgeber_liste(pages))
     body = body.replace("{{blog_liste}}", blog_liste(pages)).replace("{{neu_im_blog}}", neu_im_blog(pages))
     neu_look = p.get("style") == "neu"
+    wahl = sprachwahl_html(p)
     if neu_look:
+        body = body.replace('<div class="kopf-aktionen">', '<div class="kopf-aktionen">' + sprachwahl_html(p, "sprachwahl sprachwahl-kopf"), 1)
         body = formular_ziel(body)
         body = (body.replace("{{kontakt_email}}", kontakt_email_html())
                     .replace("{{kontakt_telefon}}", kontakt_telefon_html())
                     .replace("{{blog_posts_neu}}", blog_posts_neu(pages)))
     body += passend_block(p, pages)
     if p.get("cta", "yes") != "no" and "cta-band" not in body:
-        body += "\n" + CTA
+        body += "\n" + cta_html()
     robots = "noindex, follow" if p.get("noindex") == "yes" else "index, follow"
     title = html.escape(p["title"])
     desc = html.escape(p["description"])
@@ -621,7 +748,7 @@ def render(p, pages, partials):
     neu_scripts = "\n".join(
         f'<script src="/assets/neu/{n}?v={asset_v("neu/" + n)}" defer></script>' for n in ("demo-report.js", "laien.js", "report.js", "neu.js", "check.js"))
     return f'''<!DOCTYPE html>
-<html lang="de">
+<html lang="{p["lang"]}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -630,7 +757,8 @@ def render(p, pages, partials):
 <meta name="robots" content="{robots}">
 <link rel="canonical" href="{canonical(p)}">
 <meta property="og:type" content="{og_type}">
-<meta property="og:locale" content="de_AT">
+<meta property="og:locale" content="{"en_GB" if p["lang"] == "en" else "de_AT"}">
+{hreflang_html(p)}
 <meta property="og:site_name" content="AICE">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
@@ -645,8 +773,8 @@ def render(p, pages, partials):
 {json_ld(p, body)}
 </head>
 <body{body_cls}>
-<a class="skip" href="#inhalt">Zum Inhalt springen</a>
-{"" if p.get("header") == "none" else nav_html(p.get("nav", ""), p.get("header") == "minimal")}
+<a class="skip" href="#inhalt">{T("skip")}</a>
+{"" if p.get("header") == "none" else nav_html(p.get("nav", ""), p.get("header") == "minimal", wahl)}
 <main id="inhalt">
 {body}
 </main>
@@ -667,7 +795,14 @@ def main():
         for f in statisch.iterdir():
             if f.is_file():
                 shutil.copy2(f, DIST / f.name)
-    partials = {f.stem: formular_ziel(f.read_text(encoding="utf-8")) for f in (SRC / "partials").glob("*.html")}
+    global SP
+    partials = {}
+    for sp in ("de", "en"):
+        SP = sp
+        ordner = SRC / "partials" / ("en" if sp == "en" else "")
+        de_parts = {f.stem: f for f in (SRC / "partials").glob("*.html")}
+        partials[sp] = {name: formular_ziel(((ordner / f.name) if (ordner / f.name).exists() else f).read_text(encoding="utf-8"))
+                        for name, f in de_parts.items()}
     pages = [parse_page(f) for f in sorted((SRC / "pages").rglob("*.html"))]
 
     warnings = []
@@ -700,10 +835,15 @@ def main():
                 continue
             if href not in known:
                 warnings.append(f"Toter Link in {p['rel']}: {href}")
-    for _, links in FOOTER:
-        for _, href in links:
-            if href not in known:
-                warnings.append(f"Toter Footer-Link: {href}")
+    for sp in ("de", "en"):
+        SP = sp
+        for _, links in footer_liste():
+            for _, href in links:
+                if href not in known:
+                    warnings.append(f"Toter Footer-Link ({sp}): {href}")
+    fehlend_en = [de for de, en in SPRACHEN.items() if en not in known]
+    if fehlend_en:
+        warnings.append(f"{len(fehlend_en)} englische Seiten fehlen noch (Sprachumschalter führt dort zur englischen Startseite)")
 
     # Cloudflare Pages: Weiterleitungen und Header (Netlify nutzt netlify.toml)
     (DIST / "_redirects").write_text("/umsatz-sprint.html /entwicklung.html 301\n", encoding="utf-8")

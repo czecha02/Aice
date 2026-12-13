@@ -1,4 +1,4 @@
-/* POST /api/website-check  {"url": "dein-shop.de"}
+/* POST /api/website-check  {"url": "dein-shop.de", "sprache": "de"|"en"}
    Antwort: Zeilen im NDJSON-Format, eine pro bestätigtem Meilenstein des Prüfmotors:
      {"e":"start"}
      {"e":"schritt","id":"adresse"}     Adresse aufgelöst und als öffentlich bestätigt
@@ -7,8 +7,10 @@
      {"e":"fertig","status":"vollstaendig"|"teilreport","token":"…"}   versiegelter Snapshot
      {"e":"fehler","code":"…","meldung":"…","detail":"…","naechster":"…"}
    Befunde und Report-Daten werden hier nie im Klartext geliefert; erst /freischalten öffnet den Snapshot.
-   Kein KI-Dienst in diesem Schritt (der KI-Deep-Dive läuft erst nach der Freischaltung über /ki), keine Speicherung. */
-import { pruefe, FEHLER } from '../../../lib/website-check.mjs';
+   Kein KI-Dienst in diesem Schritt (der KI-Deep-Dive läuft erst nach der Freischaltung über /ki), keine Speicherung.
+   sprache (Standard 'de') steuert alle Texte und wird als daten.sprache mit versiegelt, damit /freischalten, /ki und /pdf
+   dieselbe Sprache nutzen, auch wenn sie sie nicht mitbekommen. */
+import { pruefe, fehlerText, spracheAus, serverText } from '../../../lib/website-check.mjs';
 import { fixtures } from '../../../lib/check-fixtures.mjs';
 import { versiegeln, antwortJson, leseAnfrage } from '../../../lib/check-siegel.mjs';
 
@@ -27,6 +29,18 @@ const NAECHSTER = {
   tls_fehler: 'Das HTTPS-Zertifikat der Seite prüfen lassen.',
   abgebrochen: 'Die Prüfung neu starten.',
   http_fehler: 'Prüfen, ob die Seite gerade erreichbar ist, und es später erneut versuchen.',
+};
+const NAECHSTER_EN = {
+  ungueltige_url: 'Please check the address, for example your-shop.com or https://your-shop.com.',
+  privates_ziel: 'Please enter a publicly accessible address.',
+  nicht_erreichbar: 'Check the spelling and try again in a few minutes.',
+  gesperrt: 'The page blocks automated requests. We are happy to take a look at it personally.',
+  zeitueberschreitung: 'Try again later; the page was too slow.',
+  kein_html: 'Please enter the address of a web page, not of a file.',
+  zu_viele_weiterleitungen: 'Enter the final address directly, without detours.',
+  tls_fehler: 'Have the page\'s HTTPS certificate checked.',
+  abgebrochen: 'Start the check again.',
+  http_fehler: 'Check whether the page is currently reachable and try again later.',
 };
 
 function zuViele(ip) {
@@ -47,12 +61,14 @@ function fixturesErlaubt(request, env) {
 export async function onRequestPost({ request, env }) {
   const { antwort, body } = await leseAnfrage(request, 4096);
   if (antwort) return antwort;
+  const sprache = spracheAus(body.sprache);
+  const S = (text) => serverText(text, sprache);
   const ip = request.headers.get('cf-connecting-ip') || 'unbekannt';
   const url0 = typeof body.url === 'string' ? body.url.trim().toLowerCase() : '';
   const nurTestseite = fixturesErlaubt(request, env) && /^(https?:\/\/)?[a-z0-9-]+\.aice\.test(\/|$)/.test(url0);
-  if (!nurTestseite && zuViele(ip)) return antwortJson(429, { fehler: 'Zu viele Prüfungen in kurzer Zeit. Bitte in ein paar Minuten erneut versuchen.' }, { 'retry-after': '600' });
+  if (!nurTestseite && zuViele(ip)) return antwortJson(429, { fehler: S('Zu viele Prüfungen in kurzer Zeit. Bitte in ein paar Minuten erneut versuchen.') }, { 'retry-after': '600' });
   const url = typeof body.url === 'string' ? body.url : '';
-  if (!url.trim()) return antwortJson(400, { fehler: 'Bitte eine Adresse angeben.' });
+  if (!url.trim()) return antwortJson(400, { fehler: S('Bitte eine Adresse angeben.') });
 
   const { readable, writable } = new TransformStream();
   const schreiber = writable.getWriter();
@@ -68,17 +84,18 @@ export async function onRequestPost({ request, env }) {
       await sende({ e: 'start' });
       const ergebnis = await pruefe(url, {
         signal: abbruch.signal,
+        sprache,
         fixtures: fixturesErlaubt(request, env) ? fixtures : null,
         onSchritt: (id) => { sende({ e: 'schritt', id }); },
       });
       const r = ergebnis.checks[0].report;
       if (r.status === 'fehler') {
-        await sende({ e: 'fehler', code: r.code, meldung: r.meldung || FEHLER[r.code] || 'Die Prüfung ist fehlgeschlagen.', detail: r.detail || '', naechster: NAECHSTER[r.code] || 'Die Prüfung neu starten.' });
+        await sende({ e: 'fehler', code: r.code, meldung: r.meldung || fehlerText(r.code, sprache) || S('Die Prüfung ist fehlgeschlagen.'), detail: r.detail || '', naechster: (sprache === 'en' ? NAECHSTER_EN : NAECHSTER)[r.code] || S('Die Prüfung neu starten.') });
       } else {
-        await sende({ e: 'fertig', status: r.status, token: await versiegeln(ergebnis, env) });
+        await sende({ e: 'fertig', status: r.status, token: await versiegeln({ ...ergebnis, sprache }, env) });
       }
     } catch (e) {
-      await sende({ e: 'fehler', code: 'intern', meldung: 'Die Prüfung ist unerwartet fehlgeschlagen.', detail: '', naechster: 'Die Prüfung neu starten.' });
+      await sende({ e: 'fehler', code: 'intern', meldung: S('Die Prüfung ist unerwartet fehlgeschlagen.'), detail: '', naechster: S('Die Prüfung neu starten.') });
     } finally {
       offen = false;
       try { await schreiber.close(); } catch (e) { /* Verbindung schon zu */ }

@@ -1146,3 +1146,16 @@ h1,h2,h3{overflow-wrap:break-word;hyphens:auto}
 @media (max-width:700px){.wc-ki-bereich .wc-befund>details>summary{grid-template-columns:minmax(0,1fr) 28px}}
 .wc-technik .wc-beleg{background:none!important;border-left:2px solid var(--wc-linie);border-radius:0!important;padding:4px 0 4px 14px!important}
 .wc-kurz{background:none!important;border-radius:0!important;border-left:2px solid var(--wc-navy)!important;padding:2px 0 2px 20px!important}
+
+/* Sprachumschalter DE/EN im Kopf */
+.sprachwahl-kopf{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:600;letter-spacing:.06em;text-decoration:none;color:inherit;border:1px solid currentColor;opacity:.8}
+.sprachwahl-kopf:hover,.sprachwahl-kopf:focus-visible{opacity:1}
+
+/* Website-Check direkt im Hero */
+.hero-check{margin:28px 0 18px;max-width:560px}
+.hero-check label{display:block;font-size:15px;margin-bottom:10px;opacity:.92}
+.hero-check-zeile{display:flex;gap:8px;background:#fff;border-radius:999px;padding:6px}
+.hero-check-zeile input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:17px;padding:10px 16px;color:#0b1830;outline:none}
+.hero-check-zeile:focus-within{box-shadow:0 0 0 3px rgba(198,255,58,.6)}
+.hero-check-zeile .btn{border-radius:999px;white-space:nowrap}
+@media (max-width:600px){.btn-kopf-check{display:none}}

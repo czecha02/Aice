@@ -29,3 +29,33 @@ window.AICE_STATUS_EINFACH = {
   "ok": ["✓", "Passt"], "fehlt": ["✕", "Fehlt"], "hinweis": ["!", "Verbesserbar"],
   "nicht_geprueft": ["–", "Nicht geprüft"], "manuell": ["?", "Selbst ansehen"], "na": ["·", "Trifft nicht zu"]
 };
+window.AICE_LAIEN_EN = {
+  "https": ["Secure connection (padlock symbol)", "Your page loads encrypted and the browser shows the padlock symbol. Without it, browsers warn your visitors and Google ranks the page lower.", "Your hosting provider can activate a free certificate. With Shopify and most website builders it takes one click."],
+  "titel": ["Title in the Google result", "The blue headline Google shows for your page, and the name in the browser tab. It helps decide whether someone clicks.", "Short and specific: what you offer and where, for example “Buy handmade ceramics online | Name”. About 50 to 60 characters."],
+  "description": ["Short description below the Google result", "The grey text below your link on Google. If it is too long, Google cuts it off; if it is missing, Google takes some text from the page.", "Two short sentences with your offer and its benefit, about 120 to 160 characters. You can enter it in the SEO field of any shop or website system."],
+  "h1": ["Main heading of the page", "The largest heading at the top of the page. It tells visitors and Google in one sentence what the page is about.", "Exactly one main heading that clearly names your offer."],
+  "ueberschriften": ["Structure with subheadings", "Subheadings make a page easy to skim. People, Google and AI assistants find what they are looking for faster.", "Break longer sections up with short, meaningful subheadings."],
+  "strukturdaten": ["Profile for Google and AI", "An invisible, machine-readable profile: who you are, what you sell, prices, address. Google uses it to show stars or prices in search results, for example, and AI assistants understand your offer better.", "Shop systems like Shopify often include this; otherwise add it with an app or have an agency add it. At a minimum: company name, logo, contact details and products."],
+  "noindex": ["Open to Google", "Checks whether your page explicitly forbids Google to include it in search. If that ban is there, you are invisible on Google.", "If something is wrong here: turn off the “discourage search engines” or “password protection” setting in your shop or website system."],
+  "robots_txt": ["Access for search engines", "A small file that tells search engines which areas they may look at. If it is set up wrongly, it locks Google out.", "The standard setting of your system is usually enough. The only important thing is that Google is not locked out."],
+  "viewport": ["Display on phones", "Makes sure the page scales properly on a smartphone and is not shown tiny. Most visitors come on mobile today.", "Modern themes and templates have this built in. If it is missing, the theme is usually outdated."],
+  "canonical": ["Main address of the page", "Tells Google which address is the “right” one when the same page can be reached under several addresses. That way your visibility is not spread across copies.", "Shop systems usually set this automatically. If it is missing, an agency can add it with little effort."],
+  "navigation": ["Menu and navigation", "A recognisable menu that takes visitors to products, information and contact details.", "A clear main menu with a few, plainly named items."],
+  "textumfang": ["Enough readable text", "How much real text is on the page. Google and AI assistants read text, not images. With very little text they don't know what the page is about.", "Describe your offer, target group and frequently asked questions in a few paragraphs of text."],
+  "anbieter": ["Company name recognisable to machines", "Whether your company or brand name is stored so that Google and AI can clearly identify it.", "Add your company name, logo and contact details to the profile for Google (see above)."],
+  "ki_crawler": ["Access for AI assistants", "Whether AI services such as ChatGPT or Perplexity may read your page. If they are locked out, they can't recommend you.", "Decide deliberately whether you want to allow AI assistants. For visibility in AI answers: allow them."],
+  "angebot": ["Offer clear at a glance", "Whether the title, main heading and text together clearly say what you offer.", "Say in one sentence at the top of the page what you sell and for whom."],
+  "alt": ["Image descriptions", "Short texts for images that are read aloud to blind people and that Google uses to understand the images.", "Enter a short description in the “alt text” field for every important image."],
+  "linktexte": ["Clear links and buttons", "Whether every link and button clearly says where it leads. Important for people using screen readers and for Google.", "Instead of “click here”, use something like “View the range” or “Book an appointment”."],
+  "sprache": ["Page language set", "Tells browsers and screen readers which language the page is in, so it is pronounced and translated correctly.", "Set the language of the page in your system's settings."],
+  "zoom": ["Zooming allowed", "Whether visitors can zoom in with two fingers on their phones. Important for anyone with poorer eyesight.", "If it is blocked: have the zoom lock removed from your theme."],
+  "landmarks": ["Clear page regions", "Whether the header, menu and main content are technically marked as such. Helps screen readers find their way around.", "Usually present in modern themes; otherwise have your agency add them."],
+  "datenschutz": ["Privacy policy linked", "A link to the privacy policy, usually in the footer. Required in the EU and a sign of trust.", "Link it in the footer of every page."],
+  "vorschau": ["Preview when shared", "The image and text that appear when someone shares your link on WhatsApp, Instagram or LinkedIn. Without them, the link looks empty.", "Add a preview image and a short text in the sharing or social settings of your system."],
+  "impressum": ["Legal notice linked", "Required details about who is behind the page (the “Impressum”). Mandatory in Germany and Austria and important for trust.", "Link it in the footer of every page."],
+  "kontakt": ["Contact easy to find", "Whether visitors can quickly see how to reach you: email, phone or form.", "Make the contact option clearly visible in the menu or footer."]
+};
+window.AICE_STATUS_EINFACH_EN = {
+  "ok": ["✓", "Fine"], "fehlt": ["✕", "Missing"], "hinweis": ["!", "Can be improved"],
+  "nicht_geprueft": ["–", "Not checked"], "manuell": ["?", "Check yourself"], "na": ["·", "Not applicable"]
+};

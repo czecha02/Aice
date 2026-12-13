@@ -1,0 +1,508 @@
+<!--
+title: AICE: Your team for AI and online shops | Vienna & Mainz
+description: A small team from Vienna and Mainz: online store setup, AI for your shop, paid ads and SEO. Free initial assessment, reply within 24 hours.
+nav:
+type: page
+cta: no
+header: none
+style: neu
+-->
+<div class="term" aria-hidden="true">
+  <div><span class="term-p">&gt;</span></div>
+  <div><span class="term-p">&gt;</span> <span class="js-tippen">Welcome to AICE</span><i class="caret"></i></div>
+</div>
+<p class="ticker"><i aria-hidden="true"></i>AICE builds shops, AI solutions and campaigns for brands in Germany, Austria and Switzerland</p>
+
+<header class="kopf" id="kopf">
+  <div class="wrap kopf-in">
+    <a class="kopf-marke" href="/en/"><img src="/assets/neu/img/wortmarke-navy.png" width="107" height="30" alt="AICE home"></a>
+    <div class="kopf-aktionen">
+      <a class="btn btn-umriss btn-kopf btn-kopf-check" href="#check">Website check</a>
+      <button type="button" class="btn btn-mint btn-kopf" data-oeffnet="projekt" aria-haspopup="dialog">Start a project</button>
+      <button type="button" class="btn btn-umriss btn-kopf" data-oeffnet="menue" aria-haspopup="dialog" aria-expanded="false" aria-controls="menue">
+        <span class="menue-icon" aria-hidden="true"><i></i><i></i></span>Menu
+      </button>
+    </div>
+  </div>
+</header>
+
+<section id="start" class="hero" aria-labelledby="hero-titel">
+  <div class="wrap hero-in">
+    <p class="hero-marke"><img src="/assets/neu/img/wortmarke-weiss-gross.png" width="1287" height="358" alt=""></p>
+    <p class="eyebrow eyebrow-hell">Shops · Advertising · AI · Analytics</p>
+    <h1 id="hero-titel"><span class="zeile"><span>Your shop should sell.</span></span> <em class="zeile"><span>We make the rest easier.</span></em></h1>
+    <p class="lead">We build your shop, bring the right customers to it and use AI and clear numbers to show you what works. You focus on your business.</p>
+    <form class="hero-check" action="#check" novalidate>
+      <label for="hero-check-url"><b>Free website check</b> · results in seconds</label>
+      <div class="hero-check-zeile"><input id="hero-check-url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="your-shop.com"><button type="submit" class="btn btn-mint">Check</button></div>
+    </form>
+    <div class="hero-ctas">
+      <button type="button" class="btn btn-mint btn-gross" data-oeffnet="projekt" aria-haspopup="dialog">Free initial assessment</button>
+    </div>
+    <p class="hero-fuss">Small team · Vienna and Mainz</p>
+  </div>
+</section>
+<script>
+/* Hero-Feld: Adresse in den Website-Check übernehmen und starten */
+document.querySelector('.hero-check').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var wert = document.getElementById('hero-check-url').value.trim();
+  var ziel = document.getElementById('check-url'), form = document.querySelector('.js-wc-form');
+  document.getElementById('check').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (!wert || !ziel || !form) { if (ziel) ziel.focus(); return; }
+  ziel.value = wert;
+  form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true }));
+});
+</script>
+
+<section class="band band-lauf js-bewegt" aria-label="Services">
+  <ul class="sr-only">
+    <li>Shopify shops</li><li>Websites</li><li>Google and Meta advertising</li><li>SEO</li><li>AI automation</li><li>AI agents</li><li>Analytics &amp; BI</li><li>Website check</li>
+  </ul>
+  <div class="lauf" aria-hidden="true">
+    <div class="lauf-spur">
+      <span>Shopify shops</span><b>✦</b><span>Websites</span><b>✦</b><span>Google &amp; Meta Ads</span><b>✦</b><span>SEO</span><b>✦</b><span>AI automation</span><b>✦</b><span>AI agents</span><b>✦</b><span>Analytics &amp; BI</span><b>✦</b><span>Website check</span><b>✦</b>
+      <span>Shopify shops</span><b>✦</b><span>Websites</span><b>✦</b><span>Google &amp; Meta Ads</span><b>✦</b><span>SEO</span><b>✦</b><span>AI automation</span><b>✦</b><span>AI agents</span><b>✦</b><span>Analytics &amp; BI</span><b>✦</b><span>Website check</span><b>✦</b>
+    </div>
+  </div>
+  <button type="button" class="band-pause js-bewegung" aria-pressed="false">Play animation</button>
+</section>
+
+<section id="referenzen" class="kunden" aria-labelledby="kunden-titel">
+  <div class="wrap kunden-in">
+    <h2 id="kunden-titel" class="kunden-titel">Clients include</h2>
+    <ul class="kunden-liste zeige-gruppe">
+      <li class="kunde"><span class="kunde-bild"><img src="/assets/neu/img/ref-wientage.webp" width="1200" height="500" alt="" loading="lazy"></span><span class="kunde-name">WIENtage</span></li>
+      <li class="kunde"><span class="kunde-bild"><img src="/assets/neu/img/ref-monitillo.webp" width="1200" height="500" alt="" loading="lazy"></span><span class="kunde-name">Monitillo Gallery</span></li>
+      <li class="kunde"><span class="kunde-bild"><img src="/assets/neu/img/ref-aestheticfinds.webp" width="1200" height="500" alt="" loading="lazy"></span><span class="kunde-name">Aesthetic Finds</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="leistungen" class="sektion" aria-labelledby="leistungen-titel">
+  <div class="wrap">
+    <p class="zeige eyebrow">Services</p>
+    <h2 class="zeige" id="leistungen-titel">What we build for you.</h2>
+    <div class="akk zeige-gruppe">
+      <div class="akk-item ist-offen">
+        <h3 class="akk-titel"><button type="button" class="akk-kopf" id="akk-shop" aria-expanded="true" aria-controls="akk-inhalt-shop">
+          <span class="l-nr">01</span><span class="akk-text"><span class="l-name">Shopify shops</span><span class="l-kurz">Setup, migration, ongoing development</span></span><span class="akk-zeichen" aria-hidden="true"><i></i><i></i></span>
+        </button></h3>
+        <div class="akk-inhalt" id="akk-inhalt-shop" role="region" aria-labelledby="akk-shop">
+          <div class="akk-innen"><div class="l-panel">
+          <div class="l-visual schema schema-shop" role="img" aria-label="Schematic illustration: a shop's product overview with shopping cart">
+            <div class="s-shopkopf"><span class="s-logo"></span><span class="s-korb">Cart · 2</span></div>
+            <div class="s-produkte"><span></span><span></span><span></span></div>
+            <div class="s-reihe"><span>Payment</span><span class="s-ok">set up</span></div>
+            <div class="s-reihe"><span>Shipping</span><span class="s-ok">set up</span></div>
+            <p class="s-hinweis">Schematic illustration</p>
+          </div>
+          <div class="l-text">
+            <h4>A shop that sells and is easy to maintain.</h4>
+            <ul class="haken"><li>Design that fits your brand</li><li>Payment, shipping and legal texts included</li><li>Handover with a walkthrough</li></ul>
+            <a class="link-pfeil" href="/en/online-stores.html">More about online stores</a>
+          </div>
+          </div></div>
+        </div>
+      </div>
+      <div class="akk-item">
+        <h3 class="akk-titel"><button type="button" class="akk-kopf" id="akk-web" aria-expanded="false" aria-controls="akk-inhalt-web">
+          <span class="l-nr">02</span><span class="akk-text"><span class="l-name">Websites</span><span class="l-kurz">A presence for your brand, studio or gallery</span></span><span class="akk-zeichen" aria-hidden="true"><i></i><i></i></span>
+        </button></h3>
+        <div class="akk-inhalt" id="akk-inhalt-web" role="region" aria-labelledby="akk-web" inert>
+          <div class="akk-innen"><div class="l-panel">
+          <div class="l-visual schema schema-web" role="img" aria-label="Schematic illustration: website layout with header, image area, content and enquiry">
+            <div class="s-web-kopf"><span class="s-logo"></span><span class="s-nav"><i></i><i></i><i></i></span></div>
+            <div class="s-web-bild"></div>
+            <div class="s-web-spalten"><span></span><span></span><span></span></div>
+            <div class="s-web-cta">Send enquiry</div>
+            <p class="s-hinweis">Schematic illustration</p>
+          </div>
+          <div class="l-text">
+            <h4>A website that shows what you stand for.</h4>
+            <ul class="haken"><li>Copy and structure developed with you</li><li>Built mobile-first</li><li>A shop can be added later</li></ul>
+            <a class="link-pfeil" href="/en/websites.html">More about websites</a>
+          </div>
+          </div></div>
+        </div>
+      </div>
+      <div class="akk-item">
+        <h3 class="akk-titel"><button type="button" class="akk-kopf" id="akk-ads" aria-expanded="false" aria-controls="akk-inhalt-ads">
+          <span class="l-nr">03</span><span class="akk-text"><span class="l-name">Advertising &amp; SEO</span><span class="l-kurz">Google, Meta, findability</span></span><span class="akk-zeichen" aria-hidden="true"><i></i><i></i></span>
+        </button></h3>
+        <div class="akk-inhalt" id="akk-inhalt-ads" role="region" aria-labelledby="akk-ads" inert>
+          <div class="akk-innen"><div class="l-panel">
+          <div class="l-visual schema schema-ads" role="img" aria-label="Schematic illustration: search ad and campaign overview">
+            <div class="s-anzeige"><span class="s-tag">Ad</span><span class="s-titel">Vintage scarves from Vienna</span><span class="s-zeile">Checked one-offs · Shipped in 1–2 days</span></div>
+            <div class="s-reihe"><span>Search</span><span class="s-balken s-w72"></span></div>
+            <div class="s-reihe"><span>Shopping</span><span class="s-balken s-w54"></span></div>
+            <div class="s-reihe"><span>Meta</span><span class="s-balken s-w38"></span></div>
+            <p class="s-hinweis">Schematic illustration, not real figures</p>
+          </div>
+          <div class="l-text">
+            <h4>Advertising you understand and can control.</h4>
+            <ul class="haken"><li>Accounts are in your name</li><li>Monthly report in plain language</li><li>Website check as the starting point</li></ul>
+            <a class="link-pfeil" href="/en/paid-ads.html">More about advertising</a>
+          </div>
+          </div></div>
+        </div>
+      </div>
+      <div class="akk-item">
+        <h3 class="akk-titel"><button type="button" class="akk-kopf" id="akk-ki" aria-expanded="false" aria-controls="akk-inhalt-ki">
+          <span class="l-nr">04</span><span class="akk-text"><span class="l-name">AI agents &amp; automation</span><span class="l-kurz">AI that gets tasks done. You stay in control</span></span><span class="akk-zeichen" aria-hidden="true"><i></i><i></i></span>
+        </button></h3>
+        <div class="akk-inhalt" id="akk-inhalt-ki" role="region" aria-labelledby="akk-ki" inert>
+          <div class="akk-innen"><div class="l-panel">
+          <div class="l-visual schema schema-ki" role="img" aria-label="Schematic illustration: from a customer question to an AI draft to your approval">
+            <div class="s-schritt"><b>1</b><span>Customer question or new product</span></div>
+            <div class="s-pfeil" aria-hidden="true"></div>
+            <div class="s-schritt"><b>2</b><span>AI writes a draft</span></div>
+            <div class="s-pfeil" aria-hidden="true"></div>
+            <div class="s-schritt s-aktiv"><b>3</b><span>You review and approve</span></div>
+            <p class="s-hinweis">Schematic illustration</p>
+          </div>
+          <div class="l-text">
+            <h4>AI for the routine. Decisions stay with you.</h4>
+            <ul class="haken"><li>AI agents that research and complete tasks</li><li>Start small, check the impact</li><li>Your approval where it matters</li><li>Data protection built in from the start</li></ul>
+            <a class="link-pfeil" href="/en/ai-agents.html">More about AI agents</a>
+            <a class="link-pfeil" href="/en/ai-automation.html">More about AI automation</a>
+          </div>
+          </div></div>
+        </div>
+      </div>
+      <div class="akk-item">
+        <h3 class="akk-titel"><button type="button" class="akk-kopf" id="akk-bi" aria-expanded="false" aria-controls="akk-inhalt-bi">
+          <span class="l-nr">05</span><span class="akk-text"><span class="l-name">Analytics &amp; BI</span><span class="l-kurz">Understand your numbers, with AI and dashboards</span></span><span class="akk-zeichen" aria-hidden="true"><i></i><i></i></span>
+        </button></h3>
+        <div class="akk-inhalt" id="akk-inhalt-bi" role="region" aria-labelledby="akk-bi" inert>
+          <div class="akk-innen"><div class="l-panel">
+          <div class="l-visual schema schema-ki" role="img" aria-label="Schematic illustration: data from your shop, advertising and inventory system flows into a dashboard, AI summarises, you decide">
+            <div class="s-schritt"><b>1</b><span>Data from shop, advertising and inventory system</span></div>
+            <div class="s-pfeil" aria-hidden="true"></div>
+            <div class="s-schritt"><b>2</b><span>One dashboard, clear metrics</span></div>
+            <div class="s-pfeil" aria-hidden="true"></div>
+            <div class="s-schritt s-aktiv"><b>3</b><span>AI summarises, you decide</span></div>
+            <p class="s-hinweis">Schematic illustration</p>
+          </div>
+          <div class="l-text">
+            <h4>Your numbers in one place. Clear instead of scattered.</h4>
+            <ul class="haken"><li>Clean tracking setup, with consent</li><li>Dashboards and BI reports for your metrics</li><li>AI analysis that explains anomalies</li></ul>
+            <button type="button" class="link-pfeil link-knopf" data-oeffnet="projekt" aria-haspopup="dialog">Ask about analytics</button>
+          </div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band band-navy" aria-label="Get started with the website check">
+  <div class="wrap band-navy-in">
+    <p><span class="eyebrow eyebrow-hell">Website check</span> What do Google and AI assistants see on your site?</p>
+    <a class="btn btn-mint" href="#check">Go to the website check</a>
+  </div>
+</section>
+
+<section id="check" class="sektion wc" aria-labelledby="check-titel">
+  <div class="wrap">
+    <div class="wc-start js-wc-start">
+      <div class="wc-start-haupt">
+        <p class="eyebrow">Free website check</p>
+        <h2 id="check-titel" tabindex="-1">What could your website do better?</h2>
+        <p class="wc-lead">Free. See what works, what is missing and what to do next.</p>
+        <form class="wc-form js-wc-form" novalidate>
+          <label class="wc-label" for="check-url">Your website address</label>
+          <div class="wc-zeile">
+            <input id="check-url" name="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="your-shop.com" aria-describedby="wc-url-hinweis" required>
+            <button type="submit" class="wc-btn js-wc-start-btn">Check website</button>
+          </div>
+          <p class="wc-fehler js-wc-url-fehler" id="wc-url-fehler" hidden></p>
+          <p class="wc-hinweis" id="wc-url-hinweis">You need an email address for the full report and the PDF.</p>
+        </form>
+        <p class="wc-klein">We only fetch this one page and its robots.txt, and we store nothing. <button type="button" class="wc-link js-wc-beispiel">View sample report</button></p>
+      </div>
+      <aside class="wc-vorschau" aria-labelledby="wc-vorschau-titel">
+        <p class="wc-vorschau-marke" id="wc-vorschau-titel">How the check works</p>
+        <ol class="wc-vorschau-liste">
+          <li><b>Enter your address</b><span>Technical check of your page in seconds.</span></li>
+          <li><b>Enter your email</b><span>AI checks 22 points in 5 areas, competitors included. Takes about 6 minutes.</span></li>
+          <li><b>Get your report</b><span>With clear next steps, as a PDF.</span></li>
+        </ol>
+      </aside>
+    </div>
+
+    <div class="wc-lauf js-wc-lauf" hidden>
+      <p class="wc-ueber js-wc-lauf-ueber">Check in progress</p>
+      <p class="wc-domain js-wc-domain" tabindex="-1"></p>
+      <div class="wc-balken js-wc-balken" role="progressbar" aria-label="Check progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0 percent"><i></i></div>
+      <p class="wc-stand"><b class="js-wc-prozent">0 %</b> <span aria-hidden="true">·</span> <span class="js-wc-phase">Checking address</span></p>
+      <ol class="wc-schritte">
+        <li data-id="adresse"><span class="wc-schritt-sym" aria-hidden="true"></span><span class="wc-schritt-name">Checking address</span><span class="wc-schritt-zustand">pending</span></li>
+        <li data-id="abruf"><span class="wc-schritt-sym" aria-hidden="true"></span><span class="wc-schritt-name">Fetching page</span><span class="wc-schritt-zustand">pending</span></li>
+        <li data-id="auswertung"><span class="wc-schritt-sym" aria-hidden="true"></span><span class="wc-schritt-name">Analysing signals</span><span class="wc-schritt-zustand">pending</span></li>
+        <li data-id="fertig"><span class="wc-schritt-sym" aria-hidden="true"></span><span class="wc-schritt-name">Report ready</span><span class="wc-schritt-zustand">pending</span></li>
+      </ol>
+      <p class="sr-only js-wc-live" aria-live="polite"></p>
+
+      <div class="wc-fehlerbox js-wc-fehlerbox" role="alert" hidden>
+        <p class="wc-fehlerbox-titel"><span aria-hidden="true">✕</span> <span class="js-wc-fehler-meldung"></span></p>
+        <p class="js-wc-fehler-detail"></p>
+        <p><b>Next step:</b> <span class="js-wc-fehler-naechster"></span></p>
+      </div>
+
+      <form class="wc-mail js-wc-mail" novalidate hidden>
+        <p class="wc-mail-titel js-wc-mail-titel" tabindex="-1">Your report is almost ready</p>
+        <p class="wc-mail-text js-wc-mail-text">Enter your email address to unlock the full report and the PDF. The report opens right here, we don't send anything.</p>
+        <label class="wc-label" for="wc-email">Email address</label>
+        <div class="wc-zeile">
+          <input id="wc-email" name="email" type="email" autocomplete="email" spellcheck="false" aria-describedby="wc-mail-hinweis" required>
+          <button type="submit" class="wc-btn js-wc-mail-btn">Unlock report</button>
+        </div>
+        <p class="wc-fehler js-wc-mail-fehler" id="wc-mail-fehler" hidden></p>
+        <p class="wc-hinweis" id="wc-mail-hinweis"><span class="js-wc-mail-vorschau" hidden>Local preview: test addresses such as name@example.com only. </span>Just your email address, no newsletter.</p>
+        <p class="wc-wartet js-wc-wartet" role="status" hidden><span aria-hidden="true">◷</span> Your check is still running. The report will open as soon as it's finished.</p>
+      </form>
+
+      <p class="wc-lauf-aktionen">
+        <button type="button" class="wc-link js-wc-abbrechen">Cancel check</button>
+        <button type="button" class="wc-link js-wc-neu-lauf" hidden>Check another page</button>
+      </p>
+    </div>
+
+    <div class="wc-ergebnis js-wc-ergebnis" hidden></div>
+  </div>
+</section>
+
+<section id="team" class="sektion sektion-hell" aria-labelledby="team-titel">
+  <div class="wrap team">
+    <div>
+      <p class="zeige eyebrow">Team</p>
+      <h2 class="zeige" id="team-titel">Who you'll work with.</h2>
+      <div class="person person-gross zeige">
+        <img class="person-foto" src="/assets/neu/img/team-aik.webp" width="560" height="700" alt="Portrait of Aik Czech, founder and owner of AICE" loading="lazy" decoding="async">
+        <div class="person-text">
+          <p class="person-rolle">Founder &amp; owner · AICE</p>
+          <h3>Aik Czech</h3>
+          <p class="mini">Your contact, from the first question to the handover.</p>
+        </div>
+      </div>
+    </div>
+    <ul class="bereiche zeige-gruppe" aria-label="Areas of expertise">
+      <li><h3>Shop &amp; development</h3><p>Shopify, websites, integrations.</p></li>
+      <li><h3>Advertising &amp; SEO</h3><p>Google, Meta, findability.</p></li>
+      <li><h3>AI &amp; automation</h3><p>Copy, support, workflows.</p></li>
+      <li><h3>Analytics &amp; BI</h3><p>Tracking, dashboards, AI analysis.</p></li>
+      <li><h3>Design &amp; content</h3><p>Design, images, copy.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section id="blog" class="sektion" aria-labelledby="blog-titel">
+  <div class="wrap">
+    <p class="zeige eyebrow">Blog</p>
+    <h2 class="zeige" id="blog-titel">What's working right now.</h2>
+    {{blog_posts_neu}}
+    <p class="blog-links"><a class="link-pfeil" href="/en/blog/">All articles</a> <a class="link-pfeil" href="/en/guides/">Go to the guides</a></p>
+  </div>
+</section>
+
+<section id="kontakt" class="sektion sektion-navy" aria-labelledby="kontakt-titel">
+  <span id="termin" class="anker" aria-hidden="true"></span>
+  <div class="wrap kontakt">
+    <div>
+      <p class="zeige eyebrow eyebrow-hell">Contact</p>
+      <h2 class="zeige" id="kontakt-titel">Let's talk about your project.</h2>
+      <p>A short conversation, an honest assessment.</p>
+      <button type="button" class="btn btn-mint btn-gross" data-oeffnet="projekt" aria-haspopup="dialog">Start a project</button>
+    </div>
+    <dl class="kontakt-daten zeige">
+      <div><dt>Email</dt><dd>{{kontakt_email}}</dd></div>
+      <div><dt>Phone</dt><dd>{{kontakt_telefon}}</dd></div>
+      <div><dt>Locations</dt><dd>Vienna and Mainz</dd></div>
+    </dl>
+  </div>
+</section>
+
+<dialog id="menue" class="panel panel-menue" aria-labelledby="menue-titel">
+  <div class="panel-in">
+    <div class="panel-kopf">
+      <h2 id="menue-titel" class="panel-titel">Menu</h2>
+      <button type="button" class="x" data-schliesst aria-label="Close menu"><span aria-hidden="true">×</span></button>
+    </div>
+    <div class="menue-raster">
+      <nav aria-label="Main menu">
+        <ul class="menue-links">
+          <li><a href="#leistungen" data-sprung>Services</a></li>
+          <li><a href="#check" data-sprung>Website check</a></li>
+          <li><a href="/en/about.html">About us</a></li>
+          <li><a href="/en/blog/">Blog</a></li>
+          <li><a href="#kontakt" data-sprung>Contact</a></li>
+        </ul>
+      </nav>
+      <div class="menue-seite">
+        <h3 class="menue-h">Products</h3>
+        <ul class="menue-blog">
+          <li><a href="/en/start-a-shop.html">Start a shop</a></li>
+          <li><a href="/en/development.html">Development &amp; AI</a></li>
+          <li><a href="/en/paid-ads.html">Ads &amp; SEO</a></li>
+          <li><a href="/en/guides/">Guides</a></li>
+          <li><a href="/en/faq.html">FAQ</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="panel-fuss"><button type="button" class="btn btn-mint" data-wechselt="projekt">Start a project</button></div>
+  </div>
+</dialog>
+
+<dialog id="projekt" class="panel panel-projekt" aria-labelledby="projekt-titel">
+  <div class="panel-in">
+    <div class="panel-kopf">
+      <h2 id="projekt-titel" class="panel-titel">Start a project</h2>
+      <button type="button" class="x" data-schliesst aria-label="Close enquiry"><span aria-hidden="true">×</span></button>
+    </div>
+
+    <div class="ansicht" data-ansicht="wege">
+      <p class="panel-lead">How would you like to start?</p>
+      <p class="panel-sub">Choose an option. You can go back at any time.</p>
+      <ul class="wege">
+        <li><button type="button" class="weg" data-weg="projekt"><span class="weg-nr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h7" /><path d="M17 15l2 2 3-4" /></svg></span><span class="weg-titel">I have a specific project</span><span class="weg-text">Four short steps: service, budget, timing, contact.</span></button></li>
+        <li><button type="button" class="weg" data-weg="orientierung"><span class="weg-nr"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M15.5 8.5l-2 5-5 2 2-5z" /></svg></span><span class="weg-titel">I need some guidance</span><span class="weg-text">Pick a topic, then a website check or a quick question.</span></button></li>
+        <li><button type="button" class="weg" data-weg="direkt"><span class="weg-nr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /></svg></span><span class="weg-titel">Get in touch directly</span><span class="weg-text">Email or phone, no form.</span></button></li>
+      </ul>
+    </div>
+
+    <form class="ansicht js-anfrage" data-ansicht="projekt" name="projekt-anfrage" method="POST" action="/danke.html" data-netlify="true" novalidate hidden>
+      <input type="hidden" name="_subject" value="New project enquiry via myaice.de">
+      <p hidden><label>Do not fill in: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+      <div class="schritt-kopf">
+        <button type="button" class="link-zurueck" data-zu="wege">Choose another option</button>
+        <p class="schritt-zaehler" aria-live="polite"><span class="js-schritt-nr">1</span> of 4</p>
+      </div>
+      <div class="schritt-balken" aria-hidden="true"><i class="js-schritt-balken"></i></div>
+      <ol class="schritt-labels" aria-hidden="true"><li>Service</li><li>Budget</li><li>Timing</li><li>Contact</li></ol>
+
+      <fieldset class="schritt" data-schritt="1">
+        <legend tabindex="-1">Which service do you need?</legend>
+        <p class="mini">You can choose more than one.</p>
+        <div class="chips" data-feld="leistung">
+          <label class="chip"><input type="checkbox" name="leistung" value="Shopify shop"><span>Shopify shop</span></label>
+          <label class="chip"><input type="checkbox" name="leistung" value="Website"><span>Website</span></label>
+          <label class="chip"><input type="checkbox" name="leistung" value="Advertising (Google/Meta)"><span>Advertising (Google/Meta)</span></label>
+          <label class="chip"><input type="checkbox" name="leistung" value="SEO"><span>SEO</span></label>
+          <label class="chip"><input type="checkbox" name="leistung" value="AI automation"><span>AI automation</span></label>
+          <label class="chip"><input type="checkbox" name="leistung" value="AI agents"><span>AI agents</span></label>
+          <label class="chip"><input type="checkbox" name="leistung" value="Analytics &amp; BI"><span>Analytics &amp; BI</span></label>
+          <label class="chip"><input type="checkbox" name="leistung" value="Not sure yet" data-exklusiv><span>Not sure yet</span></label>
+        </div>
+        <p class="feld-fehler" id="fehler-leistung" hidden>Please choose at least one option. "Not sure yet" is fine too.</p>
+      </fieldset>
+
+      <fieldset class="schritt" data-schritt="2" hidden>
+        <legend tabindex="-1">Roughly what budget do you have in mind?</legend>
+        <p class="mini">Optional and only to help us gauge the scope.</p>
+        <div class="optionen" data-feld="budget">
+          <label class="option"><input type="radio" name="budget" value="up to €3,000"><span>up to €3,000</span></label>
+          <label class="option"><input type="radio" name="budget" value="€3,000–8,000"><span>€3,000–8,000</span></label>
+          <label class="option"><input type="radio" name="budget" value="€8,000–15,000"><span>€8,000–15,000</span></label>
+          <label class="option"><input type="radio" name="budget" value="over €15,000"><span>over €15,000</span></label>
+          <label class="option"><input type="radio" name="budget" value="Don't know yet"><span>Don't know yet</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="schritt" data-schritt="3" hidden>
+        <legend tabindex="-1">When would you like to start?</legend>
+        <div class="optionen" data-feld="zeitraum">
+          <label class="option"><input type="radio" name="zeitraum" value="As soon as possible"><span>As soon as possible</span></label>
+          <label class="option"><input type="radio" name="zeitraum" value="In 1–3 months"><span>In 1–3 months</span></label>
+          <label class="option"><input type="radio" name="zeitraum" value="In 3–6 months"><span>In 3–6 months</span></label>
+          <label class="option"><input type="radio" name="zeitraum" value="Not decided yet" checked><span>Not decided yet</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="schritt" data-schritt="4" hidden>
+        <legend tabindex="-1">How can we reach you?</legend>
+        <p class="mini">Only your email is required.</p>
+        <div class="felder">
+          <label class="feld"><span>Email</span><input type="email" name="email" autocomplete="email" placeholder="you@example.com" required></label>
+          <p class="feld-fehler" id="fehler-email" hidden>Please enter a valid email address.</p>
+          <label class="feld"><span>Name <small>(optional)</small></span><input type="text" name="name" autocomplete="name"></label>
+          <label class="option option-zeile"><input type="checkbox" name="rueckruf" value="Yes" data-feld="rueckruf"><span>Please call me back</span></label>
+          <label class="feld js-telefon-feld" hidden><span>Phone <small>(for the callback)</small></span><input type="tel" name="telefon" autocomplete="tel"></label>
+          <label class="feld"><span>Website or Instagram <small>(optional)</small></span><input type="text" name="link" inputmode="url"></label>
+          <label class="feld"><span>Short description <small>(optional)</small></span><textarea name="nachricht" rows="3" placeholder="What are you planning?"></textarea></label>
+        </div>
+        <p class="mini">Your details come straight to us. More in our <a href="/en/privacy.html">privacy policy</a>.</p>
+      </fieldset>
+
+      <div class="schritt schritt-zusammenfassung" data-schritt="5" hidden>
+        <h3 tabindex="-1" class="js-zf-titel">Please review</h3>
+        <dl class="zusammenfassung">
+          <div><dt>Service</dt><dd class="js-zf-leistung"></dd><dd><button type="button" class="link-aendern" data-zu-schritt="1">Edit<span class="sr-only">: Service</span></button></dd></div>
+          <div><dt>Budget</dt><dd class="js-zf-budget"></dd><dd><button type="button" class="link-aendern" data-zu-schritt="2">Edit<span class="sr-only">: Budget</span></button></dd></div>
+          <div><dt>Timing</dt><dd class="js-zf-zeitraum"></dd><dd><button type="button" class="link-aendern" data-zu-schritt="3">Edit<span class="sr-only">: Timing</span></button></dd></div>
+          <div><dt>Contact</dt><dd class="js-zf-kontakt"></dd><dd><button type="button" class="link-aendern" data-zu-schritt="4">Edit<span class="sr-only">: Contact</span></button></dd></div>
+        </dl>
+        <p class="feld-fehler js-sende-fehler" role="alert" hidden></p>
+      </div>
+
+      <div class="schritt schritt-fertig" data-schritt="6" hidden>
+        <h3 tabindex="-1">Thank you, we've received your enquiry.</h3>
+        <p>{{quiz_done}}</p>
+      </div>
+
+      <div class="schritt-nav">
+        <button type="button" class="btn btn-umriss-hell js-zurueck">Back</button>
+        <button type="button" class="btn btn-mint js-weiter">Next</button>
+        <button type="button" class="link-abbrechen js-abbrechen">Cancel</button>
+      </div>
+    </form>
+
+    <div class="ansicht" data-ansicht="orientierung" hidden>
+      <div class="schritt-kopf"><button type="button" class="link-zurueck" data-zu="wege">Choose another option</button></div>
+      <fieldset class="schritt" data-o="1">
+        <legend tabindex="-1">What is it mainly about?</legend>
+        <div class="optionen optionen-raster" data-feld="thema">
+          <label class="option"><input type="radio" name="thema-wahl" value="Shop"><span>Shop</span></label>
+          <label class="option"><input type="radio" name="thema-wahl" value="Website"><span>Website</span></label>
+          <label class="option"><input type="radio" name="thema-wahl" value="Advertising"><span>Advertising</span></label>
+          <label class="option"><input type="radio" name="thema-wahl" value="Workflows"><span>Workflows</span></label>
+        </div>
+      </fieldset>
+      <div class="o-weiter" data-o="2" hidden>
+        <h3 tabindex="-1" class="js-o-titel">Do you already have a website?</h3>
+        <div class="o-knoepfe">
+          <button type="button" class="btn btn-mint js-o-check">Yes: go to the website check</button>
+          <button type="button" class="btn btn-umriss-hell js-o-frage">Not yet: ask a quick question</button>
+        </div>
+      </div>
+      <form class="o-frage js-formular" data-o="3" name="rueckfrage" method="POST" action="/danke.html" data-netlify="true" novalidate hidden>
+        <input type="hidden" name="_subject" value="Question via myaice.de">
+        <p hidden><label>Do not fill in: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+        <input type="hidden" name="thema" class="js-o-thema-feld" value="">
+        <div class="js-formular-felder">
+          <h3 tabindex="-1">Ask a quick question</h3>
+          <p class="mini">Topic: <span class="js-o-thema"></span>. Your email is enough, your name is optional.</p>
+          <div class="felder">
+            <label class="feld"><span>Email</span><input type="email" name="email" autocomplete="email" placeholder="you@example.com" required></label>
+            <label class="feld"><span>Name <small>(optional)</small></span><input type="text" name="name" autocomplete="name"></label>
+            <label class="feld"><span>Your question</span><textarea name="nachricht" rows="3" required></textarea></label>
+          </div>
+          <p class="feld-fehler js-formular-fehler" role="alert" hidden></p>
+          <p class="mini">Your details come straight to us. More in our <a href="/en/privacy.html">privacy policy</a>.</p>
+          <button type="submit" class="btn btn-mint">Send question</button>
+        </div>
+        <div class="formular-danke js-formular-danke" role="status" tabindex="-1" hidden><h3>Thank you.</h3><p>We'll reply by email within 24 hours.</p></div>
+      </form>
+    </div>
+
+    <div class="ansicht" data-ansicht="direkt" hidden>
+      <div class="schritt-kopf"><button type="button" class="link-zurueck" data-zu="wege">Choose another option</button></div>
+      <h3 tabindex="-1">Get in touch directly</h3>
+      <dl class="kontakt-daten kontakt-daten-panel">
+        <div><dt>Email</dt><dd>{{kontakt_email}}</dd></div>
+        <div><dt>Phone</dt><dd>{{kontakt_telefon}}</dd></div>
+      </dl>
+      <p class="mini">We'll get back to you within 24 hours.</p>
+    </div>
+  </div>
+</dialog>

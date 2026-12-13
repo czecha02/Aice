@@ -1,9 +1,11 @@
-/* POST /api/website-check/pdf  {"token": "…", "email": "…"}  oder  {"beispiel": true}
+/* POST /api/website-check/pdf  {"token": "…", "email": "…", "sprache": "de"|"en"}  oder  {"beispiel": true, "sprache": …}
    Liefert den A4-Report als druckfertiges HTML aus demselben versiegelten Snapshot.
+   Sprache: die im Snapshot versiegelte (daten.sprache), sonst die der Anfrage; Beispiel nach Anfrage.
    Ohne gültige E-Mail-Adresse kein Report. Kein neuer Scan, kein Versand; die Adresse steht nicht im Dokument. */
 import { oeffnen, pruefeEmail, antwortJson, leseAnfrage } from '../../../lib/check-siegel.mjs';
 import { druckHtml } from '../../../lib/report-druck.mjs';
-import beispiel from '../../../lib/beispiel-daten.mjs';
+import { beispielDaten } from '../../../lib/beispiel-daten.mjs';
+import { spracheAus, serverText } from '../../../lib/website-check.mjs';
 
 function html(text) {
   return new Response(text, {
@@ -16,13 +18,15 @@ export async function onRequestPost({ request, env }) {
   const { antwort, body } = await leseAnfrage(request, 400000);
   if (antwort) return antwort;
   const origin = new URL(request.url).origin;
-  if (body.beispiel === true) return html(druckHtml(beispiel, { origin }));
+  const sprache = spracheAus(body.sprache);
+  const S = (text) => serverText(text, sprache);
+  if (body.beispiel === true) return html(druckHtml(beispielDaten(sprache), { origin, sprache }));
   const mail = pruefeEmail(body.email, env);
-  if (!mail.ok) return antwortJson(422, { fehler: mail.grund, feld: 'email' });
+  if (!mail.ok) return antwortJson(422, { fehler: S(mail.grund), feld: 'email' });
   const s = await oeffnen(body.token, env);
-  if (s.fehler === 'abgelaufen') return antwortJson(410, { fehler: 'Dieser Report ist abgelaufen. Bitte die Prüfung neu starten.' });
-  if (s.fehler) return antwortJson(403, { fehler: 'Kein gültiger Report. Bitte die Prüfung neu starten.' });
-  return html(druckHtml(s.report, { origin }));
+  if (s.fehler === 'abgelaufen') return antwortJson(410, { fehler: S('Dieser Report ist abgelaufen. Bitte die Prüfung neu starten.') });
+  if (s.fehler) return antwortJson(403, { fehler: S('Kein gültiger Report. Bitte die Prüfung neu starten.') });
+  return html(druckHtml(s.report, { origin, sprache: s.report.sprache ? spracheAus(s.report.sprache) : sprache }));
 }
 
 export function onRequest({ request }) {

@@ -1,8 +1,11 @@
 /* AICE-Startseite: Panels, Anfragewege, Leistungen, Bewegung, Beispielreport, Formularversand.
    Versand nur beim Absenden durch die Person, an den Endpunkt aus site.json (data-endpoint).
-   Lokal (localhost/127.0.0.1) wird nichts gesendet. Kein Tracking, kein Browser-Speicher. */
+   Lokal (localhost/127.0.0.1) wird nichts gesendet. Kein Tracking, kein Browser-Speicher.
+   Sprache: <html lang="en"> zeigt alle Texte aus diesem Skript auf Englisch, sonst Deutsch. */
 (function () {
   'use strict';
+  var EN = /^en\b/i.test(document.documentElement.lang || '');
+  function T(de, en) { return EN ? en : de; }
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -10,7 +13,9 @@
   /* ------------------------------------------------------------ Versand */
   var LOKAL = location.protocol === 'file:' || ['localhost', '127.0.0.1', ''].indexOf(location.hostname) >= 0;
   var MAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  var FELDER = { website: 'Website', leistung: 'Leistung', budget: 'Budget', zeitraum: 'Zeitraum', thema: 'Thema',
+  var FELDER = EN ? { website: 'Website', leistung: 'Service', budget: 'Budget', zeitraum: 'Timeframe', thema: 'Topic',
+    name: 'Name', email: 'Email', rueckruf: 'Callback', telefon: 'Phone', link: 'Website / Instagram', nachricht: 'Message' }
+    : { website: 'Website', leistung: 'Leistung', budget: 'Budget', zeitraum: 'Zeitraum', thema: 'Thema',
     name: 'Name', email: 'E-Mail', rueckruf: 'Rückruf', telefon: 'Telefon', link: 'Website / Instagram', nachricht: 'Nachricht' };
 
   function sende(form) {
@@ -20,8 +25,8 @@
         var w = data.getAll(k).map(function (v) { return String(v).trim(); }).filter(Boolean);
         if (w.length) zeilen.push(FELDER[k] + ': ' + w.join(', '));
       });
-      location.href = 'mailto:' + form.getAttribute('data-mailto') + '?subject=' + encodeURIComponent(data.get('_subject') || 'Anfrage über myaice.de') +
-        '&body=' + encodeURIComponent('Hallo AICE,\n\n' + zeilen.join('\n') + '\n');
+      location.href = 'mailto:' + form.getAttribute('data-mailto') + '?subject=' + encodeURIComponent(data.get('_subject') || T('Anfrage über myaice.de', 'Enquiry via myaice.de')) +
+        '&body=' + encodeURIComponent(T('Hallo AICE,', 'Hello AICE,') + '\n\n' + zeilen.join('\n') + '\n');
       return Promise.resolve();
     }
     if (LOKAL || window.AICE_NICHT_SENDEN) return new Promise(function (r) { setTimeout(r, 300); });
@@ -29,7 +34,8 @@
       .then(function (res) { if (!res.ok) throw new Error(String(res.status)); });
   }
   var MAIL = (document.querySelector('a[href^="mailto:"]') || {}).textContent || '';
-  var FEHLER_TEXT = 'Senden hat nicht geklappt. Bitte versuche es erneut' + (MAIL ? ' oder schreib direkt an ' + MAIL : '') + '.';
+  var FEHLER_TEXT = EN ? 'Sending didn\'t work. Please try again' + (MAIL ? ' or write directly to ' + MAIL : '') + '.'
+    : 'Senden hat nicht geklappt. Bitte versuche es erneut' + (MAIL ? ' oder schreib direkt an ' + MAIL : '') + '.';
 
   // Einfache Formulare (Website-Check, Rückfrage): prüfen, senden, Danke zeigen
   $$('form.js-formular').forEach(function (form) {
@@ -42,7 +48,7 @@
         return !ok;
       });
       if (leer.length) {
-        fehler.textContent = leer[0].type === 'email' ? 'Bitte gib eine gültige E-Mail-Adresse an.' : 'Bitte fülle die markierten Felder aus.';
+        fehler.textContent = leer[0].type === 'email' ? T('Bitte gib eine gültige E-Mail-Adresse an.', 'Please enter a valid email address.') : T('Bitte fülle die markierten Felder aus.', 'Please fill in the marked fields.');
         fehler.hidden = false; leer[0].focus(); return;
       }
       fehler.hidden = true;
@@ -204,7 +210,7 @@
       document.documentElement.classList.toggle('bewegung-aus', !an);
       $$('.js-bewegung').forEach(function (b) {
         b.setAttribute('aria-pressed', an ? 'true' : 'false');
-        b.textContent = an ? 'Bewegung pausieren' : 'Bewegung abspielen';
+        b.textContent = an ? T('Bewegung pausieren', 'Pause animation') : T('Bewegung abspielen', 'Play animation');
       });
       if (an) tippe();
       else if (tippen) { clearInterval(tippTimer); tippen.textContent = tippText; }
@@ -237,25 +243,26 @@
       form.setAttribute('data-richtung', n < schritt ? 'zurueck' : 'vor');
       schritt = n;
       $$('[data-schritt]', form).forEach(function (s) { s.hidden = Number(s.getAttribute('data-schritt')) !== n; });
-      $('.js-schritt-nr', form).textContent = n <= 4 ? String(n) : (n === 5 ? 'Zusammenfassung' : 'Fertig');
-      $('.schritt-zaehler', form).lastChild.textContent = n <= 4 ? ' von 4' : '';
+      $('.js-schritt-nr', form).textContent = n <= 4 ? String(n) : (n === 5 ? T('Zusammenfassung', 'Summary') : T('Fertig', 'Done'));
+      $('.schritt-zaehler', form).lastChild.textContent = n <= 4 ? T(' von 4', ' of 4') : '';
       $('.js-schritt-balken', form).style.width = (Math.min(n, 4) / 4 * 100) + '%';
       $$('.schritt-labels li', form).forEach(function (l, i) { l.classList.toggle('ist-aktiv', i + 1 === n); l.classList.toggle('ist-fertig', i + 1 < n || n > 4); });
       var zur = $('.js-zurueck', form), wei = $('.js-weiter', form), abb = $('.js-abbrechen', form);
       zur.hidden = n === 1 || n === 6;
       abb.hidden = n === 6;
       $('.link-zurueck', form).hidden = n === 6;
-      wei.textContent = n === 4 ? 'Zur Zusammenfassung' : n === 5 ? 'Anfrage senden' : n === 6 ? 'Schließen' : 'Weiter';
+      wei.textContent = EN ? (n === 4 ? 'To summary' : n === 5 ? 'Send request' : n === 6 ? 'Close' : 'Next')
+        : (n === 4 ? 'Zur Zusammenfassung' : n === 5 ? 'Anfrage senden' : n === 6 ? 'Schließen' : 'Weiter');
       if (n === 5) {
         var leistung = $$('input[name="leistung"]:checked', form).map(function (i) { return i.value; });
         var b = $('input[name="budget"]:checked', form), z = $('input[name="zeitraum"]:checked', form);
         $('.js-zf-leistung', form).textContent = leistung.join(', ') || '–';
-        $('.js-zf-budget', form).textContent = b ? b.value : 'Keine Angabe';
-        $('.js-zf-zeitraum', form).textContent = z ? z.value : 'Noch offen';
+        $('.js-zf-budget', form).textContent = b ? b.value : T('Keine Angabe', 'Not specified');
+        $('.js-zf-zeitraum', form).textContent = z ? z.value : T('Noch offen', 'Still open');
         var rueckruf = form.elements.rueckruf.checked;
         $('.js-zf-kontakt', form).textContent = wert('email') + (wert('name') ? ', ' + wert('name') : '') +
-          (rueckruf ? ', Rückruf' + (wert('telefon') ? ': ' + wert('telefon') : '') : '') +
-          (wert('link') ? ' · ' + wert('link') : '') + (wert('nachricht') ? ' · „' + wert('nachricht') + '“' : '');
+          (rueckruf ? T(', Rückruf', ', callback') + (wert('telefon') ? ': ' + wert('telefon') : '') : '') +
+          (wert('link') ? ' · ' + wert('link') : '') + (wert('nachricht') ? ' · ' + T('„', '“') + wert('nachricht') + T('“', '”') : '');
         $('.js-sende-fehler', form).hidden = true;
       }
       if (fokus) {
@@ -285,11 +292,11 @@
       }
       if (schritt === 5) {
         var btn = $('.js-weiter', form);
-        sendet = true; btn.disabled = true; btn.textContent = 'Wird gesendet …';
+        sendet = true; btn.disabled = true; btn.textContent = T('Wird gesendet …', 'Sending …');
         sende(form).then(function () {
           sendet = false; btn.disabled = false; zeigeSchritt(6, true);
         }, function () {
-          sendet = false; btn.disabled = false; btn.textContent = 'Erneut senden';
+          sendet = false; btn.disabled = false; btn.textContent = T('Erneut senden', 'Send again');
           var f = $('.js-sende-fehler', form); f.textContent = FEHLER_TEXT; f.hidden = false;
         });
         return;
@@ -347,7 +354,7 @@
       i.addEventListener('change', function () {
         $('.js-o-thema', dlg).textContent = i.value;
         $('.js-o-thema-feld', dlg).value = i.value;
-        $('.js-o-titel', dlg).textContent = 'Thema: ' + i.value + '. Hast du schon eine Website?';
+        $('.js-o-titel', dlg).textContent = T('Thema: ', 'Topic: ') + i.value + T('. Hast du schon eine Website?', '. Do you already have a website?');
         $('[data-o="2"]', dlg).hidden = false;
       });
     });

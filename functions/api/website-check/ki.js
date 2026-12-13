@@ -1,4 +1,4 @@
-/* POST /api/website-check/ki  {"token": "…", "email": "…", "phase": "recherche"|"test"|"bericht", "zwischen": "…"}
+/* POST /api/website-check/ki  {"token": "…", "email": "…", "phase": "recherche"|"test"|"bericht", "zwischen": "…", "sprache": "de"|"en"}
    KI-Analyse nach der Freischaltung, in drei Phasen (je eine Anfrage, damit keine das Zeitlimit von Cloudflare erreicht).
    Antwort im NDJSON-Format:
      {"e":"start"}
@@ -7,10 +7,13 @@
      {"e":"fertig","ki":{…},"token":"…"}   neuer versiegelter Snapshot (Check + Analyse) für das PDF
      {"e":"fehler","meldung":"…"}
    Ohne gültige E-Mail und gültigen Snapshot keine Analyse. Die E-Mail wird nicht an die KI übergeben,
-   nicht gespeichert und nicht geloggt. Ohne Secret ANTHROPIC_API_KEY ist der Deep Dive abgeschaltet. */
+   nicht gespeichert und nicht geloggt. Ohne Secret ANTHROPIC_API_KEY ist der Deep Dive abgeschaltet.
+   Sprache: maßgeblich ist die im Snapshot versiegelte (daten.sprache); nur solange der Snapshot noch nicht
+   geöffnet ist (E-Mail-/Siegel-Fehler), gilt die Sprache der Anfrage. Prompts, Texte und PDF folgen ihr. */
 import { oeffnen, versiegeln, pruefeEmail, antwortJson, leseAnfrage } from '../../../lib/check-siegel.mjs';
 import { kiRecherche, kiTest, kiBericht, KiFehler, waehleAnbieter } from '../../../lib/ki-analyse.mjs';
 import { kiBeispiel } from '../../../lib/ki-beispiel.mjs';
+import { spracheAus, serverText } from '../../../lib/website-check.mjs';
 
 const FENSTER_MS = 60 * 60 * 1000;
 const MAX_PRO_FENSTER = 4;
@@ -36,14 +39,17 @@ const warte = (ms) => new Promise(ok => setTimeout(ok, ms));
 export async function onRequestPost({ request, env }) {
   const { antwort, body } = await leseAnfrage(request, 400000);
   if (antwort) return antwort;
+  let sprache = spracheAus(body.sprache);
+  const S = (text) => serverText(text, sprache);
   const mail = pruefeEmail(body.email, env);
-  if (!mail.ok) return antwortJson(422, { fehler: mail.grund, feld: 'email' });
+  if (!mail.ok) return antwortJson(422, { fehler: S(mail.grund), feld: 'email' });
   const s = await oeffnen(body.token, env);
-  if (s.fehler === 'abgelaufen') return antwortJson(410, { fehler: 'Dieser Report ist abgelaufen. Bitte die Prüfung neu starten.' });
-  if (s.fehler) return antwortJson(403, { fehler: 'Kein gültiger Report. Bitte die Prüfung neu starten.' });
+  if (s.fehler === 'abgelaufen') return antwortJson(410, { fehler: S('Dieser Report ist abgelaufen. Bitte die Prüfung neu starten.') });
+  if (s.fehler) return antwortJson(403, { fehler: S('Kein gültiger Report. Bitte die Prüfung neu starten.') });
   const daten = s.report;
   const report = daten.checks[0].report;
-  if (daten.ki) return antwortJson(409, { fehler: 'Für diesen Report gibt es bereits einen Deep Dive.' });
+  if (daten.sprache || report.sprache) sprache = spracheAus(daten.sprache || report.sprache);
+  if (daten.ki) return antwortJson(409, { fehler: S('Für diesen Report gibt es bereits einen Deep Dive.') });
 
   const phase = ['recherche', 'test', 'bericht'].includes(body.phase) ? body.phase : 'recherche';
   const test = lokalTest(request, env, report);
@@ -53,14 +59,14 @@ export async function onRequestPost({ request, env }) {
     const z = await oeffnen(body.zwischen, env);
     const vorher = phase === 'test' ? 'recherche' : 'test';
     if (z.fehler || !z.report || z.report.art !== 'ki-zwischen' || z.report.rid !== report.id || z.report.phase !== vorher) {
-      return antwortJson(403, { fehler: 'Der Zwischenstand der Analyse ist ungültig. Bitte die Prüfung neu starten.' });
+      return antwortJson(403, { fehler: S('Der Zwischenstand der Analyse ist ungültig. Bitte die Prüfung neu starten.') });
     }
     stand = z.report.stand;
   } else if (!test) {
-    if (!waehleAnbieter(env)) return antwortJson(503, { fehler: 'Der KI-Deep-Dive ist gerade nicht verfügbar.' });
+    if (!waehleAnbieter(env)) return antwortJson(503, { fehler: S('Der KI-Deep-Dive ist gerade nicht verfügbar.') });
     const ip = request.headers.get('cf-connecting-ip') || 'unbekannt';
-    if (verbraucht.has(report.id)) return antwortJson(409, { fehler: 'Für diesen Report läuft bereits ein Deep Dive.' });
-    if (zuViele(ip)) return antwortJson(429, { fehler: 'Zu viele Deep Dives in kurzer Zeit. Bitte später erneut versuchen.' }, { 'retry-after': '3600' });
+    if (verbraucht.has(report.id)) return antwortJson(409, { fehler: S('Für diesen Report läuft bereits ein Deep Dive.') });
+    if (zuViele(ip)) return antwortJson(429, { fehler: S('Zu viele Deep Dives in kurzer Zeit. Bitte später erneut versuchen.') }, { 'retry-after': '3600' });
     verbraucht.set(report.id, Date.now());
     if (verbraucht.size > 5000) verbraucht.clear();
   }
@@ -79,13 +85,13 @@ export async function onRequestPost({ request, env }) {
       await sende({ e: 'start' });
       // Lebenszeichen: Cloudflare trennt Antworten, die länger als ~100 s nichts senden
       puls = setInterval(() => { sende({ e: 'puls' }); }, 20000);
-      const opt = { signal: abbruch.signal, onSchritt: (id) => { sende({ e: 'schritt', id }); } };
+      const opt = { signal: abbruch.signal, sprache, onSchritt: (id) => { sende({ e: 'schritt', id }); } };
       const SCHRITTE = { recherche: ['profil'], test: ['fragen', 'wettbewerb'], bericht: ['strategie'] };
       if (phase === 'bericht') {
         let ki;
         if (test) {
           await sende({ e: 'schritt', id: 'strategie' }); await warte(700);
-          ki = kiBeispiel(report); ki.beispiel = false; ki.testdaten = true;
+          ki = kiBeispiel(report, sprache); ki.beispiel = false; ki.testdaten = true;
         } else {
           ki = await kiBericht(report, stand, env, opt);
         }
@@ -104,9 +110,13 @@ export async function onRequestPost({ request, env }) {
       }
     } catch (e) {
       console.error('ki-fehler', e && e.status, e && e.name, String((e && e.message) || '').slice(0, 400));
-      const art = e && e.status ? ` (KI-Dienst: Fehler ${e.status}${e.status === 401 ? ', Schlüssel ungültig' : e.status === 404 ? ', Modell nicht verfügbar' : (e.status === 429 || /credit|quota|billing/i.test(String(e.message))) ? ', Guthaben oder Limit erschöpft' : ''})` : '';
-      const meldung = e instanceof KiFehler ? e.message : 'Der KI-Deep-Dive ist fehlgeschlagen' + art + '.';
-      await sende({ e: 'fehler', meldung, naechster: 'Der technische Check oben bleibt gültig. Den Deep Dive später mit einer neuen Prüfung erneut versuchen.' });
+      const en = sprache === 'en';
+      const limit = e && (e.status === 429 || /credit|quota|billing/i.test(String(e.message)));
+      const art = e && e.status ? (en
+        ? ` (AI service: error ${e.status}${e.status === 401 ? ', invalid key' : e.status === 404 ? ', model not available' : limit ? ', credit or limit used up' : ''})`
+        : ` (KI-Dienst: Fehler ${e.status}${e.status === 401 ? ', Schlüssel ungültig' : e.status === 404 ? ', Modell nicht verfügbar' : limit ? ', Guthaben oder Limit erschöpft' : ''})`) : '';
+      const meldung = e instanceof KiFehler ? e.text(sprache) : (en ? 'The AI deep dive failed' : 'Der KI-Deep-Dive ist fehlgeschlagen') + art + '.';
+      await sende({ e: 'fehler', meldung, naechster: S('Der technische Check oben bleibt gültig. Den Deep Dive später mit einer neuen Prüfung erneut versuchen.') });
     } finally {
       clearInterval(puls);
       offen = false;

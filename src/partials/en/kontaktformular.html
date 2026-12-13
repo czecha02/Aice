@@ -1,0 +1,29 @@
+<div class="form-card">
+  <form name="kontakt" method="POST" action="/danke.html" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+    <input type="hidden" name="form-name" value="kontakt">
+    <input type="hidden" name="_subject" value="New message via myaice.de">
+    <p hidden><label>Do not fill in: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+    <div class="form-row">
+      <div><label for="f-name">Your name</label><input id="f-name" name="name" type="text" autocomplete="name" placeholder="Alex Smith" required></div>
+      <div><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" placeholder="alex@example.com" required></div>
+    </div>
+    <label for="f-thema">What is it about?</label>
+    <select id="f-thema" name="thema">
+      <option>Build a new shop</option>
+      <option>Improve an existing shop</option>
+      <option>Move a shop to Shopify</option>
+      <option>Run advertising</option>
+      <option>Website or blog</option>
+      <option>Consulting / strategy call</option>
+      <option>Something else</option>
+    </select>
+    <label for="f-msg">Your message</label>
+    <textarea id="f-msg" name="nachricht" placeholder="Tell us briefly about your product and what you're planning..." required></textarea>
+    <button class="btn btn-primary" type="submit">{{quiz_submit}} →</button>
+    <p class="form-hint">{{quiz_hint}} More in our <a href="/en/privacy.html">privacy policy</a>.</p>
+    <div class="form-success" role="status">
+      <h3>Thank you!</h3>
+      <p>{{quiz_done}}</p>
+    </div>
+  </form>
+</div>

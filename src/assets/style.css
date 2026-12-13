@@ -797,3 +797,10 @@ main:has(.fx-hero) .fn-note{color:#b9c7de}main:has(.fx-hero) .fn-note a{color:va
 .passend-more{display:flex;gap:24px;margin-top:28px;font-weight:600}
 .passend-more a{text-decoration:none}
 footer .wordmark,.nav .wordmark{font-size:26px}
+
+/* Sprachumschalter DE/EN */
+.nav-links a.sprachwahl{font-size:13px;font-weight:600;letter-spacing:.06em;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:5px 10px;line-height:1}
+.nav-links a.sprachwahl:hover{border-color:var(--ink)}
+.nav-rechts{display:flex;gap:14px;align-items:center}
+.nav-rechts .sprachwahl{font-size:13px;font-weight:600;letter-spacing:.06em;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 10px}
+@media (max-width:860px){.nav-links a.sprachwahl{align-self:flex-start;margin:12px 0 4px;padding:7px 12px;border-bottom:1px solid var(--line)}}

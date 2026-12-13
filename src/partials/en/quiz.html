@@ -1,0 +1,96 @@
+<div class="quiz pz-funnel" id="termin">
+  <form class="quiz-form" name="funnel" method="POST" action="/danke.html" data-netlify="true" data-quiz netlify-honeypot="bot-field" novalidate>
+    <input type="hidden" name="form-name" value="funnel">
+    <input type="hidden" name="_subject" value="New enquiry via myaice.de">
+    <p hidden><label>Do not fill in: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+
+    <div class="quiz-top">
+      <span class="quiz-count">Step <b data-quiz-num>1</b> / 5</span>
+      <div class="quiz-bar"><i data-quiz-bar></i></div>
+    </div>
+
+    <fieldset class="quiz-step is-active" data-step="1">
+      <legend><small>Five quick questions so we come prepared when we get in touch.</small>Let's go.</legend>
+      <label class="pz-opt"><input type="radio" name="ziel" value="Set up an online store" required><span>Set up an online store</span><em>Start fresh or take your business online</em></label>
+      <div class="pz-or" aria-hidden="true"><span>or</span></div>
+      <label class="pz-opt"><input type="radio" name="ziel" value="Integrate AI"><span>Integrate AI</span><em>AI agents, automations and integrations</em></label>
+      <div class="pz-or" aria-hidden="true"><span>or</span></div>
+      <label class="pz-opt"><input type="radio" name="ziel" value="Paid Ads &amp; SEO"><span>Paid Ads &amp; SEO</span><em>More customers via Google, Meta and AI search</em></label>
+      <label class="pz-opt pz-opt-custom"><input type="radio" name="ziel" value="Custom solution"><span>Something else? Custom solution →</span><em>Developed together, tailored to your business</em></label>
+    </fieldset>
+
+    <fieldset class="quiz-step" data-step="2">
+      <legend>Where are you right now?</legend>
+      <div class="pz-list">
+        <label class="pz-row"><input type="radio" name="stand" value="Idea, nothing online yet" required><span>I have an idea, but nothing online yet</span></label>
+        <label class="pz-row"><input type="radio" name="stand" value="Store or business, not selling online yet"><span>I have a store or business, but don't sell online yet</span></label>
+        <label class="pz-row"><input type="radio" name="stand" value="Website without a shop"><span>I have a website, but no shop</span></label>
+        <label class="pz-row"><input type="radio" name="stand" value="Shop is running, should grow"><span>My shop is running and I want it to grow</span></label>
+        <label class="pz-row"><input type="radio" name="stand" value="Shop is running, workflows should be more efficient"><span>My shop is running, but the workflows take too much time</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="quiz-step" data-step="3">
+      <legend>What exactly is it about?</legend>
+      <label class="quiz-label" for="qz-produkt">What do you sell or what are you planning?</label>
+      <input class="quiz-input" id="qz-produkt" name="produkt" type="text" placeholder="e.g. ceramics shop, fashion label, café in Mainz" required>
+      <span class="quiz-label">What should happen? <small>(choose any)</small></span>
+      <div class="quiz-chips">
+        <label><input type="checkbox" name="leistung" value="Build a shop"><span>Build a shop</span></label>
+        <label><input type="checkbox" name="leistung" value="Revamp a shop"><span>Revamp a shop</span></label>
+        <label><input type="checkbox" name="leistung" value="AI advisor in the shop"><span>AI advisor in the shop</span></label>
+        <label><input type="checkbox" name="leistung" value="Automate support"><span>Automate support</span></label>
+        <label><input type="checkbox" name="leistung" value="Connect tools and systems"><span>Connect tools</span></label>
+        <label><input type="checkbox" name="leistung" value="Google Ads"><span>Google Ads</span></label>
+        <label><input type="checkbox" name="leistung" value="Meta Ads"><span>Meta Ads</span></label>
+        <label><input type="checkbox" name="leistung" value="SEO and AI search"><span>SEO &amp; AI search</span></label>
+        <label><input type="checkbox" name="leistung" value="Not sure yet"><span>Not sure yet</span></label>
+      </div>
+      <label class="quiz-label" for="qz-plattform">Platform</label>
+      <select class="quiz-input quiz-select" id="qz-plattform" name="plattform">
+        <option value="None yet">None yet</option>
+        <option value="Shopify">Shopify</option>
+        <option value="WooCommerce / WordPress">WooCommerce / WordPress</option>
+        <option value="Wix / Squarespace / Jimdo">Wix, Squarespace, Jimdo</option>
+        <option value="Etsy / marketplace">Etsy or a marketplace</option>
+        <option value="Other">Other</option>
+      </select>
+      <button class="pz-btn quiz-next" type="button" data-quiz-next>Next</button>
+    </fieldset>
+
+    <fieldset class="quiz-step" data-step="4">
+      <legend>When would you like to start?</legend>
+      <div class="pz-list">
+        <label class="pz-row"><input type="radio" name="start" value="As soon as possible" required><span>As soon as possible</span></label>
+        <label class="pz-row"><input type="radio" name="start" value="In the next 1 to 3 months"><span>In the next 1 to 3 months</span></label>
+        <label class="pz-row"><input type="radio" name="start" value="Later this year"><span>Later this year</span></label>
+        <label class="pz-row"><input type="radio" name="start" value="Just looking for information"><span>I'm just looking for information for now</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="quiz-step" data-step="5">
+      <legend>Where should we send our reply?</legend>
+      <div class="quiz-pair">
+        <div><label class="quiz-label" for="qz-name">First name</label>
+        <input class="quiz-input" id="qz-name" name="name" type="text" autocomplete="given-name" placeholder="Alex" required></div>
+        <div><label class="quiz-label" for="qz-email">Email</label>
+        <input class="quiz-input" id="qz-email" name="email" type="email" autocomplete="email" placeholder="alex@example.com" required></div>
+      </div>
+      <label class="quiz-label" for="qz-link">Shop, website or Instagram <small>(optional)</small></label>
+      <input class="quiz-input" id="qz-link" name="link" type="text" placeholder="instagram.com/yourlabel">
+      <label class="quiz-label" for="qz-msg">Anything else we should know? <small>(optional)</small></label>
+      <textarea class="quiz-input quiz-area" id="qz-msg" name="nachricht" rows="2" placeholder="Wishes, questions, ideas"></textarea>
+      <button class="pz-btn quiz-next" type="submit">{{quiz_submit}}</button>
+      <p class="quiz-hint">{{quiz_hint}} More in our <a href="/en/privacy.html">privacy policy</a>.</p>
+    </fieldset>
+
+    <button class="quiz-back" type="button" data-quiz-back hidden>← Back</button>
+
+    <div class="quiz-done" role="status">
+      <div class="quiz-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h3>Thank you<span data-quiz-name></span>.</h3>
+      <p data-done-text>{{quiz_done}}</p>
+      {{kalender_button}}
+    </div>
+  </form>
+</div>
