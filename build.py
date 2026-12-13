@@ -90,6 +90,7 @@ FOOTER = [
         ("KI in der Werbung", "/ki-werbeanzeigen.html"),
         ("In ChatGPT gefunden werden", "/ki-sichtbarkeit.html"),
         ("KI-Automatisierung", "/ki-automatisierung.html"),
+        ("KI-Agenten", "/ki-agenten.html"),
         ("KI-Workshop", "/ki-workshop.html"),
     ]),
     ("Branchen", [
