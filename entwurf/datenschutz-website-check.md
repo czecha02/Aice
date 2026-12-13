@@ -29,3 +29,11 @@ Auf unserer Startseite kannst du eine öffentliche Webadresse prüfen lassen. Da
 1. **Zweck der E-Mail-Abfrage.** Die Adresse wird derzeit erhoben, aber nicht gespeichert oder genutzt. Nach dem Grundsatz der Datenminimierung (Art. 5 Abs. 1 lit. c DSGVO) braucht jede erhobene Angabe einen Zweck. Klären, ob die Abfrage so bleiben soll, einen Zweck bekommt (dann mit Einwilligung, Speicherdauer und Löschkonzept) oder entfällt.
 2. **Datenschutzerklärung insgesamt.** Die Seite /datenschutz ist live noch ein Platzhalter. Ohne vollständige Erklärung sind sowohl das Anfrageformular (FormSubmit) als auch der Website-Check angreifbar.
 3. **Hinweis am Formular.** Unter dem E-Mail-Feld einen kurzen Verweis auf die Datenschutzerklärung ergänzen, sobald der Abschnitt steht.
+
+---
+
+## Ergänzung: KI-Deep-Dive (seit 13.12.2026 eingebaut)
+
+**KI-Analyse.** Nach der Freischaltung erstellt eine KI (Claude von Anthropic, PBC, USA) eine vertiefte Analyse. Dafür übermitteln wir an Anthropic: die geprüfte Webadresse und die Ergebnisse des technischen Checks. Die KI ruft die Seite selbst ab und sucht im Web nach öffentlichen Informationen zum Angebot und zu Wettbewerbern. Deine E-Mail-Adresse und deine IP-Adresse geben wir nicht an Anthropic weiter. Gefundene Wettbewerber-Seiten rufen wir für einen technischen Vergleich je einmal ab. *[Grundlage der Übermittlung in die USA und Speicherdauer bei Anthropic laut aktuellem Vertrag ergänzen.]*
+
+Offener Punkt für die Prüfung: Anthropic als Empfänger und Drittlandübermittlung aufnehmen; Hinweis am Formular, dass die Analyse KI-gestützt ist.

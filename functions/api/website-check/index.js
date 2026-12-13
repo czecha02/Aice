@@ -7,7 +7,7 @@
      {"e":"fertig","status":"vollstaendig"|"teilreport","token":"…"}   versiegelter Snapshot
      {"e":"fehler","code":"…","meldung":"…","detail":"…","naechster":"…"}
    Befunde und Report-Daten werden hier nie im Klartext geliefert; erst /freischalten öffnet den Snapshot.
-   Kein KI-Dienst, keine Speicherung von Eingaben oder Reports. */
+   Kein KI-Dienst in diesem Schritt (der KI-Deep-Dive läuft erst nach der Freischaltung über /ki), keine Speicherung. */
 import { pruefe, FEHLER } from '../../../lib/website-check.mjs';
 import { fixtures } from '../../../lib/check-fixtures.mjs';
 import { versiegeln, antwortJson, leseAnfrage } from '../../../lib/check-siegel.mjs';

@@ -1,0 +1,92 @@
+/* POST /api/website-check/ki  {"token": "…", "email": "…"}
+   KI-Deep-Dive nach der Freischaltung. Antwort im NDJSON-Format:
+     {"e":"start"}
+     {"e":"schritt","id":"profil"|"fragen"|"wettbewerb"|"strategie"}
+     {"e":"fertig","ki":{…},"token":"…"}   neuer versiegelter Snapshot (Check + Deep Dive) für das PDF
+     {"e":"fehler","meldung":"…"}
+   Ohne gültige E-Mail und gültigen Snapshot keine Analyse. Die E-Mail wird nicht an die KI übergeben,
+   nicht gespeichert und nicht geloggt. Ohne Secret ANTHROPIC_API_KEY ist der Deep Dive abgeschaltet. */
+import { oeffnen, versiegeln, pruefeEmail, antwortJson, leseAnfrage } from '../../../lib/check-siegel.mjs';
+import { kiAnalyse, KiFehler } from '../../../lib/ki-analyse.mjs';
+import { kiBeispiel } from '../../../lib/ki-beispiel.mjs';
+
+const FENSTER_MS = 60 * 60 * 1000;
+const MAX_PRO_FENSTER = 4;
+const zaehler = new Map();
+const verbraucht = new Map(); // Report-ID -> Zeitpunkt; ein Deep Dive pro Report und Isolate
+
+function zuViele(ip) {
+  const jetzt = Date.now();
+  const l = (zaehler.get(ip) || []).filter(t => jetzt - t < FENSTER_MS);
+  if (l.length >= MAX_PRO_FENSTER) { zaehler.set(ip, l); return true; }
+  l.push(jetzt); zaehler.set(ip, l);
+  if (zaehler.size > 5000) zaehler.clear();
+  return false;
+}
+
+function lokalTest(request, env, report) {
+  const host = new URL(request.url).hostname;
+  return env && env.CHECK_FIXTURES === '1' && (host === 'localhost' || host === '127.0.0.1') && /\.aice\.test$/.test(report.domain || '');
+}
+
+const warte = (ms) => new Promise(ok => setTimeout(ok, ms));
+
+export async function onRequestPost({ request, env }) {
+  const { antwort, body } = await leseAnfrage(request, 400000);
+  if (antwort) return antwort;
+  const mail = pruefeEmail(body.email, env);
+  if (!mail.ok) return antwortJson(422, { fehler: mail.grund, feld: 'email' });
+  const s = await oeffnen(body.token, env);
+  if (s.fehler === 'abgelaufen') return antwortJson(410, { fehler: 'Dieser Report ist abgelaufen. Bitte die Prüfung neu starten.' });
+  if (s.fehler) return antwortJson(403, { fehler: 'Kein gültiger Report. Bitte die Prüfung neu starten.' });
+  const daten = s.report;
+  const report = daten.checks[0].report;
+  if (daten.ki) return antwortJson(409, { fehler: 'Für diesen Report gibt es bereits einen Deep Dive.' });
+
+  const test = lokalTest(request, env, report);
+  if (!test) {
+    if (!env.ANTHROPIC_API_KEY) return antwortJson(503, { fehler: 'Der KI-Deep-Dive ist gerade nicht verfügbar.' });
+    const ip = request.headers.get('cf-connecting-ip') || 'unbekannt';
+    if (verbraucht.has(report.id)) return antwortJson(409, { fehler: 'Für diesen Report läuft bereits ein Deep Dive.' });
+    if (zuViele(ip)) return antwortJson(429, { fehler: 'Zu viele Deep Dives in kurzer Zeit. Bitte später erneut versuchen.' }, { 'retry-after': '3600' });
+    verbraucht.set(report.id, Date.now());
+    if (verbraucht.size > 5000) verbraucht.clear();
+  }
+
+  const { readable, writable } = new TransformStream();
+  const schreiber = writable.getWriter();
+  const kod = new TextEncoder();
+  let offen = true;
+  const sende = (obj) => { if (!offen) return Promise.resolve(); return schreiber.write(kod.encode(JSON.stringify(obj) + '\n')).catch(() => { offen = false; }); };
+  const abbruch = new AbortController();
+  if (request.signal) request.signal.addEventListener('abort', () => { offen = false; abbruch.abort(); });
+
+  (async () => {
+    try {
+      await sende({ e: 'start' });
+      let ki;
+      if (test) {
+        for (const id of ['profil', 'fragen', 'wettbewerb', 'strategie']) { await sende({ e: 'schritt', id }); await warte(700); }
+        ki = kiBeispiel(report);
+        ki.beispiel = false; ki.testdaten = true;
+      } else {
+        ki = await kiAnalyse(report, env, { signal: abbruch.signal, onSchritt: (id) => { sende({ e: 'schritt', id }); } });
+      }
+      const token = await versiegeln({ ...daten, ki }, env);
+      await sende({ e: 'fertig', ki, token });
+    } catch (e) {
+      const meldung = e instanceof KiFehler ? e.message : 'Der KI-Deep-Dive ist fehlgeschlagen.';
+      await sende({ e: 'fehler', meldung, naechster: 'Der technische Check oben bleibt gültig. Den Deep Dive später mit einer neuen Prüfung erneut versuchen.' });
+    } finally {
+      offen = false;
+      try { await schreiber.close(); } catch (e) { /* zu */ }
+    }
+  })();
+
+  return new Response(readable, { status: 200, headers: { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex', 'x-content-type-options': 'nosniff' } });
+}
+
+export function onRequest({ request }) {
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { allow: 'POST' } });
+  return antwortJson(405, { fehler: 'Nur POST.' }, { allow: 'POST' });
+}

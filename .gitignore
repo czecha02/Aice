@@ -7,3 +7,4 @@ mockups/
 .wrangler/
 entwurf/nachweise/
 .dev.vars
+node_modules/
