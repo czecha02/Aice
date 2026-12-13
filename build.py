@@ -279,7 +279,7 @@ def footer_html():
 <div class="foot-top">
   <div class="foot-col">
     <a class="nav-logo wordmark" href="/" aria-label="AICE Startseite">{LOGO}</a>
-    <p style="max-width:260px;font-size:14.5px;margin-top:16px;color:#9cb6bc">Agentur mit KI aus Wien und Mainz: Online-Stores, KI-Integration, Paid Ads und SEO für Marken und Betriebe in Deutschland, Österreich und der Schweiz.</p>
+    <p style="max-width:260px;font-size:14.5px;margin-top:16px;color:#9cb6bc">Ein kleines Team aus Wien und Mainz: Online-Stores, KI-Integration, Paid Ads und SEO für Marken und Betriebe in Deutschland, Österreich und der Schweiz.</p>
   </div>
   {cols}
 </div>
@@ -471,7 +471,7 @@ def geschichte_html():
     g = SITE.get("geschichte", "").strip()
     if not g:
         return ("<p>[Eure Geschichte in zwei, drei Absätzen: wie ihr euch kennengelernt habt, welcher erste eigene Shop "
-                "der Auslöser war und warum ihr daraus eine Agentur gemacht habt. Eintragen in site.json.]</p>")
+                "der Auslöser war und warum ihr daraus AICE gemacht habt. Eintragen in site.json.]</p>")
     return "".join(f"<p>{E(a.strip())}</p>" for a in re.split(r"\n\s*\n", g) if a.strip())
 
 
