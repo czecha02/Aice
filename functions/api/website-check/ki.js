@@ -1,13 +1,15 @@
-/* POST /api/website-check/ki  {"token": "…", "email": "…"}
-   KI-Deep-Dive nach der Freischaltung. Antwort im NDJSON-Format:
+/* POST /api/website-check/ki  {"token": "…", "email": "…", "phase": "recherche"|"test"|"bericht", "zwischen": "…"}
+   KI-Analyse nach der Freischaltung, in drei Phasen (je eine Anfrage, damit keine das Zeitlimit von Cloudflare erreicht).
+   Antwort im NDJSON-Format:
      {"e":"start"}
      {"e":"schritt","id":"profil"|"fragen"|"wettbewerb"|"strategie"}
-     {"e":"fertig","ki":{…},"token":"…"}   neuer versiegelter Snapshot (Check + Deep Dive) für das PDF
+     {"e":"zwischen","zwischen":"…","weiter":"test"|"bericht"}   versiegelter Zwischenstand für die nächste Phase
+     {"e":"fertig","ki":{…},"token":"…"}   neuer versiegelter Snapshot (Check + Analyse) für das PDF
      {"e":"fehler","meldung":"…"}
    Ohne gültige E-Mail und gültigen Snapshot keine Analyse. Die E-Mail wird nicht an die KI übergeben,
    nicht gespeichert und nicht geloggt. Ohne Secret ANTHROPIC_API_KEY ist der Deep Dive abgeschaltet. */
 import { oeffnen, versiegeln, pruefeEmail, antwortJson, leseAnfrage } from '../../../lib/check-siegel.mjs';
-import { kiAnalyse, KiFehler, waehleAnbieter } from '../../../lib/ki-analyse.mjs';
+import { kiRecherche, kiTest, kiBericht, KiFehler, waehleAnbieter } from '../../../lib/ki-analyse.mjs';
 import { kiBeispiel } from '../../../lib/ki-beispiel.mjs';
 
 const FENSTER_MS = 60 * 60 * 1000;
@@ -43,8 +45,18 @@ export async function onRequestPost({ request, env }) {
   const report = daten.checks[0].report;
   if (daten.ki) return antwortJson(409, { fehler: 'Für diesen Report gibt es bereits einen Deep Dive.' });
 
+  const phase = ['recherche', 'test', 'bericht'].includes(body.phase) ? body.phase : 'recherche';
   const test = lokalTest(request, env, report);
-  if (!test) {
+  let stand = null;
+  if (phase !== 'recherche') {
+    // Folgephasen nur mit dem eigenen, versiegelten Zwischenstand desselben Reports
+    const z = await oeffnen(body.zwischen, env);
+    const vorher = phase === 'test' ? 'recherche' : 'test';
+    if (z.fehler || !z.report || z.report.art !== 'ki-zwischen' || z.report.rid !== report.id || z.report.phase !== vorher) {
+      return antwortJson(403, { fehler: 'Der Zwischenstand der Analyse ist ungültig. Bitte die Prüfung neu starten.' });
+    }
+    stand = z.report.stand;
+  } else if (!test) {
     if (!waehleAnbieter(env)) return antwortJson(503, { fehler: 'Der KI-Deep-Dive ist gerade nicht verfügbar.' });
     const ip = request.headers.get('cf-connecting-ip') || 'unbekannt';
     if (verbraucht.has(report.id)) return antwortJson(409, { fehler: 'Für diesen Report läuft bereits ein Deep Dive.' });
@@ -67,16 +79,29 @@ export async function onRequestPost({ request, env }) {
       await sende({ e: 'start' });
       // Lebenszeichen: Cloudflare trennt Antworten, die länger als ~100 s nichts senden
       puls = setInterval(() => { sende({ e: 'puls' }); }, 20000);
-      let ki;
-      if (test) {
-        for (const id of ['profil', 'fragen', 'wettbewerb', 'strategie']) { await sende({ e: 'schritt', id }); await warte(700); }
-        ki = kiBeispiel(report);
-        ki.beispiel = false; ki.testdaten = true;
+      const opt = { signal: abbruch.signal, onSchritt: (id) => { sende({ e: 'schritt', id }); } };
+      const SCHRITTE = { recherche: ['profil'], test: ['fragen', 'wettbewerb'], bericht: ['strategie'] };
+      if (phase === 'bericht') {
+        let ki;
+        if (test) {
+          await sende({ e: 'schritt', id: 'strategie' }); await warte(700);
+          ki = kiBeispiel(report); ki.beispiel = false; ki.testdaten = true;
+        } else {
+          ki = await kiBericht(report, stand, env, opt);
+        }
+        const token = await versiegeln({ ...daten, ki }, env);
+        await sende({ e: 'fertig', ki, token });
       } else {
-        ki = await kiAnalyse(report, env, { signal: abbruch.signal, onSchritt: (id) => { sende({ e: 'schritt', id }); } });
+        let neu;
+        if (test) {
+          for (const id of SCHRITTE[phase]) { await sende({ e: 'schritt', id }); await warte(700); }
+          neu = { test: true };
+        } else {
+          neu = phase === 'recherche' ? await kiRecherche(report, env, opt) : await kiTest(report, stand, env, opt);
+        }
+        const zwischen = await versiegeln({ art: 'ki-zwischen', rid: report.id, phase, stand: neu }, env);
+        await sende({ e: 'zwischen', zwischen, weiter: phase === 'recherche' ? 'test' : 'bericht' });
       }
-      const token = await versiegeln({ ...daten, ki }, env);
-      await sende({ e: 'fertig', ki, token });
     } catch (e) {
       console.error('ki-fehler', e && e.status, e && e.name, String((e && e.message) || '').slice(0, 400));
       const art = e && e.status ? ` (KI-Dienst: Fehler ${e.status}${e.status === 401 ? ', Schlüssel ungültig' : e.status === 404 ? ', Modell nicht verfügbar' : (e.status === 429 || /credit|quota|billing/i.test(String(e.message))) ? ', Guthaben oder Limit erschöpft' : ''})` : '';

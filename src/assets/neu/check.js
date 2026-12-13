@@ -523,41 +523,50 @@
     if (!platz || !meins.token || !meins.email) return;
     var fertig = { technik: true }, aktiv = 'profil';
     platz.innerHTML = kiLaufHtml(fertig, aktiv);
-    fetch('/api/website-check/ki', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', signal: meins.ac.signal,
-      body: JSON.stringify({ token: meins.token, email: meins.email }),
-    }).then(function (res) {
-      if (!res.ok || !res.body) return res.json().catch(function () { return {}; }).then(function (d) { kiFehler(meins, d.fehler || 'Die KI-Analyse ist gerade nicht verfügbar.'); });
-      var reader = res.body.getReader(), dek = new TextDecoder(), puffer = '', ende = false;
-      function weiter() {
-        return reader.read().then(function (teil) {
-          if (meins !== z) { reader.cancel().catch(function () {}); return; }
-          puffer += dek.decode(teil.value || new Uint8Array(0), { stream: !teil.done });
-          var zeilen = puffer.split('\n'); puffer = zeilen.pop();
-          zeilen.forEach(function (zeile) {
-            if (!zeile.trim()) return;
-            var ev; try { ev = JSON.parse(zeile); } catch (e) { return; }
-            if (ev.e === 'schritt') {
-              for (var i = 0; i < KI_SCHRITTE.length && KI_SCHRITTE[i].id !== ev.id; i++) fertig[KI_SCHRITTE[i].id] = true;
-              aktiv = ev.id;
-              platz.innerHTML = kiLaufHtml(fertig, aktiv);
-              var s = KI_SCHRITTE.filter(function (x) { return x.id === ev.id; })[0];
-              if (s) sage(s.name + '.');
-            } else if (ev.e === 'fertig' && ev.ki) {
-              ende = true;
-              if (typeof ev.token === 'string') meins.token = ev.token;
-              var d = meins.daten; d.ki = ev.ki;
-              zeigeErgebnis(d, {});
-            } else if (ev.e === 'fehler') {
-              ende = true; kiFehler(meins, ev.meldung, ev.naechster);
-            }
+    // Drei Phasen nacheinander, jede als eigene Anfrage: recherche -> test -> bericht
+    function phase(name, zwischen) {
+      var weiter = null, ende = false;
+      return fetch('/api/website-check/ki', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', signal: meins.ac.signal,
+        body: JSON.stringify({ token: meins.token, email: meins.email, phase: name, zwischen: zwischen || undefined }),
+      }).then(function (res) {
+        if (!res.ok || !res.body) return res.json().catch(function () { return {}; }).then(function (d) { ende = true; kiFehler(meins, d.fehler || 'Die KI-Analyse ist gerade nicht verfügbar.'); });
+        var reader = res.body.getReader(), dek = new TextDecoder(), puffer = '';
+        function lies() {
+          return reader.read().then(function (teil) {
+            if (meins !== z) { reader.cancel().catch(function () {}); ende = true; return; }
+            puffer += dek.decode(teil.value || new Uint8Array(0), { stream: !teil.done });
+            var zeilen = puffer.split('\n'); puffer = zeilen.pop();
+            zeilen.forEach(function (zeile) {
+              if (!zeile.trim()) return;
+              var ev; try { ev = JSON.parse(zeile); } catch (e) { return; }
+              if (ev.e === 'schritt') {
+                for (var i = 0; i < KI_SCHRITTE.length && KI_SCHRITTE[i].id !== ev.id; i++) fertig[KI_SCHRITTE[i].id] = true;
+                aktiv = ev.id;
+                platz.innerHTML = kiLaufHtml(fertig, aktiv);
+                var s = KI_SCHRITTE.filter(function (x) { return x.id === ev.id; })[0];
+                if (s) sage(s.name + '.');
+              } else if (ev.e === 'zwischen' && ev.zwischen) {
+                weiter = { name: ev.weiter, zwischen: ev.zwischen };
+              } else if (ev.e === 'fertig' && ev.ki) {
+                ende = true;
+                if (typeof ev.token === 'string') meins.token = ev.token;
+                var d = meins.daten; d.ki = ev.ki;
+                zeigeErgebnis(d, {});
+              } else if (ev.e === 'fehler') {
+                ende = true; kiFehler(meins, ev.meldung, ev.naechster);
+              }
+            });
+            if (!teil.done) return lies();
+            if (ende) return;
+            if (weiter) return phase(weiter.name, weiter.zwischen);
+            kiFehler(meins, 'Die KI-Analyse wurde ohne Ergebnis beendet.');
           });
-          if (teil.done) { if (!ende) kiFehler(meins, 'Die KI-Analyse wurde ohne Ergebnis beendet.'); return; }
-          return weiter();
-        });
-      }
-      return weiter();
-    }).catch(function (e) {
+        }
+        return lies();
+      });
+    }
+    phase('recherche').catch(function (e) {
       if (meins !== z || (e && e.name === 'AbortError')) return;
       kiFehler(meins, 'Keine Verbindung zur KI-Analyse.');
     });
