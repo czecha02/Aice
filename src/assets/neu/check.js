@@ -286,6 +286,7 @@
         mailFehler(serverText(a.d && a.d.fehler) || T('Der Report konnte nicht freigeschaltet werden. Bitte erneut versuchen.', 'The report could not be unlocked. Please try again.'));
         return;
       }
+      benachrichtige(a.d, adr);
       zeigeErgebnis(a.d, { echt: true });
     }).catch(function () {
       if (meins !== z) return;
@@ -294,6 +295,23 @@
       el.wartet.hidden = true; el.email.disabled = false; el.mailBtn.disabled = false;
       mailFehler(T('Keine Verbindung. Bitte erneut versuchen.', 'No connection. Please try again.'));
     });
+  }
+
+  /* Benachrichtigung an AICE (gleicher Versand wie das Kontaktformular): wer hat welche Seite geprüft.
+     Nicht in der lokalen Vorschau; Fehler beim Versand stören den Report nicht. */
+  function benachrichtige(daten, adr) {
+    var ziel = document.querySelector('form[data-endpoint]');
+    if (LOKAL || !ziel) return;
+    var r = (daten.checks && daten.checks[0] && daten.checks[0].report) || {};
+    var fd = new FormData();
+    fd.append('_subject', 'Website-Check genutzt: ' + (r.domain || r.final_url || ''));
+    fd.append('_template', 'table'); fd.append('_captcha', 'false');
+    fd.append('E-Mail', adr);
+    fd.append('Geprüfte Seite', r.final_url || r.domain || '');
+    fd.append('Ergebnis', r.kurzbefund || '');
+    fd.append('Sprache', EN ? 'Englisch' : 'Deutsch');
+    fd.append('Zeitpunkt', new Date().toLocaleString('de-DE'));
+    fetch(ziel.getAttribute('data-endpoint'), { method: 'POST', headers: { Accept: 'application/json' }, body: fd, keepalive: true }).catch(function () {});
   }
 
   /* ---------------------------------------------------------------- Abbruch und Neustart */
