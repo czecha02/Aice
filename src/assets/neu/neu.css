@@ -872,6 +872,7 @@ h1,h2,h3{overflow-wrap:break-word;hyphens:auto}
 .wc-lauf-aktionen{margin:18px 0 0;display:flex;gap:20px;flex-wrap:wrap}
 
 .wc-ergebnis{max-width:980px;margin:0 auto}
+.wc-ergebnis.ist-swiss{max-width:none}
 .wc-demo{margin:0 0 22px;padding:12px 16px;border:2px solid var(--wc-navy);border-radius:12px;font-weight:700;color:var(--wc-navy)}
 .wc-kopf{padding-bottom:clamp(28px,4vw,44px);border-bottom:1px solid var(--wc-linie)}
 .wc-teil{display:inline-block;padding:2px 8px;border:1.5px solid var(--wc-navy);border-radius:999px;color:var(--wc-navy)}

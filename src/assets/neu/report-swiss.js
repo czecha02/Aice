@@ -1,0 +1,344 @@
+/* Automatisch erzeugt von build.py aus lib/report-swiss.mjs – nicht von Hand ändern. */
+(function () {
+'use strict';
+const LAIEN_DE = window.AICE_LAIEN || {}, LAIEN_EN = window.AICE_LAIEN_EN || {},
+  STATUS_EINFACH_DE = window.AICE_STATUS_EINFACH || {}, STATUS_EINFACH_EN = window.AICE_STATUS_EINFACH_EN || {};
+
+/* AICE Website-Report im Entwurf „Swiss Poster“: ein Renderer für die Webansicht und die Druckfassung (PDF).
+   - swissHtml(daten, opt) liefert den kompletten Bericht als HTML-String, Wurzel <div class="sw">.
+     opt: { sprache: 'de'|'en', druck: bool, knoepfe: html-string (nur Web; Knöpfe mit Klasse sw-knopf / sw-knopf-zweit,
+     Hinweistext mit sw-hinweis) }.
+   - SWISS_CSS enthält alle Stile, vollständig unter .sw gekapselt (inkl. @media print). @page-Regeln setzt die Druckfassung selbst.
+   - Reine Funktionen ohne DOM-Zugriff: laufen im Browser (build.py erzeugt daraus src/assets/neu/report-swiss.js
+     und report-swiss.css) und im Worker (lib/report-druck.mjs).
+   - Alle Texte aus Report und KI werden maskiert: Teile stammen aus fremdem HTML oder aus KI-Antworten.
+   - Im Druck sind Klappblöcke normale Absätze, technische Details je Prüfpunkt entfallen (stehen im Technik-Teil). */
+
+function esc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+const liste = a => (Array.isArray(a) ? a : []);
+const zahlOder = (v, n) => (typeof v === 'number' && isFinite(v) ? v : n);
+
+function swissHtml(daten, opt) {
+  opt = opt || {};
+  daten = daten || {};
+  const EN = (opt.sprache || daten.sprache) === 'en';
+  const DRUCK = !!opt.druck;
+  const t = (de, en) => (EN ? en : de);
+  const LAIEN = (EN ? LAIEN_EN : LAIEN_DE) || {};
+  const EINFACH = (EN ? STATUS_EINFACH_EN : STATUS_EINFACH_DE) || {};
+  const auf = EN ? '“' : '„', zu = EN ? '”' : '“';
+
+  const check = (liste(daten.checks)[0] || {});
+  const r = check.report || {};
+  const ki = daten.ki || {};
+  const syn = ki.synthese || {};
+  const sicht = ki.sichtbarkeit || {};
+  const fragen = liste(sicht.fragen);
+  const kats = liste(syn.kategorien);
+  const domain = r.domain || r.eingabe || check.eingabe || '';
+  const beispiel = !!(daten.beispiel || r.art === 'beispiel' || ki.beispiel);
+  const testdaten = !beispiel && !!ki.testdaten;
+  const teil = r.status === 'teilreport';
+  const BASIS = DRUCK ? 1 : 2;
+
+  /* ---------- kleine Bausteine ---------- */
+  const BEW = EN ? { gut: 'Good', ausbaufaehig: 'Could be better', fehlt: 'Missing', unklar: 'Not recognisable' }
+    : { gut: 'Gut', ausbaufaehig: 'Ausbaufähig', fehlt: 'Fehlt', unklar: 'Nicht erkennbar' };
+  const TST = {};
+  Object.keys(EINFACH).forEach(k => { TST[k] = EINFACH[k][1]; });
+  TST.fehler = t('Nicht prüfbar', 'Not checkable');
+  const WIRKUNG = EN ? { hoch: 'High impact', mittel: 'Medium impact', niedrig: 'Smaller impact' }
+    : { hoch: 'Hohe Wirkung', mittel: 'Mittlere Wirkung', niedrig: 'Kleinere Wirkung' };
+  const q = st => `<i class="sw-q sw-q-${esc(st || 'na')}" aria-hidden="true"></i>`;
+  const stat = (st, map) => `<span class="sw-stat">${q(st)}${esc(map[st] || st || t('Unbekannt', 'Unknown'))}</span>`;
+  const h = (n, cls, inhalt, attr) => { const lv = Math.min(6, BASIS + n - 1); return `<h${lv} class="${cls}"${attr || ''}>${inhalt}</h${lv}>`; };
+  const laie = id => LAIEN[id] || null;
+  const laienName = (id, titel) => (laie(id) ? laie(id)[0] : titel);
+  const zahl = (a, b) => (b ? `${esc(a)}<small>/${esc(b)}</small>` : '–');
+  const klapp = (titel, inhalt, cls) => (DRUCK
+    ? `<div class="sw-klapp sw-offen ${cls || ''}"><p class="sw-klapp-titel">${titel}</p><div class="sw-klapp-inhalt">${inhalt}</div></div>`
+    : `<details class="sw-klapp ${cls || ''}"><summary>${titel}</summary><div class="sw-klapp-inhalt">${inhalt}</div></details>`);
+  function datum(iso, mitZeit) {
+    const d = new Date(iso);
+    if (!iso || isNaN(d)) return '';
+    const o = { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Berlin' };
+    if (mitZeit) { o.hour = '2-digit'; o.minute = '2-digit'; o.timeZoneName = 'short'; }
+    try { return new Intl.DateTimeFormat(EN ? 'en-GB' : 'de-DE', o).format(d); } catch (e) { return d.toISOString().slice(0, mitZeit ? 16 : 10).replace('T', ' '); }
+  }
+  function domainSplit(d) {
+    if (!d) return esc(t('Deine Website', 'Your website'));
+    const j = d.lastIndexOf('.');
+    return j <= 0 ? esc(d) : esc(d.slice(0, j)) + '<span>' + esc(d.slice(j)) + '</span>';
+  }
+  function host(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } }
+  const link = (url, text) => (/^https?:\/\//i.test(url || '')
+    ? `<a href="${esc(url)}"${DRUCK ? '' : ' target="_blank" rel="noopener noreferrer nofollow"'}>${esc(text || url)}</a>` : esc(text || url));
+  const bereichName = id => { const k = kats.find(x => x && x.id === id); return k ? k.titel : ''; };
+
+  /* ---------- Kennzahlen ---------- */
+  const befundNach = {};
+  let techErf = 0, techGep = 0;
+  liste(r.kategorien).forEach(k => {
+    techErf += zahlOder(k.erfuellt, 0); techGep += zahlOder(k.geprueft, 0);
+    liste(k.befunde).forEach(b => { if (b && b.id) befundNach[b.id] = b; });
+  });
+  let gutSum = 0, bewSum = 0;
+  kats.forEach(k => { gutSum += zahlOder(k.gut, 0); bewSum += zahlOder(k.bewertet, 0); });
+  const getestet = fragen.length ? fragen.filter(f => f && (f.genannt === true || f.genannt === false)).length : zahlOder(sicht.getestet, 0);
+  const genannt = fragen.length ? fragen.filter(f => f && f.genannt === true).length : zahlOder(sicht.genannt, 0);
+  const marke = beispiel ? t('Beispielreport / kein Live-Check. Erfundene Beispieldaten.', 'Sample report / not a live check. Invented sample data.')
+    : (testdaten ? t('Lokale Testdaten · keine echte KI-Analyse', 'Local test data · not a real AI analysis') : '');
+  const kiHinweis = t('Erstellt mit KI und Websuche. Eine Einschätzung, bitte prüfen.', 'Created with AI and web search. An assessment, please check.');
+
+  const teile = [];
+
+  /* ---------- Leiste mit Knöpfen (nur Web) ---------- */
+  if (!DRUCK && opt.knoepfe) {
+    teile.push(`<div class="sw-leiste"><p class="sw-leiste-marke">AICE <span>${t('Website-Report', 'website report')}</span></p><div class="sw-knoepfe">${opt.knoepfe}</div></div>`);
+  }
+
+  /* ---------- 1 Cover ---------- */
+  teile.push(`<section class="sw-plakat sw-navy sw-cover" aria-labelledby="sw-cover-h">
+  <div class="sw-raster">
+    ${marke ? `<p class="sw-s-voll sw-band"><span aria-hidden="true">◆</span> ${esc(marke)}</p>` : ''}
+    <p class="sw-s-voll sw-marke-klein">${t('Website-Report für', 'Website report for')}${teil ? ` · ${t('Teilreport', 'Partial report')}` : ''}</p>
+    ${h(1, 'sw-s-voll sw-cover-domain sw-domain', domainSplit(domain), ' id="sw-cover-h" tabindex="-1"')}
+  </div>
+  <div class="sw-raster">
+    ${syn.titel ? `<p class="sw-s-links sw-cover-titel">${esc(syn.titel)}</p>` : ''}
+    ${syn.kurzbefund || r.kurzbefund ? `<p class="${syn.titel ? 'sw-s-rechts' : 'sw-s-voll'} sw-lead sw-ruhig sw-unten">${esc(syn.kurzbefund || r.kurzbefund)}</p>` : ''}
+    <div class="sw-s-voll sw-cover-fuss"><span>${datum(r.erstellt || ki.erstellt) ? t('Erstellt am ', 'Created on ') + esc(datum(r.erstellt || ki.erstellt)) : ''}</span><span>${t('Technischer Check und KI-Analyse von AICE', 'Technical check and AI analysis by AICE')}</span>${beispiel || testdaten ? '' : `<span>${esc(kiHinweis)}</span>`}</div>
+  </div>
+</section>`);
+
+  /* ---------- 2 Drei Zahlen ---------- */
+  const inBereichen = kats.length === 1 ? t('in einem Bereich', 'in one area') : t(`in ${kats.length} Bereichen`, `in ${kats.length} areas`);
+  const sichtText = !getestet ? t('Die Kundenfragen konnten nicht getestet werden.', 'The customer questions could not be tested.')
+    : (genannt === getestet ? t('Du wurdest in jeder Antwort genannt.', 'You were mentioned in every answer.')
+      : (genannt ? t(`Bei ${getestet - genannt} von ${getestet} Fragen kamst du nicht vor.`, `You did not come up in ${getestet - genannt} of ${getestet} questions.`)
+        : t('In keiner Antwort kamst du vor.', 'You did not come up in any answer.')));
+  teile.push(`<section class="sw-plakat sw-zahlen" aria-labelledby="sw-zahlen-h">${h(2, 'sw-vh', t('Auf einen Blick', 'At a glance'), ' id="sw-zahlen-h"')}
+  <div class="sw-zahlen-raster">
+    <div class="sw-zahl sw-zahl-mint"><p class="sw-ziffer">${zahl(techErf, techGep)}</p><p class="sw-zahl-text">${t('Technische Grundlagen erfüllt', 'Technical basics met')}<span>${esc(r.kurzbefund || '')}</span></p></div>
+    <div class="sw-zahl sw-zahl-weiss"><p class="sw-ziffer">${zahl(gutSum, bewSum)}</p><p class="sw-zahl-text">${t(`Prüfpunkte ${inBereichen} gut`, `Checkpoints rated good ${inBereichen}`)}<span>${!bewSum ? t('Die KI konnte keine Punkte bewerten.', 'The AI could not rate any points.') : (gutSum === bewSum ? t('Alle bewerteten Punkte sind gut.', 'All rated points are good.') : t('Der Rest ist ausbaufähig, fehlt oder ist nicht erkennbar.', 'The rest could be better, is missing or is not recognisable.'))}</span></p></div>
+    <div class="sw-zahl sw-zahl-navy"><p class="sw-ziffer ${genannt ? 'sw-ziffer-mint' : 'sw-ziffer-signal'}">${zahl(genannt, getestet)}</p><p class="sw-zahl-text">${t('KI-Antworten, in denen du vorkommst', 'AI answers that mention you')}<span>${esc(sichtText)}</span></p></div>
+  </div>
+</section>`);
+
+  /* ---------- 3 Stärken und Bremsen ---------- */
+  const staerken = liste(syn.staerken), bremsen = liste(syn.bremsen);
+  const listeGross = (arr, st) => `<ul class="sw-liste-gross">${arr.map(x => `<li>${q(st)}<span>${esc(x)}</span></li>`).join('')}</ul>`;
+  if (staerken.length || bremsen.length) {
+    teile.push(`<section class="sw-zwei" aria-labelledby="sw-sb-h">${h(2, 'sw-vh', t('Stärken und Bremsen', 'Strengths and brakes'), ' id="sw-sb-h"')}
+    <div class="sw-mint"><div class="sw-kopf-zahl">${h(3, 'sw-titel', t('Was trägt', 'What works'))}<p class="sw-ziffer" aria-hidden="true">${staerken.length}</p></div>${staerken.length ? listeGross(staerken, 'gut') : `<p>${t('Keine genannt.', 'None named.')}</p>`}</div>
+    <div class="sw-navy"><div class="sw-kopf-zahl">${h(3, 'sw-titel', t('Was bremst', 'What holds you back'))}<p class="sw-ziffer sw-ziffer-mint" aria-hidden="true">${bremsen.length}</p></div>${bremsen.length ? listeGross(bremsen, 'ausbaufaehig') : `<p>${t('Keine genannt.', 'None named.')}</p>`}</div>
+  </section>`);
+  }
+
+  /* ---------- 4 KI-Sichtbarkeit ---------- */
+  if (fragen.length) {
+    const mitAntwort = fragen.some(f => f && typeof f.antwort === 'string' && f.antwort.trim());
+    const fragenHtml = fragen.map((f, i) => {
+      f = f || {};
+      const andere = liste(f.stattdessen).filter(a => a && (a.name || a.domain));
+      const block = f.genannt === true ? `<span class="sw-block sw-block-gut">${t('Genannt', 'Mentioned')}${f.platz ? t(' auf Platz ', ' at rank ') + esc(f.platz) : ''}</span>`
+        : (f.genannt === false ? `<span class="sw-block sw-block-fehlt">${t('Nicht genannt', 'Not mentioned')}</span>`
+          : `<span class="sw-block sw-block-unklar">${t('Nicht getestet', 'Not tested')}</span>`);
+      const namen = andere.length ? `<div><p class="sw-unterzeile">${f.genannt === true ? t('Außerdem genannt', 'Also mentioned') : t('Stattdessen genannt', 'Mentioned instead')}</p><ul class="sw-namen">${andere.map(a => `<li class="sw-name">${esc(a.name || a.domain)}</li>`).join('')}</ul></div>` : '';
+      const antwort = typeof f.antwort === 'string' && f.antwort.trim() ? klapp(t('Die genaue Antwort der KI', 'The exact AI answer'), `<div class="sw-antwort">${esc(f.antwort.trim())}</div>`) : '';
+      return `<li class="sw-frage"><div class="sw-frage-kopf"><p class="sw-frage-nr">${t('Frage', 'Question')} ${i + 1}</p>${h(3, 'sw-frage-text', auf + esc(f.frage) + zu)}<div class="sw-frage-status">${block}</div>${namen}</div>${antwort}</li>`;
+    }).join('');
+    const n = fragen.length;
+    const lead = t(`Wir haben ${n} typische Kundenfrage${n === 1 ? '' : 'n'} an eine KI mit Websuche gestellt, ohne deine Seite zu erwähnen. `, `We asked an AI with web search ${n} typical customer question${n === 1 ? '' : 's'} without mentioning your site. `) +
+      (!getestet ? t('Getestet werden konnte keine davon.', 'None of them could be tested.')
+        : (genannt ? t(`Genannt wurdest du in ${genannt} von ${getestet} Antworten.`, `You were mentioned in ${genannt} of ${getestet} answers.`) : t('In keiner Antwort kamst du vor.', 'You did not come up in any answer.')));
+    teile.push(`<section class="sw-plakat sw-navy sw-umbruch" aria-labelledby="sw-ki-h">
+  <div class="sw-raster sw-ki-kopf sw-kopf">
+    <div class="sw-s-links"><p class="sw-ziffer ${genannt ? 'sw-ziffer-mint' : 'sw-ziffer-signal'}" aria-hidden="true">${zahl(genannt, getestet)}</p></div>
+    <div class="sw-s-rechts sw-unten"><p class="sw-marke-klein">${t('KI-Sichtbarkeit', 'AI visibility')}</p>
+      ${h(2, 'sw-titel-m sw-abstand', t('Was KI-Assistenten deinen Kunden sagen', 'What AI assistants tell your customers'), ' id="sw-ki-h"')}
+      <p class="sw-lead sw-ruhig">${esc(lead)}</p></div>
+  </div>
+  <ul class="sw-fragen${mitAntwort ? ' sw-fragen-lang' : ''}">${fragenHtml}</ul>
+</section>`);
+
+    /* Rangliste der Nennungen */
+    const zaehl = {}, reihe = [];
+    fragen.forEach((f, fi) => {
+      liste(f && f.stattdessen).forEach((a, pos) => {
+        if (!a || !(a.name || a.domain)) return;
+        const key = String(a.domain || a.name).toLowerCase().replace(/^www\./, '');
+        if (!zaehl[key]) { zaehl[key] = { name: a.name || a.domain, domain: a.domain || '', n: 0, fragen: [], pos: 0, erst: reihe.length }; reihe.push(zaehl[key]); }
+        if (zaehl[key].fragen.indexOf(fi + 1) < 0) { zaehl[key].n++; zaehl[key].fragen.push(fi + 1); zaehl[key].pos += pos; }
+      });
+    });
+    if (reihe.length) {
+      reihe.sort((a, b) => b.n - a.n || (a.pos / a.n) - (b.pos / b.n) || a.erst - b.erst);
+      const maxN = Math.max(genannt, reihe[0].n, 1);
+      const balken = n2 => `<td class="sw-r-balken"><div class="sw-balken" style="width:${Math.round(n2 / maxN * 100)}%"></div></td>`;
+      const zeilen = `<tr class="sw-r-du"><td class="sw-r-zahl">${genannt}</td><td><span class="sw-r-name">${t('Du', 'You')}</span></td><td class="sw-r-domain">${esc(domain)}</td><td class="sw-r-frage">${!getestet ? t('nicht getestet', 'not tested') : (genannt ? t(`${genannt} von ${getestet}`, `${genannt} of ${getestet}`) : t('keine', 'none'))}</td>${balken(genannt)}</tr>` +
+        reihe.map(x => `<tr><td class="sw-r-zahl">${x.n}</td><td><span class="sw-r-name">${esc(x.name)}</span></td><td class="sw-r-domain">${esc(x.domain)}</td><td class="sw-r-frage">${t('Frage', x.fragen.length === 1 ? 'Question' : 'Questions')} ${x.fragen.join(', ')}</td>${balken(x.n)}</tr>`).join('');
+      teile.push(`<section class="sw-plakat sw-rang-plakat" aria-labelledby="sw-rang-h">
+  <div class="sw-raster">
+    <div class="sw-s-schmal"><p class="sw-marke-klein">${t('Rangliste', 'Ranking')}</p>${h(2, 'sw-titel-m sw-abstand', t('Wen die KI statt dir nennt', 'Who the AI names instead of you'), ' id="sw-rang-h"')}
+      <p class="sw-ruhig sw-klein">${t(`Sortiert nach der Zahl der Antworten, in denen der Name fiel. Bei Gleichstand zählt, wie früh er genannt wurde.`, `Sorted by the number of answers that named them. On a tie, what counts is how early the name came up.`)}</p></div>
+    <div class="sw-s-breit"><table class="sw-rang"><thead><tr><th scope="col">${t('Nennungen', 'Mentions')}</th><th scope="col">${t('Anbieter', 'Provider')}</th><th scope="col" class="sw-r-domain">${t('Website', 'Website')}</th><th scope="col">${t('In', 'In')}</th><th scope="col" class="sw-r-balken"><span class="sw-vh">${t('Anteil', 'Share')}</span></th></tr></thead><tbody>${zeilen}</tbody></table></div>
+  </div>
+</section>`);
+    }
+  }
+
+  /* ---------- 5 Bereiche: Übersicht ---------- */
+  const bewertete = ['gut', 'ausbaufaehig', 'fehlt', 'unklar'];
+  const quadrate = k => `<span class="sw-quadrate" aria-hidden="true">${liste(k.punkte).map(p => q(p && p.bewertung)).join('')}</span>`;
+  const quadratText = k => { const z = {}; liste(k.punkte).forEach(p => { if (p) z[p.bewertung] = (z[p.bewertung] || 0) + 1; }); return bewertete.filter(b => z[b]).map(b => `${z[b]} ${BEW[b]}`).join(', '); };
+  if (kats.length) {
+    teile.push(`<section class="sw-plakat sw-stein sw-ueberblick" aria-labelledby="sw-ueb-h">
+  <div class="sw-raster">
+    <div class="sw-s-schmal"><p class="sw-marke-klein">${kats.length === 5 ? t('Fünf Bereiche', 'Five areas') : t('Bereiche', 'Areas')}</p>${h(2, 'sw-titel-m sw-abstand', t('Wo du stehst', 'Where you stand'), ' id="sw-ueb-h"')}
+      <p class="sw-legende">${bewertete.map(k => `<span>${q(k)}${BEW[k]}</span>`).join('')}</p></div>
+    <div class="sw-s-breit"><table class="sw-uebersicht"><thead><tr><th scope="col">${t('Bereich', 'Area')}</th><th scope="col" class="sw-u-quadrate">${t('Prüfpunkte', 'Checkpoints')}</th><th scope="col" class="sw-u-zahl-kopf">${t('Gut', 'Good')}</th></tr></thead><tbody>${kats.map(k => `<tr><th scope="row" class="sw-u-titel"><a href="#sw-b-${esc(k.id)}">${esc(k.titel || k.id)}</a></th><td class="sw-u-quadrate">${quadrate(k)}<span class="sw-vh">${esc(quadratText(k))}</span></td><td class="sw-u-zahl">${zahl(k.gut, k.bewertet)}</td></tr>`).join('')}</tbody></table></div>
+  </div>
+</section>`);
+  }
+
+  /* ---------- 6 Bereiche einzeln ---------- */
+  kats.forEach(k => {
+    const punkte = liste(k.punkte).map(p => {
+      p = p || {};
+      const tech = DRUCK ? [] : liste(p.technik).map(id => befundNach[id]).filter(Boolean);
+      const techHtml = tech.length ? `<div class="sw-punkt-technik">${klapp(t('Technische Details', 'Technical details') + ` (${tech.length})`, tech.map(b =>
+        `<div class="sw-befund-zeile">${q(b.status)}<div><b>${esc(laienName(b.id, b.titel))}: ${esc(TST[b.status] || b.status)}</b>${esc(b.beobachtung)}</div></div>`).join(''))}</div>` : '';
+      return `<li class="sw-punkt">
+        <div class="sw-punkt-kopf">${h(3, 'sw-punkt-titel', esc(p.titel))}${stat(p.bewertung, BEW)}</div>
+        ${p.befund ? `<div class="sw-punkt-spalte"><p class="sw-spalte-titel">${t('Was wir gesehen haben', 'What we saw')}</p><p>${esc(p.befund)}</p></div>` : ''}
+        ${p.verbesserung ? `<div class="sw-punkt-spalte sw-punkt-besser"><p class="sw-spalte-titel">${t('So wird es besser', 'How to improve it')}</p><p>${esc(p.verbesserung)}</p></div>` : ''}
+        ${techHtml}</li>`;
+    }).join('');
+    const ausbau = liste(k.ausbau);
+    const ausbauHtml = ausbau.length ? `<div class="sw-ausbau-block">${klapp(t('Ideen für den Ausbau', 'Ideas to build on') + ` (${ausbau.length})`, `<ul class="sw-ausbau">${ausbau.map(a => `<li><p class="sw-ausbau-titel">${esc(a.titel)}${a.wirkung ? ` <span class="sw-tag${a.wirkung === 'hoch' ? ' sw-tag-hoch' : ''}">${esc(WIRKUNG[a.wirkung] || a.wirkung)}</span>` : ''}</p><div class="sw-ausbau-text">${a.warum ? `<p>${esc(a.warum)}</p>` : ''}${a.erster_schritt ? `<p><b>${t('Erster Schritt', 'First step')}:</b> ${esc(a.erster_schritt)}</p>` : ''}</div></li>`).join('')}</ul>`)}</div>` : '';
+    teile.push(`<section class="sw-plakat sw-bereich" id="sw-b-${esc(k.id)}" aria-labelledby="sw-bh-${esc(k.id)}">
+  <div class="sw-raster sw-bereich-kopf sw-kopf">
+    <div class="sw-s-links"><p class="sw-ziffer" aria-hidden="true">${zahl(k.gut, k.bewertet)}</p></div>
+    <div class="sw-s-rechts"><p class="sw-marke-klein">${t('Bereich', 'Area')}${k.bewertet ? ` · ${t(`${esc(k.gut)} von ${esc(k.bewertet)} gut`, `${esc(k.gut)} of ${esc(k.bewertet)} good`)}` : ''}</p>${h(2, 'sw-titel-m sw-abstand', esc(k.titel || k.id), ` id="sw-bh-${esc(k.id)}"`)}
+      ${quadrate(k)}${k.stand ? `<p class="sw-stand">${esc(k.stand)}</p>` : ''}</div>
+  </div>
+  ${punkte ? `<ul class="sw-punkte">${punkte}</ul>` : ''}${ausbauHtml}
+</section>`);
+  });
+
+  /* ---------- 7 Technischer Check ---------- */
+  const techKats = liste(r.kategorien);
+  if (techKats.length) {
+    const tabelle = k => `<div class="sw-tabelle-wrap"><table class="sw-tech-tabelle"><tbody>${liste(k.befunde).map(b => {
+      const l = laie(b.id);
+      const tipp = l && l[2] && b.status !== 'ok' && b.status !== 'na' ? `<span class="sw-tipp"><b>${t('So gehst du es an', 'How to tackle it')}:</b> ${esc(l[2])}</span>` : '';
+      return `<tr><th scope="row">${esc(laienName(b.id, b.titel))}</th><td class="sw-tech-st">${stat(b.status, TST)}</td><td>${esc(b.beobachtung)}${tipp}<span class="sw-beleg">${t('Technisch', 'Technical')}: ${esc(b.titel)}${b.beleg ? ' · ' + esc(b.beleg) : ''}</span></td></tr>`;
+    }).join('')}</tbody></table></div>`;
+    const kat = k => {
+      const z = k.geprueft ? `${esc(k.erfuellt)}/${esc(k.geprueft)}` : '–';
+      return DRUCK
+        ? `<div class="sw-tech-kat sw-offen"><div class="sw-tech-kat-kopf">${h(3, 'sw-tech-kat-titel', esc(k.titel))}<span class="sw-tech-kat-zahl">${z}</span></div>${tabelle(k)}</div>`
+        : `<details class="sw-tech-kat"><summary>${h(3, 'sw-tech-kat-titel', esc(k.titel))}<span class="sw-tech-kat-zahl"><span class="sw-vh">${t('erfüllt', 'met')} </span>${z}</span></summary>${tabelle(k)}</details>`;
+    };
+    const ng = liste(r.nicht_gemessen);
+    teile.push(`<section class="sw-plakat sw-mint sw-umbruch" aria-labelledby="sw-tech-h">
+  <div class="sw-raster sw-kopf">
+    <div class="sw-s-links"><p class="sw-ziffer" aria-hidden="true">${zahl(techErf, techGep)}</p></div>
+    <div class="sw-s-rechts sw-unten"><p class="sw-marke-klein">${t('Technischer Check', 'Technical check')}</p>${h(2, 'sw-titel-m sw-abstand', t('Die Grundlagen', 'The basics'), ' id="sw-tech-h"')}<p>${esc(r.kurzbefund || '')}</p></div>
+  </div>
+  <div class="sw-tech-liste">${techKats.map(kat).join('')}
+    ${ng.length ? klapp(t('Was dieser Check nicht misst', 'What this check does not measure') + ` (${ng.length})`, `<ul class="sw-liste-punkte">${ng.map(n => `<li><b>${esc(n.titel)}:</b> ${esc(n.grund)}</li>`).join('')}</ul>`) : ''}
+  </div>
+</section>`);
+  }
+
+  /* ---------- 8 Wettbewerb ---------- */
+  const v = ki.vergleich || {};
+  const spalten = liste(v.spalten), vzeilen = liste(v.zeilen);
+  const wett = syn.wettbewerb || {};
+  const wettPunkte = liste(wett.punkte), wettbewerber = liste(ki.wettbewerber);
+  if (spalten.length > 1 || wett.einordnung || wettPunkte.length || wettbewerber.length) {
+    const andere = spalten.filter(s => s && !s.eigen).length || wettbewerber.length;
+    const vorkommend = {};
+    vzeilen.forEach(z => liste(z.werte).forEach(w => { vorkommend[w] = true; }));
+    const matrix = spalten.length > 1 ? `<div class="sw-tabelle-wrap sw-matrix-wrap" role="region" tabindex="0" aria-label="${t('Vergleich mit Mitbewerbern', 'Comparison with competitors')}"><table class="sw-matrix"><thead><tr><th scope="col">${t('Prüfpunkt', 'Checkpoint')}</th>${spalten.map(s =>
+      `<th scope="col" class="${s.eigen ? 'sw-m-eigen' : ''}"><span class="sw-m-name">${esc(s.eigen ? t('Du', 'You') : s.name)}</span><span class="sw-m-wert">${s.status === 'fehler' || !s.gezaehlt ? '–' : zahl(s.erfuellt, s.gezaehlt)}</span></th>`).join('')}</tr></thead><tbody>${vzeilen.map(z =>
+      `<tr><th scope="row">${esc(laienName(z.id, z.titel))}</th>${liste(z.werte).map((w, i) => `<td class="${spalten[i] && spalten[i].eigen ? 'sw-m-eigen' : ''}">${q(w === 'fehler' ? 'nicht_geprueft' : w)}<span class="sw-vh">${esc(TST[w] || w)}</span></td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
+    const legende = ['ok', 'hinweis', 'fehlt', 'manuell', 'nicht_geprueft', 'na'].filter(k => vorkommend[k] || (k === 'nicht_geprueft' && vorkommend.fehler));
+    teile.push(`<section class="sw-plakat sw-wett" aria-labelledby="sw-w-h">
+  <div class="sw-raster">
+    <div class="sw-s-schmal"><p class="sw-marke-klein">${t('Wettbewerb', 'Competition')}</p>${h(2, 'sw-titel-m sw-abstand', andere ? t(`Du und ${andere} Mitbewerber`, `You and ${andere} competitor${andere === 1 ? '' : 's'}`) : t('Du im Vergleich', 'How you compare'), ' id="sw-w-h"')}
+      ${wett.einordnung ? `<p class="sw-text">${esc(wett.einordnung)}</p>` : ''}
+      ${matrix && legende.length ? `<p class="sw-legende sw-legende-abstand">${legende.map(k => `<span>${q(k)}${esc(TST[k] || k)}</span>`).join('')}</p>` : ''}</div>
+    <div class="sw-s-breit">${matrix}</div>
+    ${wettPunkte.length || wettbewerber.length ? `<div class="sw-s-voll">${wettPunkte.length ? `${h(3, 'sw-titel-s', t('Was die anderen anders machen', 'What the others do differently'))}<ul class="sw-liste-punkte">${wettPunkte.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
+      ${wettbewerber.length ? klapp(t('Warum diese Mitbewerber', 'Why these competitors') + ` (${wettbewerber.length})`, `<ul class="sw-liste-punkte">${wettbewerber.map(w => `<li><b>${esc(w.name)}</b> <span class="sw-ruhig">${esc(w.domain || '')}</span>${w.warum ? `<br>${esc(w.warum)}` : ''}</li>`).join('')}</ul>`) : ''}</div>` : ''}
+  </div>
+</section>`);
+  }
+
+  /* ---------- 9 Geschäftsmodell und Strategien ---------- */
+  const gm = syn.geschaeftsmodell || {};
+  const hebel = liste(gm.hebel), strategien = liste(syn.strategien);
+  if (gm.einordnung || hebel.length || strategien.length) {
+    teile.push(`<section class="sw-plakat sw-stein sw-gm" aria-labelledby="sw-h-h">
+  <div class="sw-raster sw-kopf">
+    <div class="sw-s-links"><p class="sw-marke-klein">${t('Geschäftsmodell', 'Business model')}</p>${h(2, 'sw-titel sw-abstand', t('Wo mehr drin ist', 'Where there is more'), ' id="sw-h-h"')}</div>
+    ${gm.einordnung ? `<p class="sw-s-rechts sw-unten sw-text">${esc(gm.einordnung)}</p>` : ''}
+  </div>
+    ${hebel.length ? `<ul class="sw-hebel">${hebel.map(x => `<li>${h(3, 'sw-h3', esc(x.titel))}<p class="sw-text">${esc(x.text)}</p></li>`).join('')}</ul>` : ''}
+    ${strategien.length ? `${h(3, 'sw-titel-m sw-oben sw-strategien-titel', t('Strategien', 'Strategies'))}
+    <div class="sw-strategien">${strategien.map(s => `<article class="sw-strategie">${h(4, 'sw-h3', esc(s.titel))}<p class="sw-idee">${esc(s.idee)}</p>${s.erster_schritt ? `<p class="sw-erst"><b>${t('Erster Schritt', 'First step')}</b>${esc(s.erster_schritt)}</p>` : ''}${s.warum ? `<div class="sw-warum">${klapp(t('Warum das passt', 'Why this fits'), `<p class="sw-text">${esc(s.warum)}</p>`)}</div>` : ''}</article>`).join('')}</div>` : ''}
+</section>`);
+  }
+
+  /* ---------- 10 Nächste Schritte ---------- */
+  const schritte = liste(syn.naechste_schritte);
+  if (schritte.length) {
+    teile.push(`<section class="sw-plakat sw-schritte-plakat" aria-labelledby="sw-n-h">
+  <div class="sw-raster sw-kopf">
+    <div class="sw-s-links"><p class="sw-marke-klein">${t('Plan', 'Plan')}</p>${h(2, 'sw-titel sw-abstand', schritte.length === 1 ? t('Dein nächster Schritt', 'Your next step') : t(`Deine nächsten ${schritte.length} Schritte`, `Your next ${schritte.length} steps`), ' id="sw-n-h"')}</div>
+    <p class="sw-s-rechts sw-ruhig sw-unten">${t('In dieser Reihenfolge. Oben steht, was am meisten bringt.', 'In this order. What brings the most comes first.')}</p>
+  </div>
+  <ol class="sw-schritte">${schritte.map((s, i) => `<li><span class="sw-schritt-nr" aria-hidden="true">${i + 1}</span>${h(3, 'sw-schritt-titel', `<span class="sw-vh">${t('Schritt', 'Step')} ${i + 1}: </span>${esc(s.titel)}`)}<p class="sw-schritt-text">${esc(s.text)}</p><div class="sw-schritt-meta">${s.wirkung ? `<span class="sw-tag${s.wirkung === 'hoch' ? ' sw-tag-hoch' : ''}">${esc(WIRKUNG[s.wirkung] || s.wirkung)}</span>` : ''}${bereichName(s.bereich) ? `<span>${esc(bereichName(s.bereich))}</span>` : ''}</div></li>`).join('')}</ol>
+</section>`);
+  }
+
+  /* ---------- 11 Methode und Quellen ---------- */
+  const pr = ki.profil || {};
+  const profilFelder = [[t('Unternehmen', 'Company'), 'firma'], [t('Kurzbeschreibung', 'Summary'), 'kurzbeschreibung'], [t('Branche', 'Industry'), 'branche'], [t('Standort', 'Location'), 'standort'], [t('Zielgruppe', 'Target group'), 'zielgruppe'],
+    [t('Geschäftsmodell', 'Business model'), 'geschaeftsmodell'], [t('Was dich abhebt', 'What sets you apart'), 'usp'], [t('Preisniveau', 'Price level'), 'preisniveau']].filter(f => pr[f[1]]);
+  const angebot = DRUCK ? [] : liste(pr.angebot).filter(a => a && a.name);
+  const profilHtml = profilFelder.length || angebot.length ? `<dl class="sw-profil">${profilFelder.map(f => `<div><dt>${f[0]}</dt><dd>${esc(pr[f[1]])}</dd></div>`).join('')}${angebot.length ? `<div class="sw-profil-voll"><dt>${t('Angebot', 'Offer')}</dt><dd><ul class="sw-angebot">${angebot.map(a => `<li><b>${esc(a.name)}</b>${a.preis ? ` <span class="sw-ruhig">· ${esc(a.preis)}</span>` : ''}${a.beschreibung ? `<br>${esc(a.beschreibung)}` : ''}</li>`).join('')}</ul></dd></div>` : ''}</dl>` : '';
+  const quellen = liste(ki.quellen).filter(s => s && s.url);
+  const kiZeile = beispiel ? t('Erfundene Beispieldaten, keine echte KI-Analyse.', 'Invented sample data, not a real AI analysis.')
+    : (testdaten ? t('Lokale Testdaten, keine echte KI-Analyse.', 'Local test data, not a real AI analysis.')
+      : (ki.modell ? t('Modell ', 'Model ') + esc(ki.modell) + (ki.anbieter ? ` (${esc(ki.anbieter)})` : '') + t(' mit Websuche', ' with web search') + (datum(ki.erstellt) ? ', ' + esc(datum(ki.erstellt)) : '') + '. ' : ''));
+  teile.push(`<section class="sw-plakat sw-navy sw-methode" aria-labelledby="sw-m-h">
+  <div class="sw-raster sw-kopf">
+    <div class="sw-s-links"><p class="sw-marke-klein">${t('Methode und Quellen', 'Method and sources')}</p>${h(2, 'sw-titel-m sw-abstand', t('So ist der Report entstanden', 'How this report was created'), ' id="sw-m-h"')}</div>
+    <p class="sw-s-rechts sw-hinweis-gross">${esc(kiHinweis)}</p>
+  </div>
+  <div class="sw-raster">
+    <div class="sw-s-links sw-text">
+      ${h(3, 'sw-h-klein', t('KI-Analyse', 'AI analysis'))}<p class="sw-ruhig">${t('Eine KI hat dein Angebot und deine Wettbewerber im Web recherchiert, typische Kundenfragen an eine KI mit Websuche gestellt und alles entlang derselben festen Prüfpunkte bewertet. Die Bewertungen sind Einschätzungen und keine Garantie.', 'An AI researched your offer and your competitors on the web, asked typical customer questions to an AI with web search and rated everything along the same fixed checkpoints. The ratings are assessments and not a guarantee.')} ${kiZeile}${t('Die Kundenfragen sind eine Stichprobe: Antworten können sich je Dienst und Tag ändern.', 'The customer questions are a sample: answers can change by service and by day.')}</p>
+    </div>
+    <div class="sw-s-rechts sw-text">
+      ${h(3, 'sw-h-klein', t('Technischer Check', 'Technical check'))}${r.methode ? `<p class="sw-ruhig">${esc(r.methode)}</p>` : ''}
+      <dl class="sw-eckdaten">${[[t('Geprüfte Adresse', 'Address checked'), r.final_url || r.eingabe], [t('Prüfzeitpunkt', 'Time of check'), datum(r.erstellt, true)], [t('Report-ID', 'Report ID'), r.id]].filter(x => x[1]).map(x => `<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>
+    </div>
+    ${profilHtml ? `<div class="sw-s-voll">${klapp(t('So hat die KI dich verstanden', 'How the AI understood you'), profilHtml)}</div>` : ''}
+    ${quellen.length ? `<div class="sw-s-voll">${h(3, 'sw-h-klein', t('Quellen', 'Sources') + ` (${quellen.length})`)}<ol class="sw-quellen">${quellen.map(s => `<li>${link(s.url, s.titel || s.url)}<span>${esc(host(s.url))}</span></li>`).join('')}</ol></div>` : ''}
+  </div>
+</section>`);
+
+  return `<div class="sw${DRUCK ? ' sw-druck' : ''}">${teile.join('\n')}</div>`;
+}
+
+/* Alle Stile des Berichts. Nur Selektoren unter .sw, damit nichts mit der Website kollidiert.
+   Hinweis für build.py: reines CSS ohne Backticks, Backslashes und ${…}; wird als report-swiss.css ausgeliefert. */
+window.AICE_SWISS = { html: swissHtml };
+})();

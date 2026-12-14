@@ -389,56 +389,35 @@
         '</dl></details></div></details></li>';
   }
 
-  var BEREICH_NAME = EN ? { shop: 'Shop & development', werbung: 'Advertising & SEO', ki: 'AI & automation', analytics: 'Analytics & BI', gestaltung: 'Design & content' }
-    : { shop: 'Shop & Entwicklung', werbung: 'Werbung & SEO', ki: 'KI & Automatisierung', analytics: 'Analytics & BI', gestaltung: 'Gestaltung & Inhalte' };
-  var BEWERTUNG = EN ? { gut: 'Good', ausbaufaehig: 'Could be better', fehlt: 'Missing', unklar: 'Not recognisable' }
-    : { gut: 'Gut', ausbaufaehig: 'Ausbaufähig', fehlt: 'Fehlt', unklar: 'Nicht erkennbar' };
-  var WIRKUNG = EN ? { hoch: 'High impact', mittel: 'Medium impact', niedrig: 'Smaller impact' }
-    : { hoch: 'Hohe Wirkung', mittel: 'Mittlere Wirkung', niedrig: 'Kleinere Wirkung' };
-  function wirkung(w) { return '<span class="wc-wirkung wc-wirkung-' + esc(w) + '">' + esc(WIRKUNG[w] || w) + '</span>'; }
-  function bewertung(b) { return '<span class="wc-bew wc-bew-' + esc(b) + '">' + esc(BEWERTUNG[b] || b) + '</span>'; }
-  function vergleichZelle(s) {
-    if (s === 'fehler') return '<span class="wc-st wc-st-nicht_geprueft"><span class="wc-st-sym" aria-hidden="true">–</span>' + T('Nicht prüfbar', 'Not checkable') + '</span>';
-    return einfachStatus(s);
-  }
   function kapitel(nr, id, titel, inhalt, zusatz) {
     return '<section class="wc-block wc-kap" aria-labelledby="' + id + '"><p class="wc-kap-nr">' + nr + '</p><h3 id="' + id + '">' + esc(titel) + '</h3>' + (zusatz ? '<p class="wc-erklaerung">' + zusatz + '</p>' : '') + inhalt + '</section>';
   }
-  function punkteLeiste(k) {
-    return '<span class="wc-leiste" aria-hidden="true">' + (k.punkte || []).map(function (p) { return '<i class="wc-leiste-' + esc(p.bewertung) + '"></i>'; }).join('') + '</span>';
-  }
-
-  function kopfHtml(r, ki, beispiel) {
-    var teil = r.status === 'teilreport', sy = ki && ki.synthese;
-    var marke = !ki ? '' : (ki.beispiel || beispiel ? T('Beispiel · erfundene Daten', 'Example · invented data') : (ki.testdaten ? T('Lokale Testdaten · keine echte KI-Analyse', 'Local test data · not a real AI analysis') : T('Erstellt mit KI (', 'Created with AI (') + (ki.anbieter || 'Claude') + T(') und Websuche · Einschätzung, bitte prüfen', ') and web search · an assessment, please check')));
+  /* Kopf der technischen Ansicht (ohne KI: Analyse läuft noch oder ist fehlgeschlagen) */
+  function kopfHtml(r, beispiel) {
+    var teil = r.status === 'teilreport';
     return (beispiel ? '<p class="wc-demo"><span aria-hidden="true">◆</span> ' + T('Beispielreport / kein Live-Check. Erfundene Beispieldaten.', 'Sample report / not a live check. Invented sample data.') + '</p>' : '') +
       '<header class="wc-kopf">' +
         '<p class="wc-ueber">' + T('AICE Website-Report', 'AICE website report') + (teil ? ' · <span class="wc-teil">' + T('Teilreport', 'Partial report') + '</span>' : '') + '</p>' +
         '<h2 class="wc-ergebnis-domain" tabindex="-1">' + esc(r.domain || r.eingabe) + '</h2>' +
-        (marke ? '<p class="wc-ki-marke">' + esc(marke) + '</p>' : '') +
         '<dl class="wc-eckdaten">' +
           '<div><dt>' + T('Erstellt am', 'Created on') + '</dt><dd>' + zeitText(r.erstellt) + '</dd></div>' +
           '<div><dt>' + T('Geprüfte Adresse', 'Address checked') + '</dt><dd class="wc-url">' + esc(r.final_url || '–') + '</dd></div>' +
-          '<div><dt>' + T('Grundlage', 'Based on') + '</dt><dd>' + (ki ? T('Technischer Check der Seite, Recherche im Web, Kundenfragen-Test, Wettbewerbsvergleich', 'Technical check of the page, web research, customer question test, competitor comparison') : T('Technischer Check dieser einen Seite', 'Technical check of this one page')) + '</dd></div>' +
+          '<div><dt>' + T('Grundlage', 'Based on') + '</dt><dd>' + T('Technischer Check dieser einen Seite', 'Technical check of this one page') + '</dd></div>' +
         '</dl>' +
-        (sy && sy.titel ? '<p class="wc-ki-titel">' + esc(sy.titel) + '</p><p class="wc-ki-kurz">' + esc(sy.kurzbefund) + '</p>'
-          : '<div class="wc-kurz"><p class="wc-kurz-titel">' + T('Kurzbefund', 'Summary') + '</p><p>' + esc(r.kurzbefund) + '</p></div>') +
+        '<div class="wc-kurz"><p class="wc-kurz-titel">' + T('Kurzbefund', 'Summary') + '</p><p>' + esc(r.kurzbefund) + '</p></div>' +
         '<div class="wc-knoepfe">' +
-          '<button type="button" class="wc-btn js-wc-pdf">' + T('Report als PDF', 'Report as PDF') + '</button>' +
+          '<button type="button" class="wc-btn js-wc-pdf">' + T('PDF herunterladen', 'Download PDF') + '</button>' +
           '<button type="button" class="wc-btn wc-btn-zweit js-wc-neu">' + T('Andere Seite prüfen', 'Check another page') + '</button>' +
         '</div>' +
         '<p class="wc-hinweis js-wc-pdf-hinweis">' + T('Öffnet den Druckdialog. Dort „Als PDF sichern“ wählen.', 'Opens the print dialog. Choose “Save as PDF” there.') + '</p>' +
       '</header>';
   }
 
-  function methodeHtml(r, ki) {
+  function methodeHtml(r) {
     return '<section class="wc-block wc-grenzen" aria-labelledby="wc-methode">' +
       '<h3 id="wc-methode">' + T('So ist dieser Report entstanden', 'How this report was created') + '</h3>' +
-      (ki ? '<p>' + T('Eine KI hat dein Angebot und deine Wettbewerber im Web recherchiert, typische Kundenfragen an eine KI mit Websuche gestellt und alles entlang derselben festen Prüfpunkte in fünf Bereichen bewertet. Die Bewertungen sind Einschätzungen und keine Garantie. Bitte prüfe sie, bevor du danach handelst.', 'An AI researched your offer and your competitors on the web, asked typical customer questions to an AI with web search and rated everything along the same fixed checkpoints in five areas. The ratings are assessments and not a guarantee. Please check them before you act on them.') + '</p>' : '') +
       '<p><b>' + T('Technischer Check', 'Technical check') + ':</b> ' + esc(r.methode) + '</p>' +
       '<ul>' + (r.nicht_gemessen || []).map(function (n) { return '<li><b>' + esc(n.titel) + ':</b> ' + esc(n.grund) + '</li>'; }).join('') + '</ul>' +
-      (ki && (ki.quellen || []).length ? '<details class="wc-ki-quellen"><summary>' + T('Quellen der Recherche', 'Research sources') + ' (' + ki.quellen.length + ')<span class="wc-pfeil" aria-hidden="true"></span></summary><ul>' +
-        ki.quellen.map(function (q) { return /^https?:\/\//.test(q.url) ? '<li><a href="' + esc(q.url) + '" target="_blank" rel="noopener noreferrer nofollow">' + esc(q.titel) + '</a></li>' : ''; }).join('') + '</ul></details>' : '') +
     '</section>';
   }
 
@@ -458,87 +437,11 @@
         }).join(''), T('Jeder Punkt ist in einfachen Worten erklärt. Zum Aufklappen.', 'Every point is explained in plain words. Click to expand.'));
   }
 
-  /* Der ganze Bericht mit KI-Analyse */
-  function berichtHtml(r, ki) {
-    var sy = ki.synthese || {}, p = ki.profil || {}, sb = ki.sichtbarkeit || { fragen: [] }, v = ki.vergleich || { spalten: [], zeilen: [] };
-    var kats = sy.kategorien || [];
-    var befundNach = {};
-    (r.kategorien || []).forEach(function (k) { (k.befunde || []).forEach(function (b) { befundNach[b.id] = b; }); });
-    var n = 0; function nr() { n++; return (n < 10 ? '0' : '') + n; }
-
-    var uebersicht = '<ol class="wc-uebersicht">' + kats.map(function (k) {
-        return '<li><a href="#wc-ber-' + esc(k.id) + '" class="js-wc-sprung" data-ziel="' + esc(k.id) + '"><span class="wc-ueb-name">' + esc(k.titel || BEREICH_NAME[k.id]) + '</span>' + punkteLeiste(k) +
-          '<span class="wc-ueb-zahl">' + (k.bewertet ? '<b>' + esc(k.gut) + '</b>' + T(' von ', ' of ') + esc(k.bewertet) + T(' gut', ' good') : T('Nicht bewertbar', 'Cannot be rated')) + '</span></a></li>';
-      }).join('') + '</ol>' +
-      '<p class="wc-legende"><i class="wc-leiste-gut"></i>' + BEWERTUNG.gut + ' <i class="wc-leiste-ausbaufaehig"></i>' + BEWERTUNG.ausbaufaehig + ' <i class="wc-leiste-fehlt"></i>' + BEWERTUNG.fehlt + ' <i class="wc-leiste-unklar"></i>' + BEWERTUNG.unklar + '</p>' +
-      '<div class="wc-ki-zwei"><div><h4>' + T('Das läuft gut', 'What works well') + '</h4><ul class="wc-ki-liste wc-plus">' + (sy.staerken || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
-        '<div><h4>' + T('Das bremst dich', 'What holds you back') + '</h4><ul class="wc-ki-liste wc-minus">' + (sy.bremsen || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div></div>';
-
-    var geschaeft = '<dl class="wc-ki-profil">' +
-        [[T('Unternehmen', 'Company'), p.firma], [T('Was du anbietest', 'What you offer'), p.kurzbeschreibung], [T('Zielgruppe', 'Target group'), p.zielgruppe], [T('Geschäftsmodell', 'Business model'), p.geschaeftsmodell],
-         [T('Preisniveau', 'Price level'), p.preisniveau], [T('Was dich abhebt', 'What sets you apart'), p.usp]].filter(function (x) { return x[1]; })
-          .map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>' +
-      ((p.angebot || []).length ? '<ul class="wc-ki-angebot">' + p.angebot.map(function (a) {
-        return '<li><b>' + esc(a.name) + '</b>' + (a.preis ? ' <span class="wc-ki-preis">' + esc(a.preis) + '</span>' : '') + (a.beschreibung ? '<br>' + esc(a.beschreibung) : '') + '</li>';
-      }).join('') + '</ul>' : '');
-
-    var bereiche = kats.map(function (k, i) {
-      return '<details class="wc-ki-bereich" id="wc-ber-' + esc(k.id) + '"' + (i === 0 ? ' open' : '') + '><summary><span class="wc-ki-nr">' + (i + 1) + '</span><span class="wc-ki-bereich-titel">' + esc(k.titel || BEREICH_NAME[k.id]) + '</span>' +
-          '<span class="wc-ki-anzahl">' + (k.bewertet ? esc(k.gut) + T(' von ', ' of ') + esc(k.bewertet) + T(' gut', ' good') : '') + '</span><span class="wc-pfeil" aria-hidden="true"></span></summary>' +
-        '<div class="wc-ki-bereich-inhalt"><p class="wc-ki-stand">' + esc(k.stand) + '</p>' +
-          '<ol class="wc-punkte">' + (k.punkte || []).map(function (pt) {
-            var technik = (pt.technik || []).map(function (id) { return befundNach[id]; }).filter(Boolean);
-            return '<li class="wc-punkt"><div class="wc-punkt-kopf"><b>' + esc(pt.titel) + '</b>' + bewertung(pt.bewertung) + '</div>' +
-              (pt.befund ? '<p>' + esc(pt.befund) + '</p>' : '') +
-              (pt.verbesserung ? '<p class="wc-besser"><span>' + T('So wird es besser', 'How to improve it') + '</span>' + esc(pt.verbesserung) + '</p>' : '') +
-              (technik.length ? '<p class="wc-ki-zwischen">' + T('Technisch geprüft', 'Technically checked') + '</p><ul class="wc-befunde">' + technik.map(befundHtml).join('') + '</ul>' : '') +
-            '</li>';
-          }).join('') + '</ol>' +
-          ((k.ausbau || []).length ? '<p class="wc-ki-zwischen">' + T('Was du ausbauen kannst', 'What you can build on') + '</p><ul class="wc-ki-ausbau">' + k.ausbau.map(function (a) {
-            return '<li><div class="wc-ki-ausbau-kopf"><b>' + esc(a.titel) + '</b>' + wirkung(a.wirkung) + '</div><dl class="wc-ki-raster"><div><dt>' + T('Warum', 'Why') + '</dt><dd>' + esc(a.warum) + '</dd></div><div><dt>' + T('Erster Schritt', 'First step') + '</dt><dd>' + esc(a.erster_schritt) + '</dd></div></dl></li>';
-          }).join('') + '</ul>' : '') +
-        '</div></details>';
-    }).join('');
-
-    var fragen = '<ul class="wc-ki-fragen">' + (sb.fragen || []).map(function (f) {
-        var badge = f.genannt === null ? '<span class="wc-st wc-st-nicht_geprueft"><span class="wc-st-sym" aria-hidden="true">–</span>' + T('Nicht getestet', 'Not tested') + '</span>'
-          : f.genannt ? '<span class="wc-st wc-st-ok"><span class="wc-st-sym" aria-hidden="true">✓</span>' + T('Genannt', 'Mentioned') + (f.platz ? T(' · Platz ', ' · Rank ') + esc(f.platz) : '') + '</span>'
-          : '<span class="wc-st wc-st-fehlt"><span class="wc-st-sym" aria-hidden="true">✕</span>' + T('Nicht genannt', 'Not mentioned') + '</span>';
-        return '<li><div class="wc-ki-frage-kopf"><span>' + T('„', '“') + esc(f.frage) + T('“', '”') + '</span>' + badge + '</div>' +
-          ((f.stattdessen || []).length ? '<p class="wc-ki-statt">' + (f.genannt ? T('Außerdem genannt: ', 'Also mentioned: ') : T('Stattdessen genannt: ', 'Mentioned instead: ')) + f.stattdessen.map(function (e) { return esc(e.name); }).join(', ') + '</p>' : '') +
-          (f.antwort ? '<details class="wc-antwort"><summary>' + T('Die genaue Antwort der KI', 'The exact AI answer') + '</summary><p>' + esc(f.antwort) + '</p></details>' : '') + '</li>';
-      }).join('') + '</ul>';
-
-    var wettbewerb = (sy.wettbewerb && sy.wettbewerb.einordnung ? '<p>' + esc(sy.wettbewerb.einordnung) + '</p>' : '') +
-      (v.spalten.length > 1 ? '<div class="wc-tabelle-rahmen" tabindex="0" role="region" aria-label="' + T('Vergleich mit Wettbewerbern', 'Comparison with competitors') + '"><table class="wc-vergleich"><thead><tr><th scope="col">' + T('Prüfpunkt', 'Checkpoint') + '</th>' +
-          v.spalten.map(function (s) { return '<th scope="col"' + (s.eigen ? ' class="wc-eigen"' : '') + '>' + esc(s.eigen ? T('Du', 'You') : s.name) + '<span class="wc-dom">' + esc(s.domain) + '</span></th>'; }).join('') +
-        '</tr></thead><tbody>' + v.zeilen.map(function (z) {
-          return '<tr><th scope="row">' + esc((LAIEN[z.id] || [z.titel])[0]) + '</th>' + z.werte.map(function (w, i) { return '<td' + (v.spalten[i].eigen ? ' class="wc-eigen"' : '') + '>' + vergleichZelle(w) + '</td>'; }).join('') + '</tr>';
-        }).join('') + '<tr class="wc-summe"><th scope="row">' + T('Passt', 'Fine') + '</th>' + v.spalten.map(function (s) {
-          return '<td' + (s.eigen ? ' class="wc-eigen"' : '') + '>' + (s.status === 'fehler' ? '–' : '<b>' + esc(s.erfuellt) + '</b>' + T(' von ', ' of ') + esc(s.gezaehlt)) + '</td>';
-        }).join('') + '</tr></tbody></table></div>' : '') +
-      ((sy.wettbewerb && sy.wettbewerb.punkte || []).length ? '<ul class="wc-ki-liste">' + sy.wettbewerb.punkte.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '');
-
-    var strategie = (sy.geschaeftsmodell && sy.geschaeftsmodell.einordnung ? '<p>' + esc(sy.geschaeftsmodell.einordnung) + '</p>' : '') +
-      ((sy.geschaeftsmodell && sy.geschaeftsmodell.hebel || []).length ? '<ul class="wc-ki-liste">' + sy.geschaeftsmodell.hebel.map(function (h) { return '<li><b>' + esc(h.titel) + ':</b> ' + esc(h.text) + '</li>'; }).join('') + '</ul>' : '') +
-      '<ol class="wc-ki-strategien">' + (sy.strategien || []).map(function (s, i) {
-        return '<li class="wc-ki-strategie"><span class="wc-ki-strategie-nr" aria-hidden="true">' + (i < 9 ? '0' : '') + (i + 1) + '</span><div><p class="wc-ki-strategie-titel">' + esc(s.titel) + '</p><p class="wc-ki-strategie-idee">' + esc(s.idee) + '</p>' +
-          '<dl class="wc-ki-raster"><div><dt>' + T('Warum', 'Why') + '</dt><dd>' + esc(s.warum) + '</dd></div><div><dt>' + T('Erster Schritt', 'First step') + '</dt><dd>' + esc(s.erster_schritt) + '</dd></div></dl></div></li>';
-      }).join('') + '</ol>';
-
-    var schritte = '<ol class="wc-ki-schritte-liste">' + (sy.naechste_schritte || []).map(function (s) {
-        return '<li><div class="wc-ki-ausbau-kopf"><b>' + esc(s.titel) + '</b>' + wirkung(s.wirkung) + '</div><p class="wc-prio-bereich">' + esc(BEREICH_NAME[s.bereich] || '') + '</p><p>' + esc(s.text) + '</p></li>';
-      }).join('') + '</ol>';
-
-    return kapitel(nr(), 'wc-k-ueberblick', T('Überblick', 'Overview'), uebersicht, T('Jeder Bereich wird an denselben festen Prüfpunkten gemessen. Klick auf einen Bereich, um zu den Details zu springen.', 'Every area is measured against the same fixed checkpoints. Click an area to jump to the details.')) +
-      kapitel(nr(), 'wc-k-geschaeft', T('Dein Geschäft auf einen Blick', 'Your business at a glance'), geschaeft) +
-      kapitel(nr(), 'wc-k-bereiche', T('Deine 5 Bereiche im Detail', 'Your 5 areas in detail'), bereiche, T('Pro Prüfpunkt: was wir gesehen haben, wie es besser wird und, wo vorhanden, die technischen Messungen in einfachen Worten.', 'For each checkpoint: what we saw, how it can get better and, where available, the technical measurements in plain words.')) +
-      kapitel(nr(), 'wc-k-fragen', T('Was KI-Assistenten deinen Kunden antworten', 'What AI assistants tell your customers'), fragen,
-        EN ? 'We asked an AI with web search ' + esc(sb.getestet) + ' typical customer questions without mentioning your site. You were mentioned in <b>' + esc(sb.genannt) + ' of ' + esc(sb.getestet) + '</b> answers. Counted in code, not estimated.'
-          : 'Wir haben ' + esc(sb.getestet) + ' typische Kundenfragen an eine KI mit Websuche gestellt, ohne deine Seite zu erwähnen. Genannt wurdest du in <b>' + esc(sb.genannt) + ' von ' + esc(sb.getestet) + '</b> Antworten. Gezählt wird im Code, nicht geschätzt.') +
-      kapitel(nr(), 'wc-k-wettbewerb', T('Du im Vergleich', 'How you compare'), wettbewerb) +
-      kapitel(nr(), 'wc-k-strategie', T('Geschäftsmodell und neue Strategien', 'Business model and new strategies'), strategie) +
-      kapitel(nr(), 'wc-k-schritte', T('Deine nächsten Schritte', 'Your next steps'), schritte);
+  /* Bericht mit KI-Analyse: Swiss Poster (lib/report-swiss.mjs, von build.py als report-swiss.js bereitgestellt) */
+  function swissKnoepfe() {
+    return '<button type="button" class="sw-knopf js-wc-pdf">' + T('PDF herunterladen', 'Download PDF') + '</button>' +
+      '<button type="button" class="sw-knopf sw-knopf-zweit js-wc-neu">' + T('Andere Seite prüfen', 'Check another page') + '</button>' +
+      '<p class="sw-hinweis js-wc-pdf-hinweis">' + T('Öffnet den Druckdialog. Dort „Als PDF sichern“ wählen.', 'Opens the print dialog. Choose “Save as PDF” there.') + '</p>';
   }
 
   function zeigeErgebnis(daten, opt) {
@@ -546,19 +449,17 @@
     var r = daten.checks[0].report;
     var beispiel = !!(daten.beispiel || r.art === 'beispiel');
     z.daten = daten;
-    var html;
-    if (daten.ki) html = kopfHtml(r, daten.ki, beispiel) + berichtHtml(r, daten.ki) + methodeHtml(r, daten.ki);
-    else if (opt.echt) html = kopfHtml(r, null, beispiel).replace('<div class="wc-knoepfe">', '<div class="wc-knoepfe" hidden>').replace('<p class="wc-hinweis js-wc-pdf-hinweis">', '<p class="wc-hinweis js-wc-pdf-hinweis" hidden>') + '<section class="wc-block js-wc-ki" aria-live="polite"></section>';
-    else html = kopfHtml(r, null, beispiel) + (opt.hinweis ? '<section class="wc-block js-wc-ki">' + opt.hinweis + '</section>' : '') + technikHtml(r) + methodeHtml(r, null);
+    var html, swiss = !!(daten.ki && window.AICE_SWISS);
+    if (swiss) html = window.AICE_SWISS.html(daten, { sprache: SPRACHE, druck: false, knoepfe: swissKnoepfe() });
+    else if (opt.echt) html = kopfHtml(r, beispiel).replace('<div class="wc-knoepfe">', '<div class="wc-knoepfe" hidden>').replace('<p class="wc-hinweis js-wc-pdf-hinweis">', '<p class="wc-hinweis js-wc-pdf-hinweis" hidden>') + '<section class="wc-block js-wc-ki" aria-live="polite"></section>';
+    else html = kopfHtml(r, beispiel) + (opt.hinweis ? '<section class="wc-block js-wc-ki">' + opt.hinweis + '</section>' : '') + technikHtml(r) + methodeHtml(r);
+    el.ergebnis.classList.toggle('ist-swiss', swiss);
     el.ergebnis.innerHTML = html;
     zeige('ergebnis');
     $('.js-wc-neu', el.ergebnis).addEventListener('click', neu);
     $('.js-wc-pdf', el.ergebnis).addEventListener('click', function () { pdf(beispiel ? { beispiel: true, sprache: SPRACHE } : { token: z.token, email: z.email, sprache: SPRACHE }, this); });
-    Array.prototype.forEach.call(el.ergebnis.querySelectorAll('.js-wc-sprung'), function (a) {
-      a.addEventListener('click', function () { var d = document.getElementById('wc-ber-' + a.getAttribute('data-ziel')); if (d) d.open = true; });
-    });
     if (opt.echt) el.wartet.hidden = true;
-    if (!opt.still) fokus($('.wc-ergebnis-domain', el.ergebnis));
+    if (!opt.still) fokus($('.wc-ergebnis-domain, .sw-domain', el.ergebnis));
     if (!daten.ki && opt.echt) { sage(T('Report freigeschaltet. Die Analyse läuft.', 'Report unlocked. The analysis is running.')); starteKi(); }
     else sage((beispiel ? T('Beispielreport geöffnet. ', 'Sample report opened. ') : T('Report fertig. ', 'Report ready. ')) + ((daten.ki && daten.ki.synthese && daten.ki.synthese.titel) || r.kurzbefund || ''));
   }
