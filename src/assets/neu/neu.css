@@ -1159,3 +1159,8 @@ h1,h2,h3{overflow-wrap:break-word;hyphens:auto}
 .hero-check-zeile:focus-within{box-shadow:0 0 0 3px rgba(198,255,58,.6)}
 .hero-check-zeile .btn{border-radius:999px;white-space:nowrap}
 @media (max-width:600px){.btn-kopf-check{display:none}}
+
+/* Genaue Antwort der KI bei den Kundenfragen */
+.wc-antwort{margin-top:10px}
+.wc-antwort summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--navy,#0b1830)}
+.wc-antwort p{white-space:pre-line;margin:10px 0 0;padding-left:14px;border-left:2px solid rgba(11,24,48,.15);font-size:15px;line-height:1.6;color:#3a4558}

@@ -505,7 +505,8 @@
           : f.genannt ? '<span class="wc-st wc-st-ok"><span class="wc-st-sym" aria-hidden="true">✓</span>' + T('Genannt', 'Mentioned') + (f.platz ? T(' · Platz ', ' · Rank ') + esc(f.platz) : '') + '</span>'
           : '<span class="wc-st wc-st-fehlt"><span class="wc-st-sym" aria-hidden="true">✕</span>' + T('Nicht genannt', 'Not mentioned') + '</span>';
         return '<li><div class="wc-ki-frage-kopf"><span>' + T('„', '“') + esc(f.frage) + T('“', '”') + '</span>' + badge + '</div>' +
-          ((f.stattdessen || []).length ? '<p class="wc-ki-statt">' + T('Stattdessen genannt: ', 'Mentioned instead: ') + f.stattdessen.map(function (e) { return esc(e.name); }).join(', ') + '</p>' : '') + '</li>';
+          ((f.stattdessen || []).length ? '<p class="wc-ki-statt">' + (f.genannt ? T('Außerdem genannt: ', 'Also mentioned: ') : T('Stattdessen genannt: ', 'Mentioned instead: ')) + f.stattdessen.map(function (e) { return esc(e.name); }).join(', ') + '</p>' : '') +
+          (f.antwort ? '<details class="wc-antwort"><summary>' + T('Die genaue Antwort der KI', 'The exact AI answer') + '</summary><p>' + esc(f.antwort) + '</p></details>' : '') + '</li>';
       }).join('') + '</ul>';
 
     var wettbewerb = (sy.wettbewerb && sy.wettbewerb.einordnung ? '<p>' + esc(sy.wettbewerb.einordnung) + '</p>' : '') +
