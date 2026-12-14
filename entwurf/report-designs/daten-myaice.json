@@ -1,0 +1,1371 @@
+{
+ "lauf": "89bd5231f21c",
+ "fertig": true,
+ "checks": [
+  {
+   "rolle": "haupt",
+   "eingabe": "www.myaice.de",
+   "stage": "fertig",
+   "report": {
+    "version": 1,
+    "id": "89bd5231f21c",
+    "art": "pruefung",
+    "erstellt": "2026-12-14T01:29:18.658Z",
+    "eingabe": "www.myaice.de",
+    "final_url": "https://www.myaice.de/",
+    "domain": "www.myaice.de",
+    "http_status": 200,
+    "weiterleitungen": [],
+    "bytes": 42079,
+    "status": "vollstaendig",
+    "kurzbefund": "23 von 23 geprüften Punkten sind erfüllt. Keine der geprüften Grundlagen fehlt.",
+    "kategorien": [
+     {
+      "key": "inhalte",
+      "titel": "Inhalte & Antworten",
+      "erfuellt": 5,
+      "geprueft": 5,
+      "befunde": [
+       {
+        "id": "angebot",
+        "titel": "Thema und Angebot erkennbar",
+        "status": "manuell",
+        "beobachtung": "Automatisch nicht bewertbar. Titel, H1 und Beschreibung zum Gegenlesen:",
+        "beleg": "Titel: „AICE: Dein Team für KI und Online-Shops | Wien & Mainz“ · H1: „Dein Shop soll verkaufen. Den Rest machen wir leichter.“ · Beschreibung: „Ein kleines Team aus Wien und Mainz: Online-Store aufsetzen, KI in deinen Shop integrieren, Paid Ads und SEO. Kostenlose Einschätzung, Antwort in 24 Stunden.“",
+        "quelle": "<title>, <h1>, Meta-Description",
+        "naechster_schritt": "Prüfen: Nennen diese drei Stellen konkret, was angeboten wird, für wen und wo?",
+        "grund": "Je klarer diese Stellen sind, desto eher können Menschen und KI-Assistenten das Angebot zuordnen. Ob KI-Dienste die Seite tatsächlich nennen, misst dieser Check nicht.",
+        "prio": 70
+       },
+       {
+        "id": "h1",
+        "titel": "Hauptüberschrift (H1)",
+        "status": "ok",
+        "beobachtung": "Genau eine H1 vorhanden.",
+        "beleg": "„Dein Shop soll verkaufen. Den Rest machen wir leichter.“",
+        "quelle": "<h1> im HTML",
+        "naechster_schritt": "Keine Aktion nötig.",
+        "grund": "",
+        "prio": 30
+       },
+       {
+        "id": "textumfang",
+        "titel": "Lesbarer Text im HTML",
+        "status": "ok",
+        "beobachtung": "Etwa 1111 Wörter lesbarer Text im ausgelieferten HTML.",
+        "beleg": "1111 Wörter (ohne Skripte, Stile, Head)",
+        "quelle": "Textknoten im HTML, ohne Ausführung von JavaScript",
+        "naechster_schritt": "Keine Aktion nötig.",
+        "grund": "Inhalte, die erst per JavaScript erscheinen, sehen manche Suchsysteme und KI-Crawler nicht. JavaScript wurde nicht ausgeführt.",
+        "prio": 48
+       },
+       {
+        "id": "ueberschriften",
+        "titel": "Gliederung durch Überschriften",
+        "status": "ok",
+        "beobachtung": "38 Überschriften, davon 8 H2; 0 Sprung/Sprünge in der Hierarchie (z. B. H1 → H3).",
+        "beleg": "H1 › H2 › H2 › H3 › H4 › H3 › H4 › H3 › H4 › H3 › H4 › H3 › H4 › H2",
+        "quelle": "<h1>–<h6> in Dokumentreihenfolge",
+        "naechster_schritt": "Keine Aktion nötig.",
+        "grund": "Klare Abschnitte machen Inhalte für Menschen und KI-Assistenten leichter zitierbar.",
+        "prio": 58
+       },
+       {
+        "id": "anbieter",
+        "titel": "Anbieter maschinenlesbar",
+        "status": "ok",
+        "beobachtung": "Ein Anbietername ist maschinenlesbar hinterlegt.",
+        "beleg": "ProfessionalService: AICE",
+        "quelle": "JSON-LD (Organization/Store/WebSite) bzw. og:site_name",
+        "naechster_schritt": "Keine Aktion nötig.",
+        "grund": "",
+        "prio": 62
+       },
+       {
+        "id": "ki_crawler",
+        "titel": "robots.txt für KI-Crawler",
+        "status": "ok",
+        "beobachtung": "6 von 6 geprüften KI-Crawlern dürfen diese Adresse abrufen.",
+        "beleg": "GPTBot: erlaubt, OAI-SearchBot: erlaubt, ChatGPT-User: erlaubt, PerplexityBot: erlaubt, ClaudeBot: erlaubt, Google-Extended: erlaubt",
+        "quelle": "https://www.myaice.de/robots.txt",
+        "naechster_schritt": "Keine Aktion nötig.",
+        "grund": "Nur die Regeln in robots.txt sind geprüft, nicht ob KI-Dienste die Seite tatsächlich verwenden.",
+        "prio": 65
+       }
+      ]
+     },
+     {
+      "key": "technik",
+      "titel": "Technik & Struktur",
+      "erfuellt": 9,
+      "geprueft": 9,
+      "befunde": [
+       {
+        "id": "noindex",
+        "titel": "Indexierungs-Signal (noindex)",
+        "status": "ok",
+        "beobachtung": "Kein noindex in Meta-Tag oder Header gefunden.",
+        "beleg": "robots-Meta: index, follow; X-Robots-Tag: keiner",
+        "quelle": "<meta name=\"robots\"> und HTTP-Header",
+        "naechster_schritt": "Keine Aktion nötig.",
+        "grund": "noindex hält Seiten aus Suchergebnissen fern. Ob die Seite tatsächlich bei Google ist, misst dieser Check nicht.",
+        "prio": 1
+       },
+       {
+        "id": "robots_txt",
+        "titel": "robots.txt für Suchmaschinen",
+        "status": "ok",
+        "beobachtung": "Googlebot darf diese Adresse laut robots.txt abrufen.",
+        "beleg": "3 Regelzeilen in https://www.myaice.de/robots.txt",
+        "quelle": "https://www.myaice.de/robots.txt",
+        "naechster_schritt": "Keine Aktion nötig.",
+        "grund": "robots.txt steuert, welche Bereiche Suchmaschinen abrufen dürfen.",
+        "prio": 5
+       },
+       {
+        "id": "https",
+        "titel": "HTTPS-Endziel",
+        "status": "ok",
+        "beobachtung": "Die geprüfte Endadresse nutzt HTTPS.",
+        "beleg": "https://www.myaice.de/",
+        "quelle": "Endadresse nach Weiterleitungen",
+        "naechster_schritt": "Keine Aktion nötig.",
+        "grund": "Browser warnen bei Seiten ohne HTTPS; Formulare und Vertrauen leiden.",
+        "prio": 10
+       },
+       {
+        "id": "viewport",
+        "titel": "Viewport für Mobilgeräte",
+        "status": "ok",
+        "beobachtung": "Viewport-Meta mit width=device-width vorhanden.",
+        "beleg": "width=device-width, initial-scale=1.0",
+        "quelle": "<meta name=\"viewport\">",
+        "naechster_schritt": "Keine Aktion nötig.",
+        "grund": "Ohne Viewport wird die Seite auf dem Handy verkleinert dargestellt. Ladezeit wurde nicht gemessen.",
+        "prio": 25
+       },
+       {
+        "id": "canonical",
+        "titel": "Canonical",
+        "status": "ok",
+        "beobachtung": "Canonical zeigt auf diese Adresse.",
+        "beleg": "https://www.myaice.de/",
+        "quelle": "<link rel=\"canonical\">",
+        "naechster_schritt": "Keine Aktion nötig.",
+        "grund": "Ein abweichender Canonical bittet Suchmaschinen, eine andere Seite zu bevorzugen.",
+        "prio": 35
+       },
+       {
+        "id": "titel",
+        "titel": "Seitentitel",
+        "status": "ok",
+        "beobachtung": "Titel vorhanden (54 Zeichen).",
+        "beleg": "„AICE: Dein Team für KI und Online-Shops | Wien & Mainz“",
+        "quelle": "<title> im HTML",
+        "naechster_schritt": "Keine Aktion nötig.",
+        "grund": "Zu kurze oder sehr lange Titel werden in Suchergebnissen oft gekürzt oder ersetzt.",
+        "prio": 40
+       },
+       {
+        "id": "description",
+        "titel": "Meta-Description",
+        "status": "ok",
+        "beobachtung": "Beschreibung vorhanden (157 Zeichen).",
+        "beleg": "„Ein kleines Team aus Wien und Mainz: Online-Store aufsetzen, KI in deinen Shop integrieren, Paid Ads und SEO. Kostenlose Einschätzung, Antwort in 24 Stunden.“",
+        "quelle": "<meta name=\"description\">",
+        "naechster_schritt": "Keine Aktion nötig.",
+        "grund": "Die Beschreibung erscheint häufig als Text unter dem Suchergebnis.",
+        "prio": 45
+       },
+       {
+        "id": "strukturdaten",
+        "titel": "Strukturierte Daten",
+        "status": "ok",
+        "beobachtung": "1 JSON-LD-Block/Blöcke, 0 Microdata-Angaben.",
+        "beleg": "Typen: ProfessionalService",
+        "quelle": "script type=\"application/ld+json\", itemtype",
+        "naechster_schritt": "Keine Aktion nötig.",
+        "grund": "Strukturierte Daten beschreiben Anbieter, Produkte und Artikel maschinenlesbar.",
+        "prio": 50
+       },
+       {
+        "id": "navigation",
+        "titel": "Navigation",
+        "status": "ok",
+        "beobachtung": "2 <nav>-Bereich(e) mit zusammen 41 Links.",
+        "beleg": "41 Links in <nav>, 73 Links insgesamt",
+        "quelle": "<nav> und <a> im HTML",
+        "naechster_schritt": "Keine Aktion nötig.",
+        "grund": "Eine erkennbare Navigation hilft Menschen, Screenreadern und Suchmaschinen, wichtige Seiten zu finden.",
+        "prio": 60
+       }
+      ]
+     },
+     {
+      "key": "barrierearm",
+      "titel": "Barrierearme Grundlagen",
+      "erfuellt": 5,
+      "geprueft": 5,
+      "befunde": [
+       {
+        "id": "alt",
+        "titel": "Alternativtexte für Bilder",
+        "status": "ok",
+        "beobachtung": "0 von 7 Bildern ohne alt-Attribut. 4 von 7 mit leerem alt (bei rein dekorativen Bildern korrekt, keine Fehlwertung).",
+        "beleg": "3 mit Text, 4 leer, 0 fehlend",
+        "quelle": "<img alt> im HTML",
+        "naechster_schritt": "Keine Aktion nötig.",
+        "grund": "Screenreader und Bildersuche brauchen Alternativtexte für inhaltliche Bilder.",
+        "prio": 28
+       },
+       {
+        "id": "sprache",
+        "titel": "Sprache der Seite",
+        "status": "ok",
+        "beobachtung": "Sprache ist mit lang=\"de\" angegeben.",
+        "beleg": "lang=\"de\"",
+        "quelle": "<html lang>",
+        "naechster_schritt": "Keine Aktion nötig.",
+        "grund": "Screenreader wählen damit die richtige Aussprache.",
+        "prio": 32
+       },
+       {
+        "id": "zoom",
+        "titel": "Zoomen erlaubt",
+        "status": "ok",
+        "beobachtung": "Viewport erlaubt das Zoomen.",
+        "beleg": "width=device-width, initial-scale=1.0",
+        "quelle": "<meta name=\"viewport\">",
+        "naechster_schritt": "Keine Aktion nötig.",
+        "grund": "Menschen mit Sehschwäche müssen auf dem Handy vergrößern können.",
+        "prio": 34
+       },
+       {
+        "id": "linktexte",
+        "titel": "Links mit erkennbarem Text",
+        "status": "ok",
+        "beobachtung": "0 von 73 Links ohne erkennbaren Text (kein Text, kein aria-label, kein Bild-Alt).",
+        "beleg": "keine",
+        "quelle": "<a> im HTML",
+        "naechster_schritt": "Keine Aktion nötig.",
+        "grund": "Links ohne Text werden von Screenreadern nur als „Link“ vorgelesen.",
+        "prio": 46
+       },
+       {
+        "id": "landmarks",
+        "titel": "Seitenbereiche (main/nav)",
+        "status": "ok",
+        "beobachtung": "<main>: ja, <nav>: 2.",
+        "beleg": "main 1 von 1, nav 1 von 1",
+        "quelle": "<main>, <nav>, role=main",
+        "naechster_schritt": "Keine Aktion nötig.",
+        "grund": "Seitenbereiche erlauben Screenreadern das Springen zum Inhalt.",
+        "prio": 64
+       }
+      ]
+     },
+     {
+      "key": "vertrauen",
+      "titel": "Sichtbarkeit & Vertrauen",
+      "erfuellt": 4,
+      "geprueft": 4,
+      "befunde": [
+       {
+        "id": "impressum",
+        "titel": "Impressum verlinkt",
+        "status": "ok",
+        "beobachtung": "Link gefunden.",
+        "beleg": "„Impressum“ → /impressum.html",
+        "quelle": "Linktexte und Ziele im HTML",
+        "naechster_schritt": "Keine Aktion nötig.",
+        "grund": "Erkennbare Anbieterangaben schaffen Vertrauen. Rechtliche Vollständigkeit ist nicht geprüft.",
+        "prio": 44
+       },
+       {
+        "id": "datenschutz",
+        "titel": "Datenschutz verlinkt",
+        "status": "ok",
+        "beobachtung": "Link gefunden.",
+        "beleg": "„Datenschutzerklärung“ → /datenschutz.html",
+        "quelle": "Linktexte und Ziele im HTML",
+        "naechster_schritt": "Keine Aktion nötig.",
+        "grund": "Erkennbare Anbieterangaben schaffen Vertrauen. Rechtliche Vollständigkeit ist nicht geprüft.",
+        "prio": 44
+       },
+       {
+        "id": "kontakt",
+        "titel": "Kontaktweg erkennbar",
+        "status": "ok",
+        "beobachtung": "Link gefunden.",
+        "beleg": "„hallo@myaice.de“ → mailto:hallo@myaice.de",
+        "quelle": "Linktexte und Ziele im HTML",
+        "naechster_schritt": "Keine Aktion nötig.",
+        "grund": "Erkennbare Anbieterangaben schaffen Vertrauen. Rechtliche Vollständigkeit ist nicht geprüft.",
+        "prio": 44
+       },
+       {
+        "id": "vorschau",
+        "titel": "Vorschau beim Teilen (Open Graph)",
+        "status": "ok",
+        "beobachtung": "og:title und og:image vorhanden.",
+        "beleg": "og:title: ja, og:image: ja",
+        "quelle": "<meta property=\"og:*\">",
+        "naechster_schritt": "Keine Aktion nötig.",
+        "grund": "Bestimmt, wie Links in Messengern und sozialen Netzwerken aussehen.",
+        "prio": 66
+       }
+      ]
+     }
+    ],
+    "prioritaeten": [],
+    "vergleich": {
+     "erreichbar": {
+      "wert": "ja",
+      "status": "ok"
+     },
+     "https": {
+      "wert": "ja",
+      "status": "ok"
+     },
+     "titel": {
+      "wert": "AICE: Dein Team für KI und Online-Shops | Wien & Mainz",
+      "status": "ok"
+     },
+     "description": {
+      "wert": "Ein kleines Team aus Wien und Mainz: Online-Store aufsetzen, KI in deinen Shop integrieren, Paid Ads und SEO. Kostenlose Einschätzung, Antwort in 24 Stunden.",
+      "status": "ok"
+     },
+     "canonical": {
+      "wert": "https://www.myaice.de/",
+      "status": "ok"
+     },
+     "noindex": {
+      "wert": "nein",
+      "status": "ok"
+     },
+     "h1": {
+      "wert": "1 („Dein Shop soll verkaufen. Den Rest machen wir leichter.“)",
+      "status": "ok"
+     },
+     "viewport": {
+      "wert": "ja",
+      "status": "ok"
+     },
+     "sprache": {
+      "wert": "de",
+      "status": "ok"
+     },
+     "strukturdaten": {
+      "wert": "ProfessionalService",
+      "status": "ok"
+     },
+     "alt": {
+      "wert": "0 von 7 ohne alt",
+      "status": "ok"
+     }
+    },
+    "nicht_gemessen": [
+     {
+      "titel": "Google-Indexierung und Ranking",
+      "grund": "Aus einem HTML-Abruf nicht ableitbar; dafür braucht es die Google Search Console."
+     },
+     {
+      "titel": "Antworten von KI-Diensten",
+      "grund": "Nicht abgefragt. Geprüft sind nur Signale im HTML und in robots.txt."
+     },
+     {
+      "titel": "Ladezeit und Core Web Vitals",
+      "grund": "Nicht gemessen; dafür wäre ein getrennter Test mit definierten Bedingungen nötig."
+     },
+     {
+      "titel": "Vollständige Barrierefreiheit",
+      "grund": "Kontrast, Tastaturbedienung und Screenreader-Verhalten sind nicht geprüft."
+     },
+     {
+      "titel": "Unterseiten",
+      "grund": "Geprüft wurde nur die eingegebene Seite, kein Crawling."
+     },
+     {
+      "titel": "Inhalte aus JavaScript",
+      "grund": "Skripte der Seite werden nicht ausgeführt."
+     }
+    ],
+    "methode": "Ein GET-Abruf der eingegebenen Seite (max. 4 Weiterleitungen, 1,5 MB, 15 s) und ein Abruf von robots.txt desselben Hosts. Auswertung des ausgelieferten HTML ohne Ausführung von Skripten. Kennzahl je Kategorie: erfüllte von geprüften Punkten; „manuell prüfen“, „nicht geprüft“ und „nicht anwendbar“ zählen nicht mit. Keine SEO-Punktzahl.",
+    "robots": {
+     "url": "https://www.myaice.de/robots.txt",
+     "geprueft": true,
+     "beleg": "3 Regelzeilen in https://www.myaice.de/robots.txt"
+    },
+    "sprache": "de",
+    "validierte_url": "https://www.myaice.de/"
+   }
+  }
+ ],
+ "sprache": "de",
+ "ki": {
+  "version": 2,
+  "anbieter": "OpenAI",
+  "modell": "gpt-6.3-astra",
+  "erstellt": "2026-12-13T20:08:54.930Z",
+  "profil": {
+   "firma": "AICE",
+   "kurzbeschreibung": "AICE ist eine inhabergeführte Digitalagentur von Aik Czech, die Unternehmen beim Aufbau und der Weiterentwicklung ihres Onlinegeschäfts begleitet. Das kleine Team kombiniert technische Umsetzung, Kundengewinnung, künstliche Intelligenz und betriebswirtschaftliche Auswertung. Der technische Schwerpunkt liegt auf Shopify.",
+   "branche": "Digitalagentur, E-Commerce, Online-Marketing, künstliche Intelligenz und Datenanalyse",
+   "standort": "Wien, Österreich, und Mainz, Deutschland. Tätigkeitsgebiet: Deutschland, Österreich und Schweiz (DACH-Raum).",
+   "preisniveau": "Mangels veröffentlichter Projektpreise auf der Unternehmenswebsite nicht zuverlässig einzuordnen. AICE arbeitet mit individuellen Festpreisen und kostenlosen Vorleistungen. Im Projektformular werden …",
+   "zielgruppe": "Gründer, Selbstständige, kleine und mittlere Marken sowie bestehende Online-Händler in Deutschland, Österreich und der Schweiz. Branchenschwerpunkte sind Kunstgalerien, Künstler, Mode, Kosmetik, Manufakturen und Feinkost.",
+   "geschaeftsmodell": "B2B-Dienstleistungen mit projektbezogenen Festpreisen, einmaligen Beratungsleistungen und laufender, monatlich kündbarer Betreuung. Nach einem kostenlosen Erstgespräch wird ein individuelles Angebot erstellt. Die Bezahlung erfolgt nach Fertigstellung und Abnahme. Shopify-Abonnements, kostenpflichtige Apps und Werbebudgets werden laut Anbieter direkt vom Kunden bezahlt, ohne dass AICE daran mitverdient.",
+   "usp": "Kombination aus kostenloser individueller Shop-Vorschau vor der Beauftragung, schriftlichem Festpreis und Zahlung nach Fertigstellung und Abnahme. Ergänzend bietet AICE den Aufbau einer Interessentenliste bereits vor dem Shop-Start, persönliche Betreuung durch den Inhaber sowie die Verbindung von Shopify, Werbung, KI und Analytics. Kunden behalten die vollständige Kontrolle über ihre Konten und Daten. Insbesondere die kostenlose Vorschau und die Zahlung nach Abnahme reduzieren das wahrgenommene Projektrisiko. Eine Exklusivität dieser Merkmale gegenüber sämtlichen Wettbewerbern ist nicht nachg…",
+   "angebot": [
+    {
+     "name": "Online-Shop aufsetzen",
+     "beschreibung": "Einrichtung eines Shopify-Shops einschließlich Design, Produkten, Zahlungsarten, Versand, Warteliste, Launch-Kampagne und 30 Tagen anschließender Begleitung. Typische Umsetzungszeit von zwei bis vier Wochen.",
+     "preis": "Individueller Festpreis"
+    },
+    {
+     "name": "Shop-Weiterentwicklung",
+     "beschreibung": "Erweiterung und Optimierung bestehender Shops hinsichtlich Funktionen, Design, Schnittstellen, Tracking und technischer Umsetzung.",
+     "preis": "Individueller Festpreis"
+    },
+    {
+     "name": "Websites",
+     "beschreibung": "Erstellung von Unternehmensauftritten und Markenwebsites mit der Möglichkeit einer späteren Shop-Anbindung.",
+     "preis": "nicht gefunden"
+    },
+    {
+     "name": "Shopify-Migration",
+     "beschreibung": "Umzug bestehender Onlineshops zu Shopify.",
+     "preis": "nicht gefunden"
+    },
+    {
+     "name": "Google & Meta Ads",
+     "beschreibung": "Entwicklung der Werbestrategie, Einrichtung von Kampagnen, Erstellung von Werbemitteln, laufende Optimierung und Reporting.",
+     "preis": "Individueller Festpreis, Werbebudget separat"
+    },
+    {
+     "name": "SEO",
+     "beschreibung": "Optimierung von Shops und Produkten für die organische Auffindbarkeit in Suchmaschinen und die Sichtbarkeit in KI-Systemen.",
+     "preis": "nicht gefunden"
+    },
+    {
+     "name": "KI-Automatisierung",
+     "beschreibung": "KI-gestützte Erstellung von Produkttexten und Produktbildern, Aufbereitung von Produktdaten und Automatisierung wiederkehrender Abläufe.",
+     "preis": "nicht gefunden"
+    },
+    {
+     "name": "KI-Agenten & Chatbots",
+     "beschreibung": "Einrichtung von KI-Lösungen für Kundenservice, Recherche und die Bearbeitung wiederkehrender Aufgaben.",
+     "preis": "nicht gefunden"
+    }
+   ],
+   "umsatzquellen": [
+    "Einmalige Projektumsätze aus der Erstellung von Onlineshops und Websites",
+    "Projektumsätze aus technischen Erweiterungen, Shop-Optimierungen und Migrationen",
+    "Wiederkehrende Einnahmen aus Werbe- und Shop-Betreuung",
+    "Einnahmen aus Suchmaschinenoptimierung",
+    "Einnahmen aus KI-Implementierung und Automatisierung",
+    "Beratung, Strategiegespräche und Workshops"
+   ]
+  },
+  "wettbewerber": [
+   {
+    "name": "Brandpiloten",
+    "url": "https://www.brandpiloten.at/",
+    "domain": "brandpiloten.at",
+    "warum": "Wiener Agentur mit sehr ähnlicher Leistungskombination aus Shopify-Entwicklung, Google Ads, Meta Ads, SEO, Tracking und laufender Shop-Betreuung im gesamten DACH-Raum. Positioniert sich als ausgelagerte E-Commerce-Abteilung für Marken und Hersteller. Wettbewerbsvorteile sind dokumentierte Kundenpro…"
+   },
+   {
+    "name": "ad.boutique",
+    "url": "https://www.ad.boutique/",
+    "domain": "ad.boutique",
+    "warum": "Wiener Agentur mit vergleichbarem Angebot in den Bereichen Shopify, Performance Marketing, Webdesign, Tracking und Verkaufsoptimierung. Differenziert sich durch die Produktion von Werbemitteln, Videos und nutzergenerierten Inhalten sowie durch die technische Spezialisierung auf Conversion-Tracking …"
+   },
+   {
+    "name": "OKAU",
+    "url": "https://okau.de/",
+    "domain": "okau.de",
+    "warum": "Inhabergeführte Agentur aus Mainz mit persönlicher Betreuung, Shopify-Entwicklung, Shop-Migration, Tracking, KI-Lösungen und technischer Betreuung. Besonders direkter Wettbewerber aufgrund der Unternehmensgröße und regionalen Ausrichtung. Bietet transparente Preise von 75 € netto pro Stunde bei ein…"
+   },
+   {
+    "name": "ShopFoundry",
+    "url": "https://shopfoundry.de/",
+    "domain": "shopfoundry.de",
+    "warum": "Shopify-Agentur aus dem Rhein-Main-Gebiet mit gezielter Ansprache von Unternehmen aus Mainz und Rheinhessen. Bietet Shop-Aufbau, Weiterentwicklung, laufende Betreuung und Google Ads an. Differenziert sich durch regionale Branchenspezialisierung auf Weingüter, Einzelhandel, Tourismus und inhabergefü…"
+   },
+   {
+    "name": "eBakery",
+    "url": "https://ebakery.de/",
+    "domain": "ebakery.de",
+    "warum": "Etablierte E-Commerce-Agentur aus dem Rhein-Main-Gebiet mit Shopify-Entwicklung, SEO, Suchmaschinenwerbung, Social Media, Automatisierung und technischer Shop-Betreuung. Verfügt über ein breiteres technisches Angebot mit Shopify, Shopware, Odoo und verschiedenen Warenwirtschaftssystemen. Wettbewerb…"
+   }
+  ],
+  "sichtbarkeit": {
+   "fragen": [
+    {
+     "frage": "Welche kleine Shopify-Agentur in Wien oder Mainz kann mir einen professionellen Onlineshop zum Festpreis erstellen und anschließend auch die Werbung übernehmen?",
+     "genannt": false,
+     "platz": null,
+     "stattdessen": [
+      {
+       "name": "Skala Media",
+       "domain": "skalamedia.at"
+      },
+      {
+       "name": "Sharobella",
+       "domain": "sharobella.at"
+      },
+      {
+       "name": "Brandpiloten",
+       "domain": "brandpiloten.at"
+      }
+     ]
+    },
+    {
+     "frage": "Mein Shopify-Shop bekommt Besucher, aber kaum Bestellungen. Welche Agentur im Rhein-Main-Gebiet kann meinen Shop analysieren, die Conversion-Rate verbessern und Google und Meta Ads optimieren?",
+     "genannt": false,
+     "platz": null,
+     "stattdessen": [
+      {
+       "name": "ShopFoundry",
+       "domain": "shopfoundry.de"
+      },
+      {
+       "name": "takevalue Consulting",
+       "domain": "takevalue.de"
+      },
+      {
+       "name": "CONTXT",
+       "domain": "contxt-agentur.de"
+      }
+     ]
+    },
+    {
+     "frage": "Wer kann für meinen kleinen Onlineshop in Österreich KI-Lösungen für Produktbeschreibungen, Kundenanfragen und wiederkehrende Aufgaben einrichten, ohne dass ich selbst programmieren muss?",
+     "genannt": false,
+     "platz": null,
+     "stattdessen": [
+      {
+       "name": "Lumetria",
+       "domain": "lumetria.at"
+      },
+      {
+       "name": "KI Kanzlei",
+       "domain": "ki-kanzlei.at"
+      },
+      {
+       "name": "Webmando",
+       "domain": "webmando.at"
+      },
+      {
+       "name": "KIKOM",
+       "domain": "kikom.at"
+      },
+      {
+       "name": "Storecraft",
+       "domain": "storecraft.at"
+      }
+     ]
+    },
+    {
+     "frage": "Welche E-Commerce-Agentur in Deutschland oder Österreich bietet Shopify, SEO, Onlinewerbung und verständliche Auswertungen aus einer Hand an und arbeitet auch mit kleinen Unternehmen und begrenztem B…",
+     "genannt": false,
+     "platz": null,
+     "stattdessen": [
+      {
+       "name": "Ostend Digital",
+       "domain": "ostend.digital"
+      },
+      {
+       "name": "dotSHOP.agency",
+       "domain": "dotshop.agency"
+      }
+     ]
+    }
+   ],
+   "genannt": 0,
+   "getestet": 4
+  },
+  "vergleich": {
+   "spalten": [
+    {
+     "name": "www.myaice.de",
+     "domain": "www.myaice.de",
+     "eigen": true,
+     "status": "vollstaendig",
+     "erfuellt": 13,
+     "gezaehlt": 13
+    },
+    {
+     "name": "Brandpiloten",
+     "domain": "brandpiloten.at",
+     "eigen": false,
+     "status": "vollstaendig",
+     "grund": "",
+     "erfuellt": 11,
+     "gezaehlt": 13
+    },
+    {
+     "name": "ad.boutique",
+     "domain": "ad.boutique",
+     "eigen": false,
+     "status": "vollstaendig",
+     "grund": "",
+     "erfuellt": 13,
+     "gezaehlt": 13
+    },
+    {
+     "name": "OKAU",
+     "domain": "okau.de",
+     "eigen": false,
+     "status": "vollstaendig",
+     "grund": "",
+     "erfuellt": 13,
+     "gezaehlt": 13
+    }
+   ],
+   "zeilen": [
+    {
+     "id": "https",
+     "titel": "HTTPS-Endziel",
+     "werte": [
+      "ok",
+      "ok",
+      "ok",
+      "ok"
+     ]
+    },
+    {
+     "id": "titel",
+     "titel": "Seitentitel",
+     "werte": [
+      "ok",
+      "hinweis",
+      "ok",
+      "ok"
+     ]
+    },
+    {
+     "id": "description",
+     "titel": "Meta-Description",
+     "werte": [
+      "ok",
+      "hinweis",
+      "ok",
+      "ok"
+     ]
+    },
+    {
+     "id": "h1",
+     "titel": "Hauptüberschrift (H1)",
+     "werte": [
+      "ok",
+      "ok",
+      "ok",
+      "ok"
+     ]
+    },
+    {
+     "id": "strukturdaten",
+     "titel": "Strukturierte Daten",
+     "werte": [
+      "ok",
+      "ok",
+      "ok",
+      "ok"
+     ]
+    },
+    {
+     "id": "textumfang",
+     "titel": "Lesbarer Text im HTML",
+     "werte": [
+      "ok",
+      "ok",
+      "ok",
+      "ok"
+     ]
+    },
+    {
+     "id": "ki_crawler",
+     "titel": "robots.txt für KI-Crawler",
+     "werte": [
+      "ok",
+      "ok",
+      "ok",
+      "ok"
+     ]
+    },
+    {
+     "id": "robots_txt",
+     "titel": "robots.txt für Suchmaschinen",
+     "werte": [
+      "ok",
+      "ok",
+      "ok",
+      "ok"
+     ]
+    },
+    {
+     "id": "viewport",
+     "titel": "Viewport für Mobilgeräte",
+     "werte": [
+      "ok",
+      "ok",
+      "ok",
+      "ok"
+     ]
+    },
+    {
+     "id": "vorschau",
+     "titel": "Vorschau beim Teilen (Open Graph)",
+     "werte": [
+      "ok",
+      "ok",
+      "ok",
+      "ok"
+     ]
+    },
+    {
+     "id": "anbieter",
+     "titel": "Anbieter maschinenlesbar",
+     "werte": [
+      "ok",
+      "ok",
+      "ok",
+      "ok"
+     ]
+    },
+    {
+     "id": "angebot",
+     "titel": "Thema und Angebot erkennbar",
+     "werte": [
+      "manuell",
+      "manuell",
+      "manuell",
+      "manuell"
+     ]
+    },
+    {
+     "id": "canonical",
+     "titel": "Canonical",
+     "werte": [
+      "ok",
+      "ok",
+      "ok",
+      "ok"
+     ]
+    },
+    {
+     "id": "alt",
+     "titel": "Alternativtexte für Bilder",
+     "werte": [
+      "ok",
+      "ok",
+      "ok",
+      "ok"
+     ]
+    }
+   ]
+  },
+  "synthese": {
+   "titel": "AICE hat ein überzeugendes Angebot für kleine Marken, zeigt aber noch zu wenig davon, warum Kunden gerade diese Agentur beauftragen sollten.",
+   "kurzbefund": "Deine Website erklärt verständlich, wie du Unternehmen beim Aufbau und der Weiterentwicklung ihres Onlinegeschäfts unterstützt. Besonders die kostenlose Shop-Vorschau, der schriftliche Festpreis und die Zahlung nach Abnahme sind starke Argumente für eine Zusammenarbeit. Das größte Potenzial liegt darin, diese Vorteile früher zu zeigen, echte Projektergebnisse zu veröffentlichen und außerhalb deiner eigenen Website besser gefunden zu werden.",
+   "staerken": [
+    "Du senkst das Risiko für Neukunden durch eine kostenlose individuelle Shop-Vorschau, einen schriftlichen Festpreis und die Zahlung nach Abnahme.",
+    "Du verbindest Shop-Aufbau, Werbung, KI und verständliche Geschäftszahlen. Dadurch können Kunden auch nach dem Shop-Start bei dir bleiben.",
+    "Mit deinem persönlichen Auftritt als Inhaber, direkten Kontaktmöglichkeiten und klaren Ansprechpartnern schaffst du Nähe.",
+    "Der kostenlose Website-Check bietet Interessenten einen konkreten Nutzen, bevor sie sich für ein Gespräch entscheiden müssen.",
+    "Die geprüften technischen Grundlagen für Suchmaschinen, KI-Systeme und eine barrierearme Nutzung sind vollständig erfüllt."
+   ],
+   "bremsen": [
+    "Die öffentlich erreichbare Datenschutzerklärung enthält einen Platzhalter. Das kann gerade bei einer Agentur für Datenanalyse und KI erhebliches Vertrauen kosten.",
+    "Drei Kunden werden genannt, aber ausführliche Projektbeispiele, überprüfbare Ergebnisse und unabhängige Bewertungen sind kaum sichtbar.",
+    "Interessenten können vor einer Anfrage nur schwer einschätzen, ob eine Zusammenarbeit in ihr Budget passt.",
+    "Deine wichtigsten Vorteile stehen auf den Unterseiten deutlicher als im ersten Bildschirm der Startseite.",
+    "Bei keiner der vier bereitgestellten KI-Kundenfragen wurde AICE empfohlen. Auch außerhalb der eigenen Website ist die Agentur bislang wenig sichtbar."
+   ],
+   "geschaeftsmodell": {
+    "einordnung": "AICE ist eine inhabergeführte Digitalagentur mit Standorten in Wien und Mainz. Du verdienst an einmaligen Projekten wie Shop-Aufbau, Weiterentwicklung und Automatisierung sowie an laufender Betreuung für Shops und Werbung. Das Modell bietet gute Voraussetzungen für langfristige Kundenbeziehungen: Ein neu aufgebauter Shop kann später weitere Aufträge für Werbung, Auswertungen und Verbesserungen bringen. Gleichzeitig trägst du durch kostenlose Vorleistungen, Festpreise und die Bezahlung nach Abnahme einen Teil des wirtschaftlichen Projektrisikos. Wie profitabel die einzelnen Leistungen derzeit sind, lässt sich aus den vorliegenden Daten nicht beurteilen.",
+    "hebel": [
+     {
+      "titel": "Aus einmaligen Shop-Projekten laufende Einnahmen entwickeln",
+      "text": "Du begleitest neue Shops bereits 30 Tage nach dem Start. Nutze diese Phase für eine gemeinsame Auswertung und ein konkretes Angebot zur weiteren Betreuung. So entsteht ein nachvollziehbarer Übergang vom abgeschlossenen Projekt zur monatlichen Zusammenarbeit."
+     },
+     {
+      "titel": "Kostenlose Vorschauen wirtschaftlich einsetzen",
+      "text": "Die individuelle Vorschau ist ein starkes Verkaufsargument, kostet dein kleines Team aber Arbeitszeit vor der Beauftragung. Lege fest, für welche Projekte sie sinnvoll ist, wie umfangreich sie sein darf und wie viel Zeit du dafür einplanst. Vergleiche anschließend den Aufwand mit den daraus gewonnenen Aufträgen."
+     },
+     {
+      "titel": "Leistungen verständlicher bündeln",
+      "text": "Viele kleine Unternehmen wissen noch nicht, ob sie Werbung, einen besseren Shop oder eine Automatisierung benötigen. Biete deshalb klar abgegrenzte Lösungen für typische Situationen an, etwa den ersten Shop-Start, die Verbesserung eines bestehenden Shops oder die Entlastung im Tagesgeschäft."
+     },
+     {
+      "titel": "Bezahlte Beratung als eigenen Einstieg stärken",
+      "text": "Das vorhandene 60-minütige Strategiegespräch mit schriftlicher Prioritätenliste eignet sich für Interessenten, die noch kein größeres Projekt beauftragen möchten. Mit einem sichtbaren Preis und einem anonymisierten Beispiel der Ausarbeitung könnte daraus ein eigenständig buchbares Angebot werden."
+     }
+    ]
+   },
+   "wettbewerb": {
+    "einordnung": "Du konkurrierst sowohl mit kleinen Shopify-Spezialisten als auch mit größeren Agenturen, die Shops, Werbung und Datenanalyse gemeinsam anbieten. Technisch hält deine Website im bereitgestellten Vergleich sehr gut mit: AICE, ad.boutique und OKAU erfüllen jeweils 13 von 13 Prüfpunkten, Brandpiloten 11 von 13. Dieser Vergleich bewertet jedoch nur die geprüften Grundlagen und sagt nichts über Kundenzufriedenheit, Projekterfolg oder tatsächlich gewonnene Aufträge aus. Deine größte Chance liegt deshalb weniger in weiteren technischen Funktionen als in sichtbaren Belegen für deine Arbeit und einem besonders risikoarmen Einstieg.",
+    "punkte": [
+     "Brandpiloten aus Wien bietet eine sehr ähnliche Kombination aus Shopify, Werbung, Suchmaschinenoptimierung und laufender Betreuung. Die dokumentierten Kundenprojekte machen das Angebot für Interessenten greifbarer.",
+     "ad.boutique verbindet Shop-Entwicklung und Werbung mit der Produktion von Bildern, Videos und weiteren Werbeinhalten. AICE könnte sich stärker über persönliche Betreuung und einen nachvollziehbaren Projektablauf abheben.",
+     "OKAU aus Mainz ist durch die inhabergeführte Struktur und das vergleichbare technische Angebot ein besonders direkter Wettbewerber. Die veröffentlichte Preisorientierung erleichtert dort die erste Kosteneinschätzung.",
+     "ShopFoundry spricht gezielt Unternehmen aus Mainz und Rheinhessen an und arbeitet mit regionalen Branchenschwerpunkten. Für AICE bieten sich vergleichbare Spezialisierungen auf Galerien, kreative Marken und Manufakturen an.",
+     "eBakery deckt mehr technische Systeme ab. Statt diese Breite nachzubauen, könntest du die Vorteile einer persönlichen Shopify-Betreuung für kleinere Unternehmen deutlicher herausstellen.",
+     "Einzelne Wettbewerber veröffentlichen konkrete Einstiegspreise. Falke Consulting nennt beispielsweise 2.390 Euro netto für eine Shopify-Einrichtung. Wegen unterschiedlicher Leistungsumfänge lässt sich daraus kein direkter Preisvergleich mit AICE ableiten."
+    ]
+   },
+   "kategorien": [
+    {
+     "id": "shop",
+     "titel": "Shop & Entwicklung",
+     "stand": "Deine Leistungen und der grundsätzliche Projektablauf sind gut erklärt. Vor einer Beauftragung fehlen Interessenten vor allem konkrete Preisorientierungen, sichtbare Arbeitsproben und ein durchgehend einheitlicher Weg zum persönlichen Gespräch.",
+     "punkte": [
+      {
+       "id": "angebot",
+       "titel": "Angebot & Sortiment",
+       "bewertung": "gut",
+       "befund": "Du erklärst deine fünf Leistungsbereiche verständlich und beschreibst auf der Shopify-Seite ausführlich, was Kunden beim Shop-Aufbau erhalten. Auf der Angebotsseite stehen dagegen drei zentrale Lösungen im Mittelpunkt, deren Verbindung zu den fünf Leistungsbereichen nicht sofort deutlich wird.",
+       "verbesserung": "Ordne deine Leistungen zusätzlich nach Kundensituationen wie „Ich starte einen Shop“, „Ich möchte mehr verkaufen“ und „Ich möchte Zeit sparen“. Zeige jeweils, welche Leistungen dazugehören und was der Kunde am Ende erhält.",
+       "technik": [
+        "angebot"
+       ]
+      },
+      {
+       "id": "konditionen",
+       "titel": "Preise, Versand & Rückgabe",
+       "bewertung": "ausbaufaehig",
+       "befund": "Du nennst individuelle Festpreise, die Zahlung nach Abnahme, eine typische Umsetzungszeit von zwei bis vier Wochen für Shopify-Projekte und 30 Tage anschließende Begleitung. Konkrete Projektpreise fehlen; die Budgetbereiche im Anfrageformular sind keine Angebotspreise.",
+       "verbesserung": "Veröffentliche anhand tatsächlich kalkulierter Projekte unverbindliche Preisbeispiele und trenne einmalige Kosten von laufenden Ausgaben für Software, Betreuung und Werbung. Erkläre außerdem, wie du Änderungswünsche und die Abnahme regelst.",
+       "technik": []
+      },
+      {
+       "id": "kaufweg",
+       "titel": "Weg zum Kauf oder zur Anfrage",
+       "bewertung": "ausbaufaehig",
+       "befund": "Das vierstufige Projektformular fragt Leistung, Budget, Zeitraum und Kontakt ab, wobei nur die E-Mail-Adresse als Kontaktdatum verpflichtend ist. Auf den Unterseiten steht dagegen die direkte Gesprächsbuchung im Vordergrund; die erfolgreiche Übermittlung der Anfragen wurde nicht getestet.",
+       "verbesserung": "Biete auf allen wichtigen Seiten dieselbe direkte Buchung für das kostenlose 15-Minuten-Gespräch an und behalte die schriftliche Anfrage als Alternative. Prüfe auch den gesamten Ablauf von der Eingabe bis zur tatsächlich eingegangenen Nachricht.",
+       "technik": []
+      },
+      {
+       "id": "vertrauen",
+       "titel": "Vertrauen & Belege",
+       "bewertung": "ausbaufaehig",
+       "befund": "Dein persönliches Porträt, direkte Kontaktdaten und die genannten Kunden WIENtage, Monitillo Gallery und Aesthetic Finds schaffen eine gute Grundlage. Ausführliche Projektergebnisse und unabhängige Bewertungen sind jedoch kaum erkennbar, und die unfertige Datenschutzseite schwächt den Eindruck.",
+       "verbesserung": "Veröffentliche mit Zustimmung deiner Kunden kurze Projektberichte mit echten Bildern, Ausgangssituation, umgesetzten Leistungen und belegbaren Ergebnissen. Ersetze den Datenschutzplatzhalter mit höchster Priorität durch eine fachlich geprüfte Erklärung.",
+       "technik": []
+      },
+      {
+       "id": "technik",
+       "titel": "Technische Basis",
+       "bewertung": "gut",
+       "befund": "Der technische Check bestätigt eine verschlüsselte Verbindung, die Grundeinstellung für Mobilgeräte und eine vorhandene Navigation. Tatsächliche Ladezeiten, Bedienbarkeit auf verschiedenen Geräten und die Zuverlässigkeit der Formulare wurden damit nicht bewertet.",
+       "verbesserung": "Vereinheitliche die Navigation zwischen Start- und Unterseiten und teste die wichtigsten Anfragewege auf echten Smartphones. Kontrolliere regelmäßig, ob Website-Check, Terminbuchung und Bestätigungsnachrichten funktionieren.",
+       "technik": [
+        "https",
+        "viewport",
+        "navigation"
+       ]
+      }
+     ],
+     "gut": 2,
+     "bewertet": 5,
+     "ausbau": [
+      {
+       "titel": "Drei echte Kundenprojekte statt überwiegend schematischer Beispiele zeigen",
+       "warum": "Wer mehrere Agenturen vergleicht, möchte vor einer Anfrage sehen, welche Qualität und welche konkreten Lösungen er erwarten kann. Die bereits genannten Kunden bieten dafür einen naheliegenden Ausgangspunkt.",
+       "erster_schritt": "Frage WIENtage, Monitillo Gallery und Aesthetic Finds nach der Freigabe für jeweils einen kurzen Projektbericht mit Bildern und einer persönlichen Rückmeldung.",
+       "wirkung": "hoch"
+      },
+      {
+       "titel": "Eine nachvollziehbare Kostenübersicht veröffentlichen",
+       "warum": "Gerade Gründer und kleine Marken müssen früh entscheiden, ob ein professioneller Shop finanziell realistisch ist. Eine Preisorientierung kann ungeeignete Anfragen reduzieren und passenden Kunden die Kontaktaufnahme erleichtern.",
+       "erster_schritt": "Wähle abgeschlossene oder vollständig kalkulierte Beispielprojekte aus und stelle Leistungsumfang, einmaligen Preis, laufende Kosten und mögliche Zusatzleistungen gegenüber.",
+       "wirkung": "hoch"
+      },
+      {
+       "titel": "Den Weg zum Erstgespräch vereinfachen",
+       "warum": "Die unterschiedlichen Einstiege auf Start- und Unterseiten können Besucher unnötig vor die Entscheidung stellen, welcher Kontaktweg der richtige ist.",
+       "erster_schritt": "Verwende durchgehend „Kostenloses Erstgespräch buchen“ als wichtigste Schaltfläche und biete daneben „Projekt schriftlich anfragen“ an.",
+       "wirkung": "hoch"
+      },
+      {
+       "titel": "Anfragewege vor jeder Veröffentlichung kontrollieren",
+       "warum": "Ein unbemerkter Fehler im Formular oder beim Versand eines Reports kann unmittelbar zu verlorenen Kundenkontakten führen. Im ausgelesenen Inhalt des Website-Checks wurde zudem ein Hinweis auf lokale Testadressen gefunden.",
+       "erster_schritt": "Führe vollständige Testanfragen über alle Kontaktwege durch und prüfe, ob Testhinweise auf der öffentlichen Website sichtbar oder technisch noch enthalten sind.",
+       "wirkung": "mittel"
+      }
+     ]
+    },
+    {
+     "id": "werbung",
+     "titel": "Werbung & SEO",
+     "stand": "Die technischen Voraussetzungen für die Auffindbarkeit bei Google sind sehr gut, und du deckst zahlreiche relevante Kundenfragen ab. Außerhalb deiner Website fehlen bislang deutlich sichtbare Empfehlungen und Erwähnungen, die neue Interessenten auf AICE aufmerksam machen könnten.",
+     "punkte": [
+      {
+       "id": "google",
+       "titel": "Auffindbarkeit bei Google",
+       "bewertung": "gut",
+       "befund": "Alle acht technischen Prüfpunkte sind erfüllt, darunter Seitentitel, Kurzbeschreibung, Überschriften und die Freigabe für Google. Bei den recherchierten allgemeinen Suchanfragen war AICE allerdings nicht prominent zu sehen; tatsächliche Platzierungen und Besucherzahlen liegen nicht vor.",
+       "verbesserung": "Ordne jeder wichtigen Suchfrage eine passende Seite zu und prüfe in der kostenlosen Google Search Console, bei welchen Suchanfragen deine Website angezeigt und angeklickt wird. Nutze diese Daten, um zuerst die Seiten mit erkennbarem Nachfragepotenzial zu verbessern.",
+       "technik": [
+        "h1",
+        "ueberschriften",
+        "noindex",
+        "robots_txt",
+        "canonical",
+        "titel",
+        "description",
+        "vorschau"
+       ]
+      },
+      {
+       "id": "inhalte",
+       "titel": "Inhalte zu Suchfragen",
+       "bewertung": "gut",
+       "befund": "Ratgeber und häufige Fragen behandeln unter anderem Shop-Kosten, Shopify im Vergleich zu WooCommerce, Produktbilder, Shop-Starts und KI-Anwendungen. Die Qualität und Aktualität aller verlinkten Beiträge wurde nicht einzeln geprüft.",
+       "verbesserung": "Ergänze die wichtigsten Ratgeber um eigene Projektbeispiele und konkrete Entscheidungshilfen. Verlinke am Ende jeweils die passende Leistung und einen sinnvollen nächsten Schritt für den Leser.",
+       "technik": []
+      },
+      {
+       "id": "praesenz",
+       "titel": "Lokale & externe Präsenz",
+       "bewertung": "ausbaufaehig",
+       "befund": "Wien und Mainz werden klar genannt und besitzen verlinkte Standortseiten. Eindeutig zuordenbare Google-Unternehmensprofile, unabhängige Bewertungen, Presseberichte und relevante Verzeichniseinträge waren in der Recherche nicht erkennbar.",
+       "verbesserung": "Prüfe, welche Standorte die Voraussetzungen für ein Google-Unternehmensprofil erfüllen, und pflege die zulässigen Profile vollständig. Bitte zufriedene Kunden nach Projektabschluss um ehrliche Bewertungen und eine Verlinkung der Zusammenarbeit.",
+       "technik": []
+      },
+      {
+       "id": "kanaele",
+       "titel": "Werbe- & Social-Kanäle",
+       "bewertung": "ausbaufaehig",
+       "befund": "Der eigene Blog und der kostenlose Website-Check bieten bereits Möglichkeiten zur Kundengewinnung. Regelmäßige eigene Social-Media-Aktivitäten oder laufende bezahlte Werbekampagnen waren auf den geprüften Seiten nicht eindeutig erkennbar.",
+       "verbesserung": "Nutze LinkedIn zunächst für persönliche Einblicke in echte Projekte und Instagram für visuelle Shop-Beispiele. Teste bezahlte Werbung erst mit einem klaren Weg von der Anzeige zur überprüfbaren Projektanfrage.",
+       "technik": []
+      }
+     ],
+     "gut": 2,
+     "bewertet": 4,
+     "ausbau": [
+      {
+       "titel": "Für konkrete Kundenfragen gefunden werden",
+       "warum": "Eine kleine Modemarke sucht möglicherweise eher nach den Kosten ihres ersten Shopify-Shops als nach einer allgemeinen Digitalagentur. Solche Fragen lassen sich direkt mit deinem Angebot verbinden.",
+       "erster_schritt": "Erstelle einen ausführlichen Beitrag zum Thema „Was kostet ein Shopify-Shop für eine kleine Modemarke?“ mit nachvollziehbaren Kostenbestandteilen und einem passenden Beispielprojekt.",
+       "wirkung": "hoch"
+      },
+      {
+       "titel": "Regionale Empfehlungen in Wien und Mainz aufbauen",
+       "warum": "Bei lokalen Suchanfragen konkurrierst du mit Agenturen, die bereits über sichtbare Kundenstimmen und regionale Spezialisierungen verfügen. Unabhängige Empfehlungen könnten die Entscheidung für ein Erstgespräch erleichtern.",
+       "erster_schritt": "Prüfe deine lokalen Unternehmenseinträge und sprich bestehende Kunden gezielt auf freiwillige Bewertungen sowie gemeinsame Projektvorstellungen an.",
+       "wirkung": "hoch"
+      },
+      {
+       "titel": "Den Website-Check gezielt zur Kundengewinnung einsetzen",
+       "warum": "Der kostenlose Check bietet einen konkreten Einstieg für Händler, die bereits einen Shop besitzen und Verbesserungsbedarf vermuten. Entscheidend ist, ob daraus passende Gespräche und Aufträge entstehen.",
+       "erster_schritt": "Erstelle eine eigene Seite für die Frage „Warum verkauft mein Shop zu wenig?“ und verbinde sie mit dem Website-Check sowie einer persönlichen Besprechung der Ergebnisse.",
+       "wirkung": "hoch"
+      },
+      {
+       "titel": "Aus einem Kundenprojekt mehrere Inhalte machen",
+       "warum": "Ein kleines Team muss nicht für jeden Kanal neue Themen entwickeln. Ein freigegebenes Projekt kann gleichzeitig als Referenz, Ratgeber, persönlicher LinkedIn-Beitrag und visuelles Beispiel dienen.",
+       "erster_schritt": "Bereite das erste freigegebene Kundenprojekt einmal ausführlich auf und leite daraus kurze Beiträge über die Ausgangslage, die Lösung und das Ergebnis ab.",
+       "wirkung": "mittel"
+      }
+     ]
+    },
+    {
+     "id": "ki",
+     "titel": "KI & Automatisierung",
+     "stand": "Deine Website ist technisch gut für KI-Systeme lesbar. Im bereitgestellten Test mit vier typischen Kundenfragen wurde AICE jedoch kein einziges Mal genannt. Gleichzeitig könntest du deine eigenen KI-Leistungen auf der Website noch stärker praktisch vorführen.",
+     "punkte": [
+      {
+       "id": "sichtbarkeit",
+       "titel": "Nennung in KI-Antworten",
+       "bewertung": "fehlt",
+       "befund": "Bei keiner der vier bereitgestellten Kundenfragen wurde AICE empfohlen. Stattdessen erschienen unter anderem Sharobella, Brandpiloten, ShopFoundry, takevalue Consulting und verschiedene KI-Dienstleister; diese Stichprobe erlaubt keine allgemeine Aussage über alle KI-Systeme.",
+       "verbesserung": "Wiederhole dieselben Fragen regelmäßig in mehreren KI-Diensten und dokumentiere die genannten Anbieter und Quellen. Veröffentliche parallel überprüfbare Projekterfahrungen und arbeite an unabhängigen Erwähnungen deiner Agentur.",
+       "technik": []
+      },
+      {
+       "id": "lesbarkeit",
+       "titel": "Für KI verständlich",
+       "bewertung": "gut",
+       "befund": "Der technische Check findet rund 1.132 direkt lesbare Wörter, einen maschinenlesbaren Anbieternamen und strukturierte Angaben, die digitalen Diensten beim Einordnen der Website helfen. Alle sechs geprüften KI-Suchprogramme dürfen die Seite abrufen.",
+       "verbesserung": "Prüfe, ob die hinterlegten Angaben deine Leistungen, Standorte und dich als Inhaber vollständig und korrekt miteinander verbinden. Ergänze kurze, sachliche Leistungsbeschreibungen mit überprüfbaren Beispielen.",
+       "technik": [
+        "textumfang",
+        "anbieter",
+        "ki_crawler",
+        "strukturdaten"
+       ]
+      },
+      {
+       "id": "service",
+       "titel": "Automatisierung im Kundenservice",
+       "bewertung": "ausbaufaehig",
+       "befund": "Dein Anfrageformular ermittelt bereits den Bedarf, häufige Fragen beantworten Standardanliegen und der Website-Check automatisiert eine erste Prüfung ausdrücklich ohne KI. Ein eigener aktiver KI-Berater für Besucher war nicht erkennbar.",
+       "verbesserung": "Ergänze eine geführte Beratung, die anhand weniger Fragen passende Leistungen und die nötigen Projektunterlagen empfiehlt. Verbindliche Preise, Termine und Projektzusagen sollten weiterhin persönlich bestätigt werden.",
+       "technik": []
+      },
+      {
+       "id": "ablaeufe",
+       "titel": "Automatisierung im Betrieb",
+       "bewertung": "unklar",
+       "befund": "Du beschreibst KI-Einsatz für Produkttexte, Bilder, Datenaufbereitung und Auswertungen bei Kundenprojekten. Welche wiederkehrenden Aufgaben im eigenen Agenturbetrieb bereits automatisiert sind und wie viel Arbeitszeit sie beanspruchen, ist nicht erkennbar.",
+       "verbesserung": "Erfasse zuerst den Aufwand für Anfragebearbeitung, Angebotserstellung, Berichte und Veröffentlichungskontrollen. Beginne mit der häufigsten geeigneten Aufgabe und vergleiche den Zeitaufwand vor und nach der Automatisierung.",
+       "technik": []
+      }
+     ],
+     "gut": 1,
+     "bewertet": 3,
+     "ausbau": [
+      {
+       "titel": "Die Sichtbarkeit in KI-Empfehlungen systematisch verbessern",
+       "warum": "Die vier getesteten Fragen passen sehr gut zu deinem Angebot. Dass andere Anbieter genannt wurden, zeigt zumindest für diese Stichprobe eine konkrete Lücke bei der digitalen Kundengewinnung.",
+       "erster_schritt": "Übernimm die vier Fragen in eine monatliche Vergleichsliste und halte je KI-Dienst die genannten Agenturen, deren Position und die verwendeten Quellen fest.",
+       "wirkung": "hoch"
+      },
+      {
+       "titel": "Den Website-Check um eine verständliche Auswertung ergänzen",
+       "warum": "Technische Prüfergebnisse allein sagen einem kleinen Händler oft noch nicht, was er zuerst verbessern sollte. Eine verständliche Prioritätenliste könnte den Nutzen des Checks erhöhen und den Übergang zur Beratung erleichtern.",
+       "erster_schritt": "Erstelle für häufige Prüfergebnisse geprüfte Erklärungen mit drei Angaben: Was wurde gefunden, was bedeutet es für Kunden und was sollte zuerst geändert werden? Eine optionale KI-Auswertung darf nur auf tatsächlich vorliegenden Befunden beruhen.",
+       "wirkung": "hoch"
+      },
+      {
+       "titel": "Angebotsentwürfe aus wiederkehrenden Leistungsbausteinen vorbereiten",
+       "warum": "Viele Shop-Projekte enthalten ähnliche Bestandteile wie Einrichtung, Zahlungsarten, Versand, Einweisung und Betreuung. Eine strukturierte Vorbereitung könnte Zeit sparen und verhindern, dass wichtige Leistungen bei der Kalkulation vergessen werden.",
+       "erster_schritt": "Erstelle freigegebene Textbausteine mit Leistungsumfang, Voraussetzungen und Ausschlüssen. Lass daraus zunächst interne Entwürfe erstellen, die du vor dem Versand persönlich prüfst und kalkulierst.",
+       "wirkung": "mittel"
+      },
+      {
+       "titel": "Veröffentlichungen automatisch auf unfertige Inhalte prüfen",
+       "warum": "Der Datenschutzplatzhalter und der Hinweis auf Testadressen zeigen, dass eine zusätzliche Kontrolle vor der Veröffentlichung sinnvoll wäre. Gerade eine Digitalagentur sollte solche vermeidbaren Vertrauensverluste reduzieren.",
+       "erster_schritt": "Lege eine automatische Prüfung auf Platzhalter, Testhinweise, leere Inhaltsbereiche und fehlerhafte Links an. Ergänze sie durch eine persönliche Freigabe der Pflichtseiten und Kontaktwege.",
+       "wirkung": "hoch"
+      }
+     ]
+    },
+    {
+     "id": "analytics",
+     "titel": "Analytics & BI",
+     "stand": "Deine Website bietet mehrere sinnvolle Wege zu einer Anfrage. Ob und wie du diese bis zum gewonnenen Auftrag auswertest, ist öffentlich nicht erkennbar. Besonders wichtig ist für dein Festpreismodell, den tatsächlichen Aufwand einschließlich kostenloser Vorleistungen zu kennen.",
+     "punkte": [
+      {
+       "id": "messung",
+       "titel": "Messung & Tracking",
+       "bewertung": "unklar",
+       "befund": "Auf den geprüften Seiten war keine konkrete Lösung zur Besuchs- und Erfolgsmessung eindeutig nachweisbar. Eine vollständige technische Untersuchung der eingesetzten Messdienste wurde nicht durchgeführt, sodass daraus nicht auf fehlende Messung geschlossen werden kann.",
+       "verbesserung": "Erfasse zunächst alle tatsächlich verwendeten Messdienste und stimme die Datenschutzinformationen darauf ab. Miss anschließend erfolgreich eingegangene Anfragen und bestätigte Termine getrennt von bloßen Klicks auf Schaltflächen.",
+       "technik": []
+      },
+      {
+       "id": "ziele",
+       "titel": "Klare Ziele & Conversions",
+       "bewertung": "gut",
+       "befund": "Projektanfragen, Erstgespräche, Website-Checks und die Freischaltung eines vollständigen Reports sind klar erkennbare und grundsätzlich messbare Ziele. Auf Start- und Unterseiten werden diese Ziele allerdings unterschiedlich gewichtet.",
+       "verbesserung": "Definiere die fachlich und finanziell passende Projektanfrage als wichtigstes Ziel. Behandle einen abgeschlossenen Website-Check als Zwischenschritt und prüfe, wie häufig daraus tatsächlich Gespräche und Aufträge entstehen.",
+       "technik": []
+      },
+      {
+       "id": "entscheidungen",
+       "titel": "Zahlen für Entscheidungen",
+       "bewertung": "unklar",
+       "befund": "Du bietest Kunden verständliche Geschäftsauswertungen und Übersichten an. Eigene Zahlen zu Anfragen, Aufträgen, Kundengewinnungskosten und Projektwirtschaftlichkeit liegen jedoch nicht vor.",
+       "verbesserung": "Führe monatlich die Herkunft der Anfragen, gewonnene Aufträge, Projektwerte und tatsächlich benötigte Arbeitsstunden zusammen. Berücksichtige dabei auch unbezahlte Vorschauen, damit du erkennst, welche Leistungen sich wirklich rechnen.",
+       "technik": []
+      },
+      {
+       "id": "wettbewerb",
+       "titel": "Wettbewerb im Blick",
+       "bewertung": "ausbaufaehig",
+       "befund": "Mit 13 von 13 erfüllten technischen Prüfpunkten liegt AICE gleichauf mit ad.boutique und OKAU und vor Brandpiloten mit 11 von 13. Bei öffentlich sichtbaren Referenzen, Preisorientierung und Empfehlungen haben einzelne Wettbewerber dagegen Vorteile.",
+       "verbesserung": "Vergleiche regelmäßig nicht nur die technische Qualität, sondern auch neue Referenzen, Kundenbewertungen, veröffentlichte Preise und die Sichtbarkeit bei wichtigen Kundenfragen. Nutze die Ergebnisse, um konkrete Lücken im eigenen Angebot zu schließen.",
+       "technik": []
+      }
+     ],
+     "gut": 1,
+     "bewertet": 2,
+     "ausbau": [
+      {
+       "titel": "Den Weg vom Website-Besuch zum Auftrag nachvollziehen",
+       "warum": "Ein häufig genutzter Website-Check oder viele Klicks bedeuten noch keinen Umsatz. Erst die Verbindung mit tatsächlich geführten Gesprächen und gewonnenen Aufträgen zeigt, welche Einstiege für AICE wertvoll sind.",
+       "erster_schritt": "Lege eine gemeinsame Übersicht für Website-Check, Reportfreischaltung, eingegangene Anfrage, wahrgenommenes Erstgespräch, Angebot und gewonnenen Auftrag an. Prüfe vor der technischen Umsetzung die datenschutzgerechte Erfassung.",
+       "wirkung": "hoch"
+      },
+      {
+       "titel": "Den Ertrag kostenloser Shop-Vorschauen ermitteln",
+       "warum": "Deine Vorschau kann die Entscheidung für AICE erleichtern, bindet aber bereits vor dem Auftrag Kapazität. Ohne Aufwandserfassung bleibt offen, ob sich dieses Verkaufsargument wirtschaftlich auszahlt.",
+       "erster_schritt": "Dokumentiere ab der nächsten Vorschau die benötigte Arbeitszeit, die angebotene Projektsumme und die spätere Entscheidung des Interessenten.",
+       "wirkung": "hoch"
+      },
+      {
+       "titel": "Festpreisprojekte nach Abschluss nachrechnen",
+       "warum": "Ein hoher Auftragswert garantiert keinen guten Ertrag, wenn zusätzliche Abstimmungen und Änderungen mehr Zeit beanspruchen als geplant. Gerade für ein kleines Team kann das die Kapazität für weitere Aufträge einschränken.",
+       "erster_schritt": "Vergleiche bei abgeschlossenen Projekten den kalkulierten mit dem tatsächlichen Zeitaufwand und ziehe direkte Fremdkosten sowie den bewerteten Arbeitsaufwand vom Projektumsatz ab.",
+       "wirkung": "hoch"
+      },
+      {
+       "titel": "Eine kompakte monatliche Geschäftsübersicht einführen",
+       "warum": "Du solltest auf einen Blick erkennen können, welche Leistungen neue Kunden bringen, welche profitabel sind und wie gut die kommenden Monate bereits ausgelastet sind.",
+       "erster_schritt": "Beginne mit passenden Anfragen je Herkunft, angenommenen Angeboten, durchschnittlichem Projektwert, verbleibendem Ertrag je Leistung, monatlich wiederkehrenden Einnahmen und freien Projektkapazitäten.",
+       "wirkung": "mittel"
+      }
+     ]
+    },
+    {
+     "id": "gestaltung",
+     "titel": "Gestaltung & Inhalte",
+     "stand": "Die persönliche und verständliche Ansprache passt gut zu Gründern und kleinen Unternehmen. Die Startseite könnte allerdings schneller zeigen, für wen AICE besonders geeignet ist, wie deine Arbeit tatsächlich aussieht und warum eine Beauftragung mit vergleichsweise geringem Risiko verbunden ist.",
+     "punkte": [
+      {
+       "id": "eindruck",
+       "titel": "Erster Eindruck & Nutzenversprechen",
+       "bewertung": "ausbaufaehig",
+       "befund": "Die Überschrift „Dein Shop soll verkaufen. Den Rest machen wir leichter.“ vermittelt einen verständlichen Nutzen. Shopify, die genaue Zielgruppe sowie die kostenlose Vorschau und Zahlung nach Abnahme stehen im Einstieg jedoch nicht deutlich genug im Vordergrund.",
+       "verbesserung": "Eröffne die Seite beispielsweise mit „Shopify-Shops für kleine Marken, die mehr verkaufen wollen.“ Ergänze direkt darunter die persönliche Betreuung, die kostenlose Vorschau nach einem passenden Erstgespräch und den Festpreis vor Projektbeginn.",
+       "technik": []
+      },
+      {
+       "id": "marke",
+       "titel": "Marke & Bildsprache",
+       "bewertung": "ausbaufaehig",
+       "befund": "Die schematischen Darstellungen erklären Warenkorb, Werbung, KI-Arbeitsschritte und Datenflüsse, während dein Porträt einen persönlichen Bezug schafft. Echte Kundenarbeiten sind auf den geprüften Seiten dagegen nur begrenzt sichtbar.",
+       "verbesserung": "Ergänze die erklärenden Grafiken durch freigegebene Bilder echter Shops auf Smartphone und Computer. Zeige auch Ausschnitte aus einer Vorschau oder einer anonymisierten Geschäftsauswertung, damit Interessenten die Qualität deiner Arbeit beurteilen können.",
+       "technik": []
+      },
+      {
+       "id": "texte",
+       "titel": "Texte & Tonalität",
+       "bewertung": "gut",
+       "befund": "Deine Texte sprechen Besucher direkt an und erklären die Leistungen überwiegend anhand konkreter Vorteile wie mehr Verkäufen und weniger Aufwand. Die Angebotsseiten beantworten außerdem praktische Fragen zu Dauer, Eigentum am Shop und Betreuung.",
+       "verbesserung": "Ersetze allgemeine Leistungsversprechen dort, wo es möglich ist, durch nachvollziehbare Beispiele. Erkläre etwa an einer konkreten Aufgabe, welche Arbeit eine Automatisierung übernimmt und was der Kunde weiterhin selbst entscheidet.",
+       "technik": []
+      },
+      {
+       "id": "zugang",
+       "titel": "Barrierearme Grundlagen",
+       "bewertung": "gut",
+       "befund": "Alle geprüften Grundlagen sind erfüllt: Die Seitensprache ist angegeben, Vergrößern ist erlaubt, alle 72 Links haben erkennbare Beschriftungen und alle sieben Bilder besitzen ein Feld für eine Bildbeschreibung. Vier dieser Felder sind leer, was bei rein dekorativen Bildern korrekt ist.",
+       "verbesserung": "Prüfe, ob die vier Bilder mit leerer Beschreibung tatsächlich nur der Dekoration dienen. Teste außerdem das Projektformular und den Website-Check ohne Maus sowie bei starker Vergrößerung, da der technische Check keine vollständige Barrierefreiheit nachweist.",
+       "technik": [
+        "alt",
+        "sprache",
+        "zoom",
+        "linktexte",
+        "landmarks"
+       ]
+      },
+      {
+       "id": "pflicht",
+       "titel": "Kontakt & Pflichtangaben",
+       "bewertung": "ausbaufaehig",
+       "befund": "Impressum, Datenschutz und Kontakt sind laut technischem Check verlinkt. Die inhaltliche Prüfung zeigt jedoch, dass die Datenschutzseite ausdrücklich nur einen Platzhalter und noch offene Inhalte enthält.",
+       "verbesserung": "Ersetze den Platzhalter umgehend durch eine fachlich geprüfte Datenschutzerklärung, die den tatsächlichen Umgang mit Kontaktdaten, Website-Checks, Terminbuchungen und eingesetzten Diensten beschreibt. Prüfe auch die Hinweise direkt an den Eingabefeldern.",
+       "technik": [
+        "impressum",
+        "datenschutz",
+        "kontakt"
+       ]
+      }
+     ],
+     "gut": 2,
+     "bewertet": 5,
+     "ausbau": [
+      {
+       "titel": "Die Datenschutzseite vollständig und korrekt veröffentlichen",
+       "warum": "Besucher geben dir bei Projektanfragen und beim Website-Check persönliche Daten. Eine unfertige Erklärung kann Zweifel daran wecken, ob du mit diesen Angaben sorgfältig umgehst, und birgt möglichen rechtlichen Handlungsbedarf.",
+       "erster_schritt": "Erstelle eine vollständige Liste aller tatsächlichen Datenverarbeitungen, eingesetzten Dienstleister und Speicherfristen. Lass die darauf abgestimmte Erklärung fachlich prüfen und veröffentliche sie anschließend an allen relevanten Stellen.",
+       "wirkung": "hoch"
+      },
+      {
+       "titel": "Den ersten Bildschirm auf die Kaufentscheidung ausrichten",
+       "warum": "Interessenten sollten unmittelbar erkennen, dass du für kleinere Marken arbeitest, Shopify beherrschst und ihnen bereits vor einer Beauftragung Sicherheit gibst.",
+       "erster_schritt": "Teste folgenden Einstieg: „Shopify-Shops für kleine Marken, die mehr verkaufen wollen. Wir bauen deinen Shop, übernehmen auf Wunsch die Werbung und vereinfachen deine Abläufe. Mit persönlicher Betreuung aus Wien und Mainz, schriftlichem Festpreis und Zahlung nach Abnahme.“ Ergänze einen Hinweis auf die kostenlose Vorschau für geeignete Projekte.",
+       "wirkung": "hoch"
+      },
+      {
+       "titel": "Den Unterschied zwischen Beispiel und echter Kundenarbeit sichtbar machen",
+       "warum": "Deine schematischen Darstellungen erklären die Leistungen, ersetzen aber keinen Nachweis dafür, wie ein fertiges Kundenprojekt aussieht. Beides zusammen kann Interessenten eine fundiertere Entscheidung ermöglichen.",
+       "erster_schritt": "Platziere ein freigegebenes echtes Kundenprojekt mit Shop-Ansicht, kurzer Aufgabenbeschreibung und Link zum vollständigen Projektbericht direkt unter dem Einstieg.",
+       "wirkung": "hoch"
+      },
+      {
+       "titel": "Den persönlichen Ansprechpartner stärker mit dem Projektablauf verbinden",
+       "warum": "Dein direkter Kontakt als Inhaber ist besonders für kleinere Unternehmen attraktiv, die keine wechselnden Ansprechpartner möchten.",
+       "erster_schritt": "Ergänze neben der Gesprächsbuchung dein Porträt, deinen Namen und eine kurze Erklärung, was ihr in den 15 Minuten besprecht und was Interessenten danach erwarten können.",
+       "wirkung": "mittel"
+      }
+     ]
+    }
+   ],
+   "strategien": [
+    {
+     "titel": "Ein spezialisiertes Shop-Start-Angebot für kreative Marken",
+     "idee": "Bündele Shopify-Aufbau, Produktaufbereitung, Interessentenliste, Startkampagne und die ersten 30 Tage Betreuung in einem klar definierten Angebot für Mode-, Kosmetik- und Manufakturmarken.",
+     "warum": "Diese Zielgruppen gehören bereits zu deiner Ausrichtung. Ein konkret auf ihren ersten Verkauf zugeschnittenes Angebot wäre leichter zu verstehen und zu vergleichen als eine offene Auswahl aus zahlreichen Einzelleistungen.",
+     "erster_schritt": "Entwickle zunächst für eine dieser Branchen eine eigene Angebotsseite mit Voraussetzungen, enthaltenen Leistungen, Zeitplan und einer belastbaren Preisorientierung."
+    },
+    {
+     "titel": "Ein eigenes Angebot für Galerien und Künstler entwickeln",
+     "idee": "Biete eine spezialisierte Lösung für den Onlineverkauf von Kunstwerken, Einzelstücken und limitierten Editionen an. Ergänze den Shop bei Bedarf um Anfragen zu einzelnen Werken und die Ankündigung neuer Ausstellungen oder Kollektionen.",
+     "warum": "Kunstgalerien und Künstler gehören bereits zu deinen genannten Schwerpunkten. Mit Monitillo Gallery hast du einen potenziellen Ausgangspunkt für eine glaubwürdige Referenz, sofern die Zusammenarbeit für diesen Anwendungsfall geeignet ist und freigegeben wird.",
+     "erster_schritt": "Befrage bestehende Kontakte aus dem Kunstbereich zu ihren häufigsten Verkaufsproblemen und entwickle daraus einen beispielhaften Projektumfang."
+    },
+    {
+     "titel": "Vom kostenlosen Website-Check zum bezahlten Verbesserungsprojekt",
+     "idee": "Ergänze den automatischen Check um eine persönliche, kostenpflichtige Auswertung mit priorisierten Maßnahmen, Aufwandsschätzung und einem konkreten Umsetzungsangebot. Das bestehende anrechenbare Strategiegespräch kann dafür als Grundlage dienen.",
+     "warum": "So entsteht zwischen einem kostenlosen Report und einem größeren Agenturauftrag ein überschaubarer nächster Schritt. Du kannst Beratungszeit gezielter einsetzen und auch mit Interessenten arbeiten, die noch kein großes Projekt beauftragen möchten.",
+     "erster_schritt": "Definiere Umfang und Preis der persönlichen Auswertung, erstelle einen anonymisierten Musterbericht und biete die Beratung nach dem kostenlosen Check freiwillig an."
+    },
+    {
+     "titel": "Monatliche Betreuung mit klaren Leistungspaketen anbieten",
+     "idee": "Entwickle aus der bestehenden laufenden Betreuung klar unterscheidbare Pakete für technische Shop-Pflege, Kundengewinnung und die gemeinsame Weiterentwicklung von Shop und Werbung. Lege je Paket fest, welche Arbeiten, Auswertungen und Abstimmungen enthalten sind.",
+     "warum": "Kunden können ihre laufenden Kosten besser planen, während du wiederkehrende Einnahmen und den Arbeitsaufwand verlässlicher kalkulieren kannst. Die monatliche Kündbarkeit bleibt ein attraktives Argument für kleinere Unternehmen.",
+     "erster_schritt": "Werte die tatsächlich anfallenden Aufgaben und Arbeitsstunden bestehender Betreuungsprojekte aus und kalkuliere daraus wirtschaftlich tragfähige Pakete mit klaren Leistungsgrenzen."
+    }
+   ],
+   "naechste_schritte": [
+    {
+     "titel": "Datenschutzplatzhalter sofort ersetzen",
+     "text": "Erfasse alle eingesetzten Dienste und Datenverarbeitungen, lass die Datenschutzerklärung fachlich prüfen und veröffentliche die vollständige Fassung. Kontrolliere gleichzeitig die Hinweise an Formularen und beim Website-Check.",
+     "wirkung": "hoch",
+     "bereich": "gestaltung"
+    },
+    {
+     "titel": "Alle Kontaktwege vollständig durchtesten",
+     "text": "Prüfe Projektanfrage, Gesprächsbuchung, Rückrufwunsch und Website-Check vom ersten Klick bis zum tatsächlichen Nachrichteneingang. Entferne mögliche Testhinweise und behebe gefundene Fehler, bevor du mehr Besucher auf die Seite holst.",
+     "wirkung": "hoch",
+     "bereich": "shop"
+    },
+    {
+     "titel": "Die ersten echten Projektberichte veröffentlichen",
+     "text": "Hole die Zustimmung der bereits genannten Kunden ein und veröffentliche nachvollziehbare Beispiele mit Bildern, Aufgabenstellung, umgesetzten Leistungen und ausschließlich belegbaren Ergebnissen.",
+     "wirkung": "hoch",
+     "bereich": "shop"
+    },
+    {
+     "titel": "Startseite und Gesprächsbuchung klarer ausrichten",
+     "text": "Nenne Shopify und kleine Marken bereits im Einstieg. Stelle kostenlose Vorschau, schriftlichen Festpreis und Zahlung nach Abnahme deutlich heraus und verwende auf allen wichtigen Seiten denselben direkten Weg zum Erstgespräch.",
+     "wirkung": "hoch",
+     "bereich": "gestaltung"
+    },
+    {
+     "titel": "Preisorientierung und Leistungsgrenzen ergänzen",
+     "text": "Veröffentliche realistisch kalkulierte Beispielprojekte und den Preis des Strategiegesprächs. Zeige getrennt, was einmalig anfällt, welche laufenden Kosten entstehen und was nicht im jeweiligen Angebot enthalten ist.",
+     "wirkung": "hoch",
+     "bereich": "shop"
+    },
+    {
+     "titel": "Anfragen und Projektwirtschaftlichkeit gemeinsam auswerten",
+     "text": "Richte eine datenschutzgerecht konzipierte Übersicht ein, die von der Herkunft einer Anfrage bis zum gewonnenen Auftrag reicht. Erfasse zusätzlich den Aufwand für kostenlose Vorschauen und vergleiche bei Festpreisprojekten die geplanten mit den tatsächlichen Arbeitsstunden.",
+     "wirkung": "hoch",
+     "bereich": "analytics"
+    },
+    {
+     "titel": "Externe Empfehlungen und regionale Sichtbarkeit aufbauen",
+     "text": "Prüfe geeignete Google-Unternehmensprofile, bitte Kunden um ehrliche Bewertungen und veröffentliche gemeinsame Projektvorstellungen. Wiederhole anschließend regelmäßig die vier KI-Kundenfragen, um Veränderungen bei Empfehlungen und genannten Quellen zu beobachten.",
+     "wirkung": "hoch",
+     "bereich": "werbung"
+    }
+   ]
+  },
+  "quellen": [
+   {
+    "url": "https://www.myaice.de/",
+    "titel": "AICE: Dein Team für KI und Online-Shops | Wien & Mainz"
+   },
+   {
+    "url": "https://www.myaice.de/angebot",
+    "titel": "Angebot: Online-Store, Entwicklung, Paid Ads & SEO | AICE"
+   },
+   {
+    "url": "https://okau.de/shopify-agentur.html?utm_source=openai",
+    "titel": "Shopify-Agentur: Shop, Technik und DSGVO | OKAU"
+   },
+   {
+    "url": "https://agenturcheck.at/beste-shopify-agentur-wien/?utm_source=openai",
+    "titel": "Beste Shopify Agentur Wien 2026: Die Top-Agenturen im Vergleich"
+   },
+   {
+    "url": "https://www.myaice.de/datenschutz",
+    "titel": "Datenschutzerklärung | AICE"
+   },
+   {
+    "url": "https://www.brandpiloten.at/performance-marketing?utm_source=openai",
+    "titel": "Performance Marketing für Onlineshops | Brandpiloten"
+   },
+   {
+    "url": "https://www.ad.boutique/leistungen?utm_source=openai",
+    "titel": "Full Service Marketing Agentur Wien | ad.boutique"
+   },
+   {
+    "url": "https://okau.de/shopify-agentur.html",
+    "titel": "Shopify-Agentur Mainz: Shops erstellen und betreuen | OKAU"
+   },
+   {
+    "url": "https://shopfoundry.de/shopify-agentur-mainz?utm_source=openai",
+    "titel": "Shopify Agentur Mainz: Onlineshops für Weingüter & Handel"
+   },
+   {
+    "url": "https://ebakery.de/?utm_source=openai",
+    "titel": "E-Commerce Agentur - eBakery sichert deinen digitalen Erfolg"
+   },
+   {
+    "url": "https://www.malt.com/de-de/profile/aikczech?utm_source=openai",
+    "titel": "Aik Czech, Shopify-Experte & E-Commerce-Marketing"
+   },
+   {
+    "url": "https://de.linkedin.com/in/aik-czech?utm_source=openai",
+    "titel": "Aik Czech – TCI Consult GmbH | LinkedIn"
+   },
+   {
+    "url": "https://firmen.wko.at/aik-christian-czech/wien/?firmaid=2a6e9c70-ceb7-419f-9c1f-19b8af4ceab8&utm_source=openai",
+    "titel": "Aik Christian Czech | WKO Firmen A-Z"
+   },
+   {
+    "url": "https://wientage.at/pages/datenschutz?utm_source=openai",
+    "titel": "Datenschutzerklärung | WIENtage"
+   },
+   {
+    "url": "https://lumetria.at/branchen/handel-e-commerce/?utm_source=openai",
+    "titel": "KI für Handel & E-Commerce in Österreich | Lumetria"
+   },
+   {
+    "url": "https://ki-kanzlei.at/branchen/ki-loesungen-ecommerce?utm_source=openai",
+    "titel": "KI für E-Commerce: Kundenservice & Shop automatisieren | KI Kanzlei"
+   },
+   {
+    "url": "https://webmando.at/ki-loesungen/?utm_source=openai",
+    "titel": "KI-Lösungen für Unternehmen & KI-Agentur | Webmando"
+   },
+   {
+    "url": "https://www.kikom.at/ki-fuer-handel-ecommerce/?utm_source=openai",
+    "titel": "KI für Handel & E-Commerce | KIKOM"
+   },
+   {
+    "url": "https://storecraft.at/pages/ki-loesungen?utm_source=openai",
+    "titel": "KI-Lösungen für Unternehmen – storecraft.at"
+   },
+   {
+    "url": "https://shopfoundry.de/?utm_source=openai",
+    "titel": "Shopify Agentur für Onlineshops, die wachsen | ShopFoundry"
+   },
+   {
+    "url": "https://www.takevalue.de/leistungen/webentwicklung/shopify/?utm_source=openai",
+    "titel": "Shopify Agentur für erfolgreiche Online-Shops - takevalue"
+   },
+   {
+    "url": "https://contxt-agentur.de/?utm_source=openai",
+    "titel": "Performance-Marketing-Agentur Darmstadt | CONTXT"
+   },
+   {
+    "url": "https://ostend.digital/shopify-agentur-page/shopify-agentur-koeln/",
+    "titel": "Shopify Köln - Ostend Digital"
+   },
+   {
+    "url": "https://www.dotshop.agency/de/",
+    "titel": "dotSHOP.agency: Shopify-Setup, Migration & Search Growth"
+   }
+  ]
+ }
+}

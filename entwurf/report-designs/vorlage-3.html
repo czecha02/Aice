@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AICE Website-Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Variante 3 – Bento Dashboard, dunkel. Druck: helle Fassung desselben Rasters. */
+:root{
+  --bg:#0b1830;            /* AICE Navy */
+  --tile:#102342;          /* Kachel */
+  --tile-2:#152c52;        /* Kachel innen / gehoben */
+  --rand:#1f3a66;          /* Kachelrand */
+  --linie:#28467a;
+  --text:#eef3fb;
+  --text-2:#b3c0d6;        /* Nebentext, >= 7:1 auf --tile */
+  --text-3:#8d9bb4;
+  --mint:#5eead4;          /* Leuchtzahl / Akzent (Text, groß) */
+  --gut:#3cc4ae;           /* Markierung „gut“ */
+  --warm:#dc962c;          /* Markierung „ausbaufähig“ */
+  --warm-hell:#ffc46b;     /* Leuchtzahl warm (Text, groß) */
+  --fehlt:#e5679a;         /* Markierung „fehlt“ */
+  --unklar:#7d8aa3;
+  --glow-mint:0 0 28px rgba(94,234,212,.45),0 0 2px rgba(94,234,212,.6);
+  --glow-warm:0 0 28px rgba(255,180,80,.45),0 0 2px rgba(255,196,107,.6);
+  --serif:"Instrument Serif","Iowan Old Style",Georgia,serif;
+  --sans:"Schibsted Grotesk",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --r-gross:28px; --r-mittel:18px; --r-klein:12px;
+  --gap:14px;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.55 var(--sans);overflow-x:hidden}
+h1,h2,h3,h4{margin:0;font-weight:400}
+p{margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px;border-radius:8px}
+.nur-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Kopfleiste */
+.leiste{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px clamp(14px,3vw,28px);background:rgba(11,24,48,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--rand)}
+.marke{display:flex;align-items:baseline;gap:10px;font-weight:700;letter-spacing:.02em}
+.marke b{color:var(--mint);font-weight:700}
+.marke span{font-weight:400;color:var(--text-2);font-size:14px;letter-spacing:0}
+.knopf{min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--linie);background:var(--tile-2);color:var(--text);
+  font:600 14px/1 var(--sans);cursor:pointer}
+.knopf:hover{border-color:var(--mint)}
+
+main{max-width:1240px;margin:0 auto;padding:clamp(14px,3vw,28px) clamp(12px,3vw,28px) 60px}
+section{margin-top:clamp(40px,6vw,72px)}
+section:first-child{margin-top:0}
+
+/* Bento-Raster */
+.bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap);grid-auto-flow:row dense}
+.k{background:var(--tile);border:1px solid var(--rand);border-radius:var(--r-gross);padding:clamp(18px,2.2vw,28px);min-width:0;position:relative}
+.s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+.r2{grid-row:span 2}
+.k-kopf{background:transparent;border-color:transparent;padding-left:4px;display:flex;flex-direction:column;justify-content:flex-start;align-self:start}
+@media screen and (min-width:1001px){.k-kopf.s4,.bereich-kopf{position:sticky;top:76px}}
+.bereich-kopf{align-self:start}
+.k-hell{background:var(--tile-2)}
+.innen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+.innen > .voll{grid-column:1/-1}
+
+/* Typografie */
+.h-sektion{font-family:var(--serif);font-size:clamp(34px,4.4vw,56px);line-height:1.02;letter-spacing:-.01em}
+.erkenntnis{margin-top:14px;font-size:clamp(17px,1.6vw,20px);line-height:1.4;color:var(--text-2);max-width:30ch}
+.erkenntnis strong{color:var(--text);font-weight:600}
+.h-kachel{font-size:15px;font-weight:600;color:var(--text-2);margin-bottom:14px}
+.h3{font-family:var(--serif);font-size:clamp(28px,2.8vw,36px);line-height:1.05}
+.h4{font-size:17px;font-weight:600;line-height:1.3}
+.klein{font-size:14px;line-height:1.5;color:var(--text-2)}
+.zahl{font-family:var(--serif);font-variant-numeric:lining-nums;line-height:.85;letter-spacing:-.02em}
+.leuchten-mint{color:var(--mint);text-shadow:var(--glow-mint)}
+.leuchten-warm{color:var(--warm-hell);text-shadow:var(--glow-warm)}
+.tab{font-variant-numeric:tabular-nums}
+
+/* Auftakt */
+.cover-domain{font-family:var(--serif);font-size:clamp(46px,7.4vw,104px);line-height:.92;letter-spacing:-.02em;word-break:break-word}
+.cover-vor{font-size:15px;color:var(--text-2);margin-bottom:10px}
+.cover-titel{font-family:var(--serif);font-style:italic;font-size:clamp(22px,2.3vw,30px);line-height:1.18;margin-top:22px;max-width:28ch;color:var(--text)}
+.cover-text{margin-top:18px;color:var(--text-2);max-width:60ch}
+.cover-meta{margin-top:22px;font-size:13.5px;color:var(--text-3)}
+.kpi{display:flex;flex-direction:column;gap:10px;height:100%}
+.kpi-zahl{display:flex;align-items:baseline;gap:10px}
+.kpi-zahl .zahl{font-size:clamp(88px,10vw,140px)}
+.kpi-von{font-size:20px;color:var(--text-2)}
+.kpi-unten{margin-top:auto}
+.pips{display:flex;gap:8px;margin:4px 0 2px}
+.pip{width:22px;height:22px;border-radius:50%;border:2px solid var(--fehlt);display:grid;place-items:center;font-size:12px;color:var(--fehlt);font-weight:700}
+.pip.ja{background:var(--gut);border-color:var(--gut);color:#06231e}
+.ring-zeile{display:flex;align-items:center;gap:18px}
+.ring{flex:0 0 auto}
+.ring text{font-family:var(--serif);fill:var(--text)}
+.ring .ring-bahn{stroke:var(--tile-2)}
+
+/* Balken je Bereich */
+.legende{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--text-2);margin-bottom:16px}
+.legende span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.sw-gut{background:var(--gut)}.sw-ausbaufaehig{background:var(--warm)}.sw-fehlt{background:var(--fehlt)}
+.sw-unklar{background:repeating-linear-gradient(135deg,var(--unklar) 0 2px,transparent 2px 4px);outline:1px solid var(--unklar);outline-offset:-1px}
+.bereiche{display:grid;gap:14px}
+.bz{display:grid;grid-template-columns:minmax(120px,190px) 1fr auto;align-items:center;gap:14px}
+.bz-name{font-size:15px;font-weight:500}
+.balken{display:flex;gap:2px;height:16px}
+.seg{border-radius:2px;min-width:6px;transform-origin:left}
+.seg:first-child{border-radius:4px 2px 2px 4px}.seg:last-child{border-radius:2px 4px 4px 2px}.seg:only-child{border-radius:4px}
+.seg-gut{background:var(--gut)}.seg-ausbaufaehig{background:var(--warm)}.seg-fehlt{background:var(--fehlt)}
+.seg-unklar{background:repeating-linear-gradient(135deg,var(--unklar) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1px var(--unklar)}
+.bz-wert{font-size:14px;color:var(--text-2);white-space:nowrap}
+.bz-wert b{color:var(--text);font-weight:600}
+
+/* Status-Pillen */
+.pille{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;
+  background:var(--tile-2);color:var(--text)}
+.pille i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700}
+.p-gut i,.p-ok i{background:var(--gut);color:#06231e}
+.p-ausbaufaehig i,.p-hinweis i{background:var(--warm);color:#2a1700}
+.p-fehlt i{background:var(--fehlt);color:#2b0716}
+.p-unklar i,.p-manuell i,.p-sonst i{background:transparent;box-shadow:inset 0 0 0 1.5px var(--unklar);color:var(--text-2)}
+
+/* Stärken / Bremsen */
+.liste{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.liste li{display:grid;grid-template-columns:22px 1fr;gap:10px;line-height:1.45}
+.marker{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;margin-top:1px}
+.m-plus{background:var(--gut);color:#06231e}
+.m-minus{background:var(--warm);color:#2a1700}
+.zaehler{font-family:var(--serif);font-size:64px;line-height:.8;margin-bottom:14px}
+
+/* KI-Fragen */
+.frage{display:flex;flex-direction:column;gap:14px}
+.frage-text{font-family:var(--serif);font-size:clamp(21px,1.9vw,25px);line-height:1.2}
+.frage-text::before{content:"„"}.frage-text::after{content:"“"}
+.chips{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.chip{padding:5px 11px;border-radius:999px;border:1px solid var(--linie);font-size:13.5px;line-height:1.2}
+.chip small{color:var(--text-3);font-size:12px;margin-left:4px}
+.unter{font-size:13px;color:var(--text-3);margin-bottom:6px}
+
+/* Aufklappblöcke */
+details{border-top:1px solid var(--rand);margin-top:4px}
+summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0 2px;
+  font-size:14px;font-weight:600;color:var(--text-2);min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:20px;font-weight:400;color:var(--mint);line-height:1}
+details[open] > summary::after{content:"–"}
+summary:hover{color:var(--text)}
+.auf{padding:10px 0 4px}
+.antwort{background:var(--bg);border-radius:var(--r-klein);padding:14px 16px;font-size:14.5px;line-height:1.6;white-space:pre-wrap}
+.platzhalter{border:1px dashed var(--linie);background:transparent;color:var(--text-3);font-style:italic}
+.platzhalter b{font-style:normal;color:var(--text-2);display:block;margin-bottom:4px;font-size:12.5px}
+
+/* Bereiche */
+.bereich-kopf{display:flex;flex-direction:column;gap:18px}
+.punkt{display:flex;flex-direction:column;gap:12px;border-radius:var(--r-mittel);padding:20px}
+.punkt-kopf{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.feld-name{font-size:13px;font-weight:600;color:var(--text-3);margin-bottom:3px}
+.feld p{font-size:15px;line-height:1.5}
+.feld-besser{padding-left:12px;border-left:2px solid var(--mint)}
+.tech{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.tech li{display:grid;gap:4px;font-size:14px}
+.tech .t-titel{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:600}
+.tech .t-beleg{color:var(--text-3);font-size:13px;word-break:break-word}
+.ideen{list-style:none;padding:0;margin:0;display:grid;gap:12px;font-size:14.5px}
+.ideen b{display:block;font-weight:600}
+.ideen span{color:var(--text-2)}
+
+/* Technik-Übersicht */
+.tz{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;margin-bottom:12px}
+.tz .balken{grid-column:1/-1;height:10px}
+.tz-name{font-size:14px}
+
+/* Vergleich */
+.matrix-wrap{overflow-x:auto;margin:0 -6px}
+table.matrix{border-collapse:collapse;width:100%;min-width:520px;font-size:14px}
+.matrix th,.matrix td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--rand)}
+.matrix th[scope=row]{text-align:left;font-weight:500;color:var(--text-2)}
+.matrix thead th{vertical-align:bottom;font-weight:600;font-size:13.5px}
+.matrix thead th.eigen{color:var(--mint)}
+.matrix tfoot td,.matrix tfoot th{border-bottom:0;padding-top:12px}
+.punktmark{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font-size:11px;font-weight:700}
+.pm-ok{background:var(--gut);color:#06231e}
+.pm-hinweis{background:var(--warm);color:#2a1700}
+.pm-fehlt{background:var(--fehlt);color:#2b0716}
+.pm-sonst{box-shadow:inset 0 0 0 1.5px var(--unklar);color:var(--text-2)}
+.mini-balken{height:6px;border-radius:3px;background:var(--tile-2);margin-top:6px;overflow:hidden}
+.mini-balken span{display:block;height:100%;background:var(--gut);border-radius:3px}
+.wb{display:grid;gap:14px}
+.wb-eintrag b{font-weight:600}
+.wb-eintrag span{color:var(--text-3);font-size:13px;margin-left:6px}
+.wb-eintrag p{color:var(--text-2);font-size:14.5px;margin-top:2px}
+.punkte-liste{margin:14px 0 0;padding-left:18px;display:grid;gap:10px;color:var(--text-2);font-size:15px}
+.punkte-liste li::marker{color:var(--mint)}
+
+/* Strategien */
+.strat{display:flex;flex-direction:column;gap:14px}
+.strat .h3{font-size:clamp(24px,2.3vw,30px)}
+.hebel{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px}
+.hebel b{display:block;font-weight:600;margin-bottom:4px}
+.hebel p{color:var(--text-2);font-size:14.5px}
+
+/* Nächste Schritte – echte Reihenfolge, daher nummeriert */
+.schritte{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;gap:0}
+.schritte li{counter-increment:s;display:grid;grid-template-columns:56px 1fr;gap:4px 16px;padding:18px 0;border-top:1px solid var(--rand)}
+.schritte li:first-child{border-top:0;padding-top:4px}
+.schritte li::before{content:counter(s);font-family:var(--serif);font-size:44px;line-height:.9;color:var(--mint);grid-row:span 2}
+.schritte .s-kopf{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.schritte p{color:var(--text-2);font-size:15px}
+.wirkung{font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--linie);color:var(--text-2)}
+.wirkung-hoch{border-color:var(--warm);color:var(--warm-hell)}
+
+/* Methode */
+.quellen{margin:0;padding-left:20px;display:grid;gap:6px;font-size:13.5px;color:var(--text-2);columns:2;column-gap:28px}
+.quellen li{break-inside:avoid;margin-bottom:6px}
+.quellen a{color:var(--text);text-decoration-color:var(--linie);text-underline-offset:3px;word-break:break-word}
+.hinweis-ki{display:flex;gap:12px;align-items:flex-start;font-size:15px}
+.hinweis-ki .marker{background:var(--warm);color:#2a1700}
+.fuss{margin-top:32px;font-size:13px;color:var(--text-3);text-align:center}
+
+/* Tooltip */
+.tip{position:fixed;z-index:50;pointer-events:none;background:#f3f6fb;color:#0b1830;font-size:13px;line-height:1.35;padding:7px 10px;border-radius:8px;max-width:260px;
+  box-shadow:0 6px 24px rgba(0,0,0,.35);opacity:0;transition:opacity .12s}
+.tip.an{opacity:1}
+
+/* Ein orchestrierter Moment: Ringe und Balken im Auftakt wachsen beim Laden */
+@media (prefers-reduced-motion:no-preference){
+  .wachsen .seg{animation:wachsen .9s cubic-bezier(.2,.7,.2,1) both}
+  .ring-seg{transition:stroke-dashoffset 1.1s cubic-bezier(.2,.7,.2,1)}
+  @keyframes wachsen{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+}
+
+/* Tablet */
+@media screen and (max-width:1000px){
+  .s3,.s4,.s5{grid-column:span 6}
+  .s7,.s8{grid-column:span 12}
+  .k-kopf.s4{grid-column:span 12}
+  .r2{grid-row:auto}
+}
+/* Handy */
+@media screen and (max-width:640px){
+  :root{--gap:10px;--r-gross:22px}
+  .s3,.s4,.s5,.s6,.s7,.s8{grid-column:span 12}
+  .s-halb{grid-column:span 6}
+  .innen{grid-template-columns:1fr}
+  .innen > *{grid-column:auto}
+  .hebel{grid-template-columns:1fr}
+  .bz{grid-template-columns:1fr auto}
+  .bz .balken{grid-column:1/-1;grid-row:2}
+  .quellen{columns:1}
+  .kpi-zahl .zahl{font-size:84px}
+  .marke span{display:none}
+  .schritte li{grid-template-columns:38px 1fr}
+  .schritte li::before{font-size:34px}
+  .punkt{padding:16px}
+}
+
+/* ===== Druck: helle, druckfreundliche Fassung desselben Rasters ===== */
+@page{size:A4;margin:14mm 12mm 16mm}
+@media print{
+  :root{
+    --bg:#ffffff;--tile:#f3f6fb;--tile-2:#e7edf6;--rand:#d5deeb;--linie:#b9c6da;
+    --text:#0b1830;--text-2:#38475f;--text-3:#5a6780;
+    --mint:#0f766e;--gut:#0f8f80;--warm:#c27a12;--warm-hell:#9a5b00;--fehlt:#c2306e;--unklar:#6b7789;
+    --glow-mint:none;--glow-warm:none;--gap:8px;--r-gross:16px;--r-mittel:12px;
+    color-scheme:light;
+  }
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html,body{background:#fff}
+  body{font-size:10pt;line-height:1.45}
+  .leiste{position:static;background:#fff;border-bottom:2px solid var(--text);padding:0 0 6px;backdrop-filter:none}
+  .knopf,.tip{display:none!important}
+  main{max-width:none;padding:8px 0 0}
+  section{margin-top:0;break-before:page}
+  section:first-child{break-before:auto}
+  .k{padding:12px 14px;break-inside:avoid}
+  .k.lang{break-inside:auto}
+  .punkt{padding:12px;break-inside:avoid}
+  .h-sektion{font-size:30pt}
+  .erkenntnis{font-size:12pt;max-width:none}
+  .cover-domain{font-size:54pt}
+  .cover-titel{font-size:17pt}
+  .kpi-zahl .zahl{font-size:68pt}
+  .zaehler{font-size:40pt}
+  .frage-text{font-size:14pt}
+  .h3{font-size:20pt}
+  .feld p,.schritte p,.hebel p,.klein,.antwort{font-size:9.5pt}
+  .schritte li{padding:9px 0}
+  .schritte li::before{font-size:28pt}
+  /* Raster im Druck: 12 Spalten bleiben, Spannen leicht vereinfacht */
+  .s3{grid-column:span 4}
+  .k-kopf{padding:0 0 4px;justify-content:flex-start}
+  .k-kopf.s4{grid-column:span 12}
+  .d6{grid-column:span 6}
+  .d12,.bereich-kopf,.innen.s8{grid-column:span 12}
+  .bereich-kopf{display:grid;grid-template-columns:auto 1fr;gap:10px 22px;align-items:center}
+  .bereich-kopf .h3,.bereich-kopf details{grid-column:1/-1}
+  details{border-top-color:var(--rand)}
+  details > summary::after,details[open] > summary::after{content:none}
+  details::details-content{content-visibility:visible;display:block}
+  details:not([open]) > .auf{display:block}
+  summary{min-height:0;padding:8px 0 0;color:var(--text)}
+  .antwort{background:#fff;border:1px solid var(--rand)}
+  .matrix-wrap{overflow:visible}
+  table.matrix{min-width:0;font-size:9pt}
+  .matrix th,.matrix td{padding:4px}
+  .quellen{columns:2;font-size:8.5pt}
+  .quellen a{text-decoration:none}
+  .quellen a::after{content:" – " attr(href);color:var(--text-3)}
+  .seg,.ring-seg{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<header class="leiste">
+  <div class="marke"><b>AICE</b> Website-Report <span id="kopf-domain"></span></div>
+  <button class="knopf" type="button" id="druck">PDF-Ansicht</button>
+</header>
+<main id="report" aria-live="polite"></main>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<!--DATEN-->
+<script>
+(function(){
+"use strict";
+const D = typeof DATEN !== "undefined" ? DATEN : {};
+const R = (D.checks && D.checks[0] && D.checks[0].report) || {};
+const KI = D.ki || {};
+const S = KI.synthese || {};
+const SB = KI.sichtbarkeit || {fragen:[]};
+const V = KI.vergleich || {spalten:[],zeilen:[]};
+
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const datum = iso => { try { return new Date(iso).toLocaleDateString("de-DE",{day:"numeric",month:"long",year:"numeric"}); } catch(e){ return ""; } };
+
+const BEW = {
+  gut:{label:"Gut",ic:"✓"},
+  ausbaufaehig:{label:"Ausbaufähig",ic:"!"},
+  fehlt:{label:"Fehlt",ic:"✕"},
+  unklar:{label:"Unklar",ic:"?"}
+};
+const ORDNUNG = ["gut","ausbaufaehig","fehlt","unklar"];
+const TECH = {
+  ok:{label:"Erfüllt",ic:"✓",k:"ok"},
+  fehlt:{label:"Fehlt",ic:"✕",k:"fehlt"},
+  hinweis:{label:"Hinweis",ic:"!",k:"hinweis"},
+  manuell:{label:"Selbst prüfen",ic:"?",k:"manuell"}
+};
+const tech = s => TECH[s] || {label:String(s||"Nicht geprüft").replace(/_/g," "),ic:"–",k:"sonst"};
+const pilleBew = b => { const x = BEW[b] || BEW.unklar; return `<span class="pille p-${BEW[b]?b:"unklar"}"><i aria-hidden="true">${x.ic}</i>${x.label}</span>`; };
+const pilleTech = s => { const x = tech(s); return `<span class="pille p-${x.k}"><i aria-hidden="true">${x.ic}</i>${esc(x.label)}</span>`; };
+
+/* Technische Befunde nach id */
+const befundNachId = {};
+(R.kategorien||[]).forEach(k => (k.befunde||[]).forEach(b => { befundNachId[b.id] = b; }));
+const techErfuellt = (R.kategorien||[]).reduce((a,k)=>a+(k.erfuellt||0),0);
+const techGeprueft = (R.kategorien||[]).reduce((a,k)=>a+(k.geprueft||0),0);
+
+/* Zählung je KI-Bereich */
+function zaehle(punkte){ const z={gut:0,ausbaufaehig:0,fehlt:0,unklar:0}; (punkte||[]).forEach(p=>{ z[BEW[p.bewertung]?p.bewertung:"unklar"]++; }); return z; }
+
+function balken(z, gesamt, name){
+  return `<div class="balken" role="img" aria-label="${esc(name)}: ${ORDNUNG.map(o=>z[o]+" "+BEW[o].label.toLowerCase()).join(", ")}">` +
+    ORDNUNG.filter(o=>z[o]>0).map(o=>`<span class="seg seg-${o}" style="flex:${z[o]}" data-tip="${esc(name)}: ${z[o]} von ${gesamt} ${BEW[o].label.toLowerCase()}"></span>`).join("") + `</div>`;
+}
+
+/* Segmentierter Ring (SVG). segs = [{n, farbe, tip}] */
+function ring(segs, gesamt, mitte, unten, groesse){
+  const g = groesse || 132, r = g/2 - 9, U = 2*Math.PI*r, lucke = segs.length > 1 ? 4 : 0;
+  let pos = 0, out = "";
+  segs.forEach(s => {
+    if (!s.n) return;
+    const len = Math.max(U * s.n / gesamt - lucke, 1);
+    out += `<circle class="ring-seg" cx="${g/2}" cy="${g/2}" r="${r}" fill="none" stroke="${s.farbe}" stroke-width="10" stroke-linecap="butt"
+      stroke-dasharray="${len} ${U}" stroke-dashoffset="${-pos}" data-ziel="${-pos}" transform="rotate(-90 ${g/2} ${g/2})"${s.tip?` data-tip="${esc(s.tip)}"`:""}></circle>`;
+    pos += U * s.n / gesamt;
+  });
+  return `<svg class="ring" width="${g}" height="${g}" viewBox="0 0 ${g} ${g}" role="img" aria-label="${esc(mitte+" "+(unten||""))}">
+    <circle class="ring-bahn" cx="${g/2}" cy="${g/2}" r="${r}" fill="none" stroke-width="10"></circle>${out}
+    <text x="50%" y="${unten? "50%":"56%"}" text-anchor="middle" font-size="${g*0.3}">${esc(mitte)}</text>
+    ${unten?`<text x="50%" y="70%" text-anchor="middle" font-size="${g*0.11}" style="font-family:var(--sans);fill:var(--text-2)">${esc(unten)}</text>`:""}
+  </svg>`;
+}
+const FARBE = {gut:"var(--gut)",ausbaufaehig:"var(--warm)",fehlt:"var(--fehlt)",unklar:"var(--unklar)"};
+
+/* ---------- 1. Auftakt ---------- */
+function auftakt(){
+  const fragen = SB.fragen || [];
+  const genannt = SB.genannt != null ? SB.genannt : fragen.filter(f=>f.genannt).length;
+  const getestet = SB.getestet || fragen.length;
+  const kats = S.kategorien || [];
+  const erster = (S.naechste_schritte||[])[0];
+  const pips = fragen.map((f,i)=>`<span class="pip${f.genannt?" ja":""}" aria-hidden="true">${f.genannt?"✓":"✕"}</span>`).join("");
+  const kiSatz = genannt === 0 ? "Bei keiner der Kundenfragen wurdest du genannt." :
+    `In ${genannt} von ${getestet} Antworten kommst du vor.`;
+  return `<section aria-labelledby="h-auftakt"><div class="bento">
+    <div class="k s8 r2">
+      <p class="cover-vor">Website-Report für</p>
+      <h1 id="h-auftakt" class="cover-domain">${esc(R.domain || "")}</h1>
+      <p class="cover-titel">${esc(S.titel || "")}</p>
+      <p class="cover-text">${esc(S.kurzbefund || "")}</p>
+      <p class="cover-meta">Erstellt am ${esc(datum(R.erstellt || KI.erstellt))}</p>
+    </div>
+    <div class="k s4 kpi">
+      <h2 class="h-kachel">KI-Nennungen</h2>
+      <div class="kpi-zahl"><span class="zahl ${genannt>0?"leuchten-mint":"leuchten-warm"}">${genannt}</span><span class="kpi-von">von ${getestet}</span></div>
+      <div class="pips">${pips}</div>
+      <p class="klein kpi-unten">${esc(kiSatz)}</p>
+    </div>
+    <div class="k s4 kpi">
+      <h2 class="h-kachel">Technischer Check</h2>
+      <div class="ring-zeile">
+        ${ring([{n:techErfuellt,farbe:"var(--mint)",tip:techErfuellt+" Punkte erfüllt"},{n:techGeprueft-techErfuellt,farbe:"var(--fehlt)",tip:(techGeprueft-techErfuellt)+" Punkte offen"}], techGeprueft||1, String(techErfuellt), "von "+techGeprueft, 124)}
+        <p class="klein">${techErfuellt===techGeprueft?"Alle geprüften Grundlagen sind erfüllt.":esc(R.kurzbefund||"")}</p>
+      </div>
+    </div>
+    <div class="k s8 wachsen">
+      <h2 class="h-kachel">Bewertung je Bereich</h2>
+      <div class="legende">${ORDNUNG.map(o=>`<span><i class="sw sw-${o}"></i>${BEW[o].label}</span>`).join("")}</div>
+      <div class="bereiche">${kats.map(k=>{ const z=zaehle(k.punkte), n=(k.punkte||[]).length;
+        return `<div class="bz"><span class="bz-name">${esc(k.titel)}</span>${balken(z,n,k.titel)}<span class="bz-wert tab"><b>${z.gut}</b> von ${n} gut</span></div>`;}).join("")}</div>
+    </div>
+    ${erster?`<div class="k s4 k-hell kpi">
+      <h2 class="h-kachel">Dein wichtigster nächster Schritt</h2>
+      <p class="h3">${esc(erster.titel)}</p>
+      <p class="klein kpi-unten">Wirkung: ${esc(erster.wirkung||"–")} · alle Schritte am Ende</p>
+    </div>`:""}
+  </div></section>`;
+}
+
+/* ---------- 2. Stärken & Bremsen ---------- */
+function staerkenBremsen(){
+  const st = S.staerken||[], br = S.bremsen||[];
+  return `<section aria-labelledby="h-sb"><div class="bento">
+    <div class="k k-kopf s4"><h2 id="h-sb" class="h-sektion">Was trägt. Was bremst.</h2>
+      <p class="erkenntnis">Deine stärksten Argumente sind da. <strong>Sie stehen nur noch nicht vorne.</strong></p></div>
+    <div class="k s4 d6"><h3 class="h-kachel">Stärken</h3><p class="zaehler leuchten-mint tab">${st.length}</p>
+      <ul class="liste">${st.map(t=>`<li><span class="marker m-plus" aria-hidden="true">+</span><span>${esc(t)}</span></li>`).join("")}</ul></div>
+    <div class="k s4 d6"><h3 class="h-kachel">Bremsen</h3><p class="zaehler leuchten-warm tab">${br.length}</p>
+      <ul class="liste">${br.map(t=>`<li><span class="marker m-minus" aria-hidden="true">–</span><span>${esc(t)}</span></li>`).join("")}</ul></div>
+  </div></section>`;
+}
+
+/* ---------- 3. KI-Sichtbarkeit ---------- */
+function sichtbarkeit(){
+  const fragen = SB.fragen||[];
+  const genannt = SB.genannt != null ? SB.genannt : fragen.filter(f=>f.genannt).length;
+  const getestet = SB.getestet || fragen.length;
+  const kacheln = fragen.map((f,i)=>{
+    const status = f.genannt
+      ? `<span class="pille p-gut"><i aria-hidden="true">✓</i>Genannt${f.platz?`, Platz ${esc(f.platz)}`:""}</span>`
+      : `<span class="pille p-fehlt"><i aria-hidden="true">✕</i>Nicht genannt</span>`;
+    const andere = f.stattdessen||[];
+    const antwort = (f.antwort && String(f.antwort).trim())
+      ? `<div class="antwort">${esc(f.antwort)}</div>`
+      : `<div class="antwort platzhalter"><b>Platzhalter</b>Hier steht künftig die vollständige Antwort der KI.</div>`;
+    return `<div class="k ${i===0?"s8":"s4"} d6 frage">
+      <div>${status}</div>
+      <h3 class="frage-text">${esc(f.frage)}</h3>
+      ${andere.length?`<div><p class="unter">${f.genannt?"Außerdem genannt":"Stattdessen genannt"}</p>
+        <ul class="chips">${andere.map(a=>`<li class="chip">${esc(a.name)}${a.domain?`<small>${esc(a.domain)}</small>`:""}</li>`).join("")}</ul></div>`:""}
+      <details><summary>Antwort der KI</summary><div class="auf">${antwort}</div></details>
+    </div>`;
+  }).join("");
+  return `<section aria-labelledby="h-ki"><div class="bento">
+    <div class="k k-kopf s4"><h2 id="h-ki" class="h-sektion">Was KI-Assistenten deinen Kunden sagen</h2>
+      <p class="erkenntnis">${genannt===0?`<strong>${getestet} typische Kundenfragen, ${getestet} Antworten ohne dich.</strong>`:`<strong>In ${genannt} von ${getestet} Antworten kommst du vor.</strong>`} Diese Namen hören deine Kunden stattdessen.</p>
+      <p class="klein" style="margin-top:22px;max-width:34ch">Jede Frage ging an ${esc(KI.modell||"ein KI-Modell")}${KI.anbieter?` (${esc(KI.anbieter)})`:""} mit Websuche. Antworten können sich von Tag zu Tag ändern.</p></div>
+    ${kacheln}
+  </div></section>`;
+}
+
+/* ---------- 4. Die fünf Bereiche ---------- */
+function techListe(ids){
+  const bs = (ids||[]).map(id=>befundNachId[id]).filter(Boolean);
+  if (!bs.length) return "";
+  const ok = bs.filter(b=>b.status==="ok").length, man = bs.filter(b=>b.status==="manuell").length, gez = bs.length - man;
+  const teile = []; if (gez) teile.push(`${ok} von ${gez} erfüllt`); if (man) teile.push(`${man} selbst prüfen`);
+  return `<details><summary>Technische Prüfpunkte (${teile.join(", ")})</summary><div class="auf"><ul class="tech">
+    ${bs.map(b=>`<li><span class="t-titel">${pilleTech(b.status)}${esc(b.titel)}</span>
+      <span>${esc(b.beobachtung)}</span>
+      ${b.beleg?`<span class="t-beleg">${esc(b.beleg)}</span>`:""}
+      ${b.naechster_schritt && b.naechster_schritt!=="Keine Aktion nötig."?`<span class="klein">${esc(b.naechster_schritt)}</span>`:""}</li>`).join("")}
+  </ul></div></details>`;
+}
+function bereiche(){
+  const kats = S.kategorien||[];
+  const alle = kats.reduce((a,k)=>a+(k.punkte||[]).length,0);
+  const gutAlle = kats.reduce((a,k)=>a+zaehle(k.punkte).gut,0);
+  const techKats = R.kategorien||[];
+  let html = `<section aria-labelledby="h-bereiche"><div class="bento">
+    <div class="k k-kopf s8"><h2 id="h-bereiche" class="h-sektion">Fünf Bereiche, ${alle} Prüfpunkte</h2>
+      <p class="erkenntnis" style="max-width:44ch"><strong>${gutAlle} von ${alle} sind schon gut.</strong> Der Rest ist konkret machbar – je Punkt steht, was wir gesehen haben und wie es besser wird.</p></div>
+    <div class="k s4"><h3 class="h-kachel">Technik im Detail</h3>
+      ${techKats.map(k=>{ const z={gut:k.erfuellt||0,ausbaufaehig:0,fehlt:Math.max((k.geprueft||0)-(k.erfuellt||0),0),unklar:0};
+        return `<div class="tz"><span class="tz-name">${esc(k.titel)}</span><span class="bz-wert tab"><b>${k.erfuellt}</b> von ${k.geprueft}</span>
+        <div class="balken">${z.gut?`<span class="seg seg-gut" style="flex:${z.gut}" data-tip="${esc(k.titel)}: ${z.gut} erfüllt"></span>`:""}${z.fehlt?`<span class="seg seg-fehlt" style="flex:${z.fehlt}" data-tip="${esc(k.titel)}: ${z.fehlt} offen"></span>`:""}</div></div>`;}).join("")}
+      <p class="klein">Die Einzelpunkte stecken aufklappbar in den Bereichen.</p></div>
+  </div>`;
+  kats.forEach((k,ki)=>{
+    const z = zaehle(k.punkte), n=(k.punkte||[]).length;
+    const segs = ORDNUNG.map(o=>({n:z[o],farbe:FARBE[o],tip:`${z[o]} ${BEW[o].label.toLowerCase()}`}));
+    const ausbau = k.ausbau||[];
+    html += `<div class="bento" style="margin-top:var(--gap)">
+      <div class="k s4 bereich-kopf lang">
+        <h3 class="h3">${esc(k.titel)}</h3>
+        <div class="ring-zeile">${ring(segs, n||1, `${z.gut}/${n}`, "gut", 116)}
+          <div class="legende" style="flex-direction:column;margin:0">${ORDNUNG.filter(o=>z[o]).map(o=>`<span><i class="sw sw-${o}"></i>${z[o]} ${BEW[o].label.toLowerCase()}</span>`).join("")}</div></div>
+        <p class="klein">${esc(k.stand)}</p>
+        ${ausbau.length?`<details><summary>Ausbau-Ideen (${ausbau.length})</summary><div class="auf"><ul class="ideen">${ausbau.map(a=>`<li><b>${esc(a.titel)}</b><span>${esc(a.warum||"")}</span></li>`).join("")}</ul></div></details>`:""}
+      </div>
+      <div class="s8 innen">
+        ${(k.punkte||[]).map((p,i,arr)=>`<article class="k punkt${(arr.length%2===1 && i===arr.length-1)?" voll":""}">
+          <div class="punkt-kopf">${pilleBew(p.bewertung)}<h4 class="h4">${esc(p.titel)}</h4></div>
+          <div class="feld"><p class="feld-name">Was wir gesehen haben</p><p>${esc(p.befund)}</p></div>
+          ${p.verbesserung?`<div class="feld feld-besser"><p class="feld-name">So wird es besser</p><p>${esc(p.verbesserung)}</p></div>`:""}
+          ${techListe(p.technik)}
+        </article>`).join("")}
+      </div>
+    </div>`;
+  });
+  return html + `</section>`;
+}
+
+/* ---------- 5a. Wettbewerb ---------- */
+function wettbewerb(){
+  const sp = V.spalten||[], ze = V.zeilen||[], W = S.wettbewerb||{}, wb = KI.wettbewerber||[];
+  const eigen = sp.find(s=>s.eigen);
+  const andere = sp.filter(s=>!s.eigen && s.status==="vollstaendig");
+  let satz = "";
+  if (eigen && andere.length){
+    const besser = andere.filter(a=>a.erfuellt/a.gezaehlt < eigen.erfuellt/eigen.gezaehlt).length;
+    satz = besser===andere.length ? "Technisch liegst du vor allen verglichenen Seiten." :
+      besser===0 ? "Technisch liegst du gleichauf. Den Unterschied machen Inhalte und Belege." :
+      `Technisch liegst du vor ${besser} von ${andere.length}. Den Unterschied machen Inhalte und Belege.`;
+  }
+  const mark = s => { const t = tech(s); const k = ["ok","hinweis","fehlt"].includes(s)?s:"sonst";
+    return `<span class="punktmark pm-${k}" aria-label="${esc(t.label)}" data-tip="${esc(t.label)}">${t.ic}</span>`; };
+  return `<section aria-labelledby="h-wb"><div class="bento">
+    <div class="k k-kopf s4"><h2 id="h-wb" class="h-sektion">Du und dein Wettbewerb</h2>
+      <p class="erkenntnis"><strong>${esc(satz)}</strong></p></div>
+    <div class="k s8 d12 lang"><h3 class="h-kachel">Technischer Vergleich der Startseiten</h3>
+      <div class="matrix-wrap"><table class="matrix">
+        <caption class="nur-sr">Technischer Vergleich: Prüfpunkte je Website</caption>
+        <thead><tr><th scope="col"><span class="nur-sr">Prüfpunkt</span></th>${sp.map(s=>`<th scope="col" class="${s.eigen?"eigen":""}">${esc(s.eigen?"Du":s.name)}</th>`).join("")}</tr></thead>
+        <tbody>${ze.map(z=>`<tr><th scope="row">${esc(z.titel)}</th>${(z.werte||[]).map(w=>`<td>${mark(w)}</td>`).join("")}</tr>`).join("")}</tbody>
+        <tfoot><tr><th scope="row">Erfüllt</th>${sp.map(s=>s.status==="vollstaendig"?`<td><b class="tab">${s.erfuellt}/${s.gezaehlt}</b><div class="mini-balken"><span style="width:${100*s.erfuellt/(s.gezaehlt||1)}%"></span></div></td>`:`<td class="klein">${esc(s.grund||"nicht geprüft")}</td>`).join("")}</tr></tfoot>
+      </table></div>
+      <p class="klein" style="margin-top:12px">„Selbst prüfen“ (?) lässt sich nicht automatisch bewerten und zählt nicht mit.</p>
+    </div>
+    <div class="k s6"><h3 class="h-kachel">Einordnung</h3><p>${esc(W.einordnung||"")}</p>
+      <ul class="punkte-liste">${(W.punkte||[]).map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>
+    <div class="k s6"><h3 class="h-kachel">Mit wem du verglichen wirst</h3>
+      <div class="wb">${wb.map(w=>`<div class="wb-eintrag"><b>${esc(w.name)}</b><span>${esc(w.domain||"")}</span><p>${esc(w.warum||"")}</p></div>`).join("")}</div></div>
+  </div></section>`;
+}
+
+/* ---------- 5b. Strategien & Geschäftsmodell ---------- */
+function strategien(){
+  const G = S.geschaeftsmodell||{}, st = S.strategien||[];
+  return `<section aria-labelledby="h-st"><div class="bento">
+    <div class="k k-kopf s4"><h2 id="h-st" class="h-sektion">Wo mehr Geschäft drin ist</h2>
+      <p class="erkenntnis"><strong>${st.length} Strategien, ${(G.hebel||[]).length} Hebel</strong> für dein Geschäftsmodell.</p></div>
+    <div class="k s8 d12"><h3 class="h-kachel">Dein Geschäftsmodell</h3><p class="klein" style="margin-bottom:18px;font-size:15px">${esc(G.einordnung||"")}</p>
+      <ul class="hebel">${(G.hebel||[]).map(h=>`<li><b>${esc(h.titel)}</b><p>${esc(h.text)}</p></li>`).join("")}</ul></div>
+    ${st.map(s=>`<article class="k s6 strat">
+      <h3 class="h3">${esc(s.titel)}</h3>
+      <p>${esc(s.idee)}</p>
+      ${s.warum?`<div class="feld"><p class="feld-name">Warum das passt</p><p class="klein" style="font-size:15px">${esc(s.warum)}</p></div>`:""}
+      ${s.erster_schritt?`<div class="feld feld-besser"><p class="feld-name">Erster Schritt</p><p>${esc(s.erster_schritt)}</p></div>`:""}
+    </article>`).join("")}
+  </div></section>`;
+}
+
+/* ---------- 5c. Nächste Schritte ---------- */
+function schritte(){
+  const ns = S.naechste_schritte||[];
+  const name = {}; (S.kategorien||[]).forEach(k=>name[k.id]=k.titel);
+  const hoch = ns.filter(n=>n.wirkung==="hoch").length;
+  return `<section aria-labelledby="h-ns"><div class="bento">
+    <div class="k k-kopf s4"><h2 id="h-ns" class="h-sektion">Deine nächsten Schritte</h2>
+      <p class="erkenntnis"><strong>${ns.length} Schritte, ${hoch} davon mit hoher Wirkung.</strong> In dieser Reihenfolge.</p></div>
+    <div class="k s8 d12 lang"><ol class="schritte">${ns.map(n=>`<li>
+      <div class="s-kopf"><h3 class="h4">${esc(n.titel)}</h3>${n.wirkung?`<span class="wirkung wirkung-${esc(n.wirkung)}">Wirkung ${esc(n.wirkung)}</span>`:""}${n.bereich&&name[n.bereich]?`<span class="wirkung">${esc(name[n.bereich])}</span>`:""}</div>
+      <p>${esc(n.text)}</p></li>`).join("")}</ol></div>
+  </div></section>`;
+}
+
+/* ---------- 6. Methode & Quellen ---------- */
+function methode(){
+  const q = KI.quellen||[], ng = R.nicht_gemessen||[];
+  return `<section aria-labelledby="h-me"><div class="bento">
+    <div class="k k-kopf s4"><h2 id="h-me" class="h-sektion">Methode und Quellen</h2>
+      <p class="erkenntnis">So ist dieser Report entstanden.</p></div>
+    <div class="k s8 d12 k-hell hinweis-ki"><span class="marker" aria-hidden="true">!</span>
+      <p><strong>Erstellt mit KI und Websuche.</strong> Alles hier ist eine Einschätzung, bitte prüfen, bevor du danach handelst.</p></div>
+    <div class="k s6"><h3 class="h-kachel">Technischer Check</h3><p class="klein" style="font-size:15px">${esc(R.methode||"")}</p>
+      <h3 class="h-kachel" style="margin-top:18px">KI-Analyse</h3><p class="klein" style="font-size:15px">${esc(KI.modell||"")}${KI.anbieter?` von ${esc(KI.anbieter)}`:""}, mit Websuche. Ausgewertet: deine Website, ${q.length} Quellen und ${(KI.wettbewerber||[]).length} Wettbewerber.</p></div>
+    <div class="k s6"><h3 class="h-kachel">Nicht gemessen</h3>
+      <ul class="ideen">${ng.map(n=>`<li><b>${esc(n.titel)}</b><span>${esc(n.grund)}</span></li>`).join("")}</ul></div>
+    <div class="k s12 lang"><details><summary>Quellen (${q.length})</summary><div class="auf"><ol class="quellen">
+      ${q.map(s=>`<li><a href="${esc(s.url)}" rel="noopener noreferrer">${esc(s.titel||s.url)}</a></li>`).join("")}</ol></div></details></div>
+  </div>
+  <p class="fuss">AICE Website-Report · ${esc(R.domain||"")} · ${esc(datum(R.erstellt))}</p>
+  </section>`;
+}
+
+/* ---------- Rendern ---------- */
+document.getElementById("kopf-domain").textContent = R.domain || "";
+document.title = "AICE Website-Report – " + (R.domain || "");
+document.getElementById("report").innerHTML = auftakt() + staerkenBremsen() + sichtbarkeit() + bereiche() + wettbewerb() + strategien() + schritte() + methode();
+
+/* Ring-Animation: einmal beim Laden (nur ohne reduzierte Bewegung) */
+const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (!ruhig){
+  document.querySelectorAll(".ring-seg").forEach(c=>{
+    const da = c.getAttribute("stroke-dasharray").split(" ")[0];
+    c.style.strokeDashoffset = c.dataset.ziel*1 + da*1;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{ c.style.strokeDashoffset = c.dataset.ziel; }));
+  });
+}
+
+/* Tooltip für Balken, Ringsegmente und Vergleichspunkte */
+const tip = document.getElementById("tip");
+document.addEventListener("pointerover", e=>{ const t = e.target.closest("[data-tip]"); if(!t){ tip.classList.remove("an"); return; } tip.textContent = t.dataset.tip; tip.classList.add("an"); });
+document.addEventListener("pointermove", e=>{ if(!tip.classList.contains("an")) return; const x=Math.min(e.clientX+14, innerWidth-tip.offsetWidth-8); tip.style.left=x+"px"; tip.style.top=(e.clientY+16)+"px"; });
+document.addEventListener("pointerout", e=>{ if(!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest("[data-tip]")) tip.classList.remove("an"); });
+
+/* Druck: alle Aufklappblöcke öffnen, danach Zustand wiederherstellen */
+let warZu = [];
+function vorDruck(){ warZu = [...document.querySelectorAll("details:not([open])")]; warZu.forEach(d=>d.open=true); }
+function nachDruck(){ warZu.forEach(d=>d.open=false); warZu=[]; }
+addEventListener("beforeprint", vorDruck); addEventListener("afterprint", nachDruck);
+document.getElementById("druck").addEventListener("click", ()=>window.print());
+})();
+</script>
+</body>
+</html>

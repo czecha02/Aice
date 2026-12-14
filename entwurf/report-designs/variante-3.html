@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AICE Website-Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Variante 3 – Bento Dashboard, dunkel. Druck: helle Fassung desselben Rasters. */
+:root{
+  --bg:#0b1830;            /* AICE Navy */
+  --tile:#102342;          /* Kachel */
+  --tile-2:#152c52;        /* Kachel innen / gehoben */
+  --rand:#1f3a66;          /* Kachelrand */
+  --linie:#28467a;
+  --text:#eef3fb;
+  --text-2:#b3c0d6;        /* Nebentext, >= 7:1 auf --tile */
+  --text-3:#8d9bb4;
+  --mint:#5eead4;          /* Leuchtzahl / Akzent (Text, groß) */
+  --gut:#3cc4ae;           /* Markierung „gut“ */
+  --warm:#dc962c;          /* Markierung „ausbaufähig“ */
+  --warm-hell:#ffc46b;     /* Leuchtzahl warm (Text, groß) */
+  --fehlt:#e5679a;         /* Markierung „fehlt“ */
+  --unklar:#7d8aa3;
+  --glow-mint:0 0 28px rgba(94,234,212,.45),0 0 2px rgba(94,234,212,.6);
+  --glow-warm:0 0 28px rgba(255,180,80,.45),0 0 2px rgba(255,196,107,.6);
+  --serif:"Instrument Serif","Iowan Old Style",Georgia,serif;
+  --sans:"Schibsted Grotesk",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --r-gross:28px; --r-mittel:18px; --r-klein:12px;
+  --gap:14px;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.55 var(--sans);overflow-x:hidden}
+h1,h2,h3,h4{margin:0;font-weight:400}
+p{margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px;border-radius:8px}
+.nur-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Kopfleiste */
+.leiste{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px clamp(14px,3vw,28px);background:rgba(11,24,48,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--rand)}
+.marke{display:flex;align-items:baseline;gap:10px;font-weight:700;letter-spacing:.02em}
+.marke b{color:var(--mint);font-weight:700}
+.marke span{font-weight:400;color:var(--text-2);font-size:14px;letter-spacing:0}
+.knopf{min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--linie);background:var(--tile-2);color:var(--text);
+  font:600 14px/1 var(--sans);cursor:pointer}
+.knopf:hover{border-color:var(--mint)}
+
+main{max-width:1240px;margin:0 auto;padding:clamp(14px,3vw,28px) clamp(12px,3vw,28px) 60px}
+section{margin-top:clamp(40px,6vw,72px)}
+section:first-child{margin-top:0}
+
+/* Bento-Raster */
+.bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap);grid-auto-flow:row dense}
+.k{background:var(--tile);border:1px solid var(--rand);border-radius:var(--r-gross);padding:clamp(18px,2.2vw,28px);min-width:0;position:relative}
+.s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+.r2{grid-row:span 2}
+.k-kopf{background:transparent;border-color:transparent;padding-left:4px;display:flex;flex-direction:column;justify-content:flex-start;align-self:start}
+@media screen and (min-width:1001px){.k-kopf.s4,.bereich-kopf{position:sticky;top:76px}}
+.bereich-kopf{align-self:start}
+.k-hell{background:var(--tile-2)}
+.innen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+.innen > .voll{grid-column:1/-1}
+
+/* Typografie */
+.h-sektion{font-family:var(--serif);font-size:clamp(34px,4.4vw,56px);line-height:1.02;letter-spacing:-.01em}
+.erkenntnis{margin-top:14px;font-size:clamp(17px,1.6vw,20px);line-height:1.4;color:var(--text-2);max-width:30ch}
+.erkenntnis strong{color:var(--text);font-weight:600}
+.h-kachel{font-size:15px;font-weight:600;color:var(--text-2);margin-bottom:14px}
+.h3{font-family:var(--serif);font-size:clamp(28px,2.8vw,36px);line-height:1.05}
+.h4{font-size:17px;font-weight:600;line-height:1.3}
+.klein{font-size:14px;line-height:1.5;color:var(--text-2)}
+.zahl{font-family:var(--serif);font-variant-numeric:lining-nums;line-height:.85;letter-spacing:-.02em}
+.leuchten-mint{color:var(--mint);text-shadow:var(--glow-mint)}
+.leuchten-warm{color:var(--warm-hell);text-shadow:var(--glow-warm)}
+.tab{font-variant-numeric:tabular-nums}
+
+/* Auftakt */
+.cover-domain{font-family:var(--serif);font-size:clamp(46px,7.4vw,104px);line-height:.92;letter-spacing:-.02em;word-break:break-word}
+.cover-vor{font-size:15px;color:var(--text-2);margin-bottom:10px}
+.cover-titel{font-family:var(--serif);font-style:italic;font-size:clamp(22px,2.3vw,30px);line-height:1.18;margin-top:22px;max-width:28ch;color:var(--text)}
+.cover-text{margin-top:18px;color:var(--text-2);max-width:60ch}
+.cover-meta{margin-top:22px;font-size:13.5px;color:var(--text-3)}
+.kpi{display:flex;flex-direction:column;gap:10px;height:100%}
+.kpi-zahl{display:flex;align-items:baseline;gap:10px}
+.kpi-zahl .zahl{font-size:clamp(88px,10vw,140px)}
+.kpi-von{font-size:20px;color:var(--text-2)}
+.kpi-unten{margin-top:auto}
+.pips{display:flex;gap:8px;margin:4px 0 2px}
+.pip{width:22px;height:22px;border-radius:50%;border:2px solid var(--fehlt);display:grid;place-items:center;font-size:12px;color:var(--fehlt);font-weight:700}
+.pip.ja{background:var(--gut);border-color:var(--gut);color:#06231e}
+.ring-zeile{display:flex;align-items:center;gap:18px}
+.ring{flex:0 0 auto}
+.ring text{font-family:var(--serif);fill:var(--text)}
+.ring .ring-bahn{stroke:var(--tile-2)}
+
+/* Balken je Bereich */
+.legende{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--text-2);margin-bottom:16px}
+.legende span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.sw-gut{background:var(--gut)}.sw-ausbaufaehig{background:var(--warm)}.sw-fehlt{background:var(--fehlt)}
+.sw-unklar{background:repeating-linear-gradient(135deg,var(--unklar) 0 2px,transparent 2px 4px);outline:1px solid var(--unklar);outline-offset:-1px}
+.bereiche{display:grid;gap:14px}
+.bz{display:grid;grid-template-columns:minmax(120px,190px) 1fr auto;align-items:center;gap:14px}
+.bz-name{font-size:15px;font-weight:500}
+.balken{display:flex;gap:2px;height:16px}
+.seg{border-radius:2px;min-width:6px;transform-origin:left}
+.seg:first-child{border-radius:4px 2px 2px 4px}.seg:last-child{border-radius:2px 4px 4px 2px}.seg:only-child{border-radius:4px}
+.seg-gut{background:var(--gut)}.seg-ausbaufaehig{background:var(--warm)}.seg-fehlt{background:var(--fehlt)}
+.seg-unklar{background:repeating-linear-gradient(135deg,var(--unklar) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1px var(--unklar)}
+.bz-wert{font-size:14px;color:var(--text-2);white-space:nowrap}
+.bz-wert b{color:var(--text);font-weight:600}
+
+/* Status-Pillen */
+.pille{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;
+  background:var(--tile-2);color:var(--text)}
+.pille i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700}
+.p-gut i,.p-ok i{background:var(--gut);color:#06231e}
+.p-ausbaufaehig i,.p-hinweis i{background:var(--warm);color:#2a1700}
+.p-fehlt i{background:var(--fehlt);color:#2b0716}
+.p-unklar i,.p-manuell i,.p-sonst i{background:transparent;box-shadow:inset 0 0 0 1.5px var(--unklar);color:var(--text-2)}
+
+/* Stärken / Bremsen */
+.liste{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.liste li{display:grid;grid-template-columns:22px 1fr;gap:10px;line-height:1.45}
+.marker{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;margin-top:1px}
+.m-plus{background:var(--gut);color:#06231e}
+.m-minus{background:var(--warm);color:#2a1700}
+.zaehler{font-family:var(--serif);font-size:64px;line-height:.8;margin-bottom:14px}
+
+/* KI-Fragen */
+.frage{display:flex;flex-direction:column;gap:14px}
+.frage-text{font-family:var(--serif);font-size:clamp(21px,1.9vw,25px);line-height:1.2}
+.frage-text::before{content:"„"}.frage-text::after{content:"“"}
+.chips{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.chip{padding:5px 11px;border-radius:999px;border:1px solid var(--linie);font-size:13.5px;line-height:1.2}
+.chip small{color:var(--text-3);font-size:12px;margin-left:4px}
+.unter{font-size:13px;color:var(--text-3);margin-bottom:6px}
+
+/* Aufklappblöcke */
+details{border-top:1px solid var(--rand);margin-top:4px}
+summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0 2px;
+  font-size:14px;font-weight:600;color:var(--text-2);min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:20px;font-weight:400;color:var(--mint);line-height:1}
+details[open] > summary::after{content:"–"}
+summary:hover{color:var(--text)}
+.auf{padding:10px 0 4px}
+.antwort{background:var(--bg);border-radius:var(--r-klein);padding:14px 16px;font-size:14.5px;line-height:1.6;white-space:pre-wrap}
+.platzhalter{border:1px dashed var(--linie);background:transparent;color:var(--text-3);font-style:italic}
+.platzhalter b{font-style:normal;color:var(--text-2);display:block;margin-bottom:4px;font-size:12.5px}
+
+/* Bereiche */
+.bereich-kopf{display:flex;flex-direction:column;gap:18px}
+.punkt{display:flex;flex-direction:column;gap:12px;border-radius:var(--r-mittel);padding:20px}
+.punkt-kopf{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.feld-name{font-size:13px;font-weight:600;color:var(--text-3);margin-bottom:3px}
+.feld p{font-size:15px;line-height:1.5}
+.feld-besser{padding-left:12px;border-left:2px solid var(--mint)}
+.tech{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.tech li{display:grid;gap:4px;font-size:14px}
+.tech .t-titel{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:600}
+.tech .t-beleg{color:var(--text-3);font-size:13px;word-break:break-word}
+.ideen{list-style:none;padding:0;margin:0;display:grid;gap:12px;font-size:14.5px}
+.ideen b{display:block;font-weight:600}
+.ideen span{color:var(--text-2)}
+
+/* Technik-Übersicht */
+.tz{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;margin-bottom:12px}
+.tz .balken{grid-column:1/-1;height:10px}
+.tz-name{font-size:14px}
+
+/* Vergleich */
+.matrix-wrap{overflow-x:auto;margin:0 -6px}
+table.matrix{border-collapse:collapse;width:100%;min-width:520px;font-size:14px}
+.matrix th,.matrix td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--rand)}
+.matrix th[scope=row]{text-align:left;font-weight:500;color:var(--text-2)}
+.matrix thead th{vertical-align:bottom;font-weight:600;font-size:13.5px}
+.matrix thead th.eigen{color:var(--mint)}
+.matrix tfoot td,.matrix tfoot th{border-bottom:0;padding-top:12px}
+.punktmark{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font-size:11px;font-weight:700}
+.pm-ok{background:var(--gut);color:#06231e}
+.pm-hinweis{background:var(--warm);color:#2a1700}
+.pm-fehlt{background:var(--fehlt);color:#2b0716}
+.pm-sonst{box-shadow:inset 0 0 0 1.5px var(--unklar);color:var(--text-2)}
+.mini-balken{height:6px;border-radius:3px;background:var(--tile-2);margin-top:6px;overflow:hidden}
+.mini-balken span{display:block;height:100%;background:var(--gut);border-radius:3px}
+.wb{display:grid;gap:14px}
+.wb-eintrag b{font-weight:600}
+.wb-eintrag span{color:var(--text-3);font-size:13px;margin-left:6px}
+.wb-eintrag p{color:var(--text-2);font-size:14.5px;margin-top:2px}
+.punkte-liste{margin:14px 0 0;padding-left:18px;display:grid;gap:10px;color:var(--text-2);font-size:15px}
+.punkte-liste li::marker{color:var(--mint)}
+
+/* Strategien */
+.strat{display:flex;flex-direction:column;gap:14px}
+.strat .h3{font-size:clamp(24px,2.3vw,30px)}
+.hebel{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px}
+.hebel b{display:block;font-weight:600;margin-bottom:4px}
+.hebel p{color:var(--text-2);font-size:14.5px}
+
+/* Nächste Schritte – echte Reihenfolge, daher nummeriert */
+.schritte{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;gap:0}
+.schritte li{counter-increment:s;display:grid;grid-template-columns:56px 1fr;gap:4px 16px;padding:18px 0;border-top:1px solid var(--rand)}
+.schritte li:first-child{border-top:0;padding-top:4px}
+.schritte li::before{content:counter(s);font-family:var(--serif);font-size:44px;line-height:.9;color:var(--mint);grid-row:span 2}
+.schritte .s-kopf{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.schritte p{color:var(--text-2);font-size:15px}
+.wirkung{font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--linie);color:var(--text-2)}
+.wirkung-hoch{border-color:var(--warm);color:var(--warm-hell)}
+
+/* Methode */
+.quellen{margin:0;padding-left:20px;display:grid;gap:6px;font-size:13.5px;color:var(--text-2);columns:2;column-gap:28px}
+.quellen li{break-inside:avoid;margin-bottom:6px}
+.quellen a{color:var(--text);text-decoration-color:var(--linie);text-underline-offset:3px;word-break:break-word}
+.hinweis-ki{display:flex;gap:12px;align-items:flex-start;font-size:15px}
+.hinweis-ki .marker{background:var(--warm);color:#2a1700}
+.fuss{margin-top:32px;font-size:13px;color:var(--text-3);text-align:center}
+
+/* Tooltip */
+.tip{position:fixed;z-index:50;pointer-events:none;background:#f3f6fb;color:#0b1830;font-size:13px;line-height:1.35;padding:7px 10px;border-radius:8px;max-width:260px;
+  box-shadow:0 6px 24px rgba(0,0,0,.35);opacity:0;transition:opacity .12s}
+.tip.an{opacity:1}
+
+/* Ein orchestrierter Moment: Ringe und Balken im Auftakt wachsen beim Laden */
+@media (prefers-reduced-motion:no-preference){
+  .wachsen .seg{animation:wachsen .9s cubic-bezier(.2,.7,.2,1) both}
+  .ring-seg{transition:stroke-dashoffset 1.1s cubic-bezier(.2,.7,.2,1)}
+  @keyframes wachsen{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+}
+
+/* Tablet */
+@media screen and (max-width:1000px){
+  .s3,.s4,.s5{grid-column:span 6}
+  .s7,.s8{grid-column:span 12}
+  .k-kopf.s4{grid-column:span 12}
+  .r2{grid-row:auto}
+}
+/* Handy */
+@media screen and (max-width:640px){
+  :root{--gap:10px;--r-gross:22px}
+  .s3,.s4,.s5,.s6,.s7,.s8{grid-column:span 12}
+  .s-halb{grid-column:span 6}
+  .innen{grid-template-columns:1fr}
+  .innen > *{grid-column:auto}
+  .hebel{grid-template-columns:1fr}
+  .bz{grid-template-columns:1fr auto}
+  .bz .balken{grid-column:1/-1;grid-row:2}
+  .quellen{columns:1}
+  .kpi-zahl .zahl{font-size:84px}
+  .marke span{display:none}
+  .schritte li{grid-template-columns:38px 1fr}
+  .schritte li::before{font-size:34px}
+  .punkt{padding:16px}
+}
+
+/* ===== Druck: helle, druckfreundliche Fassung desselben Rasters ===== */
+@page{size:A4;margin:14mm 12mm 16mm}
+@media print{
+  :root{
+    --bg:#ffffff;--tile:#f3f6fb;--tile-2:#e7edf6;--rand:#d5deeb;--linie:#b9c6da;
+    --text:#0b1830;--text-2:#38475f;--text-3:#5a6780;
+    --mint:#0f766e;--gut:#0f8f80;--warm:#c27a12;--warm-hell:#9a5b00;--fehlt:#c2306e;--unklar:#6b7789;
+    --glow-mint:none;--glow-warm:none;--gap:8px;--r-gross:16px;--r-mittel:12px;
+    color-scheme:light;
+  }
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html,body{background:#fff}
+  body{font-size:10pt;line-height:1.45}
+  .leiste{position:static;background:#fff;border-bottom:2px solid var(--text);padding:0 0 6px;backdrop-filter:none}
+  .knopf,.tip{display:none!important}
+  main{max-width:none;padding:8px 0 0}
+  section{margin-top:0;break-before:page}
+  section:first-child{break-before:auto}
+  .k{padding:12px 14px;break-inside:avoid}
+  .k.lang{break-inside:auto}
+  .punkt{padding:12px;break-inside:avoid}
+  .h-sektion{font-size:30pt}
+  .erkenntnis{font-size:12pt;max-width:none}
+  .cover-domain{font-size:54pt}
+  .cover-titel{font-size:17pt}
+  .kpi-zahl .zahl{font-size:68pt}
+  .zaehler{font-size:40pt}
+  .frage-text{font-size:14pt}
+  .h3{font-size:20pt}
+  .feld p,.schritte p,.hebel p,.klein,.antwort{font-size:9.5pt}
+  .schritte li{padding:9px 0}
+  .schritte li::before{font-size:28pt}
+  /* Raster im Druck: 12 Spalten bleiben, Spannen leicht vereinfacht */
+  .s3{grid-column:span 4}
+  .k-kopf{padding:0 0 4px;justify-content:flex-start}
+  .k-kopf.s4{grid-column:span 12}
+  .d6{grid-column:span 6}
+  .d12,.bereich-kopf,.innen.s8{grid-column:span 12}
+  .bereich-kopf{display:grid;grid-template-columns:auto 1fr;gap:10px 22px;align-items:center}
+  .bereich-kopf .h3,.bereich-kopf details{grid-column:1/-1}
+  details{border-top-color:var(--rand)}
+  details > summary::after,details[open] > summary::after{content:none}
+  details::details-content{content-visibility:visible;display:block}
+  details:not([open]) > .auf{display:block}
+  summary{min-height:0;padding:8px 0 0;color:var(--text)}
+  .antwort{background:#fff;border:1px solid var(--rand)}
+  .matrix-wrap{overflow:visible}
+  table.matrix{min-width:0;font-size:9pt}
+  .matrix th,.matrix td{padding:4px}
+  .quellen{columns:2;font-size:8.5pt}
+  .quellen a{text-decoration:none}
+  .quellen a::after{content:" – " attr(href);color:var(--text-3)}
+  .seg,.ring-seg{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<header class="leiste">
+  <div class="marke"><b>AICE</b> Website-Report <span id="kopf-domain"></span></div>
+  <button class="knopf" type="button" id="druck">PDF-Ansicht</button>
+</header>
+<main id="report" aria-live="polite"></main>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>const DATEN = {"lauf": "89bd5231f21c", "fertig": true, "checks": [{"rolle": "haupt", "eingabe": "www.myaice.de", "stage": "fertig", "report": {"version": 1, "id": "89bd5231f21c", "art": "pruefung", "erstellt": "2026-12-14T01:29:18.658Z", "eingabe": "www.myaice.de", "final_url": "https://www.myaice.de/", "domain": "www.myaice.de", "http_status": 200, "weiterleitungen": [], "bytes": 42079, "status": "vollstaendig", "kurzbefund": "23 von 23 geprüften Punkten sind erfüllt. Keine der geprüften Grundlagen fehlt.", "kategorien": [{"key": "inhalte", "titel": "Inhalte & Antworten", "erfuellt": 5, "geprueft": 5, "befunde": [{"id": "angebot", "titel": "Thema und Angebot erkennbar", "status": "manuell", "beobachtung": "Automatisch nicht bewertbar. Titel, H1 und Beschreibung zum Gegenlesen:", "beleg": "Titel: „AICE: Dein Team für KI und Online-Shops | Wien & Mainz“ · H1: „Dein Shop soll verkaufen. Den Rest machen wir leichter.“ · Beschreibung: „Ein kleines Team aus Wien und Mainz: Online-Store aufsetzen, KI in deinen Shop integrieren, Paid Ads und SEO. Kostenlose Einschätzung, Antwort in 24 Stunden.“", "quelle": "<title>, <h1>, Meta-Description", "naechster_schritt": "Prüfen: Nennen diese drei Stellen konkret, was angeboten wird, für wen und wo?", "grund": "Je klarer diese Stellen sind, desto eher können Menschen und KI-Assistenten das Angebot zuordnen. Ob KI-Dienste die Seite tatsächlich nennen, misst dieser Check nicht.", "prio": 70}, {"id": "h1", "titel": "Hauptüberschrift (H1)", "status": "ok", "beobachtung": "Genau eine H1 vorhanden.", "beleg": "„Dein Shop soll verkaufen. Den Rest machen wir leichter.“", "quelle": "<h1> im HTML", "naechster_schritt": "Keine Aktion nötig.", "grund": "", "prio": 30}, {"id": "textumfang", "titel": "Lesbarer Text im HTML", "status": "ok", "beobachtung": "Etwa 1111 Wörter lesbarer Text im ausgelieferten HTML.", "beleg": "1111 Wörter (ohne Skripte, Stile, Head)", "quelle": "Textknoten im HTML, ohne Ausführung von JavaScript", "naechster_schritt": "Keine Aktion nötig.", "grund": "Inhalte, die erst per JavaScript erscheinen, sehen manche Suchsysteme und KI-Crawler nicht. JavaScript wurde nicht ausgeführt.", "prio": 48}, {"id": "ueberschriften", "titel": "Gliederung durch Überschriften", "status": "ok", "beobachtung": "38 Überschriften, davon 8 H2; 0 Sprung/Sprünge in der Hierarchie (z. B. H1 → H3).", "beleg": "H1 › H2 › H2 › H3 › H4 › H3 › H4 › H3 › H4 › H3 › H4 › H3 › H4 › H2", "quelle": "<h1>–<h6> in Dokumentreihenfolge", "naechster_schritt": "Keine Aktion nötig.", "grund": "Klare Abschnitte machen Inhalte für Menschen und KI-Assistenten leichter zitierbar.", "prio": 58}, {"id": "anbieter", "titel": "Anbieter maschinenlesbar", "status": "ok", "beobachtung": "Ein Anbietername ist maschinenlesbar hinterlegt.", "beleg": "ProfessionalService: AICE", "quelle": "JSON-LD (Organization/Store/WebSite) bzw. og:site_name", "naechster_schritt": "Keine Aktion nötig.", "grund": "", "prio": 62}, {"id": "ki_crawler", "titel": "robots.txt für KI-Crawler", "status": "ok", "beobachtung": "6 von 6 geprüften KI-Crawlern dürfen diese Adresse abrufen.", "beleg": "GPTBot: erlaubt, OAI-SearchBot: erlaubt, ChatGPT-User: erlaubt, PerplexityBot: erlaubt, ClaudeBot: erlaubt, Google-Extended: erlaubt", "quelle": "https://www.myaice.de/robots.txt", "naechster_schritt": "Keine Aktion nötig.", "grund": "Nur die Regeln in robots.txt sind geprüft, nicht ob KI-Dienste die Seite tatsächlich verwenden.", "prio": 65}]}, {"key": "technik", "titel": "Technik & Struktur", "erfuellt": 9, "geprueft": 9, "befunde": [{"id": "noindex", "titel": "Indexierungs-Signal (noindex)", "status": "ok", "beobachtung": "Kein noindex in Meta-Tag oder Header gefunden.", "beleg": "robots-Meta: index, follow; X-Robots-Tag: keiner", "quelle": "<meta name=\"robots\"> und HTTP-Header", "naechster_schritt": "Keine Aktion nötig.", "grund": "noindex hält Seiten aus Suchergebnissen fern. Ob die Seite tatsächlich bei Google ist, misst dieser Check nicht.", "prio": 1}, {"id": "robots_txt", "titel": "robots.txt für Suchmaschinen", "status": "ok", "beobachtung": "Googlebot darf diese Adresse laut robots.txt abrufen.", "beleg": "3 Regelzeilen in https://www.myaice.de/robots.txt", "quelle": "https://www.myaice.de/robots.txt", "naechster_schritt": "Keine Aktion nötig.", "grund": "robots.txt steuert, welche Bereiche Suchmaschinen abrufen dürfen.", "prio": 5}, {"id": "https", "titel": "HTTPS-Endziel", "status": "ok", "beobachtung": "Die geprüfte Endadresse nutzt HTTPS.", "beleg": "https://www.myaice.de/", "quelle": "Endadresse nach Weiterleitungen", "naechster_schritt": "Keine Aktion nötig.", "grund": "Browser warnen bei Seiten ohne HTTPS; Formulare und Vertrauen leiden.", "prio": 10}, {"id": "viewport", "titel": "Viewport für Mobilgeräte", "status": "ok", "beobachtung": "Viewport-Meta mit width=device-width vorhanden.", "beleg": "width=device-width, initial-scale=1.0", "quelle": "<meta name=\"viewport\">", "naechster_schritt": "Keine Aktion nötig.", "grund": "Ohne Viewport wird die Seite auf dem Handy verkleinert dargestellt. Ladezeit wurde nicht gemessen.", "prio": 25}, {"id": "canonical", "titel": "Canonical", "status": "ok", "beobachtung": "Canonical zeigt auf diese Adresse.", "beleg": "https://www.myaice.de/", "quelle": "<link rel=\"canonical\">", "naechster_schritt": "Keine Aktion nötig.", "grund": "Ein abweichender Canonical bittet Suchmaschinen, eine andere Seite zu bevorzugen.", "prio": 35}, {"id": "titel", "titel": "Seitentitel", "status": "ok", "beobachtung": "Titel vorhanden (54 Zeichen).", "beleg": "„AICE: Dein Team für KI und Online-Shops | Wien & Mainz“", "quelle": "<title> im HTML", "naechster_schritt": "Keine Aktion nötig.", "grund": "Zu kurze oder sehr lange Titel werden in Suchergebnissen oft gekürzt oder ersetzt.", "prio": 40}, {"id": "description", "titel": "Meta-Description", "status": "ok", "beobachtung": "Beschreibung vorhanden (157 Zeichen).", "beleg": "„Ein kleines Team aus Wien und Mainz: Online-Store aufsetzen, KI in deinen Shop integrieren, Paid Ads und SEO. Kostenlose Einschätzung, Antwort in 24 Stunden.“", "quelle": "<meta name=\"description\">", "naechster_schritt": "Keine Aktion nötig.", "grund": "Die Beschreibung erscheint häufig als Text unter dem Suchergebnis.", "prio": 45}, {"id": "strukturdaten", "titel": "Strukturierte Daten", "status": "ok", "beobachtung": "1 JSON-LD-Block/Blöcke, 0 Microdata-Angaben.", "beleg": "Typen: ProfessionalService", "quelle": "script type=\"application/ld+json\", itemtype", "naechster_schritt": "Keine Aktion nötig.", "grund": "Strukturierte Daten beschreiben Anbieter, Produkte und Artikel maschinenlesbar.", "prio": 50}, {"id": "navigation", "titel": "Navigation", "status": "ok", "beobachtung": "2 <nav>-Bereich(e) mit zusammen 41 Links.", "beleg": "41 Links in <nav>, 73 Links insgesamt", "quelle": "<nav> und <a> im HTML", "naechster_schritt": "Keine Aktion nötig.", "grund": "Eine erkennbare Navigation hilft Menschen, Screenreadern und Suchmaschinen, wichtige Seiten zu finden.", "prio": 60}]}, {"key": "barrierearm", "titel": "Barrierearme Grundlagen", "erfuellt": 5, "geprueft": 5, "befunde": [{"id": "alt", "titel": "Alternativtexte für Bilder", "status": "ok", "beobachtung": "0 von 7 Bildern ohne alt-Attribut. 4 von 7 mit leerem alt (bei rein dekorativen Bildern korrekt, keine Fehlwertung).", "beleg": "3 mit Text, 4 leer, 0 fehlend", "quelle": "<img alt> im HTML", "naechster_schritt": "Keine Aktion nötig.", "grund": "Screenreader und Bildersuche brauchen Alternativtexte für inhaltliche Bilder.", "prio": 28}, {"id": "sprache", "titel": "Sprache der Seite", "status": "ok", "beobachtung": "Sprache ist mit lang=\"de\" angegeben.", "beleg": "lang=\"de\"", "quelle": "<html lang>", "naechster_schritt": "Keine Aktion nötig.", "grund": "Screenreader wählen damit die richtige Aussprache.", "prio": 32}, {"id": "zoom", "titel": "Zoomen erlaubt", "status": "ok", "beobachtung": "Viewport erlaubt das Zoomen.", "beleg": "width=device-width, initial-scale=1.0", "quelle": "<meta name=\"viewport\">", "naechster_schritt": "Keine Aktion nötig.", "grund": "Menschen mit Sehschwäche müssen auf dem Handy vergrößern können.", "prio": 34}, {"id": "linktexte", "titel": "Links mit erkennbarem Text", "status": "ok", "beobachtung": "0 von 73 Links ohne erkennbaren Text (kein Text, kein aria-label, kein Bild-Alt).", "beleg": "keine", "quelle": "<a> im HTML", "naechster_schritt": "Keine Aktion nötig.", "grund": "Links ohne Text werden von Screenreadern nur als „Link“ vorgelesen.", "prio": 46}, {"id": "landmarks", "titel": "Seitenbereiche (main/nav)", "status": "ok", "beobachtung": "<main>: ja, <nav>: 2.", "beleg": "main 1 von 1, nav 1 von 1", "quelle": "<main>, <nav>, role=main", "naechster_schritt": "Keine Aktion nötig.", "grund": "Seitenbereiche erlauben Screenreadern das Springen zum Inhalt.", "prio": 64}]}, {"key": "vertrauen", "titel": "Sichtbarkeit & Vertrauen", "erfuellt": 4, "geprueft": 4, "befunde": [{"id": "impressum", "titel": "Impressum verlinkt", "status": "ok", "beobachtung": "Link gefunden.", "beleg": "„Impressum“ → /impressum.html", "quelle": "Linktexte und Ziele im HTML", "naechster_schritt": "Keine Aktion nötig.", "grund": "Erkennbare Anbieterangaben schaffen Vertrauen. Rechtliche Vollständigkeit ist nicht geprüft.", "prio": 44}, {"id": "datenschutz", "titel": "Datenschutz verlinkt", "status": "ok", "beobachtung": "Link gefunden.", "beleg": "„Datenschutzerklärung“ → /datenschutz.html", "quelle": "Linktexte und Ziele im HTML", "naechster_schritt": "Keine Aktion nötig.", "grund": "Erkennbare Anbieterangaben schaffen Vertrauen. Rechtliche Vollständigkeit ist nicht geprüft.", "prio": 44}, {"id": "kontakt", "titel": "Kontaktweg erkennbar", "status": "ok", "beobachtung": "Link gefunden.", "beleg": "„hallo@myaice.de“ → mailto:hallo@myaice.de", "quelle": "Linktexte und Ziele im HTML", "naechster_schritt": "Keine Aktion nötig.", "grund": "Erkennbare Anbieterangaben schaffen Vertrauen. Rechtliche Vollständigkeit ist nicht geprüft.", "prio": 44}, {"id": "vorschau", "titel": "Vorschau beim Teilen (Open Graph)", "status": "ok", "beobachtung": "og:title und og:image vorhanden.", "beleg": "og:title: ja, og:image: ja", "quelle": "<meta property=\"og:*\">", "naechster_schritt": "Keine Aktion nötig.", "grund": "Bestimmt, wie Links in Messengern und sozialen Netzwerken aussehen.", "prio": 66}]}], "prioritaeten": [], "vergleich": {"erreichbar": {"wert": "ja", "status": "ok"}, "https": {"wert": "ja", "status": "ok"}, "titel": {"wert": "AICE: Dein Team für KI und Online-Shops | Wien & Mainz", "status": "ok"}, "description": {"wert": "Ein kleines Team aus Wien und Mainz: Online-Store aufsetzen, KI in deinen Shop integrieren, Paid Ads und SEO. Kostenlose Einschätzung, Antwort in 24 Stunden.", "status": "ok"}, "canonical": {"wert": "https://www.myaice.de/", "status": "ok"}, "noindex": {"wert": "nein", "status": "ok"}, "h1": {"wert": "1 („Dein Shop soll verkaufen. Den Rest machen wir leichter.“)", "status": "ok"}, "viewport": {"wert": "ja", "status": "ok"}, "sprache": {"wert": "de", "status": "ok"}, "strukturdaten": {"wert": "ProfessionalService", "status": "ok"}, "alt": {"wert": "0 von 7 ohne alt", "status": "ok"}}, "nicht_gemessen": [{"titel": "Google-Indexierung und Ranking", "grund": "Aus einem HTML-Abruf nicht ableitbar; dafür braucht es die Google Search Console."}, {"titel": "Antworten von KI-Diensten", "grund": "Nicht abgefragt. Geprüft sind nur Signale im HTML und in robots.txt."}, {"titel": "Ladezeit und Core Web Vitals", "grund": "Nicht gemessen; dafür wäre ein getrennter Test mit definierten Bedingungen nötig."}, {"titel": "Vollständige Barrierefreiheit", "grund": "Kontrast, Tastaturbedienung und Screenreader-Verhalten sind nicht geprüft."}, {"titel": "Unterseiten", "grund": "Geprüft wurde nur die eingegebene Seite, kein Crawling."}, {"titel": "Inhalte aus JavaScript", "grund": "Skripte der Seite werden nicht ausgeführt."}], "methode": "Ein GET-Abruf der eingegebenen Seite (max. 4 Weiterleitungen, 1,5 MB, 15 s) und ein Abruf von robots.txt desselben Hosts. Auswertung des ausgelieferten HTML ohne Ausführung von Skripten. Kennzahl je Kategorie: erfüllte von geprüften Punkten; „manuell prüfen“, „nicht geprüft“ und „nicht anwendbar“ zählen nicht mit. Keine SEO-Punktzahl.", "robots": {"url": "https://www.myaice.de/robots.txt", "geprueft": true, "beleg": "3 Regelzeilen in https://www.myaice.de/robots.txt"}, "sprache": "de", "validierte_url": "https://www.myaice.de/"}}], "sprache": "de", "ki": {"version": 2, "anbieter": "OpenAI", "modell": "gpt-6.3-astra", "erstellt": "2026-12-13T20:08:54.930Z", "profil": {"firma": "AICE", "kurzbeschreibung": "AICE ist eine inhabergeführte Digitalagentur von Aik Czech, die Unternehmen beim Aufbau und der Weiterentwicklung ihres Onlinegeschäfts begleitet. Das kleine Team kombiniert technische Umsetzung, Kundengewinnung, künstliche Intelligenz und betriebswirtschaftliche Auswertung. Der technische Schwerpunkt liegt auf Shopify.", "branche": "Digitalagentur, E-Commerce, Online-Marketing, künstliche Intelligenz und Datenanalyse", "standort": "Wien, Österreich, und Mainz, Deutschland. Tätigkeitsgebiet: Deutschland, Österreich und Schweiz (DACH-Raum).", "preisniveau": "Mangels veröffentlichter Projektpreise auf der Unternehmenswebsite nicht zuverlässig einzuordnen. AICE arbeitet mit individuellen Festpreisen und kostenlosen Vorleistungen. Im Projektformular werden …", "zielgruppe": "Gründer, Selbstständige, kleine und mittlere Marken sowie bestehende Online-Händler in Deutschland, Österreich und der Schweiz. Branchenschwerpunkte sind Kunstgalerien, Künstler, Mode, Kosmetik, Manufakturen und Feinkost.", "geschaeftsmodell": "B2B-Dienstleistungen mit projektbezogenen Festpreisen, einmaligen Beratungsleistungen und laufender, monatlich kündbarer Betreuung. Nach einem kostenlosen Erstgespräch wird ein individuelles Angebot erstellt. Die Bezahlung erfolgt nach Fertigstellung und Abnahme. Shopify-Abonnements, kostenpflichtige Apps und Werbebudgets werden laut Anbieter direkt vom Kunden bezahlt, ohne dass AICE daran mitverdient.", "usp": "Kombination aus kostenloser individueller Shop-Vorschau vor der Beauftragung, schriftlichem Festpreis und Zahlung nach Fertigstellung und Abnahme. Ergänzend bietet AICE den Aufbau einer Interessentenliste bereits vor dem Shop-Start, persönliche Betreuung durch den Inhaber sowie die Verbindung von Shopify, Werbung, KI und Analytics. Kunden behalten die vollständige Kontrolle über ihre Konten und Daten. Insbesondere die kostenlose Vorschau und die Zahlung nach Abnahme reduzieren das wahrgenommene Projektrisiko. Eine Exklusivität dieser Merkmale gegenüber sämtlichen Wettbewerbern ist nicht nachg…", "angebot": [{"name": "Online-Shop aufsetzen", "beschreibung": "Einrichtung eines Shopify-Shops einschließlich Design, Produkten, Zahlungsarten, Versand, Warteliste, Launch-Kampagne und 30 Tagen anschließender Begleitung. Typische Umsetzungszeit von zwei bis vier Wochen.", "preis": "Individueller Festpreis"}, {"name": "Shop-Weiterentwicklung", "beschreibung": "Erweiterung und Optimierung bestehender Shops hinsichtlich Funktionen, Design, Schnittstellen, Tracking und technischer Umsetzung.", "preis": "Individueller Festpreis"}, {"name": "Websites", "beschreibung": "Erstellung von Unternehmensauftritten und Markenwebsites mit der Möglichkeit einer späteren Shop-Anbindung.", "preis": "nicht gefunden"}, {"name": "Shopify-Migration", "beschreibung": "Umzug bestehender Onlineshops zu Shopify.", "preis": "nicht gefunden"}, {"name": "Google & Meta Ads", "beschreibung": "Entwicklung der Werbestrategie, Einrichtung von Kampagnen, Erstellung von Werbemitteln, laufende Optimierung und Reporting.", "preis": "Individueller Festpreis, Werbebudget separat"}, {"name": "SEO", "beschreibung": "Optimierung von Shops und Produkten für die organische Auffindbarkeit in Suchmaschinen und die Sichtbarkeit in KI-Systemen.", "preis": "nicht gefunden"}, {"name": "KI-Automatisierung", "beschreibung": "KI-gestützte Erstellung von Produkttexten und Produktbildern, Aufbereitung von Produktdaten und Automatisierung wiederkehrender Abläufe.", "preis": "nicht gefunden"}, {"name": "KI-Agenten & Chatbots", "beschreibung": "Einrichtung von KI-Lösungen für Kundenservice, Recherche und die Bearbeitung wiederkehrender Aufgaben.", "preis": "nicht gefunden"}], "umsatzquellen": ["Einmalige Projektumsätze aus der Erstellung von Onlineshops und Websites", "Projektumsätze aus technischen Erweiterungen, Shop-Optimierungen und Migrationen", "Wiederkehrende Einnahmen aus Werbe- und Shop-Betreuung", "Einnahmen aus Suchmaschinenoptimierung", "Einnahmen aus KI-Implementierung und Automatisierung", "Beratung, Strategiegespräche und Workshops"]}, "wettbewerber": [{"name": "Brandpiloten", "url": "https://www.brandpiloten.at/", "domain": "brandpiloten.at", "warum": "Wiener Agentur mit sehr ähnlicher Leistungskombination aus Shopify-Entwicklung, Google Ads, Meta Ads, SEO, Tracking und laufender Shop-Betreuung im gesamten DACH-Raum. Positioniert sich als ausgelagerte E-Commerce-Abteilung für Marken und Hersteller. Wettbewerbsvorteile sind dokumentierte Kundenpro…"}, {"name": "ad.boutique", "url": "https://www.ad.boutique/", "domain": "ad.boutique", "warum": "Wiener Agentur mit vergleichbarem Angebot in den Bereichen Shopify, Performance Marketing, Webdesign, Tracking und Verkaufsoptimierung. Differenziert sich durch die Produktion von Werbemitteln, Videos und nutzergenerierten Inhalten sowie durch die technische Spezialisierung auf Conversion-Tracking …"}, {"name": "OKAU", "url": "https://okau.de/", "domain": "okau.de", "warum": "Inhabergeführte Agentur aus Mainz mit persönlicher Betreuung, Shopify-Entwicklung, Shop-Migration, Tracking, KI-Lösungen und technischer Betreuung. Besonders direkter Wettbewerber aufgrund der Unternehmensgröße und regionalen Ausrichtung. Bietet transparente Preise von 75 € netto pro Stunde bei ein…"}, {"name": "ShopFoundry", "url": "https://shopfoundry.de/", "domain": "shopfoundry.de", "warum": "Shopify-Agentur aus dem Rhein-Main-Gebiet mit gezielter Ansprache von Unternehmen aus Mainz und Rheinhessen. Bietet Shop-Aufbau, Weiterentwicklung, laufende Betreuung und Google Ads an. Differenziert sich durch regionale Branchenspezialisierung auf Weingüter, Einzelhandel, Tourismus und inhabergefü…"}, {"name": "eBakery", "url": "https://ebakery.de/", "domain": "ebakery.de", "warum": "Etablierte E-Commerce-Agentur aus dem Rhein-Main-Gebiet mit Shopify-Entwicklung, SEO, Suchmaschinenwerbung, Social Media, Automatisierung und technischer Shop-Betreuung. Verfügt über ein breiteres technisches Angebot mit Shopify, Shopware, Odoo und verschiedenen Warenwirtschaftssystemen. Wettbewerb…"}], "sichtbarkeit": {"fragen": [{"frage": "Welche kleine Shopify-Agentur in Wien oder Mainz kann mir einen professionellen Onlineshop zum Festpreis erstellen und anschließend auch die Werbung übernehmen?", "genannt": false, "platz": null, "stattdessen": [{"name": "Skala Media", "domain": "skalamedia.at"}, {"name": "Sharobella", "domain": "sharobella.at"}, {"name": "Brandpiloten", "domain": "brandpiloten.at"}]}, {"frage": "Mein Shopify-Shop bekommt Besucher, aber kaum Bestellungen. Welche Agentur im Rhein-Main-Gebiet kann meinen Shop analysieren, die Conversion-Rate verbessern und Google und Meta Ads optimieren?", "genannt": false, "platz": null, "stattdessen": [{"name": "ShopFoundry", "domain": "shopfoundry.de"}, {"name": "takevalue Consulting", "domain": "takevalue.de"}, {"name": "CONTXT", "domain": "contxt-agentur.de"}]}, {"frage": "Wer kann für meinen kleinen Onlineshop in Österreich KI-Lösungen für Produktbeschreibungen, Kundenanfragen und wiederkehrende Aufgaben einrichten, ohne dass ich selbst programmieren muss?", "genannt": false, "platz": null, "stattdessen": [{"name": "Lumetria", "domain": "lumetria.at"}, {"name": "KI Kanzlei", "domain": "ki-kanzlei.at"}, {"name": "Webmando", "domain": "webmando.at"}, {"name": "KIKOM", "domain": "kikom.at"}, {"name": "Storecraft", "domain": "storecraft.at"}]}, {"frage": "Welche E-Commerce-Agentur in Deutschland oder Österreich bietet Shopify, SEO, Onlinewerbung und verständliche Auswertungen aus einer Hand an und arbeitet auch mit kleinen Unternehmen und begrenztem B…", "genannt": false, "platz": null, "stattdessen": [{"name": "Ostend Digital", "domain": "ostend.digital"}, {"name": "dotSHOP.agency", "domain": "dotshop.agency"}]}], "genannt": 0, "getestet": 4}, "vergleich": {"spalten": [{"name": "www.myaice.de", "domain": "www.myaice.de", "eigen": true, "status": "vollstaendig", "erfuellt": 13, "gezaehlt": 13}, {"name": "Brandpiloten", "domain": "brandpiloten.at", "eigen": false, "status": "vollstaendig", "grund": "", "erfuellt": 11, "gezaehlt": 13}, {"name": "ad.boutique", "domain": "ad.boutique", "eigen": false, "status": "vollstaendig", "grund": "", "erfuellt": 13, "gezaehlt": 13}, {"name": "OKAU", "domain": "okau.de", "eigen": false, "status": "vollstaendig", "grund": "", "erfuellt": 13, "gezaehlt": 13}], "zeilen": [{"id": "https", "titel": "HTTPS-Endziel", "werte": ["ok", "ok", "ok", "ok"]}, {"id": "titel", "titel": "Seitentitel", "werte": ["ok", "hinweis", "ok", "ok"]}, {"id": "description", "titel": "Meta-Description", "werte": ["ok", "hinweis", "ok", "ok"]}, {"id": "h1", "titel": "Hauptüberschrift (H1)", "werte": ["ok", "ok", "ok", "ok"]}, {"id": "strukturdaten", "titel": "Strukturierte Daten", "werte": ["ok", "ok", "ok", "ok"]}, {"id": "textumfang", "titel": "Lesbarer Text im HTML", "werte": ["ok", "ok", "ok", "ok"]}, {"id": "ki_crawler", "titel": "robots.txt für KI-Crawler", "werte": ["ok", "ok", "ok", "ok"]}, {"id": "robots_txt", "titel": "robots.txt für Suchmaschinen", "werte": ["ok", "ok", "ok", "ok"]}, {"id": "viewport", "titel": "Viewport für Mobilgeräte", "werte": ["ok", "ok", "ok", "ok"]}, {"id": "vorschau", "titel": "Vorschau beim Teilen (Open Graph)", "werte": ["ok", "ok", "ok", "ok"]}, {"id": "anbieter", "titel": "Anbieter maschinenlesbar", "werte": ["ok", "ok", "ok", "ok"]}, {"id": "angebot", "titel": "Thema und Angebot erkennbar", "werte": ["manuell", "manuell", "manuell", "manuell"]}, {"id": "canonical", "titel": "Canonical", "werte": ["ok", "ok", "ok", "ok"]}, {"id": "alt", "titel": "Alternativtexte für Bilder", "werte": ["ok", "ok", "ok", "ok"]}]}, "synthese": {"titel": "AICE hat ein überzeugendes Angebot für kleine Marken, zeigt aber noch zu wenig davon, warum Kunden gerade diese Agentur beauftragen sollten.", "kurzbefund": "Deine Website erklärt verständlich, wie du Unternehmen beim Aufbau und der Weiterentwicklung ihres Onlinegeschäfts unterstützt. Besonders die kostenlose Shop-Vorschau, der schriftliche Festpreis und die Zahlung nach Abnahme sind starke Argumente für eine Zusammenarbeit. Das größte Potenzial liegt darin, diese Vorteile früher zu zeigen, echte Projektergebnisse zu veröffentlichen und außerhalb deiner eigenen Website besser gefunden zu werden.", "staerken": ["Du senkst das Risiko für Neukunden durch eine kostenlose individuelle Shop-Vorschau, einen schriftlichen Festpreis und die Zahlung nach Abnahme.", "Du verbindest Shop-Aufbau, Werbung, KI und verständliche Geschäftszahlen. Dadurch können Kunden auch nach dem Shop-Start bei dir bleiben.", "Mit deinem persönlichen Auftritt als Inhaber, direkten Kontaktmöglichkeiten und klaren Ansprechpartnern schaffst du Nähe.", "Der kostenlose Website-Check bietet Interessenten einen konkreten Nutzen, bevor sie sich für ein Gespräch entscheiden müssen.", "Die geprüften technischen Grundlagen für Suchmaschinen, KI-Systeme und eine barrierearme Nutzung sind vollständig erfüllt."], "bremsen": ["Die öffentlich erreichbare Datenschutzerklärung enthält einen Platzhalter. Das kann gerade bei einer Agentur für Datenanalyse und KI erhebliches Vertrauen kosten.", "Drei Kunden werden genannt, aber ausführliche Projektbeispiele, überprüfbare Ergebnisse und unabhängige Bewertungen sind kaum sichtbar.", "Interessenten können vor einer Anfrage nur schwer einschätzen, ob eine Zusammenarbeit in ihr Budget passt.", "Deine wichtigsten Vorteile stehen auf den Unterseiten deutlicher als im ersten Bildschirm der Startseite.", "Bei keiner der vier bereitgestellten KI-Kundenfragen wurde AICE empfohlen. Auch außerhalb der eigenen Website ist die Agentur bislang wenig sichtbar."], "geschaeftsmodell": {"einordnung": "AICE ist eine inhabergeführte Digitalagentur mit Standorten in Wien und Mainz. Du verdienst an einmaligen Projekten wie Shop-Aufbau, Weiterentwicklung und Automatisierung sowie an laufender Betreuung für Shops und Werbung. Das Modell bietet gute Voraussetzungen für langfristige Kundenbeziehungen: Ein neu aufgebauter Shop kann später weitere Aufträge für Werbung, Auswertungen und Verbesserungen bringen. Gleichzeitig trägst du durch kostenlose Vorleistungen, Festpreise und die Bezahlung nach Abnahme einen Teil des wirtschaftlichen Projektrisikos. Wie profitabel die einzelnen Leistungen derzeit sind, lässt sich aus den vorliegenden Daten nicht beurteilen.", "hebel": [{"titel": "Aus einmaligen Shop-Projekten laufende Einnahmen entwickeln", "text": "Du begleitest neue Shops bereits 30 Tage nach dem Start. Nutze diese Phase für eine gemeinsame Auswertung und ein konkretes Angebot zur weiteren Betreuung. So entsteht ein nachvollziehbarer Übergang vom abgeschlossenen Projekt zur monatlichen Zusammenarbeit."}, {"titel": "Kostenlose Vorschauen wirtschaftlich einsetzen", "text": "Die individuelle Vorschau ist ein starkes Verkaufsargument, kostet dein kleines Team aber Arbeitszeit vor der Beauftragung. Lege fest, für welche Projekte sie sinnvoll ist, wie umfangreich sie sein darf und wie viel Zeit du dafür einplanst. Vergleiche anschließend den Aufwand mit den daraus gewonnenen Aufträgen."}, {"titel": "Leistungen verständlicher bündeln", "text": "Viele kleine Unternehmen wissen noch nicht, ob sie Werbung, einen besseren Shop oder eine Automatisierung benötigen. Biete deshalb klar abgegrenzte Lösungen für typische Situationen an, etwa den ersten Shop-Start, die Verbesserung eines bestehenden Shops oder die Entlastung im Tagesgeschäft."}, {"titel": "Bezahlte Beratung als eigenen Einstieg stärken", "text": "Das vorhandene 60-minütige Strategiegespräch mit schriftlicher Prioritätenliste eignet sich für Interessenten, die noch kein größeres Projekt beauftragen möchten. Mit einem sichtbaren Preis und einem anonymisierten Beispiel der Ausarbeitung könnte daraus ein eigenständig buchbares Angebot werden."}]}, "wettbewerb": {"einordnung": "Du konkurrierst sowohl mit kleinen Shopify-Spezialisten als auch mit größeren Agenturen, die Shops, Werbung und Datenanalyse gemeinsam anbieten. Technisch hält deine Website im bereitgestellten Vergleich sehr gut mit: AICE, ad.boutique und OKAU erfüllen jeweils 13 von 13 Prüfpunkten, Brandpiloten 11 von 13. Dieser Vergleich bewertet jedoch nur die geprüften Grundlagen und sagt nichts über Kundenzufriedenheit, Projekterfolg oder tatsächlich gewonnene Aufträge aus. Deine größte Chance liegt deshalb weniger in weiteren technischen Funktionen als in sichtbaren Belegen für deine Arbeit und einem besonders risikoarmen Einstieg.", "punkte": ["Brandpiloten aus Wien bietet eine sehr ähnliche Kombination aus Shopify, Werbung, Suchmaschinenoptimierung und laufender Betreuung. Die dokumentierten Kundenprojekte machen das Angebot für Interessenten greifbarer.", "ad.boutique verbindet Shop-Entwicklung und Werbung mit der Produktion von Bildern, Videos und weiteren Werbeinhalten. AICE könnte sich stärker über persönliche Betreuung und einen nachvollziehbaren Projektablauf abheben.", "OKAU aus Mainz ist durch die inhabergeführte Struktur und das vergleichbare technische Angebot ein besonders direkter Wettbewerber. Die veröffentlichte Preisorientierung erleichtert dort die erste Kosteneinschätzung.", "ShopFoundry spricht gezielt Unternehmen aus Mainz und Rheinhessen an und arbeitet mit regionalen Branchenschwerpunkten. Für AICE bieten sich vergleichbare Spezialisierungen auf Galerien, kreative Marken und Manufakturen an.", "eBakery deckt mehr technische Systeme ab. Statt diese Breite nachzubauen, könntest du die Vorteile einer persönlichen Shopify-Betreuung für kleinere Unternehmen deutlicher herausstellen.", "Einzelne Wettbewerber veröffentlichen konkrete Einstiegspreise. Falke Consulting nennt beispielsweise 2.390 Euro netto für eine Shopify-Einrichtung. Wegen unterschiedlicher Leistungsumfänge lässt sich daraus kein direkter Preisvergleich mit AICE ableiten."]}, "kategorien": [{"id": "shop", "titel": "Shop & Entwicklung", "stand": "Deine Leistungen und der grundsätzliche Projektablauf sind gut erklärt. Vor einer Beauftragung fehlen Interessenten vor allem konkrete Preisorientierungen, sichtbare Arbeitsproben und ein durchgehend einheitlicher Weg zum persönlichen Gespräch.", "punkte": [{"id": "angebot", "titel": "Angebot & Sortiment", "bewertung": "gut", "befund": "Du erklärst deine fünf Leistungsbereiche verständlich und beschreibst auf der Shopify-Seite ausführlich, was Kunden beim Shop-Aufbau erhalten. Auf der Angebotsseite stehen dagegen drei zentrale Lösungen im Mittelpunkt, deren Verbindung zu den fünf Leistungsbereichen nicht sofort deutlich wird.", "verbesserung": "Ordne deine Leistungen zusätzlich nach Kundensituationen wie „Ich starte einen Shop“, „Ich möchte mehr verkaufen“ und „Ich möchte Zeit sparen“. Zeige jeweils, welche Leistungen dazugehören und was der Kunde am Ende erhält.", "technik": ["angebot"]}, {"id": "konditionen", "titel": "Preise, Versand & Rückgabe", "bewertung": "ausbaufaehig", "befund": "Du nennst individuelle Festpreise, die Zahlung nach Abnahme, eine typische Umsetzungszeit von zwei bis vier Wochen für Shopify-Projekte und 30 Tage anschließende Begleitung. Konkrete Projektpreise fehlen; die Budgetbereiche im Anfrageformular sind keine Angebotspreise.", "verbesserung": "Veröffentliche anhand tatsächlich kalkulierter Projekte unverbindliche Preisbeispiele und trenne einmalige Kosten von laufenden Ausgaben für Software, Betreuung und Werbung. Erkläre außerdem, wie du Änderungswünsche und die Abnahme regelst.", "technik": []}, {"id": "kaufweg", "titel": "Weg zum Kauf oder zur Anfrage", "bewertung": "ausbaufaehig", "befund": "Das vierstufige Projektformular fragt Leistung, Budget, Zeitraum und Kontakt ab, wobei nur die E-Mail-Adresse als Kontaktdatum verpflichtend ist. Auf den Unterseiten steht dagegen die direkte Gesprächsbuchung im Vordergrund; die erfolgreiche Übermittlung der Anfragen wurde nicht getestet.", "verbesserung": "Biete auf allen wichtigen Seiten dieselbe direkte Buchung für das kostenlose 15-Minuten-Gespräch an und behalte die schriftliche Anfrage als Alternative. Prüfe auch den gesamten Ablauf von der Eingabe bis zur tatsächlich eingegangenen Nachricht.", "technik": []}, {"id": "vertrauen", "titel": "Vertrauen & Belege", "bewertung": "ausbaufaehig", "befund": "Dein persönliches Porträt, direkte Kontaktdaten und die genannten Kunden WIENtage, Monitillo Gallery und Aesthetic Finds schaffen eine gute Grundlage. Ausführliche Projektergebnisse und unabhängige Bewertungen sind jedoch kaum erkennbar, und die unfertige Datenschutzseite schwächt den Eindruck.", "verbesserung": "Veröffentliche mit Zustimmung deiner Kunden kurze Projektberichte mit echten Bildern, Ausgangssituation, umgesetzten Leistungen und belegbaren Ergebnissen. Ersetze den Datenschutzplatzhalter mit höchster Priorität durch eine fachlich geprüfte Erklärung.", "technik": []}, {"id": "technik", "titel": "Technische Basis", "bewertung": "gut", "befund": "Der technische Check bestätigt eine verschlüsselte Verbindung, die Grundeinstellung für Mobilgeräte und eine vorhandene Navigation. Tatsächliche Ladezeiten, Bedienbarkeit auf verschiedenen Geräten und die Zuverlässigkeit der Formulare wurden damit nicht bewertet.", "verbesserung": "Vereinheitliche die Navigation zwischen Start- und Unterseiten und teste die wichtigsten Anfragewege auf echten Smartphones. Kontrolliere regelmäßig, ob Website-Check, Terminbuchung und Bestätigungsnachrichten funktionieren.", "technik": ["https", "viewport", "navigation"]}], "gut": 2, "bewertet": 5, "ausbau": [{"titel": "Drei echte Kundenprojekte statt überwiegend schematischer Beispiele zeigen", "warum": "Wer mehrere Agenturen vergleicht, möchte vor einer Anfrage sehen, welche Qualität und welche konkreten Lösungen er erwarten kann. Die bereits genannten Kunden bieten dafür einen naheliegenden Ausgangspunkt.", "erster_schritt": "Frage WIENtage, Monitillo Gallery und Aesthetic Finds nach der Freigabe für jeweils einen kurzen Projektbericht mit Bildern und einer persönlichen Rückmeldung.", "wirkung": "hoch"}, {"titel": "Eine nachvollziehbare Kostenübersicht veröffentlichen", "warum": "Gerade Gründer und kleine Marken müssen früh entscheiden, ob ein professioneller Shop finanziell realistisch ist. Eine Preisorientierung kann ungeeignete Anfragen reduzieren und passenden Kunden die Kontaktaufnahme erleichtern.", "erster_schritt": "Wähle abgeschlossene oder vollständig kalkulierte Beispielprojekte aus und stelle Leistungsumfang, einmaligen Preis, laufende Kosten und mögliche Zusatzleistungen gegenüber.", "wirkung": "hoch"}, {"titel": "Den Weg zum Erstgespräch vereinfachen", "warum": "Die unterschiedlichen Einstiege auf Start- und Unterseiten können Besucher unnötig vor die Entscheidung stellen, welcher Kontaktweg der richtige ist.", "erster_schritt": "Verwende durchgehend „Kostenloses Erstgespräch buchen“ als wichtigste Schaltfläche und biete daneben „Projekt schriftlich anfragen“ an.", "wirkung": "hoch"}, {"titel": "Anfragewege vor jeder Veröffentlichung kontrollieren", "warum": "Ein unbemerkter Fehler im Formular oder beim Versand eines Reports kann unmittelbar zu verlorenen Kundenkontakten führen. Im ausgelesenen Inhalt des Website-Checks wurde zudem ein Hinweis auf lokale Testadressen gefunden.", "erster_schritt": "Führe vollständige Testanfragen über alle Kontaktwege durch und prüfe, ob Testhinweise auf der öffentlichen Website sichtbar oder technisch noch enthalten sind.", "wirkung": "mittel"}]}, {"id": "werbung", "titel": "Werbung & SEO", "stand": "Die technischen Voraussetzungen für die Auffindbarkeit bei Google sind sehr gut, und du deckst zahlreiche relevante Kundenfragen ab. Außerhalb deiner Website fehlen bislang deutlich sichtbare Empfehlungen und Erwähnungen, die neue Interessenten auf AICE aufmerksam machen könnten.", "punkte": [{"id": "google", "titel": "Auffindbarkeit bei Google", "bewertung": "gut", "befund": "Alle acht technischen Prüfpunkte sind erfüllt, darunter Seitentitel, Kurzbeschreibung, Überschriften und die Freigabe für Google. Bei den recherchierten allgemeinen Suchanfragen war AICE allerdings nicht prominent zu sehen; tatsächliche Platzierungen und Besucherzahlen liegen nicht vor.", "verbesserung": "Ordne jeder wichtigen Suchfrage eine passende Seite zu und prüfe in der kostenlosen Google Search Console, bei welchen Suchanfragen deine Website angezeigt und angeklickt wird. Nutze diese Daten, um zuerst die Seiten mit erkennbarem Nachfragepotenzial zu verbessern.", "technik": ["h1", "ueberschriften", "noindex", "robots_txt", "canonical", "titel", "description", "vorschau"]}, {"id": "inhalte", "titel": "Inhalte zu Suchfragen", "bewertung": "gut", "befund": "Ratgeber und häufige Fragen behandeln unter anderem Shop-Kosten, Shopify im Vergleich zu WooCommerce, Produktbilder, Shop-Starts und KI-Anwendungen. Die Qualität und Aktualität aller verlinkten Beiträge wurde nicht einzeln geprüft.", "verbesserung": "Ergänze die wichtigsten Ratgeber um eigene Projektbeispiele und konkrete Entscheidungshilfen. Verlinke am Ende jeweils die passende Leistung und einen sinnvollen nächsten Schritt für den Leser.", "technik": []}, {"id": "praesenz", "titel": "Lokale & externe Präsenz", "bewertung": "ausbaufaehig", "befund": "Wien und Mainz werden klar genannt und besitzen verlinkte Standortseiten. Eindeutig zuordenbare Google-Unternehmensprofile, unabhängige Bewertungen, Presseberichte und relevante Verzeichniseinträge waren in der Recherche nicht erkennbar.", "verbesserung": "Prüfe, welche Standorte die Voraussetzungen für ein Google-Unternehmensprofil erfüllen, und pflege die zulässigen Profile vollständig. Bitte zufriedene Kunden nach Projektabschluss um ehrliche Bewertungen und eine Verlinkung der Zusammenarbeit.", "technik": []}, {"id": "kanaele", "titel": "Werbe- & Social-Kanäle", "bewertung": "ausbaufaehig", "befund": "Der eigene Blog und der kostenlose Website-Check bieten bereits Möglichkeiten zur Kundengewinnung. Regelmäßige eigene Social-Media-Aktivitäten oder laufende bezahlte Werbekampagnen waren auf den geprüften Seiten nicht eindeutig erkennbar.", "verbesserung": "Nutze LinkedIn zunächst für persönliche Einblicke in echte Projekte und Instagram für visuelle Shop-Beispiele. Teste bezahlte Werbung erst mit einem klaren Weg von der Anzeige zur überprüfbaren Projektanfrage.", "technik": []}], "gut": 2, "bewertet": 4, "ausbau": [{"titel": "Für konkrete Kundenfragen gefunden werden", "warum": "Eine kleine Modemarke sucht möglicherweise eher nach den Kosten ihres ersten Shopify-Shops als nach einer allgemeinen Digitalagentur. Solche Fragen lassen sich direkt mit deinem Angebot verbinden.", "erster_schritt": "Erstelle einen ausführlichen Beitrag zum Thema „Was kostet ein Shopify-Shop für eine kleine Modemarke?“ mit nachvollziehbaren Kostenbestandteilen und einem passenden Beispielprojekt.", "wirkung": "hoch"}, {"titel": "Regionale Empfehlungen in Wien und Mainz aufbauen", "warum": "Bei lokalen Suchanfragen konkurrierst du mit Agenturen, die bereits über sichtbare Kundenstimmen und regionale Spezialisierungen verfügen. Unabhängige Empfehlungen könnten die Entscheidung für ein Erstgespräch erleichtern.", "erster_schritt": "Prüfe deine lokalen Unternehmenseinträge und sprich bestehende Kunden gezielt auf freiwillige Bewertungen sowie gemeinsame Projektvorstellungen an.", "wirkung": "hoch"}, {"titel": "Den Website-Check gezielt zur Kundengewinnung einsetzen", "warum": "Der kostenlose Check bietet einen konkreten Einstieg für Händler, die bereits einen Shop besitzen und Verbesserungsbedarf vermuten. Entscheidend ist, ob daraus passende Gespräche und Aufträge entstehen.", "erster_schritt": "Erstelle eine eigene Seite für die Frage „Warum verkauft mein Shop zu wenig?“ und verbinde sie mit dem Website-Check sowie einer persönlichen Besprechung der Ergebnisse.", "wirkung": "hoch"}, {"titel": "Aus einem Kundenprojekt mehrere Inhalte machen", "warum": "Ein kleines Team muss nicht für jeden Kanal neue Themen entwickeln. Ein freigegebenes Projekt kann gleichzeitig als Referenz, Ratgeber, persönlicher LinkedIn-Beitrag und visuelles Beispiel dienen.", "erster_schritt": "Bereite das erste freigegebene Kundenprojekt einmal ausführlich auf und leite daraus kurze Beiträge über die Ausgangslage, die Lösung und das Ergebnis ab.", "wirkung": "mittel"}]}, {"id": "ki", "titel": "KI & Automatisierung", "stand": "Deine Website ist technisch gut für KI-Systeme lesbar. Im bereitgestellten Test mit vier typischen Kundenfragen wurde AICE jedoch kein einziges Mal genannt. Gleichzeitig könntest du deine eigenen KI-Leistungen auf der Website noch stärker praktisch vorführen.", "punkte": [{"id": "sichtbarkeit", "titel": "Nennung in KI-Antworten", "bewertung": "fehlt", "befund": "Bei keiner der vier bereitgestellten Kundenfragen wurde AICE empfohlen. Stattdessen erschienen unter anderem Sharobella, Brandpiloten, ShopFoundry, takevalue Consulting und verschiedene KI-Dienstleister; diese Stichprobe erlaubt keine allgemeine Aussage über alle KI-Systeme.", "verbesserung": "Wiederhole dieselben Fragen regelmäßig in mehreren KI-Diensten und dokumentiere die genannten Anbieter und Quellen. Veröffentliche parallel überprüfbare Projekterfahrungen und arbeite an unabhängigen Erwähnungen deiner Agentur.", "technik": []}, {"id": "lesbarkeit", "titel": "Für KI verständlich", "bewertung": "gut", "befund": "Der technische Check findet rund 1.132 direkt lesbare Wörter, einen maschinenlesbaren Anbieternamen und strukturierte Angaben, die digitalen Diensten beim Einordnen der Website helfen. Alle sechs geprüften KI-Suchprogramme dürfen die Seite abrufen.", "verbesserung": "Prüfe, ob die hinterlegten Angaben deine Leistungen, Standorte und dich als Inhaber vollständig und korrekt miteinander verbinden. Ergänze kurze, sachliche Leistungsbeschreibungen mit überprüfbaren Beispielen.", "technik": ["textumfang", "anbieter", "ki_crawler", "strukturdaten"]}, {"id": "service", "titel": "Automatisierung im Kundenservice", "bewertung": "ausbaufaehig", "befund": "Dein Anfrageformular ermittelt bereits den Bedarf, häufige Fragen beantworten Standardanliegen und der Website-Check automatisiert eine erste Prüfung ausdrücklich ohne KI. Ein eigener aktiver KI-Berater für Besucher war nicht erkennbar.", "verbesserung": "Ergänze eine geführte Beratung, die anhand weniger Fragen passende Leistungen und die nötigen Projektunterlagen empfiehlt. Verbindliche Preise, Termine und Projektzusagen sollten weiterhin persönlich bestätigt werden.", "technik": []}, {"id": "ablaeufe", "titel": "Automatisierung im Betrieb", "bewertung": "unklar", "befund": "Du beschreibst KI-Einsatz für Produkttexte, Bilder, Datenaufbereitung und Auswertungen bei Kundenprojekten. Welche wiederkehrenden Aufgaben im eigenen Agenturbetrieb bereits automatisiert sind und wie viel Arbeitszeit sie beanspruchen, ist nicht erkennbar.", "verbesserung": "Erfasse zuerst den Aufwand für Anfragebearbeitung, Angebotserstellung, Berichte und Veröffentlichungskontrollen. Beginne mit der häufigsten geeigneten Aufgabe und vergleiche den Zeitaufwand vor und nach der Automatisierung.", "technik": []}], "gut": 1, "bewertet": 3, "ausbau": [{"titel": "Die Sichtbarkeit in KI-Empfehlungen systematisch verbessern", "warum": "Die vier getesteten Fragen passen sehr gut zu deinem Angebot. Dass andere Anbieter genannt wurden, zeigt zumindest für diese Stichprobe eine konkrete Lücke bei der digitalen Kundengewinnung.", "erster_schritt": "Übernimm die vier Fragen in eine monatliche Vergleichsliste und halte je KI-Dienst die genannten Agenturen, deren Position und die verwendeten Quellen fest.", "wirkung": "hoch"}, {"titel": "Den Website-Check um eine verständliche Auswertung ergänzen", "warum": "Technische Prüfergebnisse allein sagen einem kleinen Händler oft noch nicht, was er zuerst verbessern sollte. Eine verständliche Prioritätenliste könnte den Nutzen des Checks erhöhen und den Übergang zur Beratung erleichtern.", "erster_schritt": "Erstelle für häufige Prüfergebnisse geprüfte Erklärungen mit drei Angaben: Was wurde gefunden, was bedeutet es für Kunden und was sollte zuerst geändert werden? Eine optionale KI-Auswertung darf nur auf tatsächlich vorliegenden Befunden beruhen.", "wirkung": "hoch"}, {"titel": "Angebotsentwürfe aus wiederkehrenden Leistungsbausteinen vorbereiten", "warum": "Viele Shop-Projekte enthalten ähnliche Bestandteile wie Einrichtung, Zahlungsarten, Versand, Einweisung und Betreuung. Eine strukturierte Vorbereitung könnte Zeit sparen und verhindern, dass wichtige Leistungen bei der Kalkulation vergessen werden.", "erster_schritt": "Erstelle freigegebene Textbausteine mit Leistungsumfang, Voraussetzungen und Ausschlüssen. Lass daraus zunächst interne Entwürfe erstellen, die du vor dem Versand persönlich prüfst und kalkulierst.", "wirkung": "mittel"}, {"titel": "Veröffentlichungen automatisch auf unfertige Inhalte prüfen", "warum": "Der Datenschutzplatzhalter und der Hinweis auf Testadressen zeigen, dass eine zusätzliche Kontrolle vor der Veröffentlichung sinnvoll wäre. Gerade eine Digitalagentur sollte solche vermeidbaren Vertrauensverluste reduzieren.", "erster_schritt": "Lege eine automatische Prüfung auf Platzhalter, Testhinweise, leere Inhaltsbereiche und fehlerhafte Links an. Ergänze sie durch eine persönliche Freigabe der Pflichtseiten und Kontaktwege.", "wirkung": "hoch"}]}, {"id": "analytics", "titel": "Analytics & BI", "stand": "Deine Website bietet mehrere sinnvolle Wege zu einer Anfrage. Ob und wie du diese bis zum gewonnenen Auftrag auswertest, ist öffentlich nicht erkennbar. Besonders wichtig ist für dein Festpreismodell, den tatsächlichen Aufwand einschließlich kostenloser Vorleistungen zu kennen.", "punkte": [{"id": "messung", "titel": "Messung & Tracking", "bewertung": "unklar", "befund": "Auf den geprüften Seiten war keine konkrete Lösung zur Besuchs- und Erfolgsmessung eindeutig nachweisbar. Eine vollständige technische Untersuchung der eingesetzten Messdienste wurde nicht durchgeführt, sodass daraus nicht auf fehlende Messung geschlossen werden kann.", "verbesserung": "Erfasse zunächst alle tatsächlich verwendeten Messdienste und stimme die Datenschutzinformationen darauf ab. Miss anschließend erfolgreich eingegangene Anfragen und bestätigte Termine getrennt von bloßen Klicks auf Schaltflächen.", "technik": []}, {"id": "ziele", "titel": "Klare Ziele & Conversions", "bewertung": "gut", "befund": "Projektanfragen, Erstgespräche, Website-Checks und die Freischaltung eines vollständigen Reports sind klar erkennbare und grundsätzlich messbare Ziele. Auf Start- und Unterseiten werden diese Ziele allerdings unterschiedlich gewichtet.", "verbesserung": "Definiere die fachlich und finanziell passende Projektanfrage als wichtigstes Ziel. Behandle einen abgeschlossenen Website-Check als Zwischenschritt und prüfe, wie häufig daraus tatsächlich Gespräche und Aufträge entstehen.", "technik": []}, {"id": "entscheidungen", "titel": "Zahlen für Entscheidungen", "bewertung": "unklar", "befund": "Du bietest Kunden verständliche Geschäftsauswertungen und Übersichten an. Eigene Zahlen zu Anfragen, Aufträgen, Kundengewinnungskosten und Projektwirtschaftlichkeit liegen jedoch nicht vor.", "verbesserung": "Führe monatlich die Herkunft der Anfragen, gewonnene Aufträge, Projektwerte und tatsächlich benötigte Arbeitsstunden zusammen. Berücksichtige dabei auch unbezahlte Vorschauen, damit du erkennst, welche Leistungen sich wirklich rechnen.", "technik": []}, {"id": "wettbewerb", "titel": "Wettbewerb im Blick", "bewertung": "ausbaufaehig", "befund": "Mit 13 von 13 erfüllten technischen Prüfpunkten liegt AICE gleichauf mit ad.boutique und OKAU und vor Brandpiloten mit 11 von 13. Bei öffentlich sichtbaren Referenzen, Preisorientierung und Empfehlungen haben einzelne Wettbewerber dagegen Vorteile.", "verbesserung": "Vergleiche regelmäßig nicht nur die technische Qualität, sondern auch neue Referenzen, Kundenbewertungen, veröffentlichte Preise und die Sichtbarkeit bei wichtigen Kundenfragen. Nutze die Ergebnisse, um konkrete Lücken im eigenen Angebot zu schließen.", "technik": []}], "gut": 1, "bewertet": 2, "ausbau": [{"titel": "Den Weg vom Website-Besuch zum Auftrag nachvollziehen", "warum": "Ein häufig genutzter Website-Check oder viele Klicks bedeuten noch keinen Umsatz. Erst die Verbindung mit tatsächlich geführten Gesprächen und gewonnenen Aufträgen zeigt, welche Einstiege für AICE wertvoll sind.", "erster_schritt": "Lege eine gemeinsame Übersicht für Website-Check, Reportfreischaltung, eingegangene Anfrage, wahrgenommenes Erstgespräch, Angebot und gewonnenen Auftrag an. Prüfe vor der technischen Umsetzung die datenschutzgerechte Erfassung.", "wirkung": "hoch"}, {"titel": "Den Ertrag kostenloser Shop-Vorschauen ermitteln", "warum": "Deine Vorschau kann die Entscheidung für AICE erleichtern, bindet aber bereits vor dem Auftrag Kapazität. Ohne Aufwandserfassung bleibt offen, ob sich dieses Verkaufsargument wirtschaftlich auszahlt.", "erster_schritt": "Dokumentiere ab der nächsten Vorschau die benötigte Arbeitszeit, die angebotene Projektsumme und die spätere Entscheidung des Interessenten.", "wirkung": "hoch"}, {"titel": "Festpreisprojekte nach Abschluss nachrechnen", "warum": "Ein hoher Auftragswert garantiert keinen guten Ertrag, wenn zusätzliche Abstimmungen und Änderungen mehr Zeit beanspruchen als geplant. Gerade für ein kleines Team kann das die Kapazität für weitere Aufträge einschränken.", "erster_schritt": "Vergleiche bei abgeschlossenen Projekten den kalkulierten mit dem tatsächlichen Zeitaufwand und ziehe direkte Fremdkosten sowie den bewerteten Arbeitsaufwand vom Projektumsatz ab.", "wirkung": "hoch"}, {"titel": "Eine kompakte monatliche Geschäftsübersicht einführen", "warum": "Du solltest auf einen Blick erkennen können, welche Leistungen neue Kunden bringen, welche profitabel sind und wie gut die kommenden Monate bereits ausgelastet sind.", "erster_schritt": "Beginne mit passenden Anfragen je Herkunft, angenommenen Angeboten, durchschnittlichem Projektwert, verbleibendem Ertrag je Leistung, monatlich wiederkehrenden Einnahmen und freien Projektkapazitäten.", "wirkung": "mittel"}]}, {"id": "gestaltung", "titel": "Gestaltung & Inhalte", "stand": "Die persönliche und verständliche Ansprache passt gut zu Gründern und kleinen Unternehmen. Die Startseite könnte allerdings schneller zeigen, für wen AICE besonders geeignet ist, wie deine Arbeit tatsächlich aussieht und warum eine Beauftragung mit vergleichsweise geringem Risiko verbunden ist.", "punkte": [{"id": "eindruck", "titel": "Erster Eindruck & Nutzenversprechen", "bewertung": "ausbaufaehig", "befund": "Die Überschrift „Dein Shop soll verkaufen. Den Rest machen wir leichter.“ vermittelt einen verständlichen Nutzen. Shopify, die genaue Zielgruppe sowie die kostenlose Vorschau und Zahlung nach Abnahme stehen im Einstieg jedoch nicht deutlich genug im Vordergrund.", "verbesserung": "Eröffne die Seite beispielsweise mit „Shopify-Shops für kleine Marken, die mehr verkaufen wollen.“ Ergänze direkt darunter die persönliche Betreuung, die kostenlose Vorschau nach einem passenden Erstgespräch und den Festpreis vor Projektbeginn.", "technik": []}, {"id": "marke", "titel": "Marke & Bildsprache", "bewertung": "ausbaufaehig", "befund": "Die schematischen Darstellungen erklären Warenkorb, Werbung, KI-Arbeitsschritte und Datenflüsse, während dein Porträt einen persönlichen Bezug schafft. Echte Kundenarbeiten sind auf den geprüften Seiten dagegen nur begrenzt sichtbar.", "verbesserung": "Ergänze die erklärenden Grafiken durch freigegebene Bilder echter Shops auf Smartphone und Computer. Zeige auch Ausschnitte aus einer Vorschau oder einer anonymisierten Geschäftsauswertung, damit Interessenten die Qualität deiner Arbeit beurteilen können.", "technik": []}, {"id": "texte", "titel": "Texte & Tonalität", "bewertung": "gut", "befund": "Deine Texte sprechen Besucher direkt an und erklären die Leistungen überwiegend anhand konkreter Vorteile wie mehr Verkäufen und weniger Aufwand. Die Angebotsseiten beantworten außerdem praktische Fragen zu Dauer, Eigentum am Shop und Betreuung.", "verbesserung": "Ersetze allgemeine Leistungsversprechen dort, wo es möglich ist, durch nachvollziehbare Beispiele. Erkläre etwa an einer konkreten Aufgabe, welche Arbeit eine Automatisierung übernimmt und was der Kunde weiterhin selbst entscheidet.", "technik": []}, {"id": "zugang", "titel": "Barrierearme Grundlagen", "bewertung": "gut", "befund": "Alle geprüften Grundlagen sind erfüllt: Die Seitensprache ist angegeben, Vergrößern ist erlaubt, alle 72 Links haben erkennbare Beschriftungen und alle sieben Bilder besitzen ein Feld für eine Bildbeschreibung. Vier dieser Felder sind leer, was bei rein dekorativen Bildern korrekt ist.", "verbesserung": "Prüfe, ob die vier Bilder mit leerer Beschreibung tatsächlich nur der Dekoration dienen. Teste außerdem das Projektformular und den Website-Check ohne Maus sowie bei starker Vergrößerung, da der technische Check keine vollständige Barrierefreiheit nachweist.", "technik": ["alt", "sprache", "zoom", "linktexte", "landmarks"]}, {"id": "pflicht", "titel": "Kontakt & Pflichtangaben", "bewertung": "ausbaufaehig", "befund": "Impressum, Datenschutz und Kontakt sind laut technischem Check verlinkt. Die inhaltliche Prüfung zeigt jedoch, dass die Datenschutzseite ausdrücklich nur einen Platzhalter und noch offene Inhalte enthält.", "verbesserung": "Ersetze den Platzhalter umgehend durch eine fachlich geprüfte Datenschutzerklärung, die den tatsächlichen Umgang mit Kontaktdaten, Website-Checks, Terminbuchungen und eingesetzten Diensten beschreibt. Prüfe auch die Hinweise direkt an den Eingabefeldern.", "technik": ["impressum", "datenschutz", "kontakt"]}], "gut": 2, "bewertet": 5, "ausbau": [{"titel": "Die Datenschutzseite vollständig und korrekt veröffentlichen", "warum": "Besucher geben dir bei Projektanfragen und beim Website-Check persönliche Daten. Eine unfertige Erklärung kann Zweifel daran wecken, ob du mit diesen Angaben sorgfältig umgehst, und birgt möglichen rechtlichen Handlungsbedarf.", "erster_schritt": "Erstelle eine vollständige Liste aller tatsächlichen Datenverarbeitungen, eingesetzten Dienstleister und Speicherfristen. Lass die darauf abgestimmte Erklärung fachlich prüfen und veröffentliche sie anschließend an allen relevanten Stellen.", "wirkung": "hoch"}, {"titel": "Den ersten Bildschirm auf die Kaufentscheidung ausrichten", "warum": "Interessenten sollten unmittelbar erkennen, dass du für kleinere Marken arbeitest, Shopify beherrschst und ihnen bereits vor einer Beauftragung Sicherheit gibst.", "erster_schritt": "Teste folgenden Einstieg: „Shopify-Shops für kleine Marken, die mehr verkaufen wollen. Wir bauen deinen Shop, übernehmen auf Wunsch die Werbung und vereinfachen deine Abläufe. Mit persönlicher Betreuung aus Wien und Mainz, schriftlichem Festpreis und Zahlung nach Abnahme.“ Ergänze einen Hinweis auf die kostenlose Vorschau für geeignete Projekte.", "wirkung": "hoch"}, {"titel": "Den Unterschied zwischen Beispiel und echter Kundenarbeit sichtbar machen", "warum": "Deine schematischen Darstellungen erklären die Leistungen, ersetzen aber keinen Nachweis dafür, wie ein fertiges Kundenprojekt aussieht. Beides zusammen kann Interessenten eine fundiertere Entscheidung ermöglichen.", "erster_schritt": "Platziere ein freigegebenes echtes Kundenprojekt mit Shop-Ansicht, kurzer Aufgabenbeschreibung und Link zum vollständigen Projektbericht direkt unter dem Einstieg.", "wirkung": "hoch"}, {"titel": "Den persönlichen Ansprechpartner stärker mit dem Projektablauf verbinden", "warum": "Dein direkter Kontakt als Inhaber ist besonders für kleinere Unternehmen attraktiv, die keine wechselnden Ansprechpartner möchten.", "erster_schritt": "Ergänze neben der Gesprächsbuchung dein Porträt, deinen Namen und eine kurze Erklärung, was ihr in den 15 Minuten besprecht und was Interessenten danach erwarten können.", "wirkung": "mittel"}]}], "strategien": [{"titel": "Ein spezialisiertes Shop-Start-Angebot für kreative Marken", "idee": "Bündele Shopify-Aufbau, Produktaufbereitung, Interessentenliste, Startkampagne und die ersten 30 Tage Betreuung in einem klar definierten Angebot für Mode-, Kosmetik- und Manufakturmarken.", "warum": "Diese Zielgruppen gehören bereits zu deiner Ausrichtung. Ein konkret auf ihren ersten Verkauf zugeschnittenes Angebot wäre leichter zu verstehen und zu vergleichen als eine offene Auswahl aus zahlreichen Einzelleistungen.", "erster_schritt": "Entwickle zunächst für eine dieser Branchen eine eigene Angebotsseite mit Voraussetzungen, enthaltenen Leistungen, Zeitplan und einer belastbaren Preisorientierung."}, {"titel": "Ein eigenes Angebot für Galerien und Künstler entwickeln", "idee": "Biete eine spezialisierte Lösung für den Onlineverkauf von Kunstwerken, Einzelstücken und limitierten Editionen an. Ergänze den Shop bei Bedarf um Anfragen zu einzelnen Werken und die Ankündigung neuer Ausstellungen oder Kollektionen.", "warum": "Kunstgalerien und Künstler gehören bereits zu deinen genannten Schwerpunkten. Mit Monitillo Gallery hast du einen potenziellen Ausgangspunkt für eine glaubwürdige Referenz, sofern die Zusammenarbeit für diesen Anwendungsfall geeignet ist und freigegeben wird.", "erster_schritt": "Befrage bestehende Kontakte aus dem Kunstbereich zu ihren häufigsten Verkaufsproblemen und entwickle daraus einen beispielhaften Projektumfang."}, {"titel": "Vom kostenlosen Website-Check zum bezahlten Verbesserungsprojekt", "idee": "Ergänze den automatischen Check um eine persönliche, kostenpflichtige Auswertung mit priorisierten Maßnahmen, Aufwandsschätzung und einem konkreten Umsetzungsangebot. Das bestehende anrechenbare Strategiegespräch kann dafür als Grundlage dienen.", "warum": "So entsteht zwischen einem kostenlosen Report und einem größeren Agenturauftrag ein überschaubarer nächster Schritt. Du kannst Beratungszeit gezielter einsetzen und auch mit Interessenten arbeiten, die noch kein großes Projekt beauftragen möchten.", "erster_schritt": "Definiere Umfang und Preis der persönlichen Auswertung, erstelle einen anonymisierten Musterbericht und biete die Beratung nach dem kostenlosen Check freiwillig an."}, {"titel": "Monatliche Betreuung mit klaren Leistungspaketen anbieten", "idee": "Entwickle aus der bestehenden laufenden Betreuung klar unterscheidbare Pakete für technische Shop-Pflege, Kundengewinnung und die gemeinsame Weiterentwicklung von Shop und Werbung. Lege je Paket fest, welche Arbeiten, Auswertungen und Abstimmungen enthalten sind.", "warum": "Kunden können ihre laufenden Kosten besser planen, während du wiederkehrende Einnahmen und den Arbeitsaufwand verlässlicher kalkulieren kannst. Die monatliche Kündbarkeit bleibt ein attraktives Argument für kleinere Unternehmen.", "erster_schritt": "Werte die tatsächlich anfallenden Aufgaben und Arbeitsstunden bestehender Betreuungsprojekte aus und kalkuliere daraus wirtschaftlich tragfähige Pakete mit klaren Leistungsgrenzen."}], "naechste_schritte": [{"titel": "Datenschutzplatzhalter sofort ersetzen", "text": "Erfasse alle eingesetzten Dienste und Datenverarbeitungen, lass die Datenschutzerklärung fachlich prüfen und veröffentliche die vollständige Fassung. Kontrolliere gleichzeitig die Hinweise an Formularen und beim Website-Check.", "wirkung": "hoch", "bereich": "gestaltung"}, {"titel": "Alle Kontaktwege vollständig durchtesten", "text": "Prüfe Projektanfrage, Gesprächsbuchung, Rückrufwunsch und Website-Check vom ersten Klick bis zum tatsächlichen Nachrichteneingang. Entferne mögliche Testhinweise und behebe gefundene Fehler, bevor du mehr Besucher auf die Seite holst.", "wirkung": "hoch", "bereich": "shop"}, {"titel": "Die ersten echten Projektberichte veröffentlichen", "text": "Hole die Zustimmung der bereits genannten Kunden ein und veröffentliche nachvollziehbare Beispiele mit Bildern, Aufgabenstellung, umgesetzten Leistungen und ausschließlich belegbaren Ergebnissen.", "wirkung": "hoch", "bereich": "shop"}, {"titel": "Startseite und Gesprächsbuchung klarer ausrichten", "text": "Nenne Shopify und kleine Marken bereits im Einstieg. Stelle kostenlose Vorschau, schriftlichen Festpreis und Zahlung nach Abnahme deutlich heraus und verwende auf allen wichtigen Seiten denselben direkten Weg zum Erstgespräch.", "wirkung": "hoch", "bereich": "gestaltung"}, {"titel": "Preisorientierung und Leistungsgrenzen ergänzen", "text": "Veröffentliche realistisch kalkulierte Beispielprojekte und den Preis des Strategiegesprächs. Zeige getrennt, was einmalig anfällt, welche laufenden Kosten entstehen und was nicht im jeweiligen Angebot enthalten ist.", "wirkung": "hoch", "bereich": "shop"}, {"titel": "Anfragen und Projektwirtschaftlichkeit gemeinsam auswerten", "text": "Richte eine datenschutzgerecht konzipierte Übersicht ein, die von der Herkunft einer Anfrage bis zum gewonnenen Auftrag reicht. Erfasse zusätzlich den Aufwand für kostenlose Vorschauen und vergleiche bei Festpreisprojekten die geplanten mit den tatsächlichen Arbeitsstunden.", "wirkung": "hoch", "bereich": "analytics"}, {"titel": "Externe Empfehlungen und regionale Sichtbarkeit aufbauen", "text": "Prüfe geeignete Google-Unternehmensprofile, bitte Kunden um ehrliche Bewertungen und veröffentliche gemeinsame Projektvorstellungen. Wiederhole anschließend regelmäßig die vier KI-Kundenfragen, um Veränderungen bei Empfehlungen und genannten Quellen zu beobachten.", "wirkung": "hoch", "bereich": "werbung"}]}, "quellen": [{"url": "https://www.myaice.de/", "titel": "AICE: Dein Team für KI und Online-Shops | Wien & Mainz"}, {"url": "https://www.myaice.de/angebot", "titel": "Angebot: Online-Store, Entwicklung, Paid Ads & SEO | AICE"}, {"url": "https://okau.de/shopify-agentur.html?utm_source=openai", "titel": "Shopify-Agentur: Shop, Technik und DSGVO | OKAU"}, {"url": "https://agenturcheck.at/beste-shopify-agentur-wien/?utm_source=openai", "titel": "Beste Shopify Agentur Wien 2026: Die Top-Agenturen im Vergleich"}, {"url": "https://www.myaice.de/datenschutz", "titel": "Datenschutzerklärung | AICE"}, {"url": "https://www.brandpiloten.at/performance-marketing?utm_source=openai", "titel": "Performance Marketing für Onlineshops | Brandpiloten"}, {"url": "https://www.ad.boutique/leistungen?utm_source=openai", "titel": "Full Service Marketing Agentur Wien | ad.boutique"}, {"url": "https://okau.de/shopify-agentur.html", "titel": "Shopify-Agentur Mainz: Shops erstellen und betreuen | OKAU"}, {"url": "https://shopfoundry.de/shopify-agentur-mainz?utm_source=openai", "titel": "Shopify Agentur Mainz: Onlineshops für Weingüter & Handel"}, {"url": "https://ebakery.de/?utm_source=openai", "titel": "E-Commerce Agentur - eBakery sichert deinen digitalen Erfolg"}, {"url": "https://www.malt.com/de-de/profile/aikczech?utm_source=openai", "titel": "Aik Czech, Shopify-Experte & E-Commerce-Marketing"}, {"url": "https://de.linkedin.com/in/aik-czech?utm_source=openai", "titel": "Aik Czech – TCI Consult GmbH | LinkedIn"}, {"url": "https://firmen.wko.at/aik-christian-czech/wien/?firmaid=2a6e9c70-ceb7-419f-9c1f-19b8af4ceab8&utm_source=openai", "titel": "Aik Christian Czech | WKO Firmen A-Z"}, {"url": "https://wientage.at/pages/datenschutz?utm_source=openai", "titel": "Datenschutzerklärung | WIENtage"}, {"url": "https://lumetria.at/branchen/handel-e-commerce/?utm_source=openai", "titel": "KI für Handel & E-Commerce in Österreich | Lumetria"}, {"url": "https://ki-kanzlei.at/branchen/ki-loesungen-ecommerce?utm_source=openai", "titel": "KI für E-Commerce: Kundenservice & Shop automatisieren | KI Kanzlei"}, {"url": "https://webmando.at/ki-loesungen/?utm_source=openai", "titel": "KI-Lösungen für Unternehmen & KI-Agentur | Webmando"}, {"url": "https://www.kikom.at/ki-fuer-handel-ecommerce/?utm_source=openai", "titel": "KI für Handel & E-Commerce | KIKOM"}, {"url": "https://storecraft.at/pages/ki-loesungen?utm_source=openai", "titel": "KI-Lösungen für Unternehmen – storecraft.at"}, {"url": "https://shopfoundry.de/?utm_source=openai", "titel": "Shopify Agentur für Onlineshops, die wachsen | ShopFoundry"}, {"url": "https://www.takevalue.de/leistungen/webentwicklung/shopify/?utm_source=openai", "titel": "Shopify Agentur für erfolgreiche Online-Shops - takevalue"}, {"url": "https://contxt-agentur.de/?utm_source=openai", "titel": "Performance-Marketing-Agentur Darmstadt | CONTXT"}, {"url": "https://ostend.digital/shopify-agentur-page/shopify-agentur-koeln/", "titel": "Shopify Köln - Ostend Digital"}, {"url": "https://www.dotshop.agency/de/", "titel": "dotSHOP.agency: Shopify-Setup, Migration & Search Growth"}]}};</script>
+<script>
+(function(){
+"use strict";
+const D = typeof DATEN !== "undefined" ? DATEN : {};
+const R = (D.checks && D.checks[0] && D.checks[0].report) || {};
+const KI = D.ki || {};
+const S = KI.synthese || {};
+const SB = KI.sichtbarkeit || {fragen:[]};
+const V = KI.vergleich || {spalten:[],zeilen:[]};
+
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const datum = iso => { try { return new Date(iso).toLocaleDateString("de-DE",{day:"numeric",month:"long",year:"numeric"}); } catch(e){ return ""; } };
+
+const BEW = {
+  gut:{label:"Gut",ic:"✓"},
+  ausbaufaehig:{label:"Ausbaufähig",ic:"!"},
+  fehlt:{label:"Fehlt",ic:"✕"},
+  unklar:{label:"Unklar",ic:"?"}
+};
+const ORDNUNG = ["gut","ausbaufaehig","fehlt","unklar"];
+const TECH = {
+  ok:{label:"Erfüllt",ic:"✓",k:"ok"},
+  fehlt:{label:"Fehlt",ic:"✕",k:"fehlt"},
+  hinweis:{label:"Hinweis",ic:"!",k:"hinweis"},
+  manuell:{label:"Selbst prüfen",ic:"?",k:"manuell"}
+};
+const tech = s => TECH[s] || {label:String(s||"Nicht geprüft").replace(/_/g," "),ic:"–",k:"sonst"};
+const pilleBew = b => { const x = BEW[b] || BEW.unklar; return `<span class="pille p-${BEW[b]?b:"unklar"}"><i aria-hidden="true">${x.ic}</i>${x.label}</span>`; };
+const pilleTech = s => { const x = tech(s); return `<span class="pille p-${x.k}"><i aria-hidden="true">${x.ic}</i>${esc(x.label)}</span>`; };
+
+/* Technische Befunde nach id */
+const befundNachId = {};
+(R.kategorien||[]).forEach(k => (k.befunde||[]).forEach(b => { befundNachId[b.id] = b; }));
+const techErfuellt = (R.kategorien||[]).reduce((a,k)=>a+(k.erfuellt||0),0);
+const techGeprueft = (R.kategorien||[]).reduce((a,k)=>a+(k.geprueft||0),0);
+
+/* Zählung je KI-Bereich */
+function zaehle(punkte){ const z={gut:0,ausbaufaehig:0,fehlt:0,unklar:0}; (punkte||[]).forEach(p=>{ z[BEW[p.bewertung]?p.bewertung:"unklar"]++; }); return z; }
+
+function balken(z, gesamt, name){
+  return `<div class="balken" role="img" aria-label="${esc(name)}: ${ORDNUNG.map(o=>z[o]+" "+BEW[o].label.toLowerCase()).join(", ")}">` +
+    ORDNUNG.filter(o=>z[o]>0).map(o=>`<span class="seg seg-${o}" style="flex:${z[o]}" data-tip="${esc(name)}: ${z[o]} von ${gesamt} ${BEW[o].label.toLowerCase()}"></span>`).join("") + `</div>`;
+}
+
+/* Segmentierter Ring (SVG). segs = [{n, farbe, tip}] */
+function ring(segs, gesamt, mitte, unten, groesse){
+  const g = groesse || 132, r = g/2 - 9, U = 2*Math.PI*r, lucke = segs.length > 1 ? 4 : 0;
+  let pos = 0, out = "";
+  segs.forEach(s => {
+    if (!s.n) return;
+    const len = Math.max(U * s.n / gesamt - lucke, 1);
+    out += `<circle class="ring-seg" cx="${g/2}" cy="${g/2}" r="${r}" fill="none" stroke="${s.farbe}" stroke-width="10" stroke-linecap="butt"
+      stroke-dasharray="${len} ${U}" stroke-dashoffset="${-pos}" data-ziel="${-pos}" transform="rotate(-90 ${g/2} ${g/2})"${s.tip?` data-tip="${esc(s.tip)}"`:""}></circle>`;
+    pos += U * s.n / gesamt;
+  });
+  return `<svg class="ring" width="${g}" height="${g}" viewBox="0 0 ${g} ${g}" role="img" aria-label="${esc(mitte+" "+(unten||""))}">
+    <circle class="ring-bahn" cx="${g/2}" cy="${g/2}" r="${r}" fill="none" stroke-width="10"></circle>${out}
+    <text x="50%" y="${unten? "50%":"56%"}" text-anchor="middle" font-size="${g*0.3}">${esc(mitte)}</text>
+    ${unten?`<text x="50%" y="70%" text-anchor="middle" font-size="${g*0.11}" style="font-family:var(--sans);fill:var(--text-2)">${esc(unten)}</text>`:""}
+  </svg>`;
+}
+const FARBE = {gut:"var(--gut)",ausbaufaehig:"var(--warm)",fehlt:"var(--fehlt)",unklar:"var(--unklar)"};
+
+/* ---------- 1. Auftakt ---------- */
+function auftakt(){
+  const fragen = SB.fragen || [];
+  const genannt = SB.genannt != null ? SB.genannt : fragen.filter(f=>f.genannt).length;
+  const getestet = SB.getestet || fragen.length;
+  const kats = S.kategorien || [];
+  const erster = (S.naechste_schritte||[])[0];
+  const pips = fragen.map((f,i)=>`<span class="pip${f.genannt?" ja":""}" aria-hidden="true">${f.genannt?"✓":"✕"}</span>`).join("");
+  const kiSatz = genannt === 0 ? "Bei keiner der Kundenfragen wurdest du genannt." :
+    `In ${genannt} von ${getestet} Antworten kommst du vor.`;
+  return `<section aria-labelledby="h-auftakt"><div class="bento">
+    <div class="k s8 r2">
+      <p class="cover-vor">Website-Report für</p>
+      <h1 id="h-auftakt" class="cover-domain">${esc(R.domain || "")}</h1>
+      <p class="cover-titel">${esc(S.titel || "")}</p>
+      <p class="cover-text">${esc(S.kurzbefund || "")}</p>
+      <p class="cover-meta">Erstellt am ${esc(datum(R.erstellt || KI.erstellt))}</p>
+    </div>
+    <div class="k s4 kpi">
+      <h2 class="h-kachel">KI-Nennungen</h2>
+      <div class="kpi-zahl"><span class="zahl ${genannt>0?"leuchten-mint":"leuchten-warm"}">${genannt}</span><span class="kpi-von">von ${getestet}</span></div>
+      <div class="pips">${pips}</div>
+      <p class="klein kpi-unten">${esc(kiSatz)}</p>
+    </div>
+    <div class="k s4 kpi">
+      <h2 class="h-kachel">Technischer Check</h2>
+      <div class="ring-zeile">
+        ${ring([{n:techErfuellt,farbe:"var(--mint)",tip:techErfuellt+" Punkte erfüllt"},{n:techGeprueft-techErfuellt,farbe:"var(--fehlt)",tip:(techGeprueft-techErfuellt)+" Punkte offen"}], techGeprueft||1, String(techErfuellt), "von "+techGeprueft, 124)}
+        <p class="klein">${techErfuellt===techGeprueft?"Alle geprüften Grundlagen sind erfüllt.":esc(R.kurzbefund||"")}</p>
+      </div>
+    </div>
+    <div class="k s8 wachsen">
+      <h2 class="h-kachel">Bewertung je Bereich</h2>
+      <div class="legende">${ORDNUNG.map(o=>`<span><i class="sw sw-${o}"></i>${BEW[o].label}</span>`).join("")}</div>
+      <div class="bereiche">${kats.map(k=>{ const z=zaehle(k.punkte), n=(k.punkte||[]).length;
+        return `<div class="bz"><span class="bz-name">${esc(k.titel)}</span>${balken(z,n,k.titel)}<span class="bz-wert tab"><b>${z.gut}</b> von ${n} gut</span></div>`;}).join("")}</div>
+    </div>
+    ${erster?`<div class="k s4 k-hell kpi">
+      <h2 class="h-kachel">Dein wichtigster nächster Schritt</h2>
+      <p class="h3">${esc(erster.titel)}</p>
+      <p class="klein kpi-unten">Wirkung: ${esc(erster.wirkung||"–")} · alle Schritte am Ende</p>
+    </div>`:""}
+  </div></section>`;
+}
+
+/* ---------- 2. Stärken & Bremsen ---------- */
+function staerkenBremsen(){
+  const st = S.staerken||[], br = S.bremsen||[];
+  return `<section aria-labelledby="h-sb"><div class="bento">
+    <div class="k k-kopf s4"><h2 id="h-sb" class="h-sektion">Was trägt. Was bremst.</h2>
+      <p class="erkenntnis">Deine stärksten Argumente sind da. <strong>Sie stehen nur noch nicht vorne.</strong></p></div>
+    <div class="k s4 d6"><h3 class="h-kachel">Stärken</h3><p class="zaehler leuchten-mint tab">${st.length}</p>
+      <ul class="liste">${st.map(t=>`<li><span class="marker m-plus" aria-hidden="true">+</span><span>${esc(t)}</span></li>`).join("")}</ul></div>
+    <div class="k s4 d6"><h3 class="h-kachel">Bremsen</h3><p class="zaehler leuchten-warm tab">${br.length}</p>
+      <ul class="liste">${br.map(t=>`<li><span class="marker m-minus" aria-hidden="true">–</span><span>${esc(t)}</span></li>`).join("")}</ul></div>
+  </div></section>`;
+}
+
+/* ---------- 3. KI-Sichtbarkeit ---------- */
+function sichtbarkeit(){
+  const fragen = SB.fragen||[];
+  const genannt = SB.genannt != null ? SB.genannt : fragen.filter(f=>f.genannt).length;
+  const getestet = SB.getestet || fragen.length;
+  const kacheln = fragen.map((f,i)=>{
+    const status = f.genannt
+      ? `<span class="pille p-gut"><i aria-hidden="true">✓</i>Genannt${f.platz?`, Platz ${esc(f.platz)}`:""}</span>`
+      : `<span class="pille p-fehlt"><i aria-hidden="true">✕</i>Nicht genannt</span>`;
+    const andere = f.stattdessen||[];
+    const antwort = (f.antwort && String(f.antwort).trim())
+      ? `<div class="antwort">${esc(f.antwort)}</div>`
+      : `<div class="antwort platzhalter"><b>Platzhalter</b>Hier steht künftig die vollständige Antwort der KI.</div>`;
+    return `<div class="k ${i===0?"s8":"s4"} d6 frage">
+      <div>${status}</div>
+      <h3 class="frage-text">${esc(f.frage)}</h3>
+      ${andere.length?`<div><p class="unter">${f.genannt?"Außerdem genannt":"Stattdessen genannt"}</p>
+        <ul class="chips">${andere.map(a=>`<li class="chip">${esc(a.name)}${a.domain?`<small>${esc(a.domain)}</small>`:""}</li>`).join("")}</ul></div>`:""}
+      <details><summary>Antwort der KI</summary><div class="auf">${antwort}</div></details>
+    </div>`;
+  }).join("");
+  return `<section aria-labelledby="h-ki"><div class="bento">
+    <div class="k k-kopf s4"><h2 id="h-ki" class="h-sektion">Was KI-Assistenten deinen Kunden sagen</h2>
+      <p class="erkenntnis">${genannt===0?`<strong>${getestet} typische Kundenfragen, ${getestet} Antworten ohne dich.</strong>`:`<strong>In ${genannt} von ${getestet} Antworten kommst du vor.</strong>`} Diese Namen hören deine Kunden stattdessen.</p>
+      <p class="klein" style="margin-top:22px;max-width:34ch">Jede Frage ging an ${esc(KI.modell||"ein KI-Modell")}${KI.anbieter?` (${esc(KI.anbieter)})`:""} mit Websuche. Antworten können sich von Tag zu Tag ändern.</p></div>
+    ${kacheln}
+  </div></section>`;
+}
+
+/* ---------- 4. Die fünf Bereiche ---------- */
+function techListe(ids){
+  const bs = (ids||[]).map(id=>befundNachId[id]).filter(Boolean);
+  if (!bs.length) return "";
+  const ok = bs.filter(b=>b.status==="ok").length, man = bs.filter(b=>b.status==="manuell").length, gez = bs.length - man;
+  const teile = []; if (gez) teile.push(`${ok} von ${gez} erfüllt`); if (man) teile.push(`${man} selbst prüfen`);
+  return `<details><summary>Technische Prüfpunkte (${teile.join(", ")})</summary><div class="auf"><ul class="tech">
+    ${bs.map(b=>`<li><span class="t-titel">${pilleTech(b.status)}${esc(b.titel)}</span>
+      <span>${esc(b.beobachtung)}</span>
+      ${b.beleg?`<span class="t-beleg">${esc(b.beleg)}</span>`:""}
+      ${b.naechster_schritt && b.naechster_schritt!=="Keine Aktion nötig."?`<span class="klein">${esc(b.naechster_schritt)}</span>`:""}</li>`).join("")}
+  </ul></div></details>`;
+}
+function bereiche(){
+  const kats = S.kategorien||[];
+  const alle = kats.reduce((a,k)=>a+(k.punkte||[]).length,0);
+  const gutAlle = kats.reduce((a,k)=>a+zaehle(k.punkte).gut,0);
+  const techKats = R.kategorien||[];
+  let html = `<section aria-labelledby="h-bereiche"><div class="bento">
+    <div class="k k-kopf s8"><h2 id="h-bereiche" class="h-sektion">Fünf Bereiche, ${alle} Prüfpunkte</h2>
+      <p class="erkenntnis" style="max-width:44ch"><strong>${gutAlle} von ${alle} sind schon gut.</strong> Der Rest ist konkret machbar – je Punkt steht, was wir gesehen haben und wie es besser wird.</p></div>
+    <div class="k s4"><h3 class="h-kachel">Technik im Detail</h3>
+      ${techKats.map(k=>{ const z={gut:k.erfuellt||0,ausbaufaehig:0,fehlt:Math.max((k.geprueft||0)-(k.erfuellt||0),0),unklar:0};
+        return `<div class="tz"><span class="tz-name">${esc(k.titel)}</span><span class="bz-wert tab"><b>${k.erfuellt}</b> von ${k.geprueft}</span>
+        <div class="balken">${z.gut?`<span class="seg seg-gut" style="flex:${z.gut}" data-tip="${esc(k.titel)}: ${z.gut} erfüllt"></span>`:""}${z.fehlt?`<span class="seg seg-fehlt" style="flex:${z.fehlt}" data-tip="${esc(k.titel)}: ${z.fehlt} offen"></span>`:""}</div></div>`;}).join("")}
+      <p class="klein">Die Einzelpunkte stecken aufklappbar in den Bereichen.</p></div>
+  </div>`;
+  kats.forEach((k,ki)=>{
+    const z = zaehle(k.punkte), n=(k.punkte||[]).length;
+    const segs = ORDNUNG.map(o=>({n:z[o],farbe:FARBE[o],tip:`${z[o]} ${BEW[o].label.toLowerCase()}`}));
+    const ausbau = k.ausbau||[];
+    html += `<div class="bento" style="margin-top:var(--gap)">
+      <div class="k s4 bereich-kopf lang">
+        <h3 class="h3">${esc(k.titel)}</h3>
+        <div class="ring-zeile">${ring(segs, n||1, `${z.gut}/${n}`, "gut", 116)}
+          <div class="legende" style="flex-direction:column;margin:0">${ORDNUNG.filter(o=>z[o]).map(o=>`<span><i class="sw sw-${o}"></i>${z[o]} ${BEW[o].label.toLowerCase()}</span>`).join("")}</div></div>
+        <p class="klein">${esc(k.stand)}</p>
+        ${ausbau.length?`<details><summary>Ausbau-Ideen (${ausbau.length})</summary><div class="auf"><ul class="ideen">${ausbau.map(a=>`<li><b>${esc(a.titel)}</b><span>${esc(a.warum||"")}</span></li>`).join("")}</ul></div></details>`:""}
+      </div>
+      <div class="s8 innen">
+        ${(k.punkte||[]).map((p,i,arr)=>`<article class="k punkt${(arr.length%2===1 && i===arr.length-1)?" voll":""}">
+          <div class="punkt-kopf">${pilleBew(p.bewertung)}<h4 class="h4">${esc(p.titel)}</h4></div>
+          <div class="feld"><p class="feld-name">Was wir gesehen haben</p><p>${esc(p.befund)}</p></div>
+          ${p.verbesserung?`<div class="feld feld-besser"><p class="feld-name">So wird es besser</p><p>${esc(p.verbesserung)}</p></div>`:""}
+          ${techListe(p.technik)}
+        </article>`).join("")}
+      </div>
+    </div>`;
+  });
+  return html + `</section>`;
+}
+
+/* ---------- 5a. Wettbewerb ---------- */
+function wettbewerb(){
+  const sp = V.spalten||[], ze = V.zeilen||[], W = S.wettbewerb||{}, wb = KI.wettbewerber||[];
+  const eigen = sp.find(s=>s.eigen);
+  const andere = sp.filter(s=>!s.eigen && s.status==="vollstaendig");
+  let satz = "";
+  if (eigen && andere.length){
+    const besser = andere.filter(a=>a.erfuellt/a.gezaehlt < eigen.erfuellt/eigen.gezaehlt).length;
+    satz = besser===andere.length ? "Technisch liegst du vor allen verglichenen Seiten." :
+      besser===0 ? "Technisch liegst du gleichauf. Den Unterschied machen Inhalte und Belege." :
+      `Technisch liegst du vor ${besser} von ${andere.length}. Den Unterschied machen Inhalte und Belege.`;
+  }
+  const mark = s => { const t = tech(s); const k = ["ok","hinweis","fehlt"].includes(s)?s:"sonst";
+    return `<span class="punktmark pm-${k}" aria-label="${esc(t.label)}" data-tip="${esc(t.label)}">${t.ic}</span>`; };
+  return `<section aria-labelledby="h-wb"><div class="bento">
+    <div class="k k-kopf s4"><h2 id="h-wb" class="h-sektion">Du und dein Wettbewerb</h2>
+      <p class="erkenntnis"><strong>${esc(satz)}</strong></p></div>
+    <div class="k s8 d12 lang"><h3 class="h-kachel">Technischer Vergleich der Startseiten</h3>
+      <div class="matrix-wrap"><table class="matrix">
+        <caption class="nur-sr">Technischer Vergleich: Prüfpunkte je Website</caption>
+        <thead><tr><th scope="col"><span class="nur-sr">Prüfpunkt</span></th>${sp.map(s=>`<th scope="col" class="${s.eigen?"eigen":""}">${esc(s.eigen?"Du":s.name)}</th>`).join("")}</tr></thead>
+        <tbody>${ze.map(z=>`<tr><th scope="row">${esc(z.titel)}</th>${(z.werte||[]).map(w=>`<td>${mark(w)}</td>`).join("")}</tr>`).join("")}</tbody>
+        <tfoot><tr><th scope="row">Erfüllt</th>${sp.map(s=>s.status==="vollstaendig"?`<td><b class="tab">${s.erfuellt}/${s.gezaehlt}</b><div class="mini-balken"><span style="width:${100*s.erfuellt/(s.gezaehlt||1)}%"></span></div></td>`:`<td class="klein">${esc(s.grund||"nicht geprüft")}</td>`).join("")}</tr></tfoot>
+      </table></div>
+      <p class="klein" style="margin-top:12px">„Selbst prüfen“ (?) lässt sich nicht automatisch bewerten und zählt nicht mit.</p>
+    </div>
+    <div class="k s6"><h3 class="h-kachel">Einordnung</h3><p>${esc(W.einordnung||"")}</p>
+      <ul class="punkte-liste">${(W.punkte||[]).map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>
+    <div class="k s6"><h3 class="h-kachel">Mit wem du verglichen wirst</h3>
+      <div class="wb">${wb.map(w=>`<div class="wb-eintrag"><b>${esc(w.name)}</b><span>${esc(w.domain||"")}</span><p>${esc(w.warum||"")}</p></div>`).join("")}</div></div>
+  </div></section>`;
+}
+
+/* ---------- 5b. Strategien & Geschäftsmodell ---------- */
+function strategien(){
+  const G = S.geschaeftsmodell||{}, st = S.strategien||[];
+  return `<section aria-labelledby="h-st"><div class="bento">
+    <div class="k k-kopf s4"><h2 id="h-st" class="h-sektion">Wo mehr Geschäft drin ist</h2>
+      <p class="erkenntnis"><strong>${st.length} Strategien, ${(G.hebel||[]).length} Hebel</strong> für dein Geschäftsmodell.</p></div>
+    <div class="k s8 d12"><h3 class="h-kachel">Dein Geschäftsmodell</h3><p class="klein" style="margin-bottom:18px;font-size:15px">${esc(G.einordnung||"")}</p>
+      <ul class="hebel">${(G.hebel||[]).map(h=>`<li><b>${esc(h.titel)}</b><p>${esc(h.text)}</p></li>`).join("")}</ul></div>
+    ${st.map(s=>`<article class="k s6 strat">
+      <h3 class="h3">${esc(s.titel)}</h3>
+      <p>${esc(s.idee)}</p>
+      ${s.warum?`<div class="feld"><p class="feld-name">Warum das passt</p><p class="klein" style="font-size:15px">${esc(s.warum)}</p></div>`:""}
+      ${s.erster_schritt?`<div class="feld feld-besser"><p class="feld-name">Erster Schritt</p><p>${esc(s.erster_schritt)}</p></div>`:""}
+    </article>`).join("")}
+  </div></section>`;
+}
+
+/* ---------- 5c. Nächste Schritte ---------- */
+function schritte(){
+  const ns = S.naechste_schritte||[];
+  const name = {}; (S.kategorien||[]).forEach(k=>name[k.id]=k.titel);
+  const hoch = ns.filter(n=>n.wirkung==="hoch").length;
+  return `<section aria-labelledby="h-ns"><div class="bento">
+    <div class="k k-kopf s4"><h2 id="h-ns" class="h-sektion">Deine nächsten Schritte</h2>
+      <p class="erkenntnis"><strong>${ns.length} Schritte, ${hoch} davon mit hoher Wirkung.</strong> In dieser Reihenfolge.</p></div>
+    <div class="k s8 d12 lang"><ol class="schritte">${ns.map(n=>`<li>
+      <div class="s-kopf"><h3 class="h4">${esc(n.titel)}</h3>${n.wirkung?`<span class="wirkung wirkung-${esc(n.wirkung)}">Wirkung ${esc(n.wirkung)}</span>`:""}${n.bereich&&name[n.bereich]?`<span class="wirkung">${esc(name[n.bereich])}</span>`:""}</div>
+      <p>${esc(n.text)}</p></li>`).join("")}</ol></div>
+  </div></section>`;
+}
+
+/* ---------- 6. Methode & Quellen ---------- */
+function methode(){
+  const q = KI.quellen||[], ng = R.nicht_gemessen||[];
+  return `<section aria-labelledby="h-me"><div class="bento">
+    <div class="k k-kopf s4"><h2 id="h-me" class="h-sektion">Methode und Quellen</h2>
+      <p class="erkenntnis">So ist dieser Report entstanden.</p></div>
+    <div class="k s8 d12 k-hell hinweis-ki"><span class="marker" aria-hidden="true">!</span>
+      <p><strong>Erstellt mit KI und Websuche.</strong> Alles hier ist eine Einschätzung, bitte prüfen, bevor du danach handelst.</p></div>
+    <div class="k s6"><h3 class="h-kachel">Technischer Check</h3><p class="klein" style="font-size:15px">${esc(R.methode||"")}</p>
+      <h3 class="h-kachel" style="margin-top:18px">KI-Analyse</h3><p class="klein" style="font-size:15px">${esc(KI.modell||"")}${KI.anbieter?` von ${esc(KI.anbieter)}`:""}, mit Websuche. Ausgewertet: deine Website, ${q.length} Quellen und ${(KI.wettbewerber||[]).length} Wettbewerber.</p></div>
+    <div class="k s6"><h3 class="h-kachel">Nicht gemessen</h3>
+      <ul class="ideen">${ng.map(n=>`<li><b>${esc(n.titel)}</b><span>${esc(n.grund)}</span></li>`).join("")}</ul></div>
+    <div class="k s12 lang"><details><summary>Quellen (${q.length})</summary><div class="auf"><ol class="quellen">
+      ${q.map(s=>`<li><a href="${esc(s.url)}" rel="noopener noreferrer">${esc(s.titel||s.url)}</a></li>`).join("")}</ol></div></details></div>
+  </div>
+  <p class="fuss">AICE Website-Report · ${esc(R.domain||"")} · ${esc(datum(R.erstellt))}</p>
+  </section>`;
+}
+
+/* ---------- Rendern ---------- */
+document.getElementById("kopf-domain").textContent = R.domain || "";
+document.title = "AICE Website-Report – " + (R.domain || "");
+document.getElementById("report").innerHTML = auftakt() + staerkenBremsen() + sichtbarkeit() + bereiche() + wettbewerb() + strategien() + schritte() + methode();
+
+/* Ring-Animation: einmal beim Laden (nur ohne reduzierte Bewegung) */
+const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (!ruhig){
+  document.querySelectorAll(".ring-seg").forEach(c=>{
+    const da = c.getAttribute("stroke-dasharray").split(" ")[0];
+    c.style.strokeDashoffset = c.dataset.ziel*1 + da*1;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{ c.style.strokeDashoffset = c.dataset.ziel; }));
+  });
+}
+
+/* Tooltip für Balken, Ringsegmente und Vergleichspunkte */
+const tip = document.getElementById("tip");
+document.addEventListener("pointerover", e=>{ const t = e.target.closest("[data-tip]"); if(!t){ tip.classList.remove("an"); return; } tip.textContent = t.dataset.tip; tip.classList.add("an"); });
+document.addEventListener("pointermove", e=>{ if(!tip.classList.contains("an")) return; const x=Math.min(e.clientX+14, innerWidth-tip.offsetWidth-8); tip.style.left=x+"px"; tip.style.top=(e.clientY+16)+"px"; });
+document.addEventListener("pointerout", e=>{ if(!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest("[data-tip]")) tip.classList.remove("an"); });
+
+/* Druck: alle Aufklappblöcke öffnen, danach Zustand wiederherstellen */
+let warZu = [];
+function vorDruck(){ warZu = [...document.querySelectorAll("details:not([open])")]; warZu.forEach(d=>d.open=true); }
+function nachDruck(){ warZu.forEach(d=>d.open=false); warZu=[]; }
+addEventListener("beforeprint", vorDruck); addEventListener("afterprint", nachDruck);
+document.getElementById("druck").addEventListener("click", ()=>window.print());
+})();
+</script>
+</body>
+</html>
