@@ -12,7 +12,7 @@ const MELDUNG_AN = 'https://formsubmit.co/ajax/hallo@myaice.de';
 async function benachrichtige(report, email, sprache) {
   const r = (report.checks && report.checks[0] && report.checks[0].report) || {};
   try {
-    await fetch(MELDUNG_AN, {
+    const antwort = await fetch(MELDUNG_AN, {
       method: 'POST',
       headers: { accept: 'application/json', 'content-type': 'application/json', origin: 'https://www.myaice.de', referer: 'https://www.myaice.de/' },
       body: JSON.stringify({
@@ -25,7 +25,9 @@ async function benachrichtige(report, email, sprache) {
         Zeitpunkt: new Date().toLocaleString('de-DE', { timeZone: 'Europe/Berlin' }),
       }),
     });
-  } catch (e) { /* Versandfehler stören die Freischaltung nicht */ }
+    // Nur Status und Antwort des Dienstes protokollieren, keine Adressen
+    console.log('meldung', antwort.status, (await antwort.text()).slice(0, 300));
+  } catch (e) { console.log('meldung-fehler', String(e).slice(0, 200)); }
 }
 
 export async function onRequestPost({ request, env, waitUntil }) {
