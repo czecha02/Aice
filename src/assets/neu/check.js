@@ -314,6 +314,32 @@
     fetch(ziel.getAttribute('data-endpoint'), { method: 'POST', headers: { Accept: 'application/json' }, body: fd, keepalive: true }).catch(function () {});
   }
 
+  /* Wenn die KI fertig ist: kompletten Report (dieselbe Druckfassung wie „PDF herunterladen“) als Anhang an AICE.
+     Der Anhang ist eine HTML-Datei: im Browser öffnen, als PDF drucken. Fehler stören den Report nicht. */
+  function reportMail(meins, daten) {
+    var ziel = document.querySelector('form[data-endpoint]');
+    if (LOKAL || !ziel || !meins.token || !meins.email) return;
+    var r = (daten.checks && daten.checks[0] && daten.checks[0].report) || {};
+    var syn = (daten.ki && daten.ki.synthese) || {};
+    fetch('/api/website-check/pdf', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+      body: JSON.stringify({ token: meins.token, email: meins.email, sprache: SPRACHE }),
+    }).then(function (res) { return res.ok ? res.text() : null; }).then(function (html) {
+      if (!html) return;
+      var fd = new FormData();
+      fd.append('_subject', 'AICE-Report fertig: ' + (r.domain || r.final_url || ''));
+      fd.append('_template', 'table'); fd.append('_captcha', 'false');
+      fd.append('E-Mail', meins.email);
+      fd.append('Geprüfte Seite', r.final_url || r.domain || '');
+      fd.append('Titel', syn.titel || '');
+      fd.append('Kurzbefund', syn.kurzbefund || r.kurzbefund || '');
+      fd.append('Sprache', EN ? 'Englisch' : 'Deutsch');
+      fd.append('Anhang', 'Report als HTML-Datei: im Browser öffnen und als PDF drucken.');
+      fd.append('attachment', new File([html], 'AICE-Report-' + String(r.domain || 'website').replace(/[^a-z0-9.-]/gi, '_') + '.html', { type: 'text/html' }));
+      return fetch(ziel.getAttribute('data-endpoint'), { method: 'POST', headers: { Accept: 'application/json' }, body: fd, keepalive: html.length < 60000 });
+    }).catch(function () {});
+  }
+
   /* ---------------------------------------------------------------- Abbruch und Neustart */
   el.abbrechen.addEventListener('click', function () {
     if (!z) return;
@@ -598,6 +624,7 @@
                 ende = true;
                 if (typeof ev.token === 'string') meins.token = ev.token;
                 var d = meins.daten; d.ki = ev.ki;
+                reportMail(meins, d);
                 zeigeErgebnis(d, {});
               } else if (ev.e === 'fehler') {
                 ende = true; kiFehler(meins, ev.meldung, ev.naechster);
