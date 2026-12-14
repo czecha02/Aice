@@ -36,6 +36,26 @@ function lokalTest(request, env, report) {
 
 const warte = (ms) => new Promise(ok => setTimeout(ok, ms));
 
+/* Zwischenspeicher: dasselbe KI-Ergebnis pro Domain und Sprache 24 h wiederverwenden (Cloudflare Cache, nur Analyse der öffentlichen Seite, keine E-Mail) */
+const CACHE_SEK = 24 * 60 * 60;
+function cacheSchluessel(request, report, sprache) {
+  const dom = String(report.domain || '').toLowerCase().replace(/^www\./, '');
+  return new Request(new URL('/__ki-cache/v1/' + sprache + '/' + encodeURIComponent(dom), request.url).toString());
+}
+async function ausCache(request, report, sprache) {
+  try {
+    if (typeof caches === 'undefined') return null;
+    const r = await caches.default.match(cacheSchluessel(request, report, sprache));
+    return r ? await r.json() : null;
+  } catch (e) { return null; }
+}
+async function inCache(request, report, sprache, ki) {
+  try {
+    if (typeof caches === 'undefined') return;
+    await caches.default.put(cacheSchluessel(request, report, sprache), new Response(JSON.stringify({ ki, zeit: new Date().toISOString() }), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=' + CACHE_SEK } }));
+  } catch (e) { /* ohne Cache weiter */ }
+}
+
 export async function onRequestPost({ request, env }) {
   const { antwort, body } = await leseAnfrage(request, 400000);
   if (antwort) return antwort;
@@ -63,6 +83,14 @@ export async function onRequestPost({ request, env }) {
     }
     stand = z.report.stand;
   } else if (!test) {
+    const gemerkt = await ausCache(request, report, sprache);
+    if (gemerkt && gemerkt.ki) {
+      // Gleiche Seite in den letzten 24 h schon analysiert: kein neuer KI-Aufruf
+      const ki = { ...gemerkt.ki, zwischengespeichert: gemerkt.zeit };
+      const token = await versiegeln({ ...daten, ki }, env);
+      const zeilen = [{ e: 'start' }, { e: 'fertig', ki, token }].map(o => JSON.stringify(o)).join('\n') + '\n';
+      return new Response(zeilen, { status: 200, headers: { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex', 'x-content-type-options': 'nosniff' } });
+    }
     if (!waehleAnbieter(env)) return antwortJson(503, { fehler: S('Der KI-Deep-Dive ist gerade nicht verfügbar.') });
     const ip = request.headers.get('cf-connecting-ip') || 'unbekannt';
     if (verbraucht.has(report.id)) return antwortJson(409, { fehler: S('Für diesen Report läuft bereits ein Deep Dive.') });
@@ -94,6 +122,7 @@ export async function onRequestPost({ request, env }) {
           ki = kiBeispiel(report, sprache); ki.beispiel = false; ki.testdaten = true;
         } else {
           ki = await kiBericht(report, stand, env, opt);
+          await inCache(request, report, sprache, ki);
         }
         const token = await versiegeln({ ...daten, ki }, env);
         await sende({ e: 'fertig', ki, token });
