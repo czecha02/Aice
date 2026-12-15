@@ -1172,3 +1172,17 @@ h1,h2,h3{overflow-wrap:break-word;hyphens:auto}
 .panel-projekt .chip input:checked+span,.panel-projekt .option input:checked+span{animation:none;background:#fff;box-shadow:none;border-color:var(--mint-2)}
 .panel-projekt .chip input:checked+span::before,.panel-projekt .option input:checked+span::before{animation:none;box-shadow:inset 0 0 0 3px #fff}
 .panel-projekt .chip span::after,.panel-projekt .option span::after{display:none}
+
+/* Leistungen-Akkordeon: Kurztext unter dem Titel, in derselben Mono-Schrift wie Nummer und Eyebrow */
+.akk-text{flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:7px}
+.akk .l-kurz{font:500 11.5px/1.35 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+/* Team: Funktionsbereiche als nummerierte Liste mit Haarlinien (wie das Leistungen-Akkordeon) statt Kästen */
+.team{align-items:end}
+.bereiche{display:block;counter-reset:bereich;border-top:1px solid var(--line)}
+.bereiche li,.bereiche li:hover{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:baseline;gap:6px 16px;padding:16px 4px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none;transform:none;counter-increment:bereich}
+.bereiche li::before{content:counter(bereich,decimal-leading-zero);font:500 13px/1 var(--mono);color:var(--muted)}
+.bereiche h3{font-size:clamp(21px,2vw,25px);margin:0;color:var(--navy);transition:transform .4s cubic-bezier(.2,.7,.1,1)}
+.bereiche li:hover h3{transform:translateX(6px)}
+.bereiche p{grid-column:2;font:500 11.5px/1.35 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+@media (max-width:860px){.bereiche li,.bereiche li:hover{grid-template-columns:34px minmax(0,1fr)}}
