@@ -84,3 +84,28 @@ Weiterleitungen und Sicherheits-Header erzeugt `build.py` automatisch als `dist/
 6. Nach dem Livegang: Domain in der **Google Search Console** anmelden und `sitemap.xml` einreichen.
 
 Jeder Push auf `main` wird automatisch gebaut und veröffentlicht.
+
+## AICE Monitor (KI-Sichtbarkeit im Abo) einrichten
+
+Der Monitor läuft unter `https://www.myaice.de/app/`. Kunden melden sich per E-Mail-Link an. Neue Konten warten, bis du sie im Admin-Bereich (`/app/#admin`) freischaltest. Pro Projekt werden die Kundenfragen regelmäßig ChatGPT (und Claude, falls ein Anthropic-Schlüssel hinterlegt ist) gestellt. Dabei wird gespeichert, ob die Firma genannt wird und wer stattdessen.
+
+Code: `lib/monitor.mjs` (Logik), `functions/api/monitor/[[pfad]].js` (API), `src/static/app/` (Oberfläche), `monitor/schema.sql` (Datenbank), `.github/workflows/monitor-cron.yml` (Zeitplan).
+
+**1. Datenbank anlegen (einmalig)**
+- Cloudflare-Dashboard → Storage & Databases → D1 → *Create* → Name `aice-monitor`.
+- In der Datenbank unter *Console* den Inhalt von `monitor/schema.sql` einfügen und ausführen. Alternativ im Terminal: `npx wrangler d1 execute aice-monitor --remote --file=monitor/schema.sql`.
+- Workers & Pages → Projekt → Settings → Bindings → *Add* → D1 database: Variablenname **`DB`**, Datenbank `aice-monitor`. Das gilt für Production und, falls genutzt, für Preview.
+- Wichtig: keine `wrangler.toml` ins Repo legen. Sonst übernimmt die Datei die Bindings, und die Einstellungen im Dashboard gelten nicht mehr.
+
+**2. Secrets** (Settings → Variables and Secrets)
+- `MONITOR_ADMINS`: deine E-Mail-Adresse(n), durch Komma getrennt. Diese Konten sind sofort aktiv und sehen den Admin-Bereich.
+- `MONITOR_CRON_KEY`: ein langer Zufallswert, z. B. aus einem Passwortmanager.
+- `RESEND_API_KEY` und `OPENAI_API_KEY`: sind schon für den Website-Check nötig.
+- Optional: `MONITOR_MAX_PROJEKTE` (Projekte pro Kunde, Standard 1), `MONITOR_MAIL_VON` (Absender, Standard wie der Report), `MONITOR_MAIL_AN` (wer über neue Anmeldungen informiert wird, Standard hallo@myaice.de), `MONITOR_CRON_MAX` (Antworten pro Cron-Aufruf, Standard 6).
+- Danach einmal neu deployen, damit Bindings und Secrets greifen.
+
+**3. Zeitplan** (GitHub → Repository → Settings → Secrets and variables → Actions)
+- Secret `MONITOR_CRON_KEY` mit demselben Wert wie in Cloudflare anlegen.
+- Der Workflow „Monitor-Cron“ ruft dann alle 15 Minuten `/api/monitor/cron` auf. Er startet fällige Läufe und arbeitet offene Fragen ab. Unter *Actions* kannst du ihn auch von Hand starten.
+
+**Kosten:** Pro Lauf fällt ein KI-Aufruf mit Websuche je Frage und Anbieter an. Bei 15 Fragen, einem Anbieter und monatlichem Rhythmus sind das 15 Aufrufe pro Kunde und Monat. Den Verbrauch siehst du im OpenAI-Konto. Dort am besten ein Monatslimit setzen.

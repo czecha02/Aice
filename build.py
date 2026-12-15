@@ -835,6 +835,8 @@ def main():
         for f in statisch.iterdir():
             if f.is_file():
                 shutil.copy2(f, DIST / f.name)
+            elif f.is_dir():
+                shutil.copytree(f, DIST / f.name)  # z. B. static/app/ (AICE Monitor)
     global SP
     partials = {}
     for sp in ("de", "en"):
