@@ -112,6 +112,9 @@ LABEL_EN = {
     "Manufakturen": "Makers & manufacturers", "Feinkost": "Fine food", "Standorte": "Locations",
     "Shopify-Agentur Wien": "Shopify agency Vienna", "Shopify-Agentur Mainz": "Shopify agency Mainz", "AICE": "AICE",
     "FAQ": "FAQ", "Kontakt": "Contact", "Website-Check": "Website check",
+    "Analytics": "Analytics", "Business-Check": "Business check", "Abos": "Subscriptions", "Tools": "Tools",
+    "Analyse & Tools": "Analysis & tools", "Monitor-Abos": "Monitor subscriptions",
+    "Umsatz-Potenzial-Rechner": "Revenue potential calculator", "Analysen & Analytics": "Analysis & analytics",
 }
 KICKER_EN = {"KI": "AI", "Plug & Play": "Plug & Play", "Shop-Aufbau": "Shop setup", "Werbung": "Advertising",
              "Mehr Umsatz": "More revenue", "Content": "Content", "Optimierung": "Optimization",
@@ -146,9 +149,10 @@ NAV = [
     ("starten", "Shop starten", "/shop-starten.html"),
     ("entwicklung", "Entwicklung", "/entwicklung.html"),
     ("ads", "Ads & SEO", "/paid-ads.html"),
-    ("check", "Website-Check", "/#check"),
-    ("blog", "Blog", "/blog/"),
-    ("ratgeber", "Ratgeber", "/ratgeber/"),
+    ("analytics", "Analytics", "/analytics.html"),
+    ("check", "Business-Check", "/business-check.html"),
+    ("abos", "Abos", "/abos.html"),
+    ("tools", "Tools", "/tools.html"),
     ("ueber-uns", "Über uns", "/ueber-uns.html"),
 ]
 
@@ -159,6 +163,12 @@ FOOTER = [
         ("Paid Ads & SEO", "/paid-ads.html"),
         ("Shopify an Website anbinden", "/shopify-an-website-anbinden.html"),
         ("Angebot & Ablauf", "/angebot.html"),
+    ]),
+    ("Analyse & Tools", [
+        ("Business-Check", "/business-check.html"),
+        ("Monitor-Abos", "/abos.html"),
+        ("Umsatz-Potenzial-Rechner", "/tools.html"),
+        ("Analysen & Analytics", "/analytics.html"),
     ]),
     ("Leistungen", [
         ("Online Stores", "/online-stores.html"),

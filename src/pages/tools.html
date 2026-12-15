@@ -1,0 +1,53 @@
+<!--
+title: Kostenlose Tools: Umsatz-Potenzial-Rechner | AICE
+description: Rechne aus, was mehr Besucher, eine bessere Abschlussquote oder ein höherer Warenkorb für deinen Umsatz bedeuten. Kostenlos, ohne Anmeldung.
+nav: tools
+crumbs: Tools
+type: page
+-->
+<header class="hero light"><div class="wrap">
+  {{crumbs}}
+  <div class="eyebrow">Kostenlose Tools</div>
+  <h1>Rechne nach, was in deinem Business steckt.</h1>
+  <p class="lead">Kleine Werkzeuge, die dir schnell eine ehrliche Antwort geben. Ohne Anmeldung, ohne dass Daten an uns gehen.</p>
+</div></header>
+
+<section class="section" id="rechner"><div class="wrap">
+  <div class="eyebrow">Umsatz-Potenzial-Rechner</div>
+  <h2>Welcher Hebel bringt dir am meisten?</h2>
+  <p class="sub">Trag deine ungefähren Werte ein und spiel mit den Reglern. Funktioniert für Shops genauso wie für Dienstleister: Statt „Kauf“ kannst du „Auftrag“ oder „Buchung“ denken.</p>
+  <div class="rechner reveal" data-rechner>
+    <div class="rechner-eingaben">
+      <h3>Heute</h3>
+      <label>Besucher pro Monat<input name="besucher" type="number" min="0" step="100" value="3000" inputmode="numeric"></label>
+      <label>Anteil, der kauft oder anfragt (%)<input name="quote" type="number" min="0" max="100" step="0.1" value="1.5" inputmode="decimal"></label>
+      <label>Umsatz pro Kauf oder Auftrag (€)<input name="warenkorb" type="number" min="0" step="1" value="60" inputmode="decimal"></label>
+      <p class="rechner-klein">Das sind <b data-aus="kaeufe">45</b> Käufe oder Aufträge pro Monat.</p>
+      <h3>Verbesserung</h3>
+      <label>Mehr Besucher <span data-zeigt="plus_besucher">+20 %</span><input name="plus_besucher" type="range" min="0" max="100" step="5" value="20"></label>
+      <label>Mehr Abschlüsse <span data-zeigt="plus_quote">+20 %</span><input name="plus_quote" type="range" min="0" max="100" step="5" value="20"></label>
+      <label>Höherer Umsatz pro Kauf <span data-zeigt="plus_warenkorb">+10 %</span><input name="plus_warenkorb" type="range" min="0" max="100" step="5" value="10"></label>
+    </div>
+    <div class="rechner-ergebnis" aria-live="polite">
+      <div class="rechner-zeile"><span>Umsatz heute pro Monat</span><b data-aus="heute">–</b></div>
+      <div class="rechner-zeile"><span>Umsatz danach pro Monat</span><b data-aus="neu">–</b></div>
+      <div class="rechner-gross"><span>Mehr pro Monat</span><b data-aus="plus_monat">–</b><small>Aufs Jahr: <b data-aus="plus_jahr">–</b></small></div>
+      <h3>Jeder Hebel einzeln</h3>
+      <div class="rechner-hebel"><span>Mehr Besucher</span><b data-aus="hebel_besucher">–</b><i><i data-balken="besucher"></i></i></div>
+      <div class="rechner-hebel"><span>Mehr Abschlüsse</span><b data-aus="hebel_quote">–</b><i><i data-balken="quote"></i></i></div>
+      <div class="rechner-hebel"><span>Höherer Umsatz pro Kauf</span><b data-aus="hebel_warenkorb">–</b><i><i data-balken="warenkorb"></i></i></div>
+      <p class="rechner-klein">Ein Rechenbeispiel mit deinen Annahmen, keine Prognose. Zusammen wirken die Hebel stärker als einzeln, weil sie sich multiplizieren.</p>
+      <a class="btn btn-primary" href="/business-check.html">Welcher Hebel passt zu mir? →</a>
+    </div>
+  </div>
+</div></section>
+
+<section class="section alt" id="weitere"><div class="wrap">
+  <div class="eyebrow">Weitere Werkzeuge</div>
+  <h2>Mehr zum Ausprobieren.</h2>
+  <div class="cards two">
+    <div class="card reveal"><h3>Website-Check</h3><p class="desc">Wie sehen Google und KI-Assistenten deine Website? Mit Test echter Kundenfragen und Bericht als PDF. Kostenlos, in wenigen Minuten.</p><a class="more" href="/#check">Website prüfen →</a></div>
+    <div class="card reveal"><h3>Beispielbericht</h3><p class="desc">So sieht ein fertiger Bericht aus: Geschäftsmodell, Branche, Wettbewerb, Wachstumsoptionen und eine Beispielrechnung.</p><a class="more" href="/beispielreport.html">Beispiel ansehen →</a></div>
+  </div>
+</div></section>
+<script src="/assets/rechner.js" defer></script>

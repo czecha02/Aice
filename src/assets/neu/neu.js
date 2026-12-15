@@ -406,7 +406,7 @@
     // Klick-Welle auf Knöpfen und Auswahlfeldern
     document.addEventListener('pointerdown', function (e) {
       if (!Bewegung.an() || e.button > 0) return;
-      var el = e.target.closest('.btn, .akk-kopf, .weg, .chip span, .option span, .link-beispiel');
+      var el = e.target.closest('.btn, .akk-kopf, .weg, .link-beispiel'); // Auswahlfelder (.chip, .option) ohne Welle: dort würde sie die Feldgröße verändern
       if (!el || el.disabled) return;
       var r = el.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2;
       var w = document.createElement('span');
