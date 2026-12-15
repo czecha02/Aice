@@ -55,6 +55,17 @@ Preise werden bewusst nicht angezeigt („Festpreis nach Erstgespräch“).
 
 Ohne Eintrag in `formular_endpoint` nutzen die Formulare weiterhin Netlify Forms.
 
+**Website-Check: fertigen Report als PDF an hallo@myaice.de (einmalig):**
+Nach der KI-Analyse erzeugt `/api/website-check/report-mail` das PDF (Cloudflare Browser Rendering) und verschickt es über Resend.
+Die prüfende Person steht als „Antworten an“ in der Mail. Solange `RESEND_API_KEY` fehlt, geht wie bisher eine Mail über FormSubmit raus (ohne PDF).
+1. resend.com: Konto anlegen → **Domains → Add Domain** `myaice.de` → die angezeigten DNS-Einträge (DKIM/SPF) in der DNS-Verwaltung setzen und verifizieren.
+2. resend.com → **API Keys → Create** (Berechtigung „Sending access“).
+3. Cloudflare → **My Profile → API Tokens → Create Token → Custom**: Berechtigung *Account → Browser Rendering → Edit*. Die Account-ID steht im Dashboard rechts unten auf der Übersichtsseite.
+4. Cloudflare → Pages-Projekt → **Settings → Variables and Secrets** (Production), jeweils als *Secret*:
+   `RESEND_API_KEY`, `CF_ACCOUNT_ID`, `CF_API_TOKEN`. Optional: `REPORT_MAIL_AN` (Standard `hallo@myaice.de`),
+   `REPORT_MAIL_VON` (Standard `AICE Website-Check <report@myaice.de>`).
+5. Neu deployen. Ohne `CF_ACCOUNT_ID`/`CF_API_TOKEN` hängt die Mail die HTML-Druckfassung statt des PDFs an.
+
 **Mit GitHub verbinden:** dann geht jeder Push automatisch live.
 1. Cloudflare-Dashboard → **Workers & Pages → Create → Pages → Connect to Git** → Repo `czecha02/Aice`.
 2. Build command: `python3 build.py` · Build output directory: `dist` · Umgebungsvariable `SITE_URL` = `https://www.myaice.de`.

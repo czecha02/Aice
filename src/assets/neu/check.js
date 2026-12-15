@@ -314,11 +314,23 @@
     fetch(ziel.getAttribute('data-endpoint'), { method: 'POST', headers: { Accept: 'application/json' }, body: fd, keepalive: true }).catch(function () {});
   }
 
-  /* Wenn die KI fertig ist: kompletten Report (dieselbe Druckfassung wie „PDF herunterladen“) als Anhang an AICE.
-     Der Anhang ist eine HTML-Datei: im Browser öffnen, als PDF drucken. Fehler stören den Report nicht. */
+  /* Wenn die KI fertig ist: kompletten Report als PDF an AICE. Der Server (/api/website-check/report-mail)
+     erzeugt das PDF und verschickt es selbst. Ist der Server-Versand nicht eingerichtet (503), geht wie
+     bisher eine Mail über das Kontaktformular-Ziel raus (Anhang dort nur als HTML). Fehler stören den Report nicht. */
   function reportMail(meins, daten) {
+    if (LOKAL || !meins.token || !meins.email) return;
+    var body = JSON.stringify({ token: meins.token, email: meins.email, sprache: SPRACHE });
+    fetch('/api/website-check/report-mail', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+      keepalive: body.length < 60000, body: body,
+    }).then(function (res) {
+      if (res.status === 503 || res.status === 404) reportMailFormular(meins, daten);
+    }).catch(function () {});
+  }
+
+  function reportMailFormular(meins, daten) {
     var ziel = document.querySelector('form[data-endpoint]');
-    if (LOKAL || !ziel || !meins.token || !meins.email) return;
+    if (!ziel) return;
     var r = (daten.checks && daten.checks[0] && daten.checks[0].report) || {};
     var syn = (daten.ki && daten.ki.synthese) || {};
     fetch('/api/website-check/pdf', {
