@@ -830,3 +830,53 @@ footer .wordmark,.nav .wordmark{font-size:26px}
 .nav-links a{white-space:nowrap}@media(min-width:1121px){.nav-links{gap:20px}}
 .nav .btn{white-space:nowrap}
 .rechner-ergebnis .btn{background:#7ff0dc;color:var(--ink);box-shadow:none}.rechner-ergebnis .btn:hover{background:#fff}
+
+/* Über uns: Inhaber-Seite */
+.ue-hero{background:linear-gradient(180deg,var(--cream) 0,var(--bg) 100%);padding:56px 0 72px;overflow:hidden}
+.ue-hero-in{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:64px;align-items:center}
+.ue-hero h1{font-size:clamp(44px,6.4vw,80px);line-height:1;letter-spacing:-.02em;margin:10px 0 10px}
+.ue-rolle{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:22px}
+.ue-hero .lead{font-size:18.5px;color:var(--text);max-width:560px}
+.ue-hero .hero-ctas{margin-top:30px;display:flex;flex-wrap:wrap;gap:12px}
+.ue-portrait{position:relative;margin:0;justify-self:end;width:min(100%,420px)}
+.ue-portrait::before{content:"";position:absolute;inset:22px -22px -22px 22px;border:2px solid #5eead4;border-radius:18px;z-index:0}
+.ue-portrait img{position:relative;z-index:1;width:100%;height:auto;border-radius:18px;box-shadow:0 30px 60px rgba(15,42,82,.18);filter:saturate(.95)}
+.ue-portrait figcaption{position:absolute;z-index:2;left:-28px;bottom:36px;background:#fff;border-radius:12px;padding:12px 18px;box-shadow:0 12px 30px rgba(15,42,82,.14);display:flex;flex-direction:column;line-height:1.3}
+.ue-portrait figcaption b{font-family:'Playfair Display',Georgia,serif;font-size:19px;color:var(--ink)}
+.ue-portrait figcaption span{font-size:12.5px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.ue-haltung{background:var(--ink);color:#fff;padding:84px 0}
+.ue-zitat{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:clamp(28px,3.6vw,46px);line-height:1.2;max-width:900px}
+.ue-zitat-von{margin-top:22px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#7ff0dc}
+.ue-zitat-von::before{content:"— "}
+.ue-versprechen{list-style:none;counter-reset:ue;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:40px;border-top:1px solid var(--line)}
+.ue-versprechen li{counter-increment:ue;padding:30px 28px 10px 0;border-right:1px solid var(--line)}
+.ue-versprechen li+li{padding-left:28px}
+.ue-versprechen li:last-child{border-right:0}
+.ue-versprechen li::before{content:"0" counter(ue);display:block;font-family:'Playfair Display',Georgia,serif;font-size:48px;line-height:1;color:#5eead4;margin-bottom:18px}
+.ue-versprechen h3{font-size:22px;margin-bottom:8px}
+.ue-versprechen p{color:var(--muted);font-size:15.5px}
+.ue-bereiche{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:36px}
+.ue-bereiche a{display:flex;flex-direction:column;gap:4px;padding:24px 26px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);text-decoration:none;transition:border-color .15s,transform .15s}
+.ue-bereiche a:hover{border-color:var(--blue);transform:translateY(-2px)}
+.ue-bereiche b{font-family:'Playfair Display',Georgia,serif;font-size:21px;color:var(--ink);font-weight:600}
+.ue-bereiche span{font-size:14px;color:var(--muted)}
+.ue-bereiche a.ue-bereiche-check{background:var(--ink);border-color:var(--ink)}
+.ue-bereiche a.ue-bereiche-check b{color:#fff}
+.ue-bereiche a.ue-bereiche-check span{color:#7ff0dc;font-weight:600}
+.ue-kontakt{background:var(--ink);color:#fff;padding:72px 0}
+.ue-kontakt-in{display:flex;align-items:center;gap:36px}
+.ue-kontakt img{width:120px;height:150px;object-fit:cover;border-radius:14px;flex:none}
+.ue-kontakt h2{color:#fff;font-size:clamp(30px,4vw,44px);margin-bottom:8px}
+.ue-kontakt p{color:rgba(255,255,255,.8);max-width:560px}
+.ue-kontakt .hero-ctas{display:flex;flex-wrap:wrap;align-items:center;gap:20px;margin-top:22px}
+.btn-mint-ue{background:#5eead4;color:var(--ink)}
+.btn-mint-ue:hover{background:#fff}
+.ue-link{color:#fff;font-size:15px}
+@media(max-width:860px){
+  .ue-hero-in{grid-template-columns:1fr;gap:44px}
+  .ue-portrait{justify-self:start;width:min(86%,360px);margin-left:10px}
+  .ue-portrait figcaption{left:-10px}
+  .ue-versprechen,.ue-bereiche{grid-template-columns:1fr}
+  .ue-versprechen li,.ue-versprechen li+li{padding:26px 0 18px;border-right:0;border-bottom:1px solid var(--line)}
+  .ue-kontakt-in{flex-direction:column;align-items:flex-start}
+}
