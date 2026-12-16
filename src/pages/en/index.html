@@ -7,12 +7,6 @@ cta: no
 header: none
 style: neu
 -->
-<div class="term" aria-hidden="true">
-  <div><span class="term-p">&gt;</span></div>
-  <div><span class="term-p">&gt;</span> <span class="js-tippen">Welcome to AICE</span><i class="caret"></i></div>
-</div>
-<p class="ticker"><i aria-hidden="true"></i>AICE: shops, visibility, AI automation and software for Germany, Austria and Switzerland</p>
-
 <header class="kopf" id="kopf">
   <div class="wrap kopf-in">
     <a class="kopf-marke" href="/en/"><img src="/assets/neu/img/wortmarke-navy.png" width="107" height="30" alt="AICE home"></a>
@@ -26,20 +20,45 @@ style: neu
   </div>
 </header>
 
-<section id="start" class="hero" aria-labelledby="hero-titel">
+<section id="start" class="hero hero-c" aria-label="AICE">
   <div class="wrap hero-in">
-    <p class="hero-marke"><img src="/assets/neu/img/wortmarke-weiss-gross.png" width="1287" height="358" alt=""></p>
-    <p class="eyebrow eyebrow-hell">Shops · Visibility · AI · Software</p>
-    <h1 id="hero-titel"><span class="zeile"><span>Sell more.</span></span> <em class="zeile"><span>Spend less time on routine.</span></em></h1>
-    <p class="lead">We help shops and brands sell more, and help companies work more efficiently with AI and custom software.</p>
-    <form class="hero-check" action="#check" novalidate>
-      <label for="hero-check-url"><b>Free website check</b> · results in seconds</label>
-      <div class="hero-check-zeile"><input id="hero-check-url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="your-shop.com"><button type="submit" class="btn btn-mint">Check</button></div>
-    </form>
-    <div class="hero-ctas">
-      <button type="button" class="btn btn-mint btn-gross" data-oeffnet="projekt" aria-haspopup="dialog">Book a call</button>
+    <p class="hero-marke"><img src="/assets/neu/img/wortmarke-weiss-gross.png" width="1287" height="358" alt="AICE"></p>
+  </div>
+</section>
+
+<section class="buehne" aria-labelledby="hero-titel">
+  <div class="wrap">
+    <div class="buehne-karte">
+      <div class="buehne-oben">
+        <h1 id="hero-titel">Shops, software and AI <span>for your business.</span></h1>
+        <form class="hero-check" action="#check" novalidate>
+          <label for="hero-check-url"><b>Free website check</b></label>
+          <div class="hero-check-zeile"><input id="hero-check-url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="your-shop.com"><button type="submit" class="btn btn-mint">Check for free</button></div>
+        </form>
+      </div>
+      <p class="buehne-frage">What do you need?</p>
+      <div class="buehne-tabs" role="tablist" aria-label="Who for">
+        <button type="button" role="tab" id="tab-b" aria-selected="true" aria-controls="panel-b">For businesses</button>
+        <button type="button" role="tab" id="tab-u" aria-selected="false" aria-controls="panel-u" tabindex="-1">For companies</button>
+      </div>
+      <div class="buehne-inhalt" role="tabpanel" id="panel-b" aria-labelledby="tab-b">
+        <a href="/en/start-a-shop.html" data-funnel="Shopify shop"><b>Shopify shops</b><span>Build, migrate, improve</span></a>
+        <a href="/en/seo.html" data-funnel="Website,SEO"><b>Websites &amp; SEO</b><span>Get found, in AI search too</span></a>
+        <a href="/en/paid-ads.html" data-funnel="Advertising (Google/Meta)"><b>Google &amp; Meta ads</b><span>Advertising you can measure</span></a>
+        <a class="buehne-alle" href="/en/for-businesses.html">All for businesses →</a>
+      </div>
+      <div class="buehne-inhalt" role="tabpanel" id="panel-u" aria-labelledby="tab-u" hidden>
+        <a href="/en/development.html" data-funnel="Custom software,AI agents"><b>Software &amp; AI agents</b><span>Built for your processes</span></a>
+        <a href="/en/ai-automation.html" data-funnel="AI automation"><b>Automation</b><span>Hand off routine work</span></a>
+        <a href="/en/analytics.html" data-funnel="Analytics &amp; BI"><b>Analytics &amp; BI</b><span>See what works</span></a>
+        <a class="buehne-alle" href="/en/for-companies.html">All for companies →</a>
+      </div>
+      <div class="buehne-fuss">
+        <span>Rather talk directly?</span>
+        <button type="button" class="btn btn-mint" data-oeffnet="projekt" aria-haspopup="dialog">Book a call</button>
+        <a class="btn btn-umriss" href="mailto:hallo@myaice.de?subject=Enquiry%20via%20myaice.de">Enquire by email</a>
+      </div>
     </div>
-    <p class="hero-fuss">Small team · Vienna and Mainz</p>
   </div>
 </section>
 <script>
@@ -53,32 +72,34 @@ document.querySelector('.hero-check').addEventListener('submit', function (e) {
   ziel.value = wert;
   form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true }));
 });
+
+/* Tabs businesses / companies */
+(function () {
+  var tabs = [].slice.call(document.querySelectorAll('.buehne-tabs [role=tab]'));
+  function zeige(t) {
+    tabs.forEach(function (x) { var an = x === t; x.setAttribute('aria-selected', an); x.tabIndex = an ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).hidden = !an; });
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { zeige(t); });
+    t.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; zeige(n); n.focus();
+    });
+  });
+})();
 </script>
 
-<section id="weiche" class="weiche" aria-labelledby="weiche-titel">
-  <div class="wrap">
-    <h2 id="weiche-titel" class="weiche-titel">How can we help you?</h2>
-    <ul class="weiche-liste">
-      <li><a class="weiche-kachel" href="/en/for-businesses.html">
-        <span class="weiche-wer">For shops, brands and small businesses</span>
-        <span class="weiche-satz">“I want my shop to sell more.”</span>
-        <span class="weiche-text">Build a shop or website, get found on Google and in ChatGPT, run ads that pay off.</span>
-        <span class="weiche-link">For businesses</span>
-      </a></li>
-      <li><a class="weiche-kachel" href="/en/for-companies.html">
-        <span class="weiche-wer">For mid-sized companies</span>
-        <span class="weiche-satz">“I want my company to run more efficiently.”</span>
-        <span class="weiche-text">AI automation, AI agents and custom software that fits the way you work.</span>
-        <span class="weiche-link">For companies</span>
-      </a></li>
-      <li><a class="weiche-kachel weiche-check" href="#check">
-        <span class="weiche-wer">Free, first results in seconds</span>
-        <span class="weiche-satz">“First I want to know where I stand.”</span>
-        <span class="weiche-text">The website check shows you what works on your site and what is missing.</span>
-        <span class="weiche-link">Go to the website check</span>
-      </a></li>
-    </ul>
+<section class="band band-lauf js-bewegt" aria-label="Services">
+  <ul class="sr-only">
+    <li>Shopify shops</li><li>Websites</li><li>Google and Meta advertising</li><li>SEO</li><li>AI agents</li><li>Software</li><li>Automations</li><li>Analytics &amp; BI</li><li>Website check</li>
+  </ul>
+  <div class="lauf" aria-hidden="true">
+    <div class="lauf-spur">
+      <span>Shopify shops</span><b>✦</b><span>Websites</span><b>✦</b><span>Google &amp; Meta Ads</span><b>✦</b><span>SEO</span><b>✦</b><span>AI agents</span><b>✦</b><span>Software</span><b>✦</b><span>Automations</span><b>✦</b><span>Analytics &amp; BI</span><b>✦</b><span>Website check</span><b>✦</b>
+      <span>Shopify shops</span><b>✦</b><span>Websites</span><b>✦</b><span>Google &amp; Meta Ads</span><b>✦</b><span>SEO</span><b>✦</b><span>AI agents</span><b>✦</b><span>Software</span><b>✦</b><span>Automations</span><b>✦</b><span>Analytics &amp; BI</span><b>✦</b><span>Website check</span><b>✦</b>
+    </div>
   </div>
+  <button type="button" class="band-pause js-bewegung" aria-pressed="false">Play animation</button>
 </section>
 
 <section id="referenzen" class="kunden" aria-labelledby="kunden-titel">
@@ -89,6 +110,123 @@ document.querySelector('.hero-check').addEventListener('submit', function (e) {
       <li class="kunde"><span class="kunde-bild"><img src="/assets/neu/img/ref-monitillo.webp" width="1200" height="500" alt="" loading="lazy"></span><span class="kunde-name">Monitillo Gallery</span></li>
       <li class="kunde"><span class="kunde-bild"><img src="/assets/neu/img/ref-aestheticfinds.webp" width="1200" height="500" alt="" loading="lazy"></span><span class="kunde-name">Aesthetic Finds</span></li>
     </ul>
+  </div>
+</section>
+
+<section id="leistungen" class="sektion" aria-labelledby="leistungen-titel">
+  <div class="wrap">
+    <p class="zeige eyebrow">Services</p>
+    <h2 class="zeige" id="leistungen-titel">What we build for you.</h2>
+    <div class="akk zeige-gruppe">
+      <div class="akk-item ist-offen">
+        <h3 class="akk-titel"><button type="button" class="akk-kopf" id="akk-shop" aria-expanded="true" aria-controls="akk-inhalt-shop">
+          <span class="l-nr">01</span><span class="akk-text"><span class="l-name">Shopify shops</span><span class="l-kurz">Setup, migration, ongoing development</span></span><span class="akk-zeichen" aria-hidden="true"><i></i><i></i></span>
+        </button></h3>
+        <div class="akk-inhalt" id="akk-inhalt-shop" role="region" aria-labelledby="akk-shop">
+          <div class="akk-innen"><div class="l-panel">
+          <div class="l-visual schema schema-shop" role="img" aria-label="Schematic illustration: a shop's product overview with shopping cart">
+            <div class="s-shopkopf"><span class="s-logo"></span><span class="s-korb">Cart · 2</span></div>
+            <div class="s-produkte"><span></span><span></span><span></span></div>
+            <div class="s-reihe"><span>Payment</span><span class="s-ok">set up</span></div>
+            <div class="s-reihe"><span>Shipping</span><span class="s-ok">set up</span></div>
+            <p class="s-hinweis">Schematic illustration</p>
+          </div>
+          <div class="l-text">
+            <h4>A shop that sells and is easy to maintain.</h4>
+            <ul class="haken"><li>Design that fits your brand</li><li>Payment, shipping and legal texts included</li><li>Handover with a walkthrough</li></ul>
+            <a class="link-pfeil" href="/en/online-stores.html">More about online stores</a>
+          </div>
+          </div></div>
+        </div>
+      </div>
+      <div class="akk-item">
+        <h3 class="akk-titel"><button type="button" class="akk-kopf" id="akk-web" aria-expanded="false" aria-controls="akk-inhalt-web">
+          <span class="l-nr">02</span><span class="akk-text"><span class="l-name">Websites</span><span class="l-kurz">A presence for your brand, studio or gallery</span></span><span class="akk-zeichen" aria-hidden="true"><i></i><i></i></span>
+        </button></h3>
+        <div class="akk-inhalt" id="akk-inhalt-web" role="region" aria-labelledby="akk-web" inert>
+          <div class="akk-innen"><div class="l-panel">
+          <div class="l-visual schema schema-web" role="img" aria-label="Schematic illustration: website layout with header, image area, content and enquiry">
+            <div class="s-web-kopf"><span class="s-logo"></span><span class="s-nav"><i></i><i></i><i></i></span></div>
+            <div class="s-web-bild"></div>
+            <div class="s-web-spalten"><span></span><span></span><span></span></div>
+            <div class="s-web-cta">Send enquiry</div>
+            <p class="s-hinweis">Schematic illustration</p>
+          </div>
+          <div class="l-text">
+            <h4>A website that shows what you stand for.</h4>
+            <ul class="haken"><li>Copy and structure developed with you</li><li>Built mobile-first</li><li>A shop can be added later</li></ul>
+            <a class="link-pfeil" href="/en/websites.html">More about websites</a>
+          </div>
+          </div></div>
+        </div>
+      </div>
+      <div class="akk-item">
+        <h3 class="akk-titel"><button type="button" class="akk-kopf" id="akk-ads" aria-expanded="false" aria-controls="akk-inhalt-ads">
+          <span class="l-nr">03</span><span class="akk-text"><span class="l-name">Advertising &amp; SEO</span><span class="l-kurz">Google, Meta, findability</span></span><span class="akk-zeichen" aria-hidden="true"><i></i><i></i></span>
+        </button></h3>
+        <div class="akk-inhalt" id="akk-inhalt-ads" role="region" aria-labelledby="akk-ads" inert>
+          <div class="akk-innen"><div class="l-panel">
+          <div class="l-visual schema schema-ads" role="img" aria-label="Schematic illustration: search ad and campaign overview">
+            <div class="s-anzeige"><span class="s-tag">Ad</span><span class="s-titel">Vintage scarves from Vienna</span><span class="s-zeile">Checked one-offs · Shipped in 1–2 days</span></div>
+            <div class="s-reihe"><span>Search</span><span class="s-balken s-w72"></span></div>
+            <div class="s-reihe"><span>Shopping</span><span class="s-balken s-w54"></span></div>
+            <div class="s-reihe"><span>Meta</span><span class="s-balken s-w38"></span></div>
+            <p class="s-hinweis">Schematic illustration, not real figures</p>
+          </div>
+          <div class="l-text">
+            <h4>Advertising you understand and can control.</h4>
+            <ul class="haken"><li>Accounts are in your name</li><li>Monthly report in plain language</li><li>Website check as the starting point</li></ul>
+            <a class="link-pfeil" href="/en/paid-ads.html">More about advertising</a>
+          </div>
+          </div></div>
+        </div>
+      </div>
+      <div class="akk-item">
+        <h3 class="akk-titel"><button type="button" class="akk-kopf" id="akk-ki" aria-expanded="false" aria-controls="akk-inhalt-ki">
+          <span class="l-nr">04</span><span class="akk-text"><span class="l-name">AI agents &amp; automation</span><span class="l-kurz">Agents, support, workflows</span></span><span class="akk-zeichen" aria-hidden="true"><i></i><i></i></span>
+        </button></h3>
+        <div class="akk-inhalt" id="akk-inhalt-ki" role="region" aria-labelledby="akk-ki" inert>
+          <div class="akk-innen"><div class="l-panel">
+          <div class="l-visual schema schema-ki" role="img" aria-label="Schematic illustration: from a customer question to an AI draft to your approval">
+            <div class="s-schritt"><b>1</b><span>Customer question or new product</span></div>
+            <div class="s-pfeil" aria-hidden="true"></div>
+            <div class="s-schritt"><b>2</b><span>AI writes a draft</span></div>
+            <div class="s-pfeil" aria-hidden="true"></div>
+            <div class="s-schritt s-aktiv"><b>3</b><span>You review and approve</span></div>
+            <p class="s-hinweis">Schematic illustration</p>
+          </div>
+          <div class="l-text">
+            <h4>AI for the routine. Decisions stay with you.</h4>
+            <ul class="haken"><li>AI agents that research and complete tasks</li><li>Start small, check the impact</li><li>Your approval where it matters</li><li>Data protection built in from the start</li></ul>
+            <a class="link-pfeil" href="/en/ai-agents.html">More about AI agents</a>
+            <a class="link-pfeil" href="/en/ai-automation.html">More about AI automation</a>
+          </div>
+          </div></div>
+        </div>
+      </div>
+      <div class="akk-item">
+        <h3 class="akk-titel"><button type="button" class="akk-kopf" id="akk-bi" aria-expanded="false" aria-controls="akk-inhalt-bi">
+          <span class="l-nr">05</span><span class="akk-text"><span class="l-name">Analytics &amp; BI</span><span class="l-kurz">Understand your numbers, with AI and dashboards</span></span><span class="akk-zeichen" aria-hidden="true"><i></i><i></i></span>
+        </button></h3>
+        <div class="akk-inhalt" id="akk-inhalt-bi" role="region" aria-labelledby="akk-bi" inert>
+          <div class="akk-innen"><div class="l-panel">
+          <div class="l-visual schema schema-ki" role="img" aria-label="Schematic illustration: data from your shop, advertising and inventory system flows into a dashboard, AI summarises, you decide">
+            <div class="s-schritt"><b>1</b><span>Data from shop, advertising and inventory system</span></div>
+            <div class="s-pfeil" aria-hidden="true"></div>
+            <div class="s-schritt"><b>2</b><span>One dashboard, clear metrics</span></div>
+            <div class="s-pfeil" aria-hidden="true"></div>
+            <div class="s-schritt s-aktiv"><b>3</b><span>AI summarises, you decide</span></div>
+            <p class="s-hinweis">Schematic illustration</p>
+          </div>
+          <div class="l-text">
+            <h4>Your numbers in one place. Clear instead of scattered.</h4>
+            <ul class="haken"><li>Clean tracking setup, with consent</li><li>Dashboards and BI reports for your metrics</li><li>AI analysis that explains anomalies</li></ul>
+            <button type="button" class="link-pfeil link-knopf" data-oeffnet="projekt" aria-haspopup="dialog">Ask about analytics</button>
+          </div>
+          </div></div>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -211,7 +349,10 @@ document.querySelector('.hero-check').addEventListener('submit', function (e) {
       <p class="zeige eyebrow eyebrow-hell">Contact</p>
       <h2 class="zeige" id="kontakt-titel">Let's talk about your project.</h2>
       <p>A short conversation, an honest assessment.</p>
-      <button type="button" class="btn btn-mint btn-gross" data-oeffnet="projekt" aria-haspopup="dialog">Start a project</button>
+      <div class="kontakt-knoepfe">
+        <button type="button" class="btn btn-mint btn-gross" data-oeffnet="projekt" aria-haspopup="dialog">Book a call</button>
+        <a class="btn btn-umriss-hell btn-gross" href="mailto:hallo@myaice.de?subject=Enquiry%20via%20myaice.de">Enquire by email</a>
+      </div>
     </div>
     <dl class="kontakt-daten zeige">
       <div><dt>Email</dt><dd>{{kontakt_email}}</dd></div>
@@ -233,6 +374,7 @@ document.querySelector('.hero-check').addEventListener('submit', function (e) {
           <li><a href="/en/for-businesses.html">For businesses</a></li>
           <li><a href="/en/for-companies.html">For companies</a></li>
           <li><a href="#check" data-sprung>Website check</a></li>
+          <li><a href="#leistungen" data-sprung>Services</a></li>
           <li><a href="/en/templates.html">Templates</a></li>
           <li><a href="/en/about.html">About us</a></li>
         </ul>
@@ -240,6 +382,9 @@ document.querySelector('.hero-check').addEventListener('submit', function (e) {
       <div class="menue-seite">
         <h3 class="menue-h">More</h3>
         <ul class="menue-blog">
+          <li><a href="/en/business-check.html">Business check</a></li>
+          <li><a href="/en/subscriptions.html">Subscriptions</a></li>
+          <li><a href="/en/tools.html">Tools &amp; calculator</a></li>
           <li><a href="/en/blog/">Blog</a></li>
           <li><a href="/en/guides/">Guides</a></li>
           <li><a href="/en/faq.html">FAQ</a></li>
@@ -293,6 +438,34 @@ document.querySelector('.hero-check').addEventListener('submit', function (e) {
           <label class="chip"><input type="checkbox" name="leistung" value="Not sure yet" data-exklusiv><span>Not sure yet</span></label>
         </div>
         <p class="feld-fehler" id="fehler-leistung" hidden>Please choose at least one option. "Not sure yet" is fine too.</p>
+        <div class="nachfragen">
+          <fieldset class="nachfrage" data-bei="Shopify shop,Website" hidden>
+            <legend>Do you already have a shop or website?</legend>
+            <div class="optionen optionen-klein">
+              <label class="option"><input type="radio" name="bestand" value="Yes, on Shopify"><span>Yes, on Shopify</span></label>
+              <label class="option"><input type="radio" name="bestand" value="Yes, on another system"><span>Yes, on another system</span></label>
+              <label class="option"><input type="radio" name="bestand" value="No, starting fresh"><span>No, starting fresh</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="nachfrage" data-bei="Advertising (Google/Meta),SEO" hidden>
+            <legend>What matters most to you?</legend>
+            <div class="optionen optionen-klein">
+              <label class="option"><input type="radio" name="ziel" value="More visitors"><span>More visitors</span></label>
+              <label class="option"><input type="radio" name="ziel" value="More sales or enquiries"><span>More sales or enquiries</span></label>
+              <label class="option"><input type="radio" name="ziel" value="Being found on Google and ChatGPT"><span>Being found on Google and ChatGPT</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="nachfrage" data-bei="AI automation,AI agents,Custom software,Analytics &amp; BI" hidden>
+            <legend>How many people work at your company?</legend>
+            <div class="optionen optionen-klein optionen-raster">
+              <label class="option"><input type="radio" name="teamgroesse" value="1–10"><span>1–10</span></label>
+              <label class="option"><input type="radio" name="teamgroesse" value="11–50"><span>11–50</span></label>
+              <label class="option"><input type="radio" name="teamgroesse" value="51–250"><span>51–250</span></label>
+              <label class="option"><input type="radio" name="teamgroesse" value="more than 250"><span>more than 250</span></label>
+            </div>
+            <label class="feld"><span>Which process costs you the most time? <small>(optional)</small></span><input type="text" name="ablauf" placeholder="e.g. writing quotes, checking invoices"></label>
+          </fieldset>
+        </div>
       </fieldset>
 
       <fieldset class="schritt" data-schritt="2" hidden>

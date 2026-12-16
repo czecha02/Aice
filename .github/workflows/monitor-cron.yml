@@ -1,0 +1,26 @@
+# AICE Monitor: startet fällige Läufe und arbeitet offene Fragen ab.
+# Cloudflare Pages kann selbst keine Zeitpläne ausführen, deshalb ruft GitHub alle 15 Minuten die API auf.
+# Einrichtung: Repository → Settings → Secrets and variables → Actions → Secret MONITOR_CRON_KEY
+# (derselbe Wert wie das Cloudflare-Secret MONITOR_CRON_KEY). Ohne Secret passiert nichts.
+name: Monitor-Cron
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  cron:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Monitor anstoßen
+        env:
+          KEY: ${{ secrets.MONITOR_CRON_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then echo "Secret MONITOR_CRON_KEY fehlt, übersprungen."; exit 0; fi
+          curl -sS --fail-with-body --max-time 300 -X POST \
+            -H "x-cron-key: $KEY" \
+            https://www.myaice.de/api/monitor/cron

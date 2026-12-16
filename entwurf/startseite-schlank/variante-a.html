@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AICE</title>
+<link rel="stylesheet" href="basis.css">
+<style>
+/* A · Banner pur: blauer Bereich = nur Marke + Check, darunter Stripe-Karten */
+.banner{background:radial-gradient(120% 140% at 50% 0%,#163a6e 0%,var(--navy-2) 45%,var(--navy) 100%);color:#fff;text-align:center;padding:72px 0 64px}
+.banner img{width:min(300px,70%);margin:0 auto 18px}
+.banner p.zeile{font-size:17px;color:rgba(255,255,255,.82);margin-bottom:26px}
+.banner .check{margin:0 auto}
+.flaeche{background:var(--fläche);border-bottom:1px solid var(--line)}
+.abschnitt{padding:64px 0}
+.kopfzeile{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:24px}
+.karten{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.karte{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:10px;transition:box-shadow .2s,border-color .2s}
+.karte:hover{border-color:#cfd5e2;box-shadow:0 10px 30px -18px rgba(15,42,82,.35)}
+.karte .ico{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:#eef0ff;color:var(--lila);font-weight:700}
+.karte ul{padding-left:0;list-style:none;font-size:14px;color:var(--muted);display:grid;gap:4px}
+.karte ul li::before{content:"✓  ";color:var(--mint-2);font-weight:700}
+.karte .mehr{margin-top:auto}
+.zeile-kunden{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.cta{background:var(--navy);color:#fff;border-radius:14px;padding:32px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.cta p{color:rgba(255,255,255,.7)}
+@media (max-width:760px){.karten{grid-template-columns:1fr}.banner{padding:52px 0 44px}}
+</style>
+</head>
+<body>
+<header class="kopf"><div class="wrap kopf-in">
+  <a href="#"><img src="img/wortmarke-navy.png" width="92" alt="AICE"></a>
+  <nav><a href="#">Für Businesses</a><a href="#">Für Unternehmen</a><a href="#">Website-Check</a><a href="#">Über uns</a></nav>
+  <div class="kopf-rechts"><a class="btn btn-hell" href="#">EN</a><a class="btn btn-mint" href="#">Erstgespräch buchen</a></div>
+</div></header>
+
+<section class="banner">
+  <div class="wrap">
+    <img src="img/wortmarke-weiss-gross.png" alt="AICE">
+    <p class="zeile">Shops, Software und KI für dein Business.</p>
+    <form class="check" onsubmit="return false"><input placeholder="dein-shop.de" aria-label="Website-Adresse"><button class="btn btn-mint">Gratis prüfen</button></form>
+  </div>
+</section>
+
+<section class="flaeche abschnitt">
+  <div class="wrap">
+    <div class="kopfzeile"><div><p class="label">Leistungen</p><h2>Was wir bauen</h2></div><a class="mehr" href="#">Alle Leistungen →</a></div>
+    <div class="karten">
+      <a class="karte" href="#"><span class="ico">S</span><h3>Shops & Websites</h3><ul><li>Shopify-Shops</li><li>Websites</li><li>SEO & Ads</li></ul><span class="mehr">Für Businesses →</span></a>
+      <a class="karte" href="#"><span class="ico">K</span><h3>Software & KI-Agenten</h3><ul><li>Individuelle Software</li><li>KI-Agenten</li><li>Schnittstellen</li></ul><span class="mehr">Für Unternehmen →</span></a>
+      <a class="karte" href="#"><span class="ico">A</span><h3>Automatisierung & Analytics</h3><ul><li>Abläufe automatisieren</li><li>Dashboards & BI</li><li>Laufende Betreuung</li></ul><span class="mehr">Für Unternehmen →</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="abschnitt" style="padding:40px 0">
+  <div class="wrap zeile-kunden">
+    <p class="label">Kunden, u. a.</p>
+    <div class="kunden">
+      <figure><img src="img/ref-wientage.webp" alt=""><figcaption>WIENtage</figcaption></figure>
+      <figure><img src="img/ref-monitillo.webp" alt=""><figcaption>Monitillo Gallery</figcaption></figure>
+      <figure><img src="img/ref-aestheticfinds.webp" alt=""><figcaption>Aesthetic Finds</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="abschnitt" style="padding-top:8px">
+  <div class="wrap cta">
+    <div><h2>Lass uns sprechen.</h2><p>15 Minuten, kostenlos, unverbindlich.</p></div>
+    <a class="btn btn-mint" href="#">Erstgespräch buchen</a>
+  </div>
+</section>
+
+<footer class="fuss"><div class="wrap"><span>AICE · Wien & Mainz</span><nav><a href="#">Impressum</a><a href="#">Datenschutz</a><a href="#">Kontakt</a></nav></div></footer>
+<div class="entwurf-hinweis">Entwurf A · Banner pur <a href="index.html">Übersicht</a></div>
+</body>
+</html>

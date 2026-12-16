@@ -1,0 +1,54 @@
+/* Gemeinsame Basis für die drei Entwürfe: schlicht, viel Weiß, wenig Text */
+:root{
+  --navy:#0b1830;--navy-2:#0f2a52;--mint:#5eead4;--mint-2:#2dd4bf;
+  --ink:#1a2233;--muted:#5f6b7d;--line:#e6e9f0;--fläche:#f6f8fb;--lila:#635bff;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0}
+body{font:15px/1.55 var(--sans);color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.wrap{width:min(1080px,100% - 48px);margin-inline:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 16px;border-radius:8px;font:600 14px var(--sans);border:1px solid transparent;cursor:pointer;white-space:nowrap}
+.btn-mint{background:var(--mint);color:var(--navy)}
+.btn-mint:hover{background:var(--mint-2)}
+.btn-hell{background:#fff;color:var(--ink);border-color:var(--line)}
+.btn-hell:hover{background:var(--fläche)}
+.btn-glas{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25)}
+.label{font:600 12px/1 var(--sans);letter-spacing:.02em;color:var(--muted)}
+h2{font:600 26px/1.2 var(--sans);letter-spacing:-.01em}
+h3{font:600 16px/1.3 var(--sans)}
+.leise{color:var(--muted)}
+.mehr{color:var(--lila);font-weight:600;font-size:14px}
+.mehr:hover{text-decoration:underline}
+
+/* Kopf */
+.kopf{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.kopf-in{display:flex;align-items:center;justify-content:space-between;height:60px}
+.kopf nav{display:flex;gap:22px;font-size:14px;color:var(--muted)}
+.kopf nav a:hover{color:var(--ink)}
+.kopf-rechts{display:flex;gap:8px;align-items:center}
+
+/* Check-Feld */
+.check{display:flex;gap:6px;background:#fff;border-radius:10px;padding:5px;max-width:440px;width:100%;box-shadow:0 8px 30px -12px rgba(0,0,0,.4)}
+.check input{flex:1;min-width:0;border:0;outline:0;font:15px var(--sans);padding:0 10px;color:var(--ink)}
+.check-hinweis{font-size:13px;color:rgba(255,255,255,.7);margin-top:10px}
+
+/* Kunden */
+.kunden{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.kunden img{width:120px;height:50px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.kunden figure{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted)}
+
+/* Fuß */
+.fuss{border-top:1px solid var(--line);padding:28px 0;font-size:13px;color:var(--muted)}
+.fuss .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.fuss nav{display:flex;gap:18px}
+
+.entwurf-hinweis{position:fixed;right:12px;bottom:12px;z-index:9;background:var(--navy);color:#fff;font:600 12px var(--sans);padding:8px 12px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.entwurf-hinweis a{color:var(--mint);margin-left:8px}
+
+@media (max-width:760px){
+  .kopf nav{display:none}
+  h2{font-size:22px}
+}

@@ -1,0 +1,53 @@
+<!--
+title: Free tools: revenue potential calculator and website check | AICE
+description: Work out what more visitors, a better conversion rate or a higher order value mean for your revenue. Free, no sign-up.
+nav: tools
+crumbs: Tools
+type: page
+-->
+<header class="hero light"><div class="wrap">
+  {{crumbs}}
+  <div class="eyebrow">Free tools</div>
+  <h1>Work out what’s in your business.</h1>
+  <p class="lead">Small tools that give you an honest answer quickly. No sign-up, and no data is sent to us.</p>
+</div></header>
+
+<section class="section" id="calculator"><div class="wrap">
+  <div class="eyebrow">Revenue potential calculator</div>
+  <h2>Which lever brings you the most?</h2>
+  <p class="sub">Enter your rough numbers and play with the sliders. Works for shops as well as service businesses: instead of “purchase”, think “job” or “booking”.</p>
+  <div class="rechner reveal" data-rechner>
+    <div class="rechner-eingaben">
+      <h3>Today</h3>
+      <label>Visitors per month<input name="besucher" type="number" min="0" step="100" value="3000" inputmode="numeric"></label>
+      <label>Share who buy or enquire (%)<input name="quote" type="number" min="0" max="100" step="0.1" value="1.5" inputmode="decimal"></label>
+      <label>Revenue per purchase or job (€)<input name="warenkorb" type="number" min="0" step="1" value="60" inputmode="decimal"></label>
+      <p class="rechner-klein">That is <b data-aus="kaeufe">45</b> purchases or jobs per month.</p>
+      <h3>Improvement</h3>
+      <label>More visitors <span data-zeigt="plus_besucher">+20 %</span><input name="plus_besucher" type="range" min="0" max="100" step="5" value="20"></label>
+      <label>More conversions <span data-zeigt="plus_quote">+20 %</span><input name="plus_quote" type="range" min="0" max="100" step="5" value="20"></label>
+      <label>Higher revenue per purchase <span data-zeigt="plus_warenkorb">+10 %</span><input name="plus_warenkorb" type="range" min="0" max="100" step="5" value="10"></label>
+    </div>
+    <div class="rechner-ergebnis" aria-live="polite">
+      <div class="rechner-zeile"><span>Revenue today per month</span><b data-aus="heute">–</b></div>
+      <div class="rechner-zeile"><span>Revenue afterwards per month</span><b data-aus="neu">–</b></div>
+      <div class="rechner-gross"><span>Extra per month</span><b data-aus="plus_monat">–</b><small>Per year: <b data-aus="plus_jahr">–</b></small></div>
+      <h3>Each lever on its own</h3>
+      <div class="rechner-hebel"><span>More visitors</span><b data-aus="hebel_besucher">–</b><i><i data-balken="besucher"></i></i></div>
+      <div class="rechner-hebel"><span>More conversions</span><b data-aus="hebel_quote">–</b><i><i data-balken="quote"></i></i></div>
+      <div class="rechner-hebel"><span>Higher revenue per purchase</span><b data-aus="hebel_warenkorb">–</b><i><i data-balken="warenkorb"></i></i></div>
+      <p class="rechner-klein">A worked example based on your assumptions, not a forecast. Together the levers have a bigger effect than separately because they multiply.</p>
+      <a class="btn btn-primary" href="/en/business-check.html">Which lever suits me? →</a>
+    </div>
+  </div>
+</div></section>
+
+<section class="section alt" id="more"><div class="wrap">
+  <div class="eyebrow">More tools</div>
+  <h2>More to try.</h2>
+  <div class="cards two">
+    <div class="card reveal"><h3>Website check</h3><p class="desc">How do Google and AI assistants see your website? Including a test with real customer questions and a PDF report. Free, in a few minutes.</p><a class="more" href="/en/#check">Check your website →</a></div>
+    <div class="card reveal"><h3>Sample report</h3><p class="desc">What a finished report looks like: business model, industry, competition, growth options and a worked example.</p><a class="more" href="/beispielreport.html">See the sample →</a></div>
+  </div>
+</div></section>
+<script src="/assets/rechner.js" defer></script>

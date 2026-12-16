@@ -66,5 +66,9 @@
   "/ratgeber/was-kostet-ein-online-shop.html": "/en/guides/what-does-an-online-shop-cost.html",
   "/fuer-businesses.html": "/en/for-businesses.html",
   "/fuer-unternehmen.html": "/en/for-companies.html",
-  "/vorlagen.html": "/en/templates.html"
+  "/vorlagen.html": "/en/templates.html",
+  "/business-check.html": "/en/business-check.html",
+  "/abos.html": "/en/subscriptions.html",
+  "/tools.html": "/en/tools.html",
+  "/analytics.html": "/en/analytics.html"
 }

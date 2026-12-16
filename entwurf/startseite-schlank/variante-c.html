@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AICE</title>
+<link rel="stylesheet" href="basis.css">
+<style>
+/* C · Banner als Bühne: nur das Logo im Blau, Inhalt als weiße Fläche, die ins Banner ragt */
+body{background:var(--fläche)}
+.kopf{background:transparent;border:0;position:absolute;left:0;right:0;backdrop-filter:none}
+.kopf nav{color:rgba(255,255,255,.75)}
+.kopf nav a:hover{color:#fff}
+.banner{background:var(--navy);background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px),radial-gradient(90% 120% at 50% 0%,#163a6e,var(--navy) 70%);background-size:48px 48px,48px 48px,auto;height:340px;display:grid;place-items:center;padding-top:40px}
+.banner img{width:min(360px,72%)}
+.buehne{margin-top:-64px;position:relative}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 50px -30px rgba(11,24,48,.35)}
+.panel-oben{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:26px 28px;flex-wrap:wrap}
+.panel-oben h1{font:600 24px/1.25 var(--sans);letter-spacing:-.01em}
+.panel-oben .check{box-shadow:none;border:1px solid var(--line);max-width:400px}
+.tabs{display:flex;gap:24px;padding:0 28px;border-top:1px solid var(--line);font-size:14px;font-weight:600;color:var(--muted)}
+.tabs button{background:none;border:0;font:inherit;color:inherit;padding:14px 0;border-bottom:2px solid transparent;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--lila);border-color:var(--lila)}
+.tab-inhalt{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+.tab-inhalt a{padding:22px 28px;border-right:1px solid var(--line)}
+.tab-inhalt a:last-child{border-right:0}
+.tab-inhalt a:hover{background:#fafbfd}
+.tab-inhalt p{font-size:14px;color:var(--muted);margin-top:4px}
+.unten{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin:16px 0 56px}
+.unten .panel{padding:24px 28px}
+.unten .kunden{margin-top:14px}
+[hidden]{display:none!important}
+@media (max-width:760px){.tab-inhalt{grid-template-columns:1fr}.tab-inhalt a{border-right:0;border-bottom:1px solid var(--line)}.unten{grid-template-columns:1fr}.banner{height:260px}}
+</style>
+</head>
+<body>
+<header class="kopf"><div class="wrap kopf-in">
+  <span></span>
+  <nav><a href="#">Für Businesses</a><a href="#">Für Unternehmen</a><a href="#">Website-Check</a><a href="#">Über uns</a></nav>
+  <div class="kopf-rechts"><a class="btn btn-glas" href="#">EN</a><a class="btn btn-mint" href="#">Erstgespräch buchen</a></div>
+</div></header>
+
+<section class="banner"><img src="img/wortmarke-weiss-gross.png" alt="AICE"></section>
+
+<main class="wrap buehne">
+  <div class="panel">
+    <div class="panel-oben">
+      <h1>Shops, Software und KI<br><span class="leise">für dein Business.</span></h1>
+      <form class="check" onsubmit="return false"><input placeholder="dein-shop.de" aria-label="Website-Adresse"><button class="btn btn-mint">Gratis prüfen</button></form>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="b">Für Businesses</button>
+      <button role="tab" aria-selected="false" data-tab="u">Für Unternehmen</button>
+    </div>
+    <div class="tab-inhalt" data-inhalt="b">
+      <a href="#"><h3>Shopify-Shops</h3><p>Aufbau, Umzug, Weiterentwicklung</p></a>
+      <a href="#"><h3>Websites & SEO</h3><p>Gefunden werden, auch in KI-Suchen</p></a>
+      <a href="#"><h3>Google & Meta Ads</h3><p>Werbung, die sich messen lässt</p></a>
+    </div>
+    <div class="tab-inhalt" data-inhalt="u" hidden>
+      <a href="#"><h3>Software & KI-Agenten</h3><p>Individuell für eure Abläufe</p></a>
+      <a href="#"><h3>Automatisierung</h3><p>Routinearbeit abgeben</p></a>
+      <a href="#"><h3>Analytics & BI</h3><p>Sehen, was wirkt</p></a>
+    </div>
+  </div>
+
+  <div class="unten">
+    <div class="panel"><p class="label">Kunden, u. a.</p>
+      <div class="kunden">
+        <figure><img src="img/ref-wientage.webp" alt=""><figcaption>WIENtage</figcaption></figure>
+        <figure><img src="img/ref-monitillo.webp" alt=""><figcaption>Monitillo Gallery</figcaption></figure>
+        <figure><img src="img/ref-aestheticfinds.webp" alt=""><figcaption>Aesthetic Finds</figcaption></figure>
+      </div>
+    </div>
+    <div class="panel"><h3>Erstgespräch</h3><p class="leise" style="margin:6px 0 14px">15 Minuten, kostenlos.</p><a class="btn btn-mint" href="#">Termin buchen</a></div>
+  </div>
+</main>
+
+<footer class="fuss" style="background:#fff"><div class="wrap"><span>AICE · Wien & Mainz</span><nav><a href="#">Impressum</a><a href="#">Datenschutz</a><a href="#">Kontakt</a></nav></div></footer>
+<div class="entwurf-hinweis">Entwurf C · Banner als Bühne <a href="index.html">Übersicht</a></div>
+<script>
+document.querySelectorAll('[data-tab]').forEach(function(b){b.addEventListener('click',function(){
+  document.querySelectorAll('[data-tab]').forEach(function(x){x.setAttribute('aria-selected',x===b)});
+  document.querySelectorAll('[data-inhalt]').forEach(function(p){p.hidden=p.dataset.inhalt!==b.dataset.tab});
+})});
+</script>
+</body>
+</html>

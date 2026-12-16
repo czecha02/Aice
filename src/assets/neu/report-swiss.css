@@ -307,6 +307,66 @@
 }
 
 /* Druck: eine Plakatserie in A4. @page-Regeln setzt die Druckfassung (lib/report-druck.mjs). */
+/* Neue Abschnitte: Business, Markt, Branche, Methoden, Wachstum, Beispielrechnung */
+.sw .sw-s-halb{grid-column:span 6}
+.sw .sw-oben-s{margin-top:14px}
+.sw .sw-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.sw .sw-chips li{font-weight:700;font-size:14px;line-height:1.3;padding:5px 10px;border:2px solid var(--sw-navy)}
+.sw .sw-chips li:first-child{background:var(--sw-navy);color:#fff}
+.sw .sw-erloese{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:2px solid var(--sw-navy);margin:12px 0 8px}
+.sw .sw-erloes{padding:18px 18px 18px 0;border-bottom:1px solid var(--sw-navy)}
+.sw .sw-erloes+.sw-erloes{padding-left:18px;border-left:1px solid var(--sw-navy)}
+.sw .sw-erloes:nth-child(3n+1){padding-left:0;border-left:0}
+.sw .sw-erloes-rolle{font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--sw-grau)}
+.sw .sw-erloes-haupt .sw-erloes-rolle{color:var(--sw-mint-dunkel)}
+.sw .sw-erloes-potenzial .sw-erloes-rolle{color:var(--sw-signal)}
+.sw .sw-erloes-name{font:400 clamp(22px,2.6cqi,28px)/1.15 var(--sw-serif);margin-top:6px}
+.sw .sw-erloes-beleg{font-size:14px;color:var(--sw-grau);margin-top:6px}
+.sw .sw-bm thead th{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--sw-grau);border-top:0}
+.sw .sw-bm-wert{font:400 24px/1.1 var(--sw-serif);white-space:nowrap}
+.sw .sw-bm-text{display:block;margin-top:4px;font-size:14px;color:var(--sw-grau)}
+.sw .sw-bm-quelle{font-size:14px}
+.sw .sw-methoden-liste>li{display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:var(--sw-spalte);row-gap:8px;padding:24px 0;border-top:1px solid var(--sw-navy)}
+.sw .sw-methoden-liste>li>*:not(.sw-schritt-nr){grid-column:2}
+.sw .sw-methoden-liste .sw-schritt-nr{grid-column:1;grid-row:1/span 4;font-size:clamp(40px,5cqi,64px)}
+.sw .sw-methode-kopf{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 16px}
+.sw .sw-methode-bsp{font-size:15px;color:var(--sw-grau)}
+.sw .sw-wachstum-raster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:2px solid var(--sw-mint)}
+.sw .sw-richtung{padding:22px 22px 22px 0;border-bottom:1px solid var(--sw-navy-line)}
+.sw .sw-richtung+.sw-richtung{padding-left:22px;border-left:1px solid var(--sw-navy-line)}
+.sw .sw-richtung:nth-child(odd){padding-left:0;border-left:0}
+.sw .sw-richtung-name{font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--sw-mint)}
+.sw .sw-richtung-text{font-size:14px;color:var(--sw-hell);margin-top:4px}
+.sw .sw-richtung li{margin-top:18px}
+.sw .sw-richtung li p{font-size:15px;margin-top:6px}
+.sw .sw-richtung-warum{color:var(--sw-hell)}
+.sw .sw-richtung-meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px!important;color:var(--sw-hell)}
+.sw .sw-sz-ergebnis{font:400 clamp(30px,4.4cqi,48px)/1.08 var(--sw-serif)}
+.sw .sw-sz-rechnung{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;margin-top:14px}
+.sw .sw-sz-annahmen{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));border-top:2px solid var(--sw-navy)}
+.sw .sw-sz-annahmen>div{padding:14px 14px 14px 0;border-bottom:1px solid var(--sw-navy)}
+.sw .sw-sz-annahmen dt{font-size:14px;font-weight:700}
+.sw .sw-sz-annahmen dd{font:400 26px/1.1 var(--sw-serif);margin-top:4px}
+.sw .sw-sz-annahmen dd span{display:block;font:600 12px/1.3 var(--sw-grotesk);letter-spacing:.06em;text-transform:uppercase;margin-top:6px}
+.sw .sw-sz-hinweis{margin-top:16px}
+@container sw (max-width:700px){
+  .sw .sw-s-halb{grid-column:1/-1}
+  .sw .sw-erloese{grid-template-columns:minmax(0,1fr)}
+  .sw .sw-erloes,.sw .sw-erloes+.sw-erloes{padding-left:0;border-left:0}
+  .sw .sw-wachstum-raster{grid-template-columns:minmax(0,1fr)}
+  .sw .sw-richtung,.sw .sw-richtung+.sw-richtung{padding-left:0;border-left:0}
+  .sw .sw-methoden-liste>li{grid-template-columns:40px minmax(0,1fr)}
+}
+@media print{
+  .sw .sw-erloes,.sw .sw-richtung li,.sw .sw-methoden-liste>li,.sw .sw-sz-annahmen>div,.sw .sw-bm tr{break-inside:avoid}
+  .sw .sw-erloes-name{font-size:15pt}
+  .sw .sw-erloes-beleg,.sw .sw-methode-bsp,.sw .sw-richtung li p,.sw .sw-bm-text,.sw .sw-bm-quelle{font-size:8.5pt}
+  .sw .sw-chips li{font-size:8.5pt;padding:1mm 2mm}
+  .sw .sw-bm-wert{font-size:14pt}
+  .sw .sw-sz-ergebnis{font-size:26pt}
+  .sw .sw-sz-annahmen dd{font-size:15pt}
+  .sw .sw-methoden-liste>li{padding:3.5mm 0}
+}
 @media print{
   .sw,.sw *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .sw{--sw-rand:9mm;--sw-spalte:5mm;font-size:10pt;line-height:1.45}

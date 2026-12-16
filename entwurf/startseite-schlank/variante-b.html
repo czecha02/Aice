@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AICE</title>
+<link rel="stylesheet" href="basis.css">
+<style>
+/* B · Schmaler Streifen: flaches blaues Band, Logo links, Check rechts; darunter Stripe-Liste */
+.streifen{background:linear-gradient(100deg,var(--navy) 0%,var(--navy-2) 60%,#163a6e 100%);color:#fff}
+.streifen-in{display:flex;align-items:center;justify-content:space-between;gap:32px;padding:44px 0;flex-wrap:wrap}
+.streifen img{width:min(240px,60vw)}
+.streifen .zeile{font-size:15px;color:rgba(255,255,255,.75);margin-top:12px}
+.streifen-rechts{flex:1;max-width:440px}
+.streifen-rechts .label{color:rgba(255,255,255,.6);margin-bottom:8px;display:block}
+.abschnitt{padding:56px 0}
+.liste{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.liste-kopf,.reihe{display:grid;grid-template-columns:1.2fr 2fr 1fr 24px;gap:16px;align-items:center;padding:14px 20px}
+.liste-kopf{background:var(--fläche);font:600 12px var(--sans);color:var(--muted);border-bottom:1px solid var(--line)}
+.reihe{border-bottom:1px solid var(--line);font-size:14px}
+.reihe:last-child{border-bottom:0}
+.reihe:hover{background:#fafbfd}
+.reihe b{font-weight:600}
+.reihe .leise{font-size:14px}
+.chip{justify-self:start;font:600 12px var(--sans);padding:3px 8px;border-radius:999px}
+.chip-shop{background:#e7f8f4;color:#0f766e}
+.chip-b2b{background:#eef0ff;color:#4b45c6}
+.pfeil{color:#b3bccb}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.box{border:1px solid var(--line);border-radius:12px;padding:22px}
+.box p{margin:6px 0 14px}
+.kunden-zeile{display:flex;align-items:center;gap:28px;flex-wrap:wrap;margin-top:40px}
+@media (max-width:760px){.liste-kopf{display:none}.reihe{grid-template-columns:1fr auto;}.reihe .leise,.pfeil{display:none}.zwei{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="kopf"><div class="wrap kopf-in">
+  <a href="#"><img src="img/wortmarke-navy.png" width="92" alt="AICE"></a>
+  <nav><a href="#">Für Businesses</a><a href="#">Für Unternehmen</a><a href="#">Website-Check</a><a href="#">Über uns</a></nav>
+  <div class="kopf-rechts"><a class="btn btn-hell" href="#">EN</a><a class="btn btn-mint" href="#">Erstgespräch buchen</a></div>
+</div></header>
+
+<section class="streifen">
+  <div class="wrap streifen-in">
+    <div><img src="img/wortmarke-weiss-gross.png" alt="AICE"><p class="zeile">Shops, Software und KI · Wien & Mainz</p></div>
+    <div class="streifen-rechts">
+      <span class="label">Kostenloser Website-Check</span>
+      <form class="check" onsubmit="return false"><input placeholder="dein-shop.de" aria-label="Website-Adresse"><button class="btn btn-mint">Prüfen</button></form>
+    </div>
+  </div>
+</section>
+
+<section class="abschnitt">
+  <div class="wrap">
+    <p class="label">Leistungen</p><h2 style="margin:4px 0 20px">Was wir bauen</h2>
+    <div class="liste">
+      <div class="liste-kopf"><span>Leistung</span><span>Worum es geht</span><span>Für</span><span></span></div>
+      <a class="reihe" href="#"><b>Shopify-Shops</b><span class="leise">Aufbau, Umzug, Weiterentwicklung</span><span class="chip chip-shop">Businesses</span><span class="pfeil">→</span></a>
+      <a class="reihe" href="#"><b>Websites & SEO</b><span class="leise">Gefunden werden, bei Google und in KI-Suchen</span><span class="chip chip-shop">Businesses</span><span class="pfeil">→</span></a>
+      <a class="reihe" href="#"><b>Google & Meta Ads</b><span class="leise">Werbung, die sich messen lässt</span><span class="chip chip-shop">Businesses</span><span class="pfeil">→</span></a>
+      <a class="reihe" href="#"><b>Software & KI-Agenten</b><span class="leise">Individuelle Lösungen für eure Abläufe</span><span class="chip chip-b2b">Unternehmen</span><span class="pfeil">→</span></a>
+      <a class="reihe" href="#"><b>Automatisierung</b><span class="leise">Routinearbeit an Maschinen abgeben</span><span class="chip chip-b2b">Unternehmen</span><span class="pfeil">→</span></a>
+      <a class="reihe" href="#"><b>Analytics & BI</b><span class="leise">Sehen, was wirkt</span><span class="chip chip-b2b">Unternehmen</span><span class="pfeil">→</span></a>
+    </div>
+    <div class="zwei">
+      <div class="box"><h3>Gratis-Vorlagen</h3><p class="leise">Checklisten und Briefings als PDF.</p><a class="mehr" href="#">Ansehen →</a></div>
+      <div class="box"><h3>Erstgespräch</h3><p class="leise">15 Minuten, kostenlos, unverbindlich.</p><a class="btn btn-mint" href="#">Termin buchen</a></div>
+    </div>
+    <div class="kunden-zeile"><p class="label">Kunden, u. a.</p>
+      <div class="kunden">
+        <figure><img src="img/ref-wientage.webp" alt=""><figcaption>WIENtage</figcaption></figure>
+        <figure><img src="img/ref-monitillo.webp" alt=""><figcaption>Monitillo Gallery</figcaption></figure>
+        <figure><img src="img/ref-aestheticfinds.webp" alt=""><figcaption>Aesthetic Finds</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="fuss"><div class="wrap"><span>AICE · Wien & Mainz</span><nav><a href="#">Impressum</a><a href="#">Datenschutz</a><a href="#">Kontakt</a></nav></div></footer>
+<div class="entwurf-hinweis">Entwurf B · Schmaler Streifen <a href="index.html">Übersicht</a></div>
+</body>
+</html>

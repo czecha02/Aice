@@ -92,6 +92,20 @@ function swissHtml(daten, opt) {
     : (testdaten ? t('Lokale Testdaten · keine echte KI-Analyse', 'Local test data · not a real AI analysis') : '');
   const kiHinweis = t('Erstellt mit KI und Websuche. Eine Einschätzung, bitte prüfen.', 'Created with AI and web search. An assessment, please check.');
 
+  const pr0 = ki.profil || {};
+  const kl = pr0.klassifikation || {}, em = pr0.erloesmodell || {}, mk = pr0.markt || {};
+  const ROLLE = EN ? { haupt: 'Main source', neben: 'Secondary', potenzial: 'Untapped' } : { haupt: 'Hauptquelle', neben: 'Nebenquelle', potenzial: 'Ungenutzt' };
+  const NUTZ = EN ? { ja: 'You do this', teilweise: 'Partly', nein: 'Not yet', unklar: 'Unclear' } : { ja: 'Machst du schon', teilweise: 'Teilweise', nein: 'Noch nicht', unklar: 'Unklar' };
+  const NUTZ_Q = { ja: 'gut', teilweise: 'ausbaufaehig', nein: 'fehlt', unklar: 'unklar' };
+  const VGL = EN ? { besser: 'Better', gleich: 'On par', schlechter: 'Below', unbekannt: 'No data' } : { besser: 'Besser', gleich: 'Gleichauf', schlechter: 'Darunter', unbekannt: 'Keine Daten' };
+  const VGL_Q = { besser: 'gut', gleich: 'gut', schlechter: 'fehlt', unbekannt: 'unklar' };
+  const RICHTUNG = EN
+    ? { horizontal: ['Horizontal', 'Related offers at the same level'], vertikal_vor: ['Vertical: forwards', 'Closer to your end customers'], vertikal_rueck: ['Vertical: backwards', 'Take over an upstream stage'], neuer_markt: ['New markets', 'New target groups, regions, B2B'], diversifikation: ['Diversification', 'Something new for someone new'] }
+    : { horizontal: ['Horizontal', 'Verwandtes Angebot auf derselben Stufe'], vertikal_vor: ['Vertikal: vorwärts', 'Näher an deine Endkundschaft'], vertikal_rueck: ['Vertikal: rückwärts', 'Eine Vorstufe selbst übernehmen'], neuer_markt: ['Neue Märkte', 'Neue Zielgruppen, Regionen, B2B'], diversifikation: ['Diversifikation', 'Neues Angebot für neue Kundschaft'] };
+  const HERK = EN ? { benchmark: 'Industry figure', website: 'From your site', annahme: 'Assumption' } : { benchmark: 'Branchenwert', website: 'Von deiner Seite', annahme: 'Annahme' };
+  const AUFWAND = EN ? { hoch: 'high', mittel: 'medium', niedrig: 'low' } : { hoch: 'hoch', mittel: 'mittel', niedrig: 'niedrig' };
+  const chip = x => (x ? `<li>${esc(x)}</li>` : '');
+
   const teile = [];
 
   /* ---------- Leiste mit Knöpfen (nur Web) ---------- */
@@ -112,6 +126,22 @@ function swissHtml(daten, opt) {
     <div class="sw-s-voll sw-cover-fuss"><span>${datum(r.erstellt || ki.erstellt) ? t('Erstellt am ', 'Created on ') + esc(datum(r.erstellt || ki.erstellt)) : ''}</span><span>${t('Technischer Check und KI-Analyse von AICE', 'Technical check and AI analysis by AICE')}</span>${beispiel || testdaten ? '' : `<span>${esc(kiHinweis)}</span>`}</div>
   </div>
 </section>`);
+
+  /* ---------- 1b Dein Business: Einordnung, Erlösmodell ---------- */
+  const eq = liste(em.quellen).filter(x => x && x.quelle);
+  const klChips = [kl.sektor, kl.branche, kl.segment, kl.wz_code ? `${kl.wz_code}${kl.wz_titel ? ' · ' + kl.wz_titel : ''}` : '', kl.kundentyp, kl.markt].filter(Boolean);
+  if (klChips.length || em.beschreibung || eq.length) {
+    const sortiert = ['haupt', 'neben', 'potenzial'].flatMap(r0 => eq.filter(x => x.rolle === r0));
+    teile.push(`<section class="sw-plakat sw-business" aria-labelledby="sw-bus-h">
+  <div class="sw-raster sw-kopf">
+    <div class="sw-s-links"><p class="sw-marke-klein">${t('Dein Business', 'Your business')}</p>${h(2, 'sw-titel-m sw-abstand', t('Was du genau machst', 'What exactly you do'), ' id="sw-bus-h"')}
+      ${klChips.length ? `<ul class="sw-chips" aria-label="${t('Einordnung', 'Classification')}">${klChips.map(chip).join('')}</ul>` : ''}</div>
+    <div class="sw-s-rechts sw-unten">${em.beschreibung || pr0.kurzbeschreibung ? `<p class="sw-lead">${esc(em.beschreibung || pr0.kurzbeschreibung)}</p>` : ''}${em.wertschoepfung ? `<p class="sw-text sw-ruhig sw-oben-s"><b>${t('Stufe in der Wertschöpfung', 'Position in the value chain')}:</b> ${esc(em.wertschoepfung)}</p>` : ''}</div>
+  </div>
+  ${sortiert.length ? `${h(3, 'sw-titel-s', t('Womit du Geld verdienst', 'How you make money'))}<ul class="sw-erloese">${sortiert.map(x => `<li class="sw-erloes sw-erloes-${esc(x.rolle)}"><p class="sw-erloes-rolle">${esc(ROLLE[x.rolle] || x.rolle)}${x.art ? ` · ${esc(x.art)}` : ''}</p><p class="sw-erloes-name">${esc(x.quelle)}</p>${x.beleg ? `<p class="sw-erloes-beleg">${esc(x.beleg)}</p>` : ''}</li>`).join('')}</ul>` : ''}
+  ${liste(em.kundensegmente).length || liste(em.kanaele).length ? `<div class="sw-raster sw-oben-s">${liste(em.kundensegmente).length ? `<div class="sw-s-halb">${h(3, 'sw-h-klein', t('Kundensegmente', 'Customer segments'))}<ul class="sw-liste-punkte">${liste(em.kundensegmente).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}${liste(em.kanaele).length ? `<div class="sw-s-halb">${h(3, 'sw-h-klein', t('Vertriebskanäle', 'Sales channels'))}<ul class="sw-liste-punkte">${liste(em.kanaele).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}</div>` : ''}
+</section>`);
+  }
 
   /* ---------- 2 Drei Zahlen ---------- */
   const inBereichen = kats.length === 1 ? t('in einem Bereich', 'in one area') : t(`in ${kats.length} Bereichen`, `in ${kats.length} areas`);
@@ -135,6 +165,28 @@ function swissHtml(daten, opt) {
     <div class="sw-mint"><div class="sw-kopf-zahl">${h(3, 'sw-titel', t('Was trägt', 'What works'))}<p class="sw-ziffer" aria-hidden="true">${staerken.length}</p></div>${staerken.length ? listeGross(staerken, 'gut') : `<p>${t('Keine genannt.', 'None named.')}</p>`}</div>
     <div class="sw-navy"><div class="sw-kopf-zahl">${h(3, 'sw-titel', t('Was bremst', 'What holds you back'))}<p class="sw-ziffer sw-ziffer-mint" aria-hidden="true">${bremsen.length}</p></div>${bremsen.length ? listeGross(bremsen, 'ausbaufaehig') : `<p>${t('Keine genannt.', 'None named.')}</p>`}</div>
   </section>`);
+  }
+
+  /* ---------- 3b Markt, Branche, Benchmarks ---------- */
+  const bm = liste(pr0.benchmarks).filter(b => b && b.kennzahl && b.wert);
+  const bv = liste(syn.benchmark_vergleich);
+  const trends = liste(mk.trends).filter(x => x && x.trend);
+  const br = syn.branche || {};
+  if (bm.length || trends.length || mk.einordnung || br.einordnung) {
+    const zuVgl = name => bv.find(x => x && String(x.kennzahl).toLowerCase() === String(name).toLowerCase()) || null;
+    const zeilen = bm.map(b => {
+      const v0 = zuVgl(b.kennzahl);
+      return `<tr><th scope="row">${esc(b.kennzahl)}${b.bezug ? `<span class="sw-beleg">${esc(b.bezug)}</span>` : ''}</th><td class="sw-bm-wert">${esc(b.wert)}</td><td>${v0 ? `<span class="sw-stat">${q(VGL_Q[v0.status] || 'unklar')}${esc(VGL[v0.status] || VGL.unbekannt)}</span>${v0.einordnung ? `<span class="sw-bm-text">${esc(v0.einordnung)}</span>` : ''}` : `<span class="sw-ruhig">–</span>`}</td><td class="sw-bm-quelle">${link(b.quelle_url, b.quelle_name || host(b.quelle_url))}</td></tr>`;
+    }).join('');
+    teile.push(`<section class="sw-plakat sw-stein sw-markt" aria-labelledby="sw-markt-h">
+  <div class="sw-raster sw-kopf">
+    <div class="sw-s-links"><p class="sw-marke-klein">${t('Markt und Branche', 'Market and industry')}${kl.branche ? ` · ${esc(kl.branche)}` : ''}</p>${h(2, 'sw-titel-m sw-abstand', t('Wo deine Branche steht', 'Where your industry stands'), ' id="sw-markt-h"')}</div>
+    <div class="sw-s-rechts sw-unten sw-text">${mk.einordnung ? `<p>${esc(mk.einordnung)}</p>` : ''}${br.einordnung ? `<p class="sw-oben-s"><b>${t('Was in deiner Branche entscheidet', 'What decides success in your industry')}:</b> ${esc(br.einordnung)}</p>` : ''}</div>
+  </div>
+  ${zeilen ? `${h(3, 'sw-titel-s', t('Kennzahlen der Branche', 'Industry key figures'))}<div class="sw-tabelle-wrap" role="region" tabindex="0" aria-label="${t('Branchen-Kennzahlen', 'Industry key figures')}"><table class="sw-tech-tabelle sw-bm"><thead><tr><th scope="col">${t('Kennzahl', 'Key figure')}</th><th scope="col">${t('Branche', 'Industry')}</th><th scope="col">${t('Du', 'You')}</th><th scope="col">${t('Quelle', 'Source')}</th></tr></thead><tbody>${zeilen}</tbody></table></div>
+  <p class="sw-ruhig sw-klein">${t('Branchenwerte stammen aus den verlinkten Quellen und gelten für die angegebene Region und das Jahr. Deine eigenen Zahlen (Besucher, Umsatz) kennen wir nicht; die Einordnung beruht auf dem, was auf deiner Seite sichtbar ist.', 'Industry values come from the linked sources and apply to the region and year stated. We do not know your own figures (visitors, revenue); the assessment is based on what is visible on your site.')}</p>` : ''}
+  ${trends.length ? `${h(3, 'sw-titel-s sw-oben', t('Trends', 'Trends'))}<ul class="sw-liste-punkte">${trends.map(x => `<li>${esc(x.trend)}${x.quelle_url ? ` <span class="sw-ruhig">(${link(x.quelle_url, host(x.quelle_url))})</span>` : ''}</li>`).join('')}</ul>` : ''}
+</section>`);
   }
 
   /* ---------- 4 KI-Sichtbarkeit ---------- */
@@ -229,6 +281,23 @@ function swissHtml(daten, opt) {
 </section>`);
   });
 
+  /* ---------- 6b Branchen-Prüfpunkte ---------- */
+  const bp = liste(br.pruefpunkte).filter(p => p && p.titel);
+  if (bp.length) {
+    const gutB = bp.filter(p => p.bewertung === 'gut').length, bewB = bp.filter(p => p.bewertung !== 'unklar').length;
+    teile.push(`<section class="sw-plakat sw-bereich sw-branche" id="sw-b-branche" aria-labelledby="sw-bh-branche">
+  <div class="sw-raster sw-bereich-kopf sw-kopf">
+    <div class="sw-s-links"><p class="sw-ziffer" aria-hidden="true">${zahl(gutB, bewB)}</p></div>
+    <div class="sw-s-rechts"><p class="sw-marke-klein">${t('Speziell für deine Branche', 'Specific to your industry')}${kl.branche ? ` · ${esc(kl.branche)}` : ''}</p>${h(2, 'sw-titel-m sw-abstand', t('Was in deiner Branche zählt', 'What counts in your industry'), ' id="sw-bh-branche"')}
+      <span class="sw-quadrate" aria-hidden="true">${bp.map(p => q(p.bewertung)).join('')}</span></div>
+  </div>
+  <ul class="sw-punkte">${bp.map(p => `<li class="sw-punkt">
+        <div class="sw-punkt-kopf">${h(3, 'sw-punkt-titel', esc(p.titel))}${stat(p.bewertung, BEW)}</div>
+        ${p.befund || p.warum ? `<div class="sw-punkt-spalte"><p class="sw-spalte-titel">${t('Was wir gesehen haben', 'What we saw')}</p>${p.warum ? `<p class="sw-ruhig">${esc(p.warum)}</p>` : ''}${p.befund ? `<p>${esc(p.befund)}</p>` : ''}</div>` : ''}
+        ${p.verbesserung ? `<div class="sw-punkt-spalte sw-punkt-besser"><p class="sw-spalte-titel">${t('So wird es besser', 'How to improve it')}</p><p>${esc(p.verbesserung)}</p></div>` : ''}</li>`).join('')}</ul>
+</section>`);
+  }
+
   /* ---------- 7 Technischer Check ---------- */
   const techKats = liste(r.kategorien);
   if (techKats.length) {
@@ -280,6 +349,18 @@ function swissHtml(daten, opt) {
 </section>`);
   }
 
+  /* ---------- 8b So machen es andere ---------- */
+  const methoden = liste(syn.methoden).filter(m => m && m.methode);
+  if (methoden.length) {
+    teile.push(`<section class="sw-plakat sw-methoden" aria-labelledby="sw-meth-h">
+  <div class="sw-raster sw-kopf">
+    <div class="sw-s-links"><p class="sw-marke-klein">${t('Methoden der Branche', 'Industry methods')}</p>${h(2, 'sw-titel-m sw-abstand', t('So machen es andere in deiner Branche', 'How others in your industry do it'), ' id="sw-meth-h"')}</div>
+    <p class="sw-s-rechts sw-unten sw-ruhig">${t('Methoden, mit denen erfolgreiche Unternehmen deiner Branche Kundschaft und Umsatz gewinnen, jeweils mit einem echten Beispiel und ob du sie schon nutzt.', 'Methods that successful companies in your industry use to win customers and revenue, each with a real example and whether you already use it.')}</p>
+  </div>
+  <ol class="sw-methoden-liste">${methoden.map((m, i) => `<li><span class="sw-schritt-nr" aria-hidden="true">${i + 1}</span><div class="sw-methode-kopf">${h(3, 'sw-h3', esc(m.methode))}<span class="sw-stat">${q(NUTZ_Q[m.nutzung] || 'unklar')}${esc(NUTZ[m.nutzung] || NUTZ.unklar)}</span></div>${m.beschreibung ? `<p class="sw-text">${esc(m.beschreibung)}</p>` : ''}${m.beispiel ? `<p class="sw-methode-bsp"><b>${t('Beispiel', 'Example')}:</b> ${esc(m.beispiel)}</p>` : ''}${m.erster_schritt ? `<p class="sw-erst"><b>${t('Erster Schritt', 'First step')}</b>${esc(m.erster_schritt)}</p>` : ''}</li>`).join('')}</ol>
+</section>`);
+  }
+
   /* ---------- 9 Geschäftsmodell und Strategien ---------- */
   const gm = syn.geschaeftsmodell || {};
   const hebel = liste(gm.hebel), strategien = liste(syn.strategien);
@@ -292,6 +373,34 @@ function swissHtml(daten, opt) {
     ${hebel.length ? `<ul class="sw-hebel">${hebel.map(x => `<li>${h(3, 'sw-h3', esc(x.titel))}<p class="sw-text">${esc(x.text)}</p></li>`).join('')}</ul>` : ''}
     ${strategien.length ? `${h(3, 'sw-titel-m sw-oben sw-strategien-titel', t('Strategien', 'Strategies'))}
     <div class="sw-strategien">${strategien.map(s => `<article class="sw-strategie">${h(4, 'sw-h3', esc(s.titel))}<p class="sw-idee">${esc(s.idee)}</p>${s.erster_schritt ? `<p class="sw-erst"><b>${t('Erster Schritt', 'First step')}</b>${esc(s.erster_schritt)}</p>` : ''}${s.warum ? `<div class="sw-warum">${klapp(t('Warum das passt', 'Why this fits'), `<p class="sw-text">${esc(s.warum)}</p>`)}</div>` : ''}</article>`).join('')}</div>` : ''}
+</section>`);
+  }
+
+  /* ---------- 9b Wachstumsrichtungen ---------- */
+  const wa = syn.wachstum || {};
+  const opts = liste(wa.optionen).filter(o => o && o.titel);
+  if (opts.length) {
+    const gruppen = ['horizontal', 'vertikal_vor', 'vertikal_rueck', 'neuer_markt', 'diversifikation'].map(r0 => [r0, opts.filter(o => o.richtung === r0)]).filter(g => g[1].length);
+    teile.push(`<section class="sw-plakat sw-navy sw-wachstum" aria-labelledby="sw-wa-h">
+  <div class="sw-raster sw-kopf">
+    <div class="sw-s-links"><p class="sw-marke-klein">${t('Wachstum', 'Growth')}</p>${h(2, 'sw-titel-m sw-abstand', t('Wohin du wachsen kannst', 'Where you can grow'), ' id="sw-wa-h"')}</div>
+    ${wa.einordnung ? `<p class="sw-s-rechts sw-unten sw-lead">${esc(wa.einordnung)}</p>` : ''}
+  </div>
+  <div class="sw-wachstum-raster">${gruppen.map(([r0, os]) => `<div class="sw-richtung"><p class="sw-richtung-name">${esc((RICHTUNG[r0] || [r0])[0])}</p><p class="sw-richtung-text">${esc((RICHTUNG[r0] || ['', ''])[1])}</p>
+    <ul>${os.map(o => `<li>${h(3, 'sw-h3', esc(o.titel))}${o.idee ? `<p>${esc(o.idee)}</p>` : ''}${o.warum ? `<p class="sw-richtung-warum">${esc(o.warum)}</p>` : ''}${o.erster_schritt ? `<p class="sw-erst"><b>${t('Erster Schritt', 'First step')}</b>${esc(o.erster_schritt)}</p>` : ''}<p class="sw-richtung-meta"><span>${t('Potenzial', 'Potential')}: ${esc(AUFWAND[o.potenzial] || o.potenzial)}</span><span>${t('Aufwand', 'Effort')}: ${esc(AUFWAND[o.aufwand] || o.aufwand)}</span></p></li>`).join('')}</ul></div>`).join('')}</div>
+</section>`);
+  }
+
+  /* ---------- 9c Beispielrechnung ---------- */
+  const sz = syn.szenario;
+  if (sz && sz.ergebnis) {
+    teile.push(`<section class="sw-plakat sw-mint sw-szenario" aria-labelledby="sw-sz-h">
+  <div class="sw-raster sw-kopf">
+    <div class="sw-s-links"><p class="sw-marke-klein">${t('Beispielrechnung', 'Worked example')}</p>${h(2, 'sw-titel-m sw-abstand', esc(sz.titel || t('Was der wichtigste Hebel bringen kann', 'What the main lever can bring')), ' id="sw-sz-h"')}</div>
+    <div class="sw-s-rechts sw-unten"><p class="sw-sz-ergebnis">${esc(sz.ergebnis)}</p>${sz.rechnung ? `<p class="sw-sz-rechnung">${esc(sz.rechnung)}</p>` : ''}</div>
+  </div>
+  ${liste(sz.annahmen).length ? `<dl class="sw-sz-annahmen">${liste(sz.annahmen).map(a => `<div><dt>${esc(a.groesse)}</dt><dd>${esc(a.wert)}<span>${esc(HERK[a.herkunft] || a.herkunft)}</span></dd></div>`).join('')}</dl>` : ''}
+  <p class="sw-klein sw-sz-hinweis">${t('Ein Rechenbeispiel mit offengelegten Annahmen, keine Prognose. Setze deine echten Zahlen ein, dann wird es deine Rechnung.', 'A worked example with its assumptions laid open, not a forecast. Put in your real numbers and it becomes your calculation.')}</p>
 </section>`);
   }
 

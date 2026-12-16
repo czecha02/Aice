@@ -116,6 +116,9 @@ LABEL_EN = {
     "Shop & Website": "Shop & website", "Gefunden werden": "Get found", "Branchen & Orte": "Industries & locations",
     "Gratis & AICE": "Free & AICE", "Übersicht für Businesses": "Overview for businesses", "Übersicht für Unternehmen": "Overview for companies",
     "Individuelle Software": "Custom software", "Paid Ads": "Paid ads",
+    "Analytics": "Analytics", "Business-Check": "Business check", "Abos": "Subscriptions", "Tools": "Tools",
+    "Analyse & Tools": "Analysis & tools", "Monitor-Abos": "Monitor subscriptions",
+    "Umsatz-Potenzial-Rechner": "Revenue potential calculator", "Analysen & Analytics": "Analysis & analytics",
 }
 KICKER_EN = {"KI": "AI", "Plug & Play": "Plug & Play", "Shop-Aufbau": "Shop setup", "Werbung": "Advertising",
              "Mehr Umsatz": "More revenue", "Content": "Content", "Optimierung": "Optimization",
@@ -198,6 +201,12 @@ FOOTER = [
         ("Feinkost", "/feinkost.html"),
         ("Shopify-Agentur Wien", "/shopify-agentur-wien.html"),
         ("Shopify-Agentur Mainz", "/shopify-agentur-mainz.html"),
+    ]),
+    ("Analyse & Tools", [
+        ("Business-Check", "/business-check.html"),
+        ("Monitor-Abos", "/abos.html"),
+        ("Umsatz-Potenzial-Rechner", "/tools.html"),
+        ("Analysen & Analytics", "/analytics.html"),
     ]),
     ("Gratis & AICE", [
         ("Vorlagen", "/vorlagen.html"),
@@ -832,6 +841,8 @@ def main():
         for f in statisch.iterdir():
             if f.is_file():
                 shutil.copy2(f, DIST / f.name)
+            elif f.is_dir():
+                shutil.copytree(f, DIST / f.name)  # z. B. static/app/ (AICE Monitor)
     global SP
     partials = {}
     for sp in ("de", "en"):

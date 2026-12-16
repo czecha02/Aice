@@ -20,6 +20,23 @@ const MAX_PRO_FENSTER = 4;
 const zaehler = new Map();
 const verbraucht = new Map(); // Report-ID -> Zeitpunkt; ein Deep Dive pro Report und Isolate
 
+/* Tageslimit je IP über den Cloudflare-Cache (gilt über alle Isolates eines Rechenzentrums).
+   KI_LIMIT_PRO_TAG (Standard 3) Deep Dives pro IP und Tag; 0 schaltet das Limit ab. */
+async function tageslimitErreicht(ip, env) {
+  const max = env.KI_LIMIT_PRO_TAG === undefined ? 3 : Number(env.KI_LIMIT_PRO_TAG);
+  if (!max || typeof caches === 'undefined') return false;
+  try {
+    const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('aice-ki|' + ip)));
+    const tag = new Date().toISOString().slice(0, 10);
+    const key = new Request('https://ki-limit.aice.intern/' + tag + '/' + Array.from(h.slice(0, 12), b => b.toString(16).padStart(2, '0')).join(''));
+    const alt = await caches.default.match(key);
+    const n = alt ? Number(await alt.text()) || 0 : 0;
+    if (n >= max) return true;
+    await caches.default.put(key, new Response(String(n + 1), { headers: { 'cache-control': 'max-age=' + 26 * 60 * 60 } }));
+    return false;
+  } catch (e) { return false; }
+}
+
 function zuViele(ip) {
   const jetzt = Date.now();
   const l = (zaehler.get(ip) || []).filter(t => jetzt - t < FENSTER_MS);
@@ -37,7 +54,7 @@ function lokalTest(request, env, report) {
 const warte = (ms) => new Promise(ok => setTimeout(ok, ms));
 
 /* Zwischenspeicher: dasselbe KI-Ergebnis pro Domain und Sprache 24 h wiederverwenden (Cloudflare Cache, nur Analyse der öffentlichen Seite, keine E-Mail) */
-const CACHE_SEK = 24 * 60 * 60;
+const CACHE_SEK = 7 * 24 * 60 * 60; // 7 Tage: dieselbe Seite kostet in dieser Zeit keinen weiteren KI-Aufruf
 function cacheSchluessel(request, report, sprache) {
   const dom = String(report.domain || '').toLowerCase().replace(/^www\./, '');
   return new Request(new URL('/__ki-cache/v1/' + sprache + '/' + encodeURIComponent(dom), request.url).toString());
@@ -85,7 +102,7 @@ export async function onRequestPost({ request, env }) {
   } else if (!test) {
     const gemerkt = await ausCache(request, report, sprache);
     if (gemerkt && gemerkt.ki) {
-      // Gleiche Seite in den letzten 24 h schon analysiert: kein neuer KI-Aufruf
+      // Gleiche Seite in den letzten 7 Tagen schon analysiert: kein neuer KI-Aufruf
       const ki = { ...gemerkt.ki, zwischengespeichert: gemerkt.zeit };
       const token = await versiegeln({ ...daten, ki }, env);
       const zeilen = [{ e: 'start' }, { e: 'fertig', ki, token }].map(o => JSON.stringify(o)).join('\n') + '\n';
@@ -94,7 +111,7 @@ export async function onRequestPost({ request, env }) {
     if (!waehleAnbieter(env)) return antwortJson(503, { fehler: S('Der KI-Deep-Dive ist gerade nicht verfügbar.') });
     const ip = request.headers.get('cf-connecting-ip') || 'unbekannt';
     if (verbraucht.has(report.id)) return antwortJson(409, { fehler: S('Für diesen Report läuft bereits ein Deep Dive.') });
-    if (zuViele(ip)) return antwortJson(429, { fehler: S('Zu viele Deep Dives in kurzer Zeit. Bitte später erneut versuchen.') }, { 'retry-after': '3600' });
+    if (zuViele(ip) || await tageslimitErreicht(ip, env)) return antwortJson(429, { fehler: S('Zu viele Deep Dives in kurzer Zeit. Bitte später erneut versuchen.') }, { 'retry-after': '3600' });
     verbraucht.set(report.id, Date.now());
     if (verbraucht.size > 5000) verbraucht.clear();
   }

@@ -1173,6 +1173,20 @@ h1,h2,h3{overflow-wrap:break-word;hyphens:auto}
 .panel-projekt .chip input:checked+span::before,.panel-projekt .option input:checked+span::before{animation:none;box-shadow:inset 0 0 0 3px #fff}
 .panel-projekt .chip span::after,.panel-projekt .option span::after{display:none}
 
+/* Leistungen-Akkordeon: Kurztext unter dem Titel, in derselben Mono-Schrift wie Nummer und Eyebrow */
+.akk-text{flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:7px}
+.akk .l-kurz{font:500 11.5px/1.35 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+/* Team: Funktionsbereiche als nummerierte Liste mit Haarlinien (wie das Leistungen-Akkordeon) statt Kästen */
+.team{align-items:end}
+.bereiche{display:block;counter-reset:bereich;border-top:1px solid var(--line)}
+.bereiche li,.bereiche li:hover{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:baseline;gap:6px 16px;padding:16px 4px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none;transform:none;counter-increment:bereich}
+.bereiche li::before{content:counter(bereich,decimal-leading-zero);font:500 13px/1 var(--mono);color:var(--muted)}
+.bereiche h3{font-size:clamp(21px,2vw,25px);margin:0;color:var(--navy);transition:transform .4s cubic-bezier(.2,.7,.1,1)}
+.bereiche li:hover h3{transform:translateX(6px)}
+.bereiche p{grid-column:2;font:500 11.5px/1.35 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+@media (max-width:860px){.bereiche li,.bereiche li:hover{grid-template-columns:34px minmax(0,1fr)}}
+
 /* ==========================================================================
    Neuausrichtung (Agent A): Weiche nach dem Hero, Gratis-Vorlagen-Band
    Die Kacheln sprechen den Gedanken der Besucher:innen aus („Mein Shop soll …“);
@@ -1211,3 +1225,59 @@ h1,h2,h3{overflow-wrap:break-word;hyphens:auto}
 /* Kopf auf schmalen Handys: Logo sichtbar halten */
 .kopf-marke{flex:none}
 @media (max-width:440px){.kopf-marke img{width:88px;height:auto}.kopf-lang{display:none}.kopf-menue-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.btn-kopf-check{display:none}}
+
+/* ==========================================================================
+   Startseite schlank (Entwurf C): Blau nur als Logo-Banner,
+   darunter eine weiße Karte im ruhigen Stripe-Stil, die ins Banner ragt.
+   ========================================================================== */
+.hero-c{padding:clamp(56px,8vw,104px) 0 clamp(110px,12vw,150px)}
+.hero-c .hero-marke{margin:0}
+.hero-c .hero-marke img{width:clamp(200px,30vw,380px)}
+.buehne{position:relative;z-index:2;margin-top:clamp(-96px,-8vw,-70px);padding-bottom:clamp(28px,4vw,48px)}
+.buehne-karte{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 30px 60px -36px rgba(11,24,48,.45),0 2px 6px rgba(11,24,48,.04);overflow:hidden;color:var(--ink)}
+.buehne-oben{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 32px;padding:clamp(22px,3vw,34px) clamp(20px,3vw,36px)}
+.buehne h1{font:600 clamp(24px,2.6vw,34px)/1.2 var(--sans);letter-spacing:-.015em;color:var(--navy);margin:0;max-width:none}
+.buehne h1 span{display:block;color:var(--muted);font-weight:500}
+.buehne .hero-check{flex:1 1 340px;max-width:440px;margin:0}
+.buehne .hero-check label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;text-align:left}
+.buehne .hero-check label b{color:var(--ink);font-weight:600}
+.buehne .hero-check-zeile{display:flex;gap:6px;padding:5px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:none}
+.buehne .hero-check-zeile:focus-within{border-color:var(--navy)}
+.buehne .hero-check input{flex:1;min-width:0;border:0;outline:0;background:none;font:16px var(--sans);padding:0 10px;color:var(--ink)}
+.buehne-tabs{display:flex;gap:28px;padding:0 clamp(20px,3vw,36px);border-top:1px solid var(--line)}
+.buehne-tabs button{position:relative;background:none;border:0;padding:15px 0;font:600 14.5px var(--sans);color:var(--muted);cursor:pointer;min-height:44px}
+.buehne-tabs button::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--navy);transform:scaleX(0);transition:transform .3s cubic-bezier(.2,.7,.1,1)}
+.buehne-tabs button[aria-selected=true]{color:var(--navy)}
+.buehne-tabs button[aria-selected=true]::after{transform:scaleX(1)}
+.buehne-tabs button:hover{color:var(--navy)}
+.buehne-inhalt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;border-top:1px solid var(--line)}
+.buehne-inhalt a{display:flex;flex-direction:column;gap:4px;padding:20px clamp(20px,3vw,36px);border-right:1px solid var(--line);color:var(--ink);text-decoration:none;transition:background-color .15s}
+.buehne-inhalt a:hover{background:var(--paper)}
+.buehne-inhalt a b{font-weight:600;font-size:16px;transition:transform .3s cubic-bezier(.2,.7,.1,1)}
+.buehne-inhalt a:hover b{transform:translateX(4px)}
+.buehne-inhalt a span{font-size:14px;color:var(--muted)}
+.buehne-inhalt .buehne-alle{justify-content:center;border-right:0;font-weight:600;font-size:14.5px;color:var(--mint-dunkel);white-space:nowrap}
+.buehne-inhalt[hidden]{display:none}
+@media (prefers-reduced-motion:no-preference){
+  .buehne-karte{animation:auf .8s .15s ease both}
+  .buehne-inhalt:not([hidden]){animation:auf .35s ease both}
+}
+@media (max-width:860px){
+  .buehne-inhalt{grid-template-columns:1fr}
+  .buehne-inhalt a{border-right:0;border-bottom:1px solid var(--line)}
+  .buehne-inhalt .buehne-alle{border-bottom:0;padding-block:16px}
+  .buehne .hero-check{max-width:none}
+}
+.buehne-fuss{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:14px clamp(20px,3vw,36px);border-top:1px solid var(--line);background:var(--paper)}
+.buehne-fuss span{font-size:14px;color:var(--muted);margin-right:auto}
+.kontakt-knoepfe{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.buehne-frage{margin:0;padding:14px clamp(20px,3vw,36px) 0;border-top:1px solid var(--line);font:600 12px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.buehne-frage+.buehne-tabs{border-top:0}
+.nachfragen{display:grid;gap:22px;margin-top:22px}
+.nachfrage{border:0;padding:0;margin:0;min-width:0}
+.nachfrage legend{font:600 16px/1.35 var(--sans);color:inherit;margin:0 0 8px;padding:0}
+.nachfrage .feld{margin-top:12px}
+.nachfrage[hidden]{display:none}
+@media (prefers-reduced-motion:no-preference){.nachfrage:not([hidden]){animation:auf .35s ease both}}
+.buehne .hero-check{min-width:0}
+.buehne .hero-check-zeile{width:100%;max-width:none}

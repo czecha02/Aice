@@ -256,7 +256,9 @@
       if (n === 5) {
         var leistung = $$('input[name="leistung"]:checked', form).map(function (i) { return i.value; });
         var b = $('input[name="budget"]:checked', form), z = $('input[name="zeitraum"]:checked', form);
-        $('.js-zf-leistung', form).textContent = leistung.join(', ') || '–';
+        var extra = $$('.nachfrage:not([hidden]) input:checked, .nachfrage:not([hidden]) input[type="text"]', form)
+          .map(function (i) { return i.value.trim(); }).filter(Boolean);
+        $('.js-zf-leistung', form).textContent = (leistung.join(', ') || '–') + (extra.length ? ' · ' + extra.join(' · ') : '');
         $('.js-zf-budget', form).textContent = b ? b.value : T('Keine Angabe', 'Not specified');
         $('.js-zf-zeitraum', form).textContent = z ? z.value : T('Noch offen', 'Still open');
         var rueckruf = form.elements.rueckruf.checked;
@@ -406,7 +408,7 @@
     // Klick-Welle auf Knöpfen und Auswahlfeldern
     document.addEventListener('pointerdown', function (e) {
       if (!Bewegung.an() || e.button > 0) return;
-      var el = e.target.closest('.btn, .akk-kopf, .weg, .chip span, .option span, .link-beispiel');
+      var el = e.target.closest('.btn, .akk-kopf, .weg, .link-beispiel'); // Auswahlfelder (.chip, .option) ohne Welle: dort würde sie die Feldgröße verändern
       if (!el || el.disabled) return;
       var r = el.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2;
       var w = document.createElement('span');
@@ -423,4 +425,34 @@
   var h = document.documentElement;
   document.addEventListener('keydown', function (e) { if (e.key === 'Tab' || e.key === ' ' || e.key.indexOf('Arrow') === 0) h.classList.add('tastatur'); }, true);
   document.addEventListener('pointerdown', function () { h.classList.remove('tastatur'); }, true);
+})();
+
+/* Funnel: Einträge mit data-funnel öffnen die Anfrage mit passender Vorauswahl;
+   in Schritt 1 erscheinen Nachfragen passend zur gewählten Leistung */
+(function () {
+  var dlg = document.getElementById('projekt');
+  if (!dlg) return;
+  var form = dlg.querySelector('.js-anfrage');
+  var fragen = [].slice.call(dlg.querySelectorAll('.nachfrage[data-bei]'));
+  function nachfragen() {
+    var gew = [].slice.call(form.querySelectorAll('input[name="leistung"]:checked')).map(function (i) { return i.value; });
+    fragen.forEach(function (f) {
+      var an = f.getAttribute('data-bei').split(',').some(function (v) { return gew.indexOf(v) > -1; });
+      f.hidden = !an;
+      [].slice.call(f.querySelectorAll('input')).forEach(function (i) { i.disabled = !an; });
+    });
+  }
+  if (form) { form.addEventListener('change', nachfragen); nachfragen(); }
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-funnel]');
+    if (!el || !form || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    var werte = el.getAttribute('data-funnel').split(',');
+    [].slice.call(form.querySelectorAll('input[name="leistung"]')).forEach(function (i) { i.checked = werte.indexOf(i.value) > -1; });
+    nachfragen();
+    var oeffner = document.querySelector('[data-oeffnet="projekt"]');
+    if (oeffner) oeffner.click();
+    var weg = dlg.querySelector('[data-weg="projekt"]');
+    if (weg) weg.click();
+  });
 })();

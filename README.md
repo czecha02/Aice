@@ -55,6 +55,17 @@ Preise werden bewusst nicht angezeigt („Festpreis nach Erstgespräch“).
 
 Ohne Eintrag in `formular_endpoint` nutzen die Formulare weiterhin Netlify Forms.
 
+**Website-Check: fertigen Report als PDF an hallo@myaice.de (einmalig):**
+Nach der KI-Analyse erzeugt `/api/website-check/report-mail` das PDF (Cloudflare Browser Rendering) und verschickt es über Resend.
+Die prüfende Person steht als „Antworten an“ in der Mail. Solange `RESEND_API_KEY` fehlt, geht wie bisher eine Mail über FormSubmit raus (ohne PDF).
+1. resend.com: Konto anlegen → **Domains → Add Domain** `myaice.de` → die angezeigten DNS-Einträge (DKIM/SPF) in der DNS-Verwaltung setzen und verifizieren.
+2. resend.com → **API Keys → Create** (Berechtigung „Sending access“).
+3. Cloudflare → **My Profile → API Tokens → Create Token → Custom**: Berechtigung *Account → Browser Rendering → Edit*. Die Account-ID steht im Dashboard rechts unten auf der Übersichtsseite.
+4. Cloudflare → Pages-Projekt → **Settings → Variables and Secrets** (Production), jeweils als *Secret*:
+   `RESEND_API_KEY`, `CF_ACCOUNT_ID`, `CF_API_TOKEN`. Optional: `REPORT_MAIL_AN` (Standard `hallo@myaice.de`),
+   `REPORT_MAIL_VON` (Standard `AICE Website-Check <report@myaice.de>`).
+5. Neu deployen. Ohne `CF_ACCOUNT_ID`/`CF_API_TOKEN` hängt die Mail die HTML-Druckfassung statt des PDFs an.
+
 **Mit GitHub verbinden:** dann geht jeder Push automatisch live.
 1. Cloudflare-Dashboard → **Workers & Pages → Create → Pages → Connect to Git** → Repo `czecha02/Aice`.
 2. Build command: `python3 build.py` · Build output directory: `dist` · Umgebungsvariable `SITE_URL` = `https://www.myaice.de`.
@@ -73,3 +84,28 @@ Weiterleitungen und Sicherheits-Header erzeugt `build.py` automatisch als `dist/
 6. Nach dem Livegang: Domain in der **Google Search Console** anmelden und `sitemap.xml` einreichen.
 
 Jeder Push auf `main` wird automatisch gebaut und veröffentlicht.
+
+## AICE Monitor (KI-Sichtbarkeit im Abo) einrichten
+
+Der Monitor läuft unter `https://www.myaice.de/app/`. Kunden melden sich per E-Mail-Link an. Neue Konten warten, bis du sie im Admin-Bereich (`/app/#admin`) freischaltest. Pro Projekt werden die Kundenfragen regelmäßig ChatGPT (und Claude, falls ein Anthropic-Schlüssel hinterlegt ist) gestellt. Dabei wird gespeichert, ob die Firma genannt wird und wer stattdessen.
+
+Code: `lib/monitor.mjs` (Logik), `functions/api/monitor/[[pfad]].js` (API), `src/static/app/` (Oberfläche), `monitor/schema.sql` (Datenbank), `.github/workflows/monitor-cron.yml` (Zeitplan).
+
+**1. Datenbank anlegen (einmalig)**
+- Cloudflare-Dashboard → Storage & Databases → D1 → *Create* → Name `aice-monitor`.
+- In der Datenbank unter *Console* den Inhalt von `monitor/schema.sql` einfügen und ausführen. Alternativ im Terminal: `npx wrangler d1 execute aice-monitor --remote --file=monitor/schema.sql`.
+- Workers & Pages → Projekt → Settings → Bindings → *Add* → D1 database: Variablenname **`DB`**, Datenbank `aice-monitor`. Das gilt für Production und, falls genutzt, für Preview.
+- Wichtig: keine `wrangler.toml` ins Repo legen. Sonst übernimmt die Datei die Bindings, und die Einstellungen im Dashboard gelten nicht mehr.
+
+**2. Secrets** (Settings → Variables and Secrets)
+- `MONITOR_ADMINS`: deine E-Mail-Adresse(n), durch Komma getrennt. Diese Konten sind sofort aktiv und sehen den Admin-Bereich.
+- `MONITOR_CRON_KEY`: ein langer Zufallswert, z. B. aus einem Passwortmanager.
+- `RESEND_API_KEY` und `OPENAI_API_KEY`: sind schon für den Website-Check nötig.
+- Optional: `MONITOR_MAX_PROJEKTE` (Projekte pro Kunde, Standard 1), `MONITOR_MAIL_VON` (Absender, Standard wie der Report), `MONITOR_MAIL_AN` (wer über neue Anmeldungen informiert wird, Standard hallo@myaice.de), `MONITOR_CRON_MAX` (Antworten pro Cron-Aufruf, Standard 6).
+- Danach einmal neu deployen, damit Bindings und Secrets greifen.
+
+**3. Zeitplan** (GitHub → Repository → Settings → Secrets and variables → Actions)
+- Secret `MONITOR_CRON_KEY` mit demselben Wert wie in Cloudflare anlegen.
+- Der Workflow „Monitor-Cron“ ruft dann alle 15 Minuten `/api/monitor/cron` auf. Er startet fällige Läufe und arbeitet offene Fragen ab. Unter *Actions* kannst du ihn auch von Hand starten.
+
+**Kosten:** Pro Lauf fällt ein KI-Aufruf mit Websuche je Frage und Anbieter an. Bei 15 Fragen, einem Anbieter und monatlichem Rhythmus sind das 15 Aufrufe pro Kunde und Monat. Den Verbrauch siehst du im OpenAI-Konto. Dort am besten ein Monatslimit setzen.
