@@ -10,7 +10,7 @@ Jede Seite liegt in src/pages/**.html und beginnt mit einem Meta-Kommentar:
 <!--
 title: Seitentitel | AICE                (Pflicht, max. ~60 Zeichen)
 description: Meta-Description            (Pflicht, max. ~155 Zeichen)
-nav: leistungen                          (aktiver Menüpunkt: starten|entwicklung|ads|blog|ratgeber|ueber-uns)
+nav: businesses                         (aktiver Menüpunkt: businesses|unternehmen|check|vorlagen|ueber-uns)
 crumbs: Leistungen=/leistungen.html; Online Stores
 type: page | service | article           (steuert strukturierte Daten)
 date: 2026-11-28                         (nur Artikel)
@@ -72,21 +72,21 @@ def L(pfad):
 TEXTE = {
     "de": {
         "start": "Start", "brotkrumen": "Brotkrumen", "startseite": "AICE Startseite", "hauptmenue": "Hauptmenü",
-        "buchen": "15 Min buchen", "einschaetzung": "Kostenlose Einschätzung", "menue_auf": "Menü öffnen",
+        "buchen": "Erstgespräch buchen", "einschaetzung": "Kostenlose Einschätzung", "menue_auf": "Menü öffnen",
         "skip": "Zum Inhalt springen", "fuss_text": "Ein kleines Team aus Wien und Mainz: Online-Stores, KI-Integration, Paid Ads und SEO für Marken und Betriebe in Deutschland, Österreich und der Schweiz.",
         "orte": "Wien und Mainz", "impressum": "Impressum", "datenschutz": "Datenschutz", "alle_seiten": "Alle Seiten",
-        "cta_h": "Erst sehen, dann entscheiden.", "cta_p": "Buch dir 15 Minuten. Passt es, bauen wir dir eine kostenlose Vorschau deines Shops. Du zahlst erst, wenn du zufrieden bist.",
-        "cta_btn": "15 Min buchen →", "weiter": "Weiterlesen →", "blog": "Blog", "ratgeber": "Ratgeber",
+        "cta_h": "Lass uns kurz sprechen.", "cta_p": "Im kostenlosen Erstgespräch erzählst du, wo es hakt. Wir sagen dir ehrlich, was sich lohnt und was nicht.",
+        "cta_btn": "Erstgespräch buchen", "weiter": "Weiterlesen →", "blog": "Blog", "ratgeber": "Ratgeber",
         "wissen": "Wissen", "passend": "Passend dazu: Ratgeber und Lösungen.", "alle_blog": "Alle Blogartikel →", "alle_ratgeber": "Alle Ratgeber →",
         "sprache_kurz": "EN", "sprache_name": "English", "sprache_label": "Switch to English",
     },
     "en": {
         "start": "Home", "brotkrumen": "Breadcrumb", "startseite": "AICE home", "hauptmenue": "Main menu",
-        "buchen": "Book 15 min", "einschaetzung": "Free assessment", "menue_auf": "Open menu",
+        "buchen": "Book a call", "einschaetzung": "Free assessment", "menue_auf": "Open menu",
         "skip": "Skip to content", "fuss_text": "A small team from Vienna and Mainz: online stores, AI integration, paid ads and SEO for brands and businesses in Germany, Austria and Switzerland.",
         "orte": "Vienna and Mainz", "impressum": "Legal notice", "datenschutz": "Privacy", "alle_seiten": "All pages",
-        "cta_h": "See it first, then decide.", "cta_p": "Book 15 minutes. If it’s a fit, we’ll build you a free preview of your shop. You only pay once you’re happy.",
-        "cta_btn": "Book 15 min →", "weiter": "Read more →", "blog": "Blog", "ratgeber": "Guide",
+        "cta_h": "Let’s talk briefly.", "cta_p": "In a free intro call you tell us where things are stuck. We tell you honestly what is worth doing and what isn’t.",
+        "cta_btn": "Book a call", "weiter": "Read more →", "blog": "Blog", "ratgeber": "Guide",
         "wissen": "Knowledge", "passend": "Related guides and solutions.", "alle_blog": "All blog posts →", "alle_ratgeber": "All guides →",
         "sprache_kurz": "DE", "sprache_name": "Deutsch", "sprache_label": "Auf Deutsch wechseln",
     },
@@ -112,6 +112,10 @@ LABEL_EN = {
     "Manufakturen": "Makers & manufacturers", "Feinkost": "Fine food", "Standorte": "Locations",
     "Shopify-Agentur Wien": "Shopify agency Vienna", "Shopify-Agentur Mainz": "Shopify agency Mainz", "AICE": "AICE",
     "FAQ": "FAQ", "Kontakt": "Contact", "Website-Check": "Website check",
+    "Für Businesses": "For businesses", "Für Unternehmen": "For companies", "Vorlagen": "Templates",
+    "Shop & Website": "Shop & website", "Gefunden werden": "Get found", "Branchen & Orte": "Industries & locations",
+    "Gratis & AICE": "Free & AICE", "Übersicht für Businesses": "Overview for businesses", "Übersicht für Unternehmen": "Overview for companies",
+    "Individuelle Software": "Custom software", "Paid Ads": "Paid ads",
 }
 KICKER_EN = {"KI": "AI", "Plug & Play": "Plug & Play", "Shop-Aufbau": "Shop setup", "Werbung": "Advertising",
              "Mehr Umsatz": "More revenue", "Content": "Content", "Optimierung": "Optimization",
@@ -143,32 +147,32 @@ def sprachwahl_html(p, cls="sprachwahl"):
 # Navigation & Footer – nur hier pflegen
 # ---------------------------------------------------------------------------
 NAV = [
-    ("starten", "Shop starten", "/shop-starten.html"),
-    ("entwicklung", "Entwicklung", "/entwicklung.html"),
-    ("ads", "Ads & SEO", "/paid-ads.html"),
+    ("businesses", "Für Businesses", "/fuer-businesses.html"),
+    ("unternehmen", "Für Unternehmen", "/fuer-unternehmen.html"),
     ("check", "Website-Check", "/#check"),
-    ("blog", "Blog", "/blog/"),
-    ("ratgeber", "Ratgeber", "/ratgeber/"),
+    ("vorlagen", "Vorlagen", "/vorlagen.html"),
     ("ueber-uns", "Über uns", "/ueber-uns.html"),
 ]
 
+# Footer nach den zwei Zielgruppen gruppiert; alle Detailseiten bleiben verlinkt (für Google).
 FOOTER = [
-    ("Produkte", [
-        ("Online-Store aufsetzen", "/shop-starten.html"),
-        ("Store-Entwicklung", "/entwicklung.html"),
-        ("Paid Ads & SEO", "/paid-ads.html"),
-        ("Shopify an Website anbinden", "/shopify-an-website-anbinden.html"),
-        ("Angebot & Ablauf", "/angebot.html"),
-    ]),
-    ("Leistungen", [
+    ("Shop & Website", [
+        ("Übersicht für Businesses", "/fuer-businesses.html"),
+        ("Shop starten", "/shop-starten.html"),
         ("Online Stores", "/online-stores.html"),
         ("Webseiten", "/webseiten.html"),
+        ("Shopify-Umzug", "/shopify-umzug.html"),
+        ("Shop-Optimierung", "/shop-optimierung.html"),
+        ("Shopify an Website anbinden", "/shopify-an-website-anbinden.html"),
+        ("Branding", "/branding.html"),
+    ]),
+    ("Gefunden werden", [
+        ("SEO für Shops", "/seo.html"),
+        ("In ChatGPT gefunden werden", "/ki-sichtbarkeit.html"),
+        ("Paid Ads", "/paid-ads.html"),
         ("Google Ads", "/google-ads.html"),
         ("Meta Ads", "/meta-ads.html"),
-        ("SEO für Shops", "/seo.html"),
-        ("Shop-Optimierung", "/shop-optimierung.html"),
-        ("Shopify-Umzug", "/shopify-umzug.html"),
-        ("Branding", "/branding.html"),
+        ("KI in der Werbung", "/ki-werbeanzeigen.html"),
         ("Blogs", "/blogs.html"),
     ]),
     ("KI für Shops", [
@@ -176,25 +180,28 @@ FOOTER = [
         ("KI-Produkttexte", "/ki-produkttexte.html"),
         ("KI-Produktbilder", "/ki-produktbilder.html"),
         ("KI-Chatbot", "/ki-chatbot.html"),
-        ("KI in der Werbung", "/ki-werbeanzeigen.html"),
-        ("In ChatGPT gefunden werden", "/ki-sichtbarkeit.html"),
+    ]),
+    ("Für Unternehmen", [
+        ("Übersicht für Unternehmen", "/fuer-unternehmen.html"),
         ("KI-Automatisierung", "/ki-automatisierung.html"),
         ("KI-Agenten", "/ki-agenten.html"),
+        ("Individuelle Software", "/entwicklung.html"),
         ("KI-Workshop", "/ki-workshop.html"),
     ]),
-    ("Branchen", [
+    ("Branchen & Orte", [
+        ("Branchen", "/branchen.html"),
         ("Kunstgalerien", "/kunstgalerien.html"),
         ("Künstler:innen", "/kuenstler.html"),
         ("Mode", "/mode.html"),
         ("Kosmetik", "/kosmetik.html"),
         ("Manufakturen", "/manufakturen.html"),
         ("Feinkost", "/feinkost.html"),
-    ]),
-    ("Standorte", [
         ("Shopify-Agentur Wien", "/shopify-agentur-wien.html"),
         ("Shopify-Agentur Mainz", "/shopify-agentur-mainz.html"),
     ]),
-    ("AICE", [
+    ("Gratis & AICE", [
+        ("Vorlagen", "/vorlagen.html"),
+        ("Angebot & Ablauf", "/angebot.html"),
         ("Über uns", "/ueber-uns.html"),
         ("Blog", "/blog/"),
         ("Ratgeber", "/ratgeber/"),

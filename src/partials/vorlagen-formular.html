@@ -1,0 +1,25 @@
+<dialog class="vl-dialog" id="vl-dialog" aria-labelledby="vl-dialog-titel">
+  <form class="vl-form" name="vorlage-download" method="POST" action="/danke.html" data-netlify="true" novalidate>
+    <button type="button" class="vl-zu" data-vl-zu aria-label="Fenster schließen"><span aria-hidden="true">×</span></button>
+    <div class="vl-schritt" data-vl-schritt="1">
+      <p class="vl-dialog-art">Kostenlose Vorlage</p>
+      <h2 id="vl-dialog-titel" class="vl-dialog-titel" data-vl-titel>Vorlage</h2>
+      <label class="vl-label" for="vl-email">Deine E-Mail-Adresse</label>
+      <input class="vl-email" id="vl-email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" required aria-describedby="vl-fehler vl-hinweis">
+      <p class="vl-fehler" id="vl-fehler" hidden></p>
+      <p class="vl-hinweis" id="vl-hinweis">Wir schicken dir die Vorlage und melden uns ggf. einmal persönlich. Kein Newsletter. Mehr in der <a href="/datenschutz.html">Datenschutzerklärung</a>.</p>
+      <p hidden><label>Nicht ausfüllen: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+      <button class="btn btn-primary vl-senden" type="submit">Vorlage herunterladen</button>
+    </div>
+    <div class="vl-schritt" data-vl-schritt="2" hidden>
+      <p class="vl-dialog-art">Fertig</p>
+      <h2 class="vl-dialog-titel" tabindex="-1" data-vl-fertig>Deine Vorlage ist bereit</h2>
+      <p class="vl-text">Lade sie hier herunter. Die HTML-Version kannst du im Browser ausfüllen und danach drucken.</p>
+      <ul class="vl-links">
+        <li><a class="btn btn-primary" data-vl-pdf href="#" download>PDF herunterladen</a></li>
+        <li><a class="btn btn-ghost" data-vl-html href="#" target="_blank" rel="noopener">Im Browser öffnen (HTML)</a></li>
+      </ul>
+      <button type="button" class="vl-textknopf" data-vl-zu>Schließen</button>
+    </div>
+  </form>
+</dialog>

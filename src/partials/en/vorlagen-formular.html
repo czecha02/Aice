@@ -1,0 +1,25 @@
+<dialog class="vl-dialog" id="vl-dialog" aria-labelledby="vl-dialog-titel">
+  <form class="vl-form" name="template-download" method="POST" action="/danke.html" data-netlify="true" novalidate>
+    <button type="button" class="vl-zu" data-vl-zu aria-label="Close window"><span aria-hidden="true">×</span></button>
+    <div class="vl-schritt" data-vl-schritt="1">
+      <p class="vl-dialog-art">Free template</p>
+      <h2 id="vl-dialog-titel" class="vl-dialog-titel" data-vl-titel>Template</h2>
+      <label class="vl-label" for="vl-email">Your email address</label>
+      <input class="vl-email" id="vl-email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" required aria-describedby="vl-fehler vl-hinweis">
+      <p class="vl-fehler" id="vl-fehler" hidden></p>
+      <p class="vl-hinweis" id="vl-hinweis">We will send you the template and may get in touch personally once. No newsletter. More in our <a href="/en/privacy.html">privacy policy</a>.</p>
+      <p hidden><label>Do not fill in: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+      <button class="btn btn-primary vl-senden" type="submit">Download template</button>
+    </div>
+    <div class="vl-schritt" data-vl-schritt="2" hidden>
+      <p class="vl-dialog-art">Done</p>
+      <h2 class="vl-dialog-titel" tabindex="-1" data-vl-fertig>Your template is ready</h2>
+      <p class="vl-text">Download it here. You can fill in the HTML version in your browser and print it afterwards.</p>
+      <ul class="vl-links">
+        <li><a class="btn btn-primary" data-vl-pdf href="#" download>Download PDF</a></li>
+        <li><a class="btn btn-ghost" data-vl-html href="#" target="_blank" rel="noopener">Open in browser (HTML)</a></li>
+      </ul>
+      <button type="button" class="vl-textknopf" data-vl-zu>Close</button>
+    </div>
+  </form>
+</dialog>

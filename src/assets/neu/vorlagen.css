@@ -1,0 +1,82 @@
+/* AICE – Seite „Kostenlose Vorlagen“ (nur auf vorlagen.html und en/templates.html eingebunden).
+   Die Vorschau zeigt jede Vorlage als kleines A4-Blatt; die Zahl der Blätter im Stapel entspricht den Seiten. */
+.vl{--vl-navy:#0b1830;--vl-mint:#5eead4;--vl-mint-d:#0f766e;--vl-stein:#e4e8ee;--vl-linie:#c4ccd8;
+  --vl-g:"Inter Tight","Inter",system-ui,sans-serif;--vl-s:"Instrument Serif",Georgia,serif}
+.vl-raster{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.vl-karte{display:flex;flex-direction:column;background:var(--card,#fff);border:1px solid var(--line,#e1e5f0);border-radius:14px;overflow:hidden}
+.vl-tisch{background:var(--vl-stein);padding:30px 34px 38px 26px;display:flex;justify-content:center}
+.vl-karte-text{display:flex;flex-direction:column;gap:10px;padding:22px 24px 24px;flex:1}
+.vl-karte h2{font-size:1.45rem;margin:0}
+.vl-karte p{margin:0;color:var(--muted,#5a6273)}
+.vl-umfang{font-size:.9rem}
+.vl-karte .btn{margin-top:auto;align-self:flex-start}
+.vl-karte-text .vl-umfang{margin-bottom:8px}
+
+/* Mini-Blatt */
+.vl-blatt{position:relative;width:100%;max-width:210px;aspect-ratio:210/297;background:#fff;border:1px solid var(--vl-linie);
+  font-family:var(--vl-g);color:var(--vl-navy);padding:7% 8%;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.vl-s2{box-shadow:7px 7px 0 -1px #fff,7px 7px 0 0 var(--vl-linie)}
+.vl-s3{box-shadow:7px 7px 0 -1px #fff,7px 7px 0 0 var(--vl-linie),14px 14px 0 -1px #fff,14px 14px 0 0 var(--vl-linie)}
+.vl-s4{box-shadow:6px 6px 0 -1px #fff,6px 6px 0 0 var(--vl-linie),12px 12px 0 -1px #fff,12px 12px 0 0 var(--vl-linie),18px 18px 0 -1px #fff,18px 18px 0 0 var(--vl-linie)}
+.vl-kopf{background:var(--vl-navy);color:#fff;padding:9px 9px 11px;border-bottom:4px solid var(--vl-mint);display:flex;flex-direction:column;gap:5px}
+.vl-kopf small{font:800 7px/1 var(--vl-g);letter-spacing:.12em;color:#c3cee0}
+.vl-kopf b{font:800 12.5px/1.05 var(--vl-g);letter-spacing:-.03em}
+.vl-kopf i{font:400 8px/1.15 var(--vl-s);color:#dfe6f2}
+.vl-h{display:flex;gap:4px;align-items:baseline;border-top:1.5px solid var(--vl-navy);padding-top:3px;margin-top:3px;font:800 7.5px/1 var(--vl-g)}
+.vl-h::before{content:attr(data-nr);color:var(--vl-mint-d)}
+.vl-zeile{display:flex;gap:5px;align-items:center;height:7px}
+.vl-zeile::before{content:"";flex:none;width:6px;height:6px;border:1px solid var(--vl-navy)}
+.vl-zeile::after{content:"";height:2px;background:var(--vl-stein);flex:1}
+.vl-zeile.ok::before{background:var(--vl-mint-d);box-shadow:inset 0 0 0 1px #fff}
+.vl-zeile.kurz::after{flex:.6}
+.vl-feld{display:flex;flex-direction:column;gap:3px}
+.vl-feld::before{content:"";width:40%;height:3px;background:var(--vl-navy);opacity:.75}
+.vl-feld::after{content:"";height:9px;border-bottom:1px solid var(--vl-linie)}
+.vl-feld.gross::after{height:20px;background:repeating-linear-gradient(transparent 0 9px,var(--vl-linie) 9px 10px)}
+.vl-paar{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.vl-spalten{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.vl-spalten span{height:22px;border-top:2.5px solid var(--vl-mint);background:linear-gradient(var(--vl-stein),var(--vl-stein)) 0 5px/80% 2px no-repeat,linear-gradient(var(--vl-stein),var(--vl-stein)) 0 10px/95% 2px no-repeat,linear-gradient(var(--vl-stein),var(--vl-stein)) 0 15px/60% 2px no-repeat}
+.vl-formel{margin-top:auto;border:1.2px solid var(--vl-navy);padding:5px;display:flex;justify-content:space-between;align-items:center;font:700 6.5px/1 var(--vl-g)}
+.vl-formel span:last-child{width:34%;border-bottom:1.2px solid var(--vl-navy);height:8px}
+.vl-fuss{margin-top:auto;font:700 5.5px/1 var(--vl-g);color:var(--vl-navy)}
+.vl-formel+.vl-fuss{margin-top:4px}
+
+/* Hinweis unter den Karten */
+.vl-unten{margin-top:34px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 28px;align-items:center;border-top:1px solid var(--line,#e1e5f0);padding-top:24px}
+.vl-unten p{margin:0;color:var(--muted,#5a6273);max-width:44em}
+
+/* Dialog */
+.vl-schritt[hidden]{display:none}
+.vl-dialog{margin:auto;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:14px;padding:0;color:var(--ink,#0f2a52);background:#fff;box-shadow:0 24px 70px rgba(11,24,48,.35)}
+.vl-dialog::backdrop{background:rgba(11,24,48,.62)}
+html.vl-offen{overflow:hidden}
+.vl-form{position:relative;padding:30px 28px 26px;margin:0}
+.vl-schritt{display:flex;flex-direction:column;gap:12px}
+.vl-dialog-art{margin:0;font-size:.9rem;font-weight:600;color:var(--vl-mint-d,#0f766e)}
+.vl-dialog-titel{font-size:1.6rem;margin:0 0 6px;padding-right:36px;line-height:1.15}
+.vl-dialog-titel:focus,.vl-dialog-titel:focus-visible{outline:none}
+.vl-label{font-weight:600;font-size:.95rem}
+.vl-email{font:inherit;font-size:16px;width:100%;min-height:48px;padding:10px 14px;border:1.5px solid #9aa6ba;border-radius:10px;background:#fff;color:inherit}
+.vl-email:focus{outline:3px solid var(--blue,#1f3f73);outline-offset:1px;border-color:var(--ink,#0f2a52)}
+.vl-email[aria-invalid="true"]{border-color:#a1361f}
+.vl-fehler{margin:0;color:#a1361f;font-weight:600;font-size:.92rem}
+.vl-hinweis,.vl-text{margin:0;font-size:.9rem;color:var(--muted,#5a6273);line-height:1.5}
+.vl-senden{width:100%;margin-top:4px}
+.vl-zu{position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;border-radius:999px;background:transparent;font-size:28px;line-height:1;cursor:pointer;color:inherit}
+.vl-zu:hover{background:#eef1f6}
+.vl-links{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.vl-links .btn{width:100%;justify-content:center;text-align:center}
+.vl-textknopf{align-self:center;border:0;background:none;color:var(--muted,#5a6273);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px;padding:0 12px;font:inherit;font-size:.95rem}
+
+@media (max-width:980px){.vl-raster{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){
+  .vl-raster{grid-template-columns:1fr;gap:20px}
+  .vl-tisch{padding:24px 30px 32px 22px}
+  .vl-blatt{max-width:170px}
+  .vl-unten{grid-template-columns:1fr}
+  .vl-form{padding:26px 20px 22px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .vl-dialog[open]{animation:vl-auf .18s ease-out}
+  @keyframes vl-auf{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+}
