@@ -418,6 +418,107 @@
       setTimeout(function () { if (w.parentNode) w.parentNode.removeChild(w); }, 650);
     });
   })();
+
+  /* ------------------------------------------------------------ Zielgruppen-Funnels (Startseite, Karten in der Bühne)
+     Ein Schritt pro Frage, Pflichtgruppen über data-pflicht, Versand im letzten Schritt wie die Projekt-Anfrage. */
+  $$('dialog.js-funnel').forEach(function (dlg) {
+    var form = $('.js-funnel-form', dlg);
+    var schritte = $$('.schritt[data-schritt]', form).filter(function (s) { return s.getAttribute('data-schritt') !== 'fertig'; });
+    var fertig = $('[data-schritt="fertig"]', form);
+    var zur = $('.js-f-zurueck', form), wei = $('.js-f-weiter', form);
+    var n = schritte.length, aktuell = 1, sendet = false, erledigt = false;
+
+    function zeige(i, fokus) {
+      form.setAttribute('data-richtung', i < aktuell ? 'zurueck' : 'vor');
+      aktuell = i;
+      schritte.forEach(function (s, k) { s.hidden = k + 1 !== i; });
+      fertig.hidden = true;
+      $('.js-nr', form).textContent = String(i);
+      $('.js-balken', form).style.width = (i / n * 100) + '%';
+      zur.hidden = i === 1;
+      wei.textContent = i === n ? T('Anfrage senden', 'Send enquiry') : T('Weiter', 'Next');
+      if (fokus) { var l = $('legend', schritte[i - 1]); if (l) l.focus({ preventScroll: true }); }
+      var inner = $('.panel-in', dlg); if (inner) inner.scrollTop = 0;
+    }
+
+    function fehler(s, text, el) {
+      var f = $('.js-fehler', s);
+      f.textContent = text; f.hidden = !text;
+      if (text && el) el.focus();
+    }
+
+    function pruefe(s) {
+      var gruppen = $$('[data-pflicht]', s);
+      for (var g = 0; g < gruppen.length; g++) {
+        if (!$('input:checked', gruppen[g])) {
+          fehler(s, T('Bitte wähle eine Antwort aus.', 'Please choose an answer.'), $('input', gruppen[g]));
+          return false;
+        }
+      }
+      var mail = $('input[type="email"]', s);
+      if (mail) {
+        var ok = MAIL_OK.test(mail.value.trim());
+        mail.setAttribute('aria-invalid', ok ? 'false' : 'true');
+        if (!ok) { fehler(s, T('Bitte gib eine gültige E-Mail-Adresse an.', 'Please enter a valid email address.'), mail); return false; }
+      }
+      fehler(s, '');
+      return true;
+    }
+
+    function weiter() {
+      if (sendet) return;
+      if (erledigt) { Dialoge.schliessen(); return; }
+      var s = schritte[aktuell - 1];
+      if (!pruefe(s)) return;
+      if (aktuell < n) { zeige(aktuell + 1, true); return; }
+      sendet = true; wei.disabled = true; wei.textContent = T('Wird gesendet …', 'Sending …');
+      sende(form).then(function () {
+        sendet = false; erledigt = true; wei.disabled = false;
+        schritte.forEach(function (x) { x.hidden = true; });
+        fertig.hidden = false; zur.hidden = true;
+        $('.schritt-kopf', form).hidden = true; $('.schritt-balken', form).hidden = true;
+        wei.textContent = T('Schließen', 'Close');
+        $('h3', fertig).focus({ preventScroll: true });
+      }, function () {
+        sendet = false; wei.disabled = false; wei.textContent = T('Erneut senden', 'Send again');
+        fehler(s, FEHLER_TEXT);
+      });
+    }
+
+    form.addEventListener('submit', function (e) { e.preventDefault(); weiter(); });
+    zur.addEventListener('click', function () { if (aktuell > 1) zeige(aktuell - 1, true); });
+
+    form.addEventListener('change', function (e) {
+      var i = e.target;
+      if (!i.matches('input')) return;
+      var s = i.closest('.schritt');
+      if (i.checked && i.type === 'checkbox') {
+        // „Weiß ich noch nicht“ schließt die anderen Antworten aus und umgekehrt
+        var exkl = i.hasAttribute('data-exklusiv');
+        $$('input[name="' + i.name + '"]', form).forEach(function (o) {
+          if (o !== i && (exkl || o.hasAttribute('data-exklusiv'))) o.checked = false;
+        });
+      }
+      if (i.checked) fehler(s, '');
+      // Schritte mit nur einer Einzelauswahl gehen nach dem Antippen von selbst weiter
+      if (i.type === 'radio' && s && s.hasAttribute('data-auto') && Number(s.getAttribute('data-schritt')) === aktuell) {
+        setTimeout(function () { if (Number(s.getAttribute('data-schritt')) === aktuell) weiter(); }, 260);
+      }
+    });
+
+    // Nach dem Schließen: abgeschickte Funnels zurücksetzen, offene behalten ihren Stand
+    document.addEventListener('aice:dialog', function (e) {
+      if (e.detail.id !== dlg.id) return;
+      if (e.detail.offen) { if (!erledigt) zeige(aktuell, true); return; }
+      if (!erledigt) return;
+      erledigt = false; form.reset();
+      $('.schritt-kopf', form).hidden = false; $('.schritt-balken', form).hidden = false;
+      $$('.js-fehler', form).forEach(function (f) { f.hidden = true; });
+      zeige(1, false);
+    });
+
+    zeige(1, false);
+  });
 })();
 
 /* Fokusrahmen im Funnel nur zeigen, wenn mit der Tastatur bedient wird */

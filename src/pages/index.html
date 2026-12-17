@@ -36,20 +36,20 @@ style: neu
       </div>
       <div class="buehne-wege" role="group" aria-label="Wähle deinen Weg">
       <section class="pfad pfad-hell" aria-labelledby="pfad-b">
-        <p class="pfad-fuer">Für Businesses</p>
-        <h2 id="pfad-b">Mehr verkaufen.</h2>
-        <p class="pfad-wer">Für Shops, Marken und kleine Businesses.</p>
+        <p class="pfad-fuer">Für Shops &amp; Selbstständige</p>
+        <h2 id="pfad-b"><a class="pfad-ganz" href="/fuer-businesses.html" data-oeffnet="funnel-b" aria-haspopup="dialog">Mehr verkaufen.</a></h2>
+        <p class="pfad-wer">Onlineshops, lokale Geschäfte, kleine Marken und Solo-Selbstständige.</p>
         <ul class="pfad-liste">
           <li><a href="/shop-starten.html" data-funnel="Shopify-Shop"><b>Shopify-Shops</b><span>Aufbau, Umzug, Weiterentwicklung</span><i aria-hidden="true">→</i></a></li>
           <li><a href="/seo.html" data-funnel="Website,SEO"><b>Websites &amp; SEO</b><span>Gefunden werden, auch in KI-Suchen</span><i aria-hidden="true">→</i></a></li>
           <li><a href="/paid-ads.html" data-funnel="Werbung (Google/Meta)"><b>Google &amp; Meta Ads</b><span>Werbung, die sich messen lässt</span><i aria-hidden="true">→</i></a></li>
         </ul>
-        <a class="pfad-alle" href="/fuer-businesses.html">Alles für Businesses <span aria-hidden="true">→</span></a>
+        <a class="pfad-alle" href="/fuer-businesses.html">Alles für Shops &amp; Selbstständige <span aria-hidden="true">→</span></a>
       </section>
       <section class="pfad pfad-dunkel" aria-labelledby="pfad-u">
         <p class="pfad-fuer">Für Unternehmen</p>
-        <h2 id="pfad-u">Effizienter arbeiten.</h2>
-        <p class="pfad-wer">Für mittelständische B2B-Firmen.</p>
+        <h2 id="pfad-u"><a class="pfad-ganz" href="/fuer-unternehmen.html" data-oeffnet="funnel-u" aria-haspopup="dialog">Effizienter arbeiten.</a></h2>
+        <p class="pfad-wer">Mittelstand und B2B-Firmen mit Teams und festen Abläufen.</p>
         <ul class="pfad-liste">
           <li><a href="/entwicklung.html" data-funnel="Individuelle Software,KI-Agenten"><b>Software &amp; KI-Agenten</b><span>Individuell für eure Abläufe</span><i aria-hidden="true">→</i></a></li>
           <li><a href="/ki-automatisierung.html" data-funnel="KI-Automatisierung"><b>Automatisierungen</b><span>Routinearbeit abgeben</span><i aria-hidden="true">→</i></a></li>
@@ -58,13 +58,15 @@ style: neu
         <a class="pfad-alle" href="/fuer-unternehmen.html">Alles für Unternehmen <span aria-hidden="true">→</span></a>
       </section>
       </div>
-      <div class="buehne-fuss">
+      <div class="buehne-fuss screening">
         <div class="check-text">
-          <label class="check-titel" for="hero-check-url">Kostenloser Website-Check</label>
-          <p class="check-sub">Technik, SEO und KI-Sichtbarkeit. Ergebnis in Sekunden.</p>
+          <p class="screening-badge"><span>Kostenlos</span></p>
+          <label class="check-titel" for="hero-check-url">Business Screening</label>
+          <p class="check-sub">Technik, SEO und Sichtbarkeit in ChatGPT &amp; Co. sofort. Mit KI-Analyse auch Branche, Wettbewerb und Wachstumschancen.</p>
+          <ul class="screening-punkte" aria-label="Was das Screening prüft"><li>Technik &amp; Tempo</li><li>SEO</li><li>KI-Sichtbarkeit</li><li>Branche &amp; Wettbewerb</li></ul>
         </div>
         <form class="hero-check" action="#check" novalidate>
-          <div class="hero-check-zeile"><svg class="hero-check-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9M12 3c-2.5 2.7-3.8 5.7-3.8 9s1.3 6.3 3.8 9"/></svg><input id="hero-check-url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="dein-shop.de"><button type="submit" class="btn btn-mint">Gratis prüfen</button></div>
+          <div class="hero-check-zeile"><svg class="hero-check-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9M12 3c-2.5 2.7-3.8 5.7-3.8 9s1.3 6.3 3.8 9"/></svg><input id="hero-check-url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="dein-shop.de"><button type="submit" class="btn btn-mint">Screening starten <span aria-hidden="true">→</span></button></div>
         </form>
       </div>
     </div>
@@ -569,5 +571,121 @@ document.querySelector('.hero-check').addEventListener('submit', function (e) {
       </dl>
       <p class="mini">Wir melden uns innerhalb von 24 Stunden.</p>
     </div>
+  </div>
+</dialog>
+<dialog id="funnel-b" class="panel panel-projekt panel-funnel js-funnel" aria-labelledby="funnel-b-titel">
+  <div class="panel-in">
+    <div class="panel-kopf">
+      <h2 id="funnel-b-titel" class="panel-titel">Dein Business, kurz erklärt</h2>
+      <button type="button" class="x" data-schliesst aria-label="Fragen schließen"><span aria-hidden="true">×</span></button>
+    </div>
+    <form class="js-funnel-form" name="funnel-b" method="POST" action="/danke.html" data-netlify="true" novalidate>
+      <input type="hidden" name="_subject" value="Neue Anfrage: Shops &amp; Selbstständige">
+      <input type="hidden" name="Zielgruppe" value="Shops &amp; Selbstständige">
+      <p hidden><label>Nicht ausfüllen: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+      <div class="schritt-kopf">
+        <p class="funnel-intro">5 kurze Fragen, etwa 2 Minuten.</p>
+        <p class="schritt-zaehler" aria-live="polite"><span class="js-nr">1</span> von 5</p>
+      </div>
+      <div class="schritt-balken" aria-hidden="true"><i class="js-balken"></i></div>
+      <fieldset class="schritt" data-schritt="1" data-auto>
+        <legend tabindex="-1">Was beschreibt dich am besten?</legend>
+        
+        <div class="optionen" data-pflicht="Art"><label class="option"><input type="radio" name="Art" value="Onlineshop"><span>Onlineshop</span></label><label class="option"><input type="radio" name="Art" value="Lokales Geschäft oder Dienstleister"><span>Lokales Geschäft oder Dienstleister</span></label><label class="option"><input type="radio" name="Art" value="Marke mit eigenen Produkten"><span>Marke mit eigenen Produkten</span></label><label class="option"><input type="radio" name="Art" value="Solo-Selbstständig oder freiberuflich"><span>Solo-Selbstständig oder freiberuflich</span></label><label class="option"><input type="radio" name="Art" value="Gerade in der Gründung"><span>Gerade in der Gründung</span></label></div>
+        <p class="feld-fehler js-fehler" role="alert" hidden></p>
+      </fieldset>
+      <fieldset class="schritt" data-schritt="2" hidden>
+        <legend tabindex="-1">Was möchtest du erreichen?</legend>
+        <p class="mini">Mehrfachauswahl möglich.</p>
+        <div class="chips" data-pflicht="Ziele"><label class="chip"><input type="checkbox" name="Ziele" value="Neuer Shop oder neue Website"><span>Neuer Shop oder neue Website</span></label><label class="chip"><input type="checkbox" name="Ziele" value="Bestehenden Shop verbessern"><span>Bestehenden Shop verbessern</span></label><label class="chip"><input type="checkbox" name="Ziele" value="Bei Google gefunden werden"><span>Bei Google gefunden werden</span></label><label class="chip"><input type="checkbox" name="Ziele" value="In ChatGPT &amp; Co. empfohlen werden"><span>In ChatGPT &amp; Co. empfohlen werden</span></label><label class="chip"><input type="checkbox" name="Ziele" value="Mehr Verkäufe durch Werbung"><span>Mehr Verkäufe durch Werbung</span></label><label class="chip"><input type="checkbox" name="Ziele" value="Weniger Handarbeit im Alltag"><span>Weniger Handarbeit im Alltag</span></label><label class="chip"><input type="checkbox" name="Ziele" value="Weiß ich noch nicht" data-exklusiv><span>Weiß ich noch nicht</span></label></div>
+        <p class="feld-fehler js-fehler" role="alert" hidden></p>
+      </fieldset>
+      <fieldset class="schritt" data-schritt="3" hidden>
+        <legend tabindex="-1">Wo stehst du gerade?</legend>
+        
+        <div class="optionen optionen-klein" data-pflicht="Stand"><label class="option"><input type="radio" name="Stand" value="Noch keine Website"><span>Noch keine Website</span></label><label class="option"><input type="radio" name="Stand" value="Website vorhanden"><span>Website vorhanden</span></label><label class="option"><input type="radio" name="Stand" value="Shopify-Shop vorhanden"><span>Shopify-Shop vorhanden</span></label><label class="option"><input type="radio" name="Stand" value="Shop mit anderem System"><span>Shop mit anderem System</span></label></div><label class="feld"><span>Adresse deiner Website oder Instagram <small>(optional)</small></span><input type="text" name="Link" placeholder="dein-shop.de" inputmode="url"></label>
+        <p class="feld-fehler js-fehler" role="alert" hidden></p>
+      </fieldset>
+      <fieldset class="schritt" data-schritt="4" hidden>
+        <legend tabindex="-1">Budget und Zeitpunkt</legend>
+        <p class="mini">Nur zur Einordnung, alles unverbindlich.</p>
+        <p class="funnel-unterfrage">Budget, ungefähr</p><div class="optionen optionen-klein optionen-raster"><label class="option"><input type="radio" name="Budget" value="bis 2.000 €"><span>bis 2.000 €</span></label><label class="option"><input type="radio" name="Budget" value="2.000–5.000 €"><span>2.000–5.000 €</span></label><label class="option"><input type="radio" name="Budget" value="5.000–10.000 €"><span>5.000–10.000 €</span></label><label class="option"><input type="radio" name="Budget" value="über 10.000 €"><span>über 10.000 €</span></label><label class="option"><input type="radio" name="Budget" value="Weiß ich noch nicht"><span>Weiß ich noch nicht</span></label></div><p class="funnel-unterfrage">Wann soll es losgehen?</p><div class="optionen optionen-klein optionen-raster"><label class="option"><input type="radio" name="Zeitraum" value="So bald wie möglich"><span>So bald wie möglich</span></label><label class="option"><input type="radio" name="Zeitraum" value="In 1–3 Monaten"><span>In 1–3 Monaten</span></label><label class="option"><input type="radio" name="Zeitraum" value="In 3–6 Monaten"><span>In 3–6 Monaten</span></label><label class="option"><input type="radio" name="Zeitraum" value="Noch offen"><span>Noch offen</span></label></div>
+        <p class="feld-fehler js-fehler" role="alert" hidden></p>
+      </fieldset>
+      <fieldset class="schritt" data-schritt="5" hidden>
+        <legend tabindex="-1">Wie erreichen wir dich?</legend>
+        
+        <div class="felder"><label class="feld"><span>E-Mail</span><input type="email" name="email" placeholder="du@beispiel.de" autocomplete="email" required></label><label class="feld"><span>Name <small>(optional)</small></span><input type="text" name="Name" autocomplete="name"></label><label class="feld"><span>Telefon <small>(optional, falls wir anrufen sollen)</small></span><input type="tel" name="Telefon" autocomplete="tel"></label><label class="feld"><span>Noch etwas, das wir wissen sollten? <small>(optional)</small></span><textarea name="Nachricht" rows="3"></textarea></label></div>
+        <p class="mini">Deine Angaben gehen direkt an uns und werden nur für deine Anfrage genutzt. Mehr in der <a href="/datenschutz.html">Datenschutzerklärung</a>.</p>
+        <p class="feld-fehler js-fehler" role="alert" hidden></p>
+      </fieldset>
+      <div class="schritt schritt-fertig" data-schritt="fertig" hidden>
+        <h3 tabindex="-1">Danke, deine Antworten sind bei uns.</h3>
+        <p>Wir schauen sie uns an und melden uns innerhalb von 24 Stunden persönlich mit einer ersten Einschätzung.</p>
+        <p class="funnel-tipp">Bis dahin: Starte das kostenlose <a href="#check" data-sprung>Business Screening</a> für deine Website.</p>
+      </div>
+      <div class="schritt-nav">
+        <button type="button" class="btn btn-umriss-hell js-f-zurueck" hidden>Zurück</button>
+        <button type="submit" class="btn btn-mint js-f-weiter">Weiter</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+<dialog id="funnel-u" class="panel panel-projekt panel-funnel js-funnel" aria-labelledby="funnel-u-titel">
+  <div class="panel-in">
+    <div class="panel-kopf">
+      <h2 id="funnel-u-titel" class="panel-titel">Euer Vorhaben, kurz erklärt</h2>
+      <button type="button" class="x" data-schliesst aria-label="Fragen schließen"><span aria-hidden="true">×</span></button>
+    </div>
+    <form class="js-funnel-form" name="funnel-u" method="POST" action="/danke.html" data-netlify="true" novalidate>
+      <input type="hidden" name="_subject" value="Neue Anfrage: Unternehmen">
+      <input type="hidden" name="Zielgruppe" value="Unternehmen">
+      <p hidden><label>Nicht ausfüllen: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+      <div class="schritt-kopf">
+        <p class="funnel-intro">5 kurze Fragen, etwa 2 Minuten.</p>
+        <p class="schritt-zaehler" aria-live="polite"><span class="js-nr">1</span> von 5</p>
+      </div>
+      <div class="schritt-balken" aria-hidden="true"><i class="js-balken"></i></div>
+      <fieldset class="schritt" data-schritt="1">
+        <legend tabindex="-1">Was soll besser werden?</legend>
+        <p class="mini">Mehrfachauswahl möglich.</p>
+        <div class="chips" data-pflicht="Ziele"><label class="chip"><input type="checkbox" name="Ziele" value="Routinearbeit automatisieren"><span>Routinearbeit automatisieren</span></label><label class="chip"><input type="checkbox" name="Ziele" value="KI-Agent für Service oder Vertrieb"><span>KI-Agent für Service oder Vertrieb</span></label><label class="chip"><input type="checkbox" name="Ziele" value="Eigene Software oder internes Tool"><span>Eigene Software oder internes Tool</span></label><label class="chip"><input type="checkbox" name="Ziele" value="Kundenportal"><span>Kundenportal</span></label><label class="chip"><input type="checkbox" name="Ziele" value="Systeme verbinden"><span>Systeme verbinden</span></label><label class="chip"><input type="checkbox" name="Ziele" value="Zahlen und Dashboards"><span>Zahlen und Dashboards</span></label><label class="chip"><input type="checkbox" name="Ziele" value="Erst Möglichkeiten sehen" data-exklusiv><span>Erst Möglichkeiten sehen</span></label></div>
+        <p class="feld-fehler js-fehler" role="alert" hidden></p>
+      </fieldset>
+      <fieldset class="schritt" data-schritt="2" hidden>
+        <legend tabindex="-1">Wie groß seid ihr?</legend>
+        
+        <div class="optionen optionen-klein optionen-raster" data-pflicht="Teamgroesse"><label class="option"><input type="radio" name="Teamgroesse" value="1–10"><span>1–10</span></label><label class="option"><input type="radio" name="Teamgroesse" value="11–50"><span>11–50</span></label><label class="option"><input type="radio" name="Teamgroesse" value="51–250"><span>51–250</span></label><label class="option"><input type="radio" name="Teamgroesse" value="mehr als 250"><span>mehr als 250</span></label></div><label class="feld"><span>Branche <small>(optional)</small></span><input type="text" name="Branche" placeholder="z. B. Großhandel, Steuerberatung"></label>
+        <p class="feld-fehler js-fehler" role="alert" hidden></p>
+      </fieldset>
+      <fieldset class="schritt" data-schritt="3" hidden>
+        <legend tabindex="-1">Womit arbeitet ihr heute?</legend>
+        <p class="mini">Mehrfachauswahl möglich.</p>
+        <div class="chips"><label class="chip"><input type="checkbox" name="Systeme" value="Microsoft 365"><span>Microsoft 365</span></label><label class="chip"><input type="checkbox" name="Systeme" value="Google Workspace"><span>Google Workspace</span></label><label class="chip"><input type="checkbox" name="Systeme" value="SAP oder anderes ERP"><span>SAP oder anderes ERP</span></label><label class="chip"><input type="checkbox" name="Systeme" value="DATEV"><span>DATEV</span></label><label class="chip"><input type="checkbox" name="Systeme" value="Salesforce oder HubSpot"><span>Salesforce oder HubSpot</span></label><label class="chip"><input type="checkbox" name="Systeme" value="Vor allem Excel"><span>Vor allem Excel</span></label><label class="chip"><input type="checkbox" name="Systeme" value="Anderes" data-exklusiv><span>Anderes</span></label></div><label class="feld"><span>Welcher Ablauf kostet euch am meisten Zeit? <small>(optional)</small></span><input type="text" name="Ablauf" placeholder="z. B. Angebote schreiben, Rechnungen prüfen"></label>
+        <p class="feld-fehler js-fehler" role="alert" hidden></p>
+      </fieldset>
+      <fieldset class="schritt" data-schritt="4" hidden>
+        <legend tabindex="-1">Budget und Zeitpunkt</legend>
+        <p class="mini">Nur zur Einordnung, alles unverbindlich.</p>
+        <p class="funnel-unterfrage">Budget, ungefähr</p><div class="optionen optionen-klein optionen-raster"><label class="option"><input type="radio" name="Budget" value="bis 10.000 €"><span>bis 10.000 €</span></label><label class="option"><input type="radio" name="Budget" value="10.000–30.000 €"><span>10.000–30.000 €</span></label><label class="option"><input type="radio" name="Budget" value="30.000–75.000 €"><span>30.000–75.000 €</span></label><label class="option"><input type="radio" name="Budget" value="über 75.000 €"><span>über 75.000 €</span></label><label class="option"><input type="radio" name="Budget" value="Weiß ich noch nicht"><span>Weiß ich noch nicht</span></label></div><p class="funnel-unterfrage">Wann soll es losgehen?</p><div class="optionen optionen-klein optionen-raster"><label class="option"><input type="radio" name="Zeitraum" value="So bald wie möglich"><span>So bald wie möglich</span></label><label class="option"><input type="radio" name="Zeitraum" value="In 1–3 Monaten"><span>In 1–3 Monaten</span></label><label class="option"><input type="radio" name="Zeitraum" value="In 3–6 Monaten"><span>In 3–6 Monaten</span></label><label class="option"><input type="radio" name="Zeitraum" value="Noch offen"><span>Noch offen</span></label></div>
+        <p class="feld-fehler js-fehler" role="alert" hidden></p>
+      </fieldset>
+      <fieldset class="schritt" data-schritt="5" hidden>
+        <legend tabindex="-1">Wie erreichen wir euch?</legend>
+        
+        <div class="felder"><label class="feld"><span>E-Mail</span><input type="email" name="email" placeholder="du@beispiel.de" autocomplete="email" required></label><label class="feld"><span>Name <small>(optional)</small></span><input type="text" name="Name" autocomplete="name"></label><label class="feld"><span>Firma <small>(optional)</small></span><input type="text" name="Firma" autocomplete="organization"></label><label class="feld"><span>Telefon <small>(optional, falls wir anrufen sollen)</small></span><input type="tel" name="Telefon" autocomplete="tel"></label><label class="feld"><span>Noch etwas, das wir wissen sollten? <small>(optional)</small></span><textarea name="Nachricht" rows="3"></textarea></label></div>
+        <p class="mini">Deine Angaben gehen direkt an uns und werden nur für deine Anfrage genutzt. Mehr in der <a href="/datenschutz.html">Datenschutzerklärung</a>.</p>
+        <p class="feld-fehler js-fehler" role="alert" hidden></p>
+      </fieldset>
+      <div class="schritt schritt-fertig" data-schritt="fertig" hidden>
+        <h3 tabindex="-1">Danke, deine Antworten sind bei uns.</h3>
+        <p>Wir schauen sie uns an und melden uns innerhalb von 24 Stunden persönlich mit einer ersten Einschätzung.</p>
+        <p class="funnel-tipp">Bis dahin: Starte das kostenlose <a href="#check" data-sprung>Business Screening</a> für deine Website.</p>
+      </div>
+      <div class="schritt-nav">
+        <button type="button" class="btn btn-umriss-hell js-f-zurueck" hidden>Zurück</button>
+        <button type="submit" class="btn btn-mint js-f-weiter">Weiter</button>
+      </div>
+    </form>
   </div>
 </dialog>
