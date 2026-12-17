@@ -29,34 +29,40 @@ style: neu
 <section class="buehne" aria-labelledby="hero-titel">
   <div class="wrap">
     <div class="buehne-karte">
-      <div class="buehne-oben">
-        <h1 id="hero-titel">Shops, Software und KI <span>für dein Business.</span></h1>
-        <form class="hero-check" action="#check" novalidate>
-          <label for="hero-check-url"><b>Kostenloser Website-Check</b></label>
-          <div class="hero-check-zeile"><input id="hero-check-url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="dein-shop.de"><button type="submit" class="btn btn-mint">Gratis prüfen</button></div>
-        </form>
+      <div class="buehne-kopf">
+        <h1 id="hero-titel">Shops, Software und KI <em>für dein Business.</em></h1>
+        <p>Wir helfen Shops und Marken, mehr zu verkaufen, und Unternehmen, mit KI und eigener Software effizienter zu arbeiten.</p>
       </div>
-      <p class="buehne-frage">Was brauchst du?</p>
-      <div class="buehne-tabs" role="tablist" aria-label="Für wen">
-        <button type="button" role="tab" id="tab-b" aria-selected="true" aria-controls="panel-b">Für Businesses</button>
-        <button type="button" role="tab" id="tab-u" aria-selected="false" aria-controls="panel-u" tabindex="-1">Für Unternehmen</button>
-      </div>
-      <div class="buehne-inhalt" role="tabpanel" id="panel-b" aria-labelledby="tab-b">
-        <a href="/shop-starten.html" data-funnel="Shopify-Shop"><b>Shopify-Shops</b><span>Aufbau, Umzug, Weiterentwicklung</span></a>
-        <a href="/seo.html" data-funnel="Website,SEO"><b>Websites &amp; SEO</b><span>Gefunden werden, auch in KI-Suchen</span></a>
-        <a href="/paid-ads.html" data-funnel="Werbung (Google/Meta)"><b>Google &amp; Meta Ads</b><span>Werbung, die sich messen lässt</span></a>
-        <a class="buehne-alle" href="/fuer-businesses.html">Alles für Businesses →</a>
-      </div>
-      <div class="buehne-inhalt" role="tabpanel" id="panel-u" aria-labelledby="tab-u" hidden>
-        <a href="/entwicklung.html" data-funnel="Individuelle Software,KI-Agenten"><b>Software &amp; KI-Agenten</b><span>Individuell für eure Abläufe</span></a>
-        <a href="/ki-automatisierung.html" data-funnel="KI-Automatisierung"><b>Automatisierung</b><span>Routinearbeit abgeben</span></a>
-        <a href="/analytics.html" data-funnel="Analytics &amp; BI"><b>Analytics &amp; BI</b><span>Sehen, was wirkt</span></a>
-        <a class="buehne-alle" href="/fuer-unternehmen.html">Alles für Unternehmen →</a>
+      <div class="buehne-wege" role="group" aria-label="Wähle deinen Weg">
+      <section class="pfad pfad-hell" aria-labelledby="pfad-b">
+        <p class="pfad-fuer">Für Businesses</p>
+        <h2 id="pfad-b">Mehr verkaufen.</h2>
+        <p class="pfad-wer">Für Shops, Marken und kleine Businesses.</p>
+        <ul class="pfad-liste">
+          <li><a href="/shop-starten.html" data-funnel="Shopify-Shop"><b>Shopify-Shops</b><span>Aufbau, Umzug, Weiterentwicklung</span><i aria-hidden="true">→</i></a></li>
+          <li><a href="/seo.html" data-funnel="Website,SEO"><b>Websites &amp; SEO</b><span>Gefunden werden, auch in KI-Suchen</span><i aria-hidden="true">→</i></a></li>
+          <li><a href="/paid-ads.html" data-funnel="Werbung (Google/Meta)"><b>Google &amp; Meta Ads</b><span>Werbung, die sich messen lässt</span><i aria-hidden="true">→</i></a></li>
+        </ul>
+        <a class="pfad-alle" href="/fuer-businesses.html">Alles für Businesses <span aria-hidden="true">→</span></a>
+      </section>
+      <section class="pfad pfad-dunkel" aria-labelledby="pfad-u">
+        <p class="pfad-fuer">Für Unternehmen</p>
+        <h2 id="pfad-u">Effizienter arbeiten.</h2>
+        <p class="pfad-wer">Für mittelständische B2B-Firmen.</p>
+        <ul class="pfad-liste">
+          <li><a href="/entwicklung.html" data-funnel="Individuelle Software,KI-Agenten"><b>Software &amp; KI-Agenten</b><span>Individuell für eure Abläufe</span><i aria-hidden="true">→</i></a></li>
+          <li><a href="/ki-automatisierung.html" data-funnel="KI-Automatisierung"><b>Automatisierungen</b><span>Routinearbeit abgeben</span><i aria-hidden="true">→</i></a></li>
+          <li><a href="/analytics.html" data-funnel="Analytics &amp; BI"><b>Analytics &amp; BI</b><span>Sehen, was wirkt</span><i aria-hidden="true">→</i></a></li>
+        </ul>
+        <a class="pfad-alle" href="/fuer-unternehmen.html">Alles für Unternehmen <span aria-hidden="true">→</span></a>
+      </section>
       </div>
       <div class="buehne-fuss">
-        <span>Lieber direkt sprechen?</span>
-        <button type="button" class="btn btn-mint" data-oeffnet="projekt" aria-haspopup="dialog">Erstgespräch buchen</button>
-        <a class="btn btn-umriss" href="mailto:hallo@myaice.de?subject=Anfrage%20%C3%BCber%20myaice.de">Anfrage per E-Mail</a>
+        <form class="hero-check" action="#check" novalidate>
+          <label for="hero-check-url">Kostenloser Website-Check</label>
+          <div class="hero-check-zeile"><input id="hero-check-url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="dein-shop.de"><button type="submit" class="btn btn-mint">Gratis prüfen</button></div>
+        </form>
+        <p class="buehne-reden">Lieber direkt sprechen? <button type="button" class="buehne-link" data-oeffnet="projekt" aria-haspopup="dialog">Erstgespräch buchen</button> oder <a class="buehne-link" href="mailto:hallo@myaice.de?subject=Anfrage%20%C3%BCber%20myaice.de">per E-Mail</a></p>
       </div>
     </div>
   </div>
@@ -72,20 +78,6 @@ document.querySelector('.hero-check').addEventListener('submit', function (e) {
   ziel.value = wert;
   form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true }));
 });
-/* Tabs Businesses / Unternehmen */
-(function () {
-  var tabs = [].slice.call(document.querySelectorAll('.buehne-tabs [role=tab]'));
-  function zeige(t) {
-    tabs.forEach(function (x) { var an = x === t; x.setAttribute('aria-selected', an); x.tabIndex = an ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).hidden = !an; });
-  }
-  tabs.forEach(function (t, i) {
-    t.addEventListener('click', function () { zeige(t); });
-    t.addEventListener('keydown', function (e) {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      var n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; zeige(n); n.focus();
-    });
-  });
-})();
 </script>
 
 <section class="band band-lauf js-bewegt" aria-label="Leistungen">
