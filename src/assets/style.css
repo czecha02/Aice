@@ -880,3 +880,19 @@ footer .wordmark,.nav .wordmark{font-size:26px}
   .ue-versprechen li,.ue-versprechen li+li{padding:26px 0 18px;border-right:0;border-bottom:1px solid var(--line)}
   .ue-kontakt-in{flex-direction:column;align-items:flex-start}
 }
+
+/* Leistungen: Übersicht als ruhige Liste (Stripe-Stil) */
+.lliste{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;margin-top:24px}
+.lliste-kopf,.lliste-reihe{display:grid;grid-template-columns:1.2fr 2fr 1fr 24px;gap:16px;align-items:center;padding:15px 22px}
+.lliste-kopf{background:#f6f8fb;font:600 12px/1 var(--sans,system-ui);color:var(--muted);border-bottom:1px solid var(--line)}
+.lliste-reihe{border-bottom:1px solid var(--line);font-size:15px;color:var(--text);text-decoration:none;transition:background-color .15s}
+.lliste-reihe:last-child{border-bottom:0}
+.lliste-reihe:hover{background:#fafbfd}
+.lliste-reihe b{font-weight:600;color:var(--ink)}
+.lliste-text{color:var(--muted)}
+.lliste-chip{justify-self:start;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px}
+.lliste-b{background:#e7f8f4;color:#0f766e}
+.lliste-u{background:#eef0ff;color:#4b45c6}
+.lliste-pfeil{color:#b3bccb;transition:transform .2s,color .2s}
+.lliste-reihe:hover .lliste-pfeil{color:var(--ink);transform:translateX(3px)}
+@media (max-width:720px){.lliste-kopf{display:none}.lliste-reihe{grid-template-columns:1fr auto;gap:6px 12px}.lliste-text{grid-column:1/-1;grid-row:2;font-size:14px}.lliste-pfeil{display:none}}
