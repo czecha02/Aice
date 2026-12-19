@@ -308,25 +308,30 @@ document.querySelector('.hero-check').addEventListener('submit', function (e) {
 </section>
 
 <section id="team" class="sektion sektion-hell" aria-labelledby="team-titel">
-  <div class="wrap team">
-    <div>
-      <p class="zeige eyebrow">Team</p>
-      <h2 class="zeige" id="team-titel">Who you'll work with.</h2>
-      <div class="person person-gross zeige">
-        <img class="person-foto" src="/assets/neu/img/team-aik.webp" width="560" height="700" alt="Portrait of Aik Czech, founder and owner of AICE" loading="lazy" decoding="async">
-        <div class="person-text">
-          <p class="person-rolle">Founder &amp; owner · AICE</p>
-          <h3>Aik Czech</h3>
-          <p class="mini">Your contact, from the first question to the handover.</p>
+  <div class="wrap">
+    <p class="zeige eyebrow">Team</p>
+    <h2 class="zeige" id="team-titel">Who you'll work with.</h2>
+    <article class="tk zeige">
+      <figure class="tk-foto">
+        <img src="/assets/neu/img/team-aik.webp" width="560" height="700" alt="Portrait of Aik Czech, founder and owner of AICE" loading="lazy" decoding="async">
+        <figcaption class="tk-ort">Vienna &amp; Mainz</figcaption>
+      </figure>
+      <div class="tk-text">
+        <p class="tk-rolle">Founder &amp; owner · AICE</p>
+        <h3 class="tk-name">Aik Czech</h3>
+        <p class="tk-satz">Your contact, from the first question to the handover.</p>
+        <ul class="tk-bereiche" aria-label="Focus areas">
+          <li><span class="tk-nr">01</span><h4>Shop &amp; website</h4><p>Shopify, websites, integrations</p></li>
+          <li><span class="tk-nr">02</span><h4>Getting found</h4><p>SEO, ChatGPT &amp; co., Google and Meta ads</p></li>
+          <li><span class="tk-nr">03</span><h4>AI &amp; automation</h4><p>Workflows that run on their own, and AI agents</p></li>
+          <li><span class="tk-nr">04</span><h4>Custom software</h4><p>Your own tools for your processes: AICE Custom</p></li>
+        </ul>
+        <div class="tk-knoepfe">
+          <button type="button" class="btn btn-mint" data-oeffnet="projekt" aria-haspopup="dialog">Book a call</button>
+          <a class="btn btn-umriss" href="mailto:hallo@myaice.de?subject=Enquiry%20via%20myaice.de">Enquire by email</a>
         </div>
       </div>
-    </div>
-    <ul class="bereiche zeige-gruppe" aria-label="Areas of expertise">
-      <li><h3>Shop &amp; website</h3><p>Shopify, websites, integrations.</p></li>
-      <li><h3>Getting found</h3><p>SEO, ChatGPT &amp; co., Google and Meta ads.</p></li>
-      <li><h3>AI &amp; automation</h3><p>Workflows that run on their own, and AI agents.</p></li>
-      <li><h3>Custom software</h3><p>Your own tools for your processes: AICE Custom.</p></li>
-    </ul>
+    </article>
   </div>
 </section>
 
