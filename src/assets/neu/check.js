@@ -53,6 +53,18 @@
   };
   if (LOKAL) $('.js-wc-mail-vorschau').hidden = false;
 
+  /* Swiss-Raster: 48 Kacheln, die sich mit dem echten Fortschritt füllen (feste Reihenfolge, kein Timer) */
+  var RASTER_N = 48, RASTER_ORDNUNG = (function () { var a = [], s = 7; for (var i = 0; i < RASTER_N; i++) a.push(i); for (var j = RASTER_N - 1; j > 0; j--) { s = (s * 9301 + 49297) % 233280; var k = Math.floor(s / 233280 * (j + 1)); var x = a[j]; a[j] = a[k]; a[k] = x; } return a; })();
+  function rasterFarbe(j) { return j % 7 === 3 ? 'b' : (j % 13 === 5 ? 'c' : 'a'); }
+  function rasterHtml(anteil, vorher) {
+    var z = Math.round(anteil * RASTER_N), v = Math.round((vorher || 0) * RASTER_N), k = new Array(RASTER_N);
+    RASTER_ORDNUNG.forEach(function (idx, j) { k[idx] = j < z ? rasterFarbe(j) + (j >= v ? ' neu' : '') : (j === z ? 'jetzt' : ''); });
+    return '<div class="wc-raster" aria-hidden="true">' + k.map(function (c, i) { return '<i class="' + c + '" style="--i:' + (i % 12) + '"></i>'; }).join('') + '</div>';
+  }
+  var rasterLauf = document.createElement('div');
+  el.domain.insertAdjacentElement('afterend', rasterLauf);
+  var rasterVorher = 0;
+
   /* Zustand eines Laufs. Jeder Start bekommt eine neue Nummer; Antworten alter Läufe werden verworfen. */
   var lauf = 0;
   var z = null;
@@ -96,6 +108,8 @@
     el.balken.setAttribute('aria-valuenow', String(p));
     el.balken.setAttribute('aria-valuetext', p + T(' Prozent', ' percent'));
     el.prozent.textContent = p + ' %';
+    rasterLauf.innerHTML = rasterHtml(p / 100, rasterVorher); rasterVorher = p / 100;
+    el.lauf.classList.toggle('ist-fertig', p === 100);
     var erster = -1;
     SCHRITTE.forEach(function (s, i) { if (erster < 0 && !z.erreicht[s.id]) erster = i; });
     $$('.wc-schritte li', el.lauf).forEach(function (li, i) {
@@ -134,6 +148,7 @@
     el.abbrechen.hidden = false; el.neuLauf.hidden = true;
     el.ergebnis.innerHTML = '';
     el.lauUeber.textContent = T('Prüfung läuft', 'Check in progress');
+    rasterVorher = 0;
   }
 
   function urlFehler(text) {
@@ -491,10 +506,14 @@
     { id: 'strategie', name: 'Alle 5 Bereiche bewerten und Strategie ausarbeiten' },
   ];
 
+  var kiVorher = 0;
   function kiLaufHtml(fertig, aktiv) {
-    return '<div class="wc-ki-lauf"><p class="wc-ueber">' + T('Dein Report wird erstellt', 'Your report is being created') + '</p>' +
+    var n = KI_SCHRITTE.filter(function (s) { return fertig[s.id]; }).length, anteil = n / KI_SCHRITTE.length, vorher = kiVorher;
+    kiVorher = anteil;
+    return '<div class="wc-ki-lauf"><div class="wc-ki-links"><p class="wc-ueber">' + T('Dein Report wird erstellt', 'Your report is being created') + '</p>' +
       '<h3>' + T('Wir gehen dein Geschäft Punkt für Punkt durch', 'We go through your business point by point') + '</h3>' +
       '<p class="wc-erklaerung">' + T('Das dauert meist 3 bis 5 Minuten. Du kannst die Seite offen lassen und nebenbei weiterarbeiten.', 'This usually takes 3 to 5 minutes. You can leave the page open and keep working in the meantime.') + '</p>' +
+      rasterHtml(anteil, vorher) + '<p class="wc-ki-prozent"><b>' + Math.round(anteil * 100) + ' %</b><span>' + n + ' / ' + KI_SCHRITTE.length + ' ' + T('Bereiche erledigt', 'areas done') + '</span></p></div>' +
       '<ol class="wc-ki-schritte">' + KI_SCHRITTE.map(function (s) {
         var st = fertig[s.id] ? 'fertig' : (aktiv === s.id ? 'aktiv' : 'offen');
         var sym = st === 'fertig' ? '✓' : (st === 'aktiv' ? '●' : '○');
@@ -507,6 +526,7 @@
     var meins = z;
     var platz = $('.js-wc-ki', el.ergebnis);
     if (!platz || !meins.token || !meins.email) return;
+    kiVorher = 0;
     var fertig = { technik: true }, aktiv = 'profil';
     platz.innerHTML = kiLaufHtml(fertig, aktiv);
     // Drei Phasen nacheinander, jede als eigene Anfrage: recherche -> test -> bericht
