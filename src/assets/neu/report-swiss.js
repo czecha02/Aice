@@ -444,6 +444,29 @@ function swissHtml(daten, opt) {
   </div>
 </section>`);
 
+  /* ---------- Gliederung: Kapitelnummern und Inhaltsverzeichnis (Web und PDF) ---------- */
+  const kapitel = [];
+  teile.forEach((tl, i) => {
+    const m = /^<section class="sw-plakat(?![^"]*sw-cover)[^"]*"[^>]*aria-labelledby="([^"]+)"/.exec(tl);
+    if (!m) return;
+    const hm = new RegExp('<h[1-6][^>]*id="' + m[1] + '"[^>]*>([\\s\\S]*?)</h[1-6]>').exec(tl);
+    const titel = hm ? hm[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').trim() : '';
+    if (titel) kapitel.push({ i, id: m[1], titel });
+  });
+  const gesamt = String(kapitel.length).padStart(2, '0');
+  kapitel.forEach((k, j) => {
+    k.nr = String(j + 1).padStart(2, '0');
+    teile[k.i] = teile[k.i].replace(/^(<section[^>]*>)/, `$1<p class="sw-kapitel" aria-hidden="true"><b>${k.nr}</b><span>/ ${gesamt}</span><i>${esc(k.titel)}</i></p>`);
+  });
+  const coverI = teile.findIndex(tl => tl.indexOf('sw-cover') > -1 && tl.indexOf('<section') === 0);
+  if (kapitel.length > 2 && coverI > -1) {
+    teile.splice(coverI + 1, 0, `<nav class="sw-plakat sw-inhalt" aria-labelledby="sw-inhalt-h">
+  <div class="sw-raster sw-kopf"><div class="sw-s-links"><p class="sw-marke-klein">${t('Inhalt', 'Contents')}</p>${h(2, 'sw-titel-m sw-abstand', t('Aufbau des Reports', 'How this report is structured'), ' id="sw-inhalt-h"')}</div>
+  <p class="sw-s-rechts sw-lead sw-ruhig sw-unten">${t(`${kapitel.length} Kapitel, vom Überblick zu deinen nächsten Schritten.`, `${kapitel.length} chapters, from the overview to your next steps.`)}</p></div>
+  <ol class="sw-inhalt-liste">${kapitel.map(k => `<li><a href="#${esc(k.id)}"><b>${k.nr}</b><span>${esc(k.titel)}</span></a></li>`).join('')}</ol>
+</nav>`);
+  }
+
   return `<div class="sw${DRUCK ? ' sw-druck' : ''}">${teile.join('\n')}</div>`;
 }
 

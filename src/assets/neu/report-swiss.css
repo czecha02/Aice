@@ -529,3 +529,24 @@
   .sw.sw-druck .sw-cover-domain{font-size:56pt}
   .sw.sw-druck .sw-cover-titel{font-size:28pt}
 }
+
+/* Gliederung: Kapitelzeile, Inhaltsverzeichnis, ein Kapitel pro Druckseite */
+.sw .sw-kapitel{display:flex;align-items:baseline;gap:8px;margin:0 0 22px;padding-bottom:10px;border-bottom:1px solid currentColor;font:500 12px/1.2 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.sw .sw-kapitel b{font-weight:700;color:var(--sw-signal);opacity:1}
+.sw .sw-kapitel i{font-style:normal;margin-left:auto;text-align:right}
+.sw h2[id],.sw h3[id]{scroll-margin-top:150px}
+.sw .sw-tabelle-wrap{position:relative}
+.sw .sw-inhalt-liste{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--sw-spalte);border-top:2px solid var(--sw-navy)}
+.sw .sw-inhalt-liste li{border-bottom:1px solid var(--sw-navy)}
+.sw .sw-inhalt-liste a{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:baseline;padding:14px 0;color:inherit;text-decoration:none;font-weight:700;font-size:17px;line-height:1.3}
+.sw .sw-inhalt-liste a b{font:500 14px ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--sw-signal)}
+.sw .sw-inhalt-liste a:hover span{text-decoration:underline;text-decoration-color:var(--sw-signal);text-underline-offset:4px}
+@container sw (max-width:700px){.sw .sw-inhalt-liste{grid-template-columns:minmax(0,1fr)}.sw .sw-kapitel i{display:none}}
+@media print{
+  .sw .sw-plakat:not(.sw-cover){break-before:page;box-sizing:border-box}
+  .sw .sw-plakat:is(.sw-navy,.sw-mint,.sw-stein,.sw-inhalt):not(.sw-cover){min-height:272mm}
+  .sw .sw-kapitel{margin-bottom:6mm;padding-bottom:2mm;font-size:7.5pt}
+  .sw .sw-inhalt-liste a{padding:4mm 0;font-size:11pt}
+  .sw .sw-inhalt-liste a b{font-size:9pt}
+  .sw .sw-zahl,.sw .sw-zwei>*,.sw .sw-erloese,.sw .sw-chips{break-inside:avoid}
+}
