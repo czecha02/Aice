@@ -325,12 +325,55 @@ document.querySelector('.hero-check').addEventListener('submit', function (e) {
   </div>
 </section>
 
-<section id="blog" class="sektion" aria-labelledby="blog-titel">
+<section id="faq" class="sektion" aria-labelledby="faq-titel">
   <div class="wrap">
-    <p class="zeige eyebrow">Blog</p>
-    <h2 class="zeige" id="blog-titel">Was gerade funktioniert.</h2>
-    {{blog_posts_neu}}
-    <p class="blog-links"><a class="link-pfeil" href="/blog/">Alle Artikel</a> <a class="link-pfeil" href="/ratgeber/">Zum Ratgeber</a></p>
+    <p class="zeige eyebrow">Häufige Fragen</p>
+    <h2 class="zeige" id="faq-titel">Was du vorher wissen willst.</h2>
+    <div class="akk akk-faq zeige-gruppe">
+      <div class="akk-item">
+        <h3 class="akk-titel"><button type="button" class="akk-kopf" id="faq-1" aria-expanded="false" aria-controls="faq-inhalt-1">
+          <span class="l-nr">01</span><span class="akk-text"><span class="l-name">Wie läuft die Zusammenarbeit ab?</span></span><span class="akk-zeichen" aria-hidden="true"><i></i><i></i></span>
+        </button></h3>
+        <div class="akk-inhalt" id="faq-inhalt-1" role="region" aria-labelledby="faq-1" inert><div class="akk-innen"><div class="faq-antwort"><p>Du buchst ein 15-minütiges Gespräch. Passt es, bauen wir dir eine kostenlose Vorschau deines Shops. Gefällt sie dir, bekommst du ein schriftliches Angebot mit Umfang, Zeitplan und Festpreis. Während des Aufbaus zeigen wir dir regelmäßig Zwischenstände, du gibst Feedback, wir setzen um. Bezahlt wird, wenn du zufrieden bist.</p></div></div></div>
+      </div>
+      <div class="akk-item">
+        <h3 class="akk-titel"><button type="button" class="akk-kopf" id="faq-2" aria-expanded="false" aria-controls="faq-inhalt-2">
+          <span class="l-nr">02</span><span class="akk-text"><span class="l-name">Warum stehen auf der Website keine Preise?</span></span><span class="akk-zeichen" aria-hidden="true"><i></i><i></i></span>
+        </button></h3>
+        <div class="akk-inhalt" id="faq-inhalt-2" role="region" aria-labelledby="faq-2" inert><div class="akk-innen"><div class="faq-antwort"><p>Weil jeder Shop anders ist. Statt einer Fantasie-Pauschale bekommst du nach Gespräch und Vorschau einen Festpreis, der genau zu deinem Projekt passt.</p></div></div></div>
+      </div>
+      <div class="akk-item">
+        <h3 class="akk-titel"><button type="button" class="akk-kopf" id="faq-3" aria-expanded="false" aria-controls="faq-inhalt-3">
+          <span class="l-nr">03</span><span class="akk-text"><span class="l-name">Was macht AICE mit KI?</span></span><span class="akk-zeichen" aria-hidden="true"><i></i><i></i></span>
+        </button></h3>
+        <div class="akk-inhalt" id="faq-inhalt-3" role="region" aria-labelledby="faq-3" inert><div class="akk-innen"><div class="faq-antwort"><p>Wir setzen KI dort ein, wo sie deinem Shop Zeit spart oder Verkäufe bringt: bei <a href="/ki-produkttexte.html">Produkttexten</a>, <a href="/ki-produktbilder.html">Produktbildern</a>, im <a href="/ki-chatbot.html">Kundenservice</a>, in der <a href="/ki-werbeanzeigen.html">Werbung</a> und bei der <a href="/ki-automatisierung.html">Automatisierung</a>. Und wir erklären dir verständlich, was dabei passiert. Einen Überblick gibt die Seite <a href="/ki-fuer-online-shops.html">KI für Online-Shops</a>.</p></div></div></div>
+      </div>
+      <div class="akk-item">
+        <h3 class="akk-titel"><button type="button" class="akk-kopf" id="faq-4" aria-expanded="false" aria-controls="faq-inhalt-4">
+          <span class="l-nr">04</span><span class="akk-text"><span class="l-name">Wie werde ich in ChatGPT und anderen KI-Suchen gefunden?</span></span><span class="akk-zeichen" aria-hidden="true"><i></i><i></i></span>
+        </button></h3>
+        <div class="akk-inhalt" id="faq-inhalt-4" role="region" aria-labelledby="faq-4" inert><div class="akk-innen"><div class="faq-antwort"><p>Mit klaren, gut strukturierten Inhalten, sauberen technischen Daten und Erwähnungen auf anderen Seiten. Wie wir dabei vorgehen, erklären wir unter <a href="/ki-sichtbarkeit.html">In ChatGPT gefunden werden</a>.</p></div></div></div>
+      </div>
+      <div class="akk-item">
+        <h3 class="akk-titel"><button type="button" class="akk-kopf" id="faq-5" aria-expanded="false" aria-controls="faq-inhalt-5">
+          <span class="l-nr">05</span><span class="akk-text"><span class="l-name">Gehört der Shop danach mir?</span></span><span class="akk-zeichen" aria-hidden="true"><i></i><i></i></span>
+        </button></h3>
+        <div class="akk-inhalt" id="faq-inhalt-5" role="region" aria-labelledby="faq-5" inert><div class="akk-innen"><div class="faq-antwort"><p>Ja, komplett. Shop, Werbekonten, Domain und Daten laufen auf deinen Namen. Du bist an nichts gebunden und kannst jederzeit allein weitermachen.</p></div></div></div>
+      </div>
+      <div class="akk-item">
+        <h3 class="akk-titel"><button type="button" class="akk-kopf" id="faq-6" aria-expanded="false" aria-controls="faq-inhalt-6">
+          <span class="l-nr">06</span><span class="akk-text"><span class="l-name">Bin ich nach dem Launch auf mich allein gestellt?</span></span><span class="akk-zeichen" aria-hidden="true"><i></i><i></i></span>
+        </button></h3>
+        <div class="akk-inhalt" id="faq-inhalt-6" role="region" aria-labelledby="faq-6" inert><div class="akk-innen"><div class="faq-antwort"><p>Nein. Du bekommst eine Einweisung, damit du deinen Shop selbst pflegen kannst, und wir sind bei Fragen erreichbar. Wer wachsen will, bucht unsere laufende Betreuung mit <a href="/angebot.html#done-for-you">Done for you</a>.</p></div></div></div>
+      </div>
+      <div class="akk-item">
+        <h3 class="akk-titel"><button type="button" class="akk-kopf" id="faq-7" aria-expanded="false" aria-controls="faq-inhalt-7">
+          <span class="l-nr">07</span><span class="akk-text"><span class="l-name">Was passiert mit meinen Daten, wenn KI eingesetzt wird?</span></span><span class="akk-zeichen" aria-hidden="true"><i></i><i></i></span>
+        </button></h3>
+        <div class="akk-inhalt" id="faq-inhalt-7" role="region" aria-labelledby="faq-7" inert><div class="akk-innen"><div class="faq-antwort"><p>Wir wählen Werkzeuge bewusst aus und besprechen mit dir, welche Daten verarbeitet werden. Vertrauliche Kundendaten gehören nicht in öffentliche KI-Tools. Wo nötig, solltest du Datenschutzfragen mit einer Fachperson klären.</p></div></div></div>
+      </div>
+    </div>
+    <p class="blog-links"><a class="link-pfeil" href="/faq.html">Alle Fragen</a> <a class="link-pfeil" href="/blog/">Zum Blog</a> <a class="link-pfeil" href="/ratgeber/">Zum Ratgeber</a></p>
   </div>
 </section>
 

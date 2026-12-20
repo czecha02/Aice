@@ -1496,3 +1496,10 @@ html[lang=en] .wc .wc-schritte::before{content:"Steps"}
 @media(max-width:560px){.sb{grid-template-columns:1fr}.sb-foto,.sb-name,.sb-satz{grid-column:auto}.sb-k{border-right:0!important;min-height:0}.sb-ber{min-height:150px}.sb-foto{aspect-ratio:4/5}}
 @media(prefers-reduced-motion:reduce){.sb-ort i::after{animation:none}}
 .bewegung-aus .sb-ort i::after{animation:none}
+
+/* Startseite: FAQ als Ziehharmonika (statt Blog-Kacheln) */
+.akk-faq .l-name{font-size:clamp(21px,2vw,26px)}
+.faq-antwort{padding:0 64px 26px 64px;max-width:72ch;color:var(--muted);font-size:16px;line-height:1.6}
+.faq-antwort p{margin:0 0 10px}.faq-antwort p:last-child{margin:0}
+.faq-antwort a{color:var(--navy);text-decoration:underline;text-decoration-color:var(--mint-2);text-underline-offset:3px}
+@media(max-width:560px){.faq-antwort{padding:0 4px 22px 4px}}

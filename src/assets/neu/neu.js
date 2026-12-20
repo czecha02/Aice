@@ -176,7 +176,7 @@
     items.forEach(function (item) {
       $('.akk-kopf', item).addEventListener('click', function () {
         var an = !item.classList.contains('ist-offen');
-        items.forEach(function (i) { if (i !== item) setze(i, false); });
+        items.forEach(function (i) { if (i !== item && i.parentNode === item.parentNode) setze(i, false); });
         setze(item, an);
         if (an && item.getBoundingClientRect().top < 70) {
           setTimeout(function () { item.scrollIntoView({ behavior: Bewegung.an() ? 'smooth' : 'instant', block: 'start' }); }, 60);
