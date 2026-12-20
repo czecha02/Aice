@@ -506,27 +506,42 @@
     { id: 'strategie', name: 'Alle 5 Bereiche bewerten und Strategie ausarbeiten' },
   ];
 
-  var kiVorher = 0;
+  var kiVorher = 0, kiZiel = 0, kiDeckel = 0, kiZeig = 0, kiUhr = null;
+  // Zahl läuft weich: springt nie, zählt zum erreichten Stand hoch und kriecht innerhalb des laufenden
+  // Schritts langsam weiter, bleibt aber immer unter dem nächsten Meilenstein (der kommt nur vom Server).
+  function kiTick() {
+    var b = document.querySelector('.js-ki-p');
+    if (!b) { clearInterval(kiUhr); kiUhr = null; return; }
+    if (kiZeig < kiZiel) kiZeig = Math.min(kiZiel, kiZeig + Math.max(.4, (kiZiel - kiZeig) * .12));
+    else if (kiZeig < kiDeckel) kiZeig += (kiDeckel - kiZeig) * .006;
+    b.textContent = Math.floor(kiZeig);
+  }
   function kiLaufHtml(fertig, aktiv) {
-    var n = KI_SCHRITTE.filter(function (s) { return fertig[s.id]; }).length, anteil = n / KI_SCHRITTE.length, vorher = kiVorher;
-    kiVorher = anteil;
-    return '<div class="wc-ki-lauf"><div class="wc-ki-links"><p class="wc-ueber">' + T('Dein Report wird erstellt', 'Your report is being created') + '</p>' +
+    var n = KI_SCHRITTE.filter(function (s) { return fertig[s.id]; }).length;
+    kiZiel = n / KI_SCHRITTE.length * 100;
+    kiDeckel = n < KI_SCHRITTE.length ? (n + .85) / KI_SCHRITTE.length * 100 : 100;
+    if (!kiUhr) kiUhr = setInterval(kiTick, 120);
+    var dom = (z && z.daten && (z.daten.domain || z.daten.host)) || '';
+    var zeilen = KI_SCHRITTE.map(function (s, i) {
+      var st = fertig[s.id] ? 'fertig' : (aktiv === s.id ? 'aktiv' : 'offen');
+      var txt = st === 'fertig' ? T('erledigt', 'done') : (st === 'aktiv' ? T('läuft', 'running') : T('wartet', 'waiting'));
+      return '<li class="wc-term-' + st + '"><span class="wc-term-sym" aria-hidden="true"></span><span class="wc-term-name">' + esc(s.name) + '</span><span class="wc-term-st">' + txt + '</span></li>';
+    }).join('');
+    return '<div class="wc-ki-lauf wc-term"><div class="wc-term-links"><p class="wc-ueber">' + T('Dein Report wird erstellt', 'Your report is being created') + '</p>' +
       '<h3>' + T('Wir gehen dein Geschäft Punkt für Punkt durch', 'We go through your business point by point') + '</h3>' +
       '<p class="wc-erklaerung">' + T('Das dauert meist 3 bis 5 Minuten. Du kannst die Seite offen lassen und nebenbei weiterarbeiten.', 'This usually takes 3 to 5 minutes. You can leave the page open and keep working in the meantime.') + '</p>' +
-      rasterHtml(anteil, vorher) + '<p class="wc-ki-prozent"><b>' + Math.round(anteil * 100) + ' %</b><span>' + n + ' / ' + KI_SCHRITTE.length + ' ' + T('Bereiche erledigt', 'areas done') + '</span></p></div>' +
-      '<ol class="wc-ki-schritte">' + KI_SCHRITTE.map(function (s) {
-        var st = fertig[s.id] ? 'fertig' : (aktiv === s.id ? 'aktiv' : 'offen');
-        var sym = st === 'fertig' ? '✓' : (st === 'aktiv' ? '●' : '○');
-        var txt = st === 'fertig' ? T('Erledigt', 'Done') : (st === 'aktiv' ? T('Läuft', 'Running') : T('Wartet', 'Waiting'));
-        return '<li class="wc-ki-' + st + '"><span class="wc-ki-sym" aria-hidden="true">' + sym + '</span><span>' + esc(s.name) + '</span><span class="wc-ki-st">' + txt + '</span></li>';
-      }).join('') + '</ol></div>';
+      '<p class="wc-term-zahl" aria-hidden="true"><b class="js-ki-p">' + Math.floor(kiZeig) + '</b><small>%</small></p></div>' +
+      '<div class="wc-term-fenster"><div class="wc-term-leiste" aria-hidden="true"><i></i><i></i><i></i><span>aice · business-report</span></div>' +
+      '<p class="wc-term-prompt" aria-hidden="true"><span>$</span> aice report ' + esc(dom || T('deine-seite', 'your-site')) + '</p>' +
+      '<ol class="wc-term-log">' + zeilen + '</ol>' +
+      '<p class="wc-term-fuss">' + n + ' / ' + KI_SCHRITTE.length + ' ' + T('Bereiche erledigt', 'areas done') + '</p></div></div>';
   }
 
   function starteKi() {
     var meins = z;
     var platz = $('.js-wc-ki', el.ergebnis);
     if (!platz || !meins.token || !meins.email) return;
-    kiVorher = 0;
+    kiVorher = 0; kiZeig = 0; kiZiel = 0;
     var fertig = { technik: true }, aktiv = 'profil';
     platz.innerHTML = kiLaufHtml(fertig, aktiv);
     // Drei Phasen nacheinander, jede als eigene Anfrage: recherche -> test -> bericht
