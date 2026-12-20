@@ -146,6 +146,14 @@ def sprachwahl_html(p, cls="sprachwahl"):
     return (f'<a class="{cls}" href="{ziel}" hreflang="{andere}" lang="{andere}" '
             f'aria-label="{T("sprache_label")}" title="{T("sprache_name")}">{T("sprache_kurz")}</a>')
 
+def sprachwahl_kopf_html(p):
+    """Kopfzeile: beide Sprachen sichtbar, die aktuelle markiert; Klick wechselt zur anderen."""
+    ziel = gegenstueck(p) or ("/en/" if SP == "de" else "/")
+    andere = "en" if SP == "de" else "de"
+    return (f'<a class="sprachwahl sprachwahl-kopf" href="{ziel}" hreflang="{andere}" '
+            f'aria-label="{T("sprache_label")}" title="{T("sprache_name")}">'
+            f'<b aria-hidden="true">{SP.upper()}</b><span class="sw-tr" aria-hidden="true">&nbsp;/&nbsp;</span><span class="sw-and" aria-hidden="true">{andere.upper()}</span></a>')
+
 # ---------------------------------------------------------------------------
 # Navigation & Footer – nur hier pflegen
 # ---------------------------------------------------------------------------
@@ -763,7 +771,7 @@ def render(p, pages, partials_je):
     neu_look = p.get("style") == "neu"
     wahl = sprachwahl_html(p)
     if neu_look:
-        body = body.replace('<div class="kopf-aktionen">', '<div class="kopf-aktionen">' + sprachwahl_html(p, "sprachwahl sprachwahl-kopf"), 1)
+        body = body.replace('<div class="kopf-aktionen">', '<div class="kopf-aktionen">' + sprachwahl_kopf_html(p), 1)
         body = formular_ziel(body)
         body = (body.replace("{{kontakt_email}}", kontakt_email_html())
                     .replace("{{kontakt_telefon}}", kontakt_telefon_html())
