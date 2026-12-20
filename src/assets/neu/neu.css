@@ -1548,3 +1548,6 @@ html[lang=en] .wc .wc-schritte::before{content:"Steps"}
 .kopf-menue-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(max-width:600px){.kopf-aktionen>.btn-kopf-check{display:none}}
 @media(max-width:440px){.kopf-aktionen>.btn,.kopf-aktionen>.sprachwahl-kopf{padding:0 11px}}
+
+/* Kopfzeile am PC breiter: Logo und Knöpfe näher an den Rand */
+@media(min-width:1000px){.kopf-in.wrap{max-width:none;padding:0 clamp(24px,3vw,48px)}}
