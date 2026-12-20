@@ -361,9 +361,18 @@
       fd.append('Titel', syn.titel || '');
       fd.append('Kurzbefund', syn.kurzbefund || r.kurzbefund || '');
       fd.append('Sprache', EN ? 'Englisch' : 'Deutsch');
-      fd.append('Anhang', 'Report als HTML-Datei: im Browser öffnen und als PDF drucken.');
-      fd.append('attachment', new File([html], 'AICE-Report-' + String(r.domain || 'website').replace(/[^a-z0-9.-]/gi, '_') + '.html', { type: 'text/html' }));
-      return fetch(ziel.getAttribute('data-endpoint'), { method: 'POST', headers: { Accept: 'application/json' }, body: fd, keepalive: html.length < 60000 });
+      // FormSubmit (AJAX) nimmt keine Dateianhänge an: die Auswertung steht deshalb als Text in der Mail.
+      var txt = function (x) { return typeof x === 'string' ? x : (x && (x.text || x.titel || x.name)) || ''; };
+      var L = function (a) { return Array.isArray(a) ? a : []; };
+      var kats = L(syn.kategorien), schritte = L(syn.naechste_schritte), sicht = (daten.ki && daten.ki.sichtbarkeit) || {};
+      var fr = L(sicht.fragen), gen = fr.filter(function (f) { return f && f.genannt === true; }).length;
+      if (kats.length) fd.append('1 · Bereiche', kats.map(function (k) { return (k.titel || k.id) + ': ' + (k.gut != null ? k.gut : '?') + ' von ' + (k.bewertet != null ? k.bewertet : '?') + ' gut'; }).join('\n'));
+      if (fr.length) fd.append('2 · KI-Sichtbarkeit', 'Genannt in ' + gen + ' von ' + fr.length + ' Kundenfragen\n' + fr.map(function (f, i) { return (i + 1) + '. ' + txt(f.frage || f) + ' → ' + (f.genannt === true ? 'genannt' + (f.platz ? ' (Platz ' + f.platz + ')' : '') : 'nicht genannt'); }).join('\n'));
+      if (L(syn.staerken).length) fd.append('3 · Was trägt', L(syn.staerken).map(function (x) { return '+ ' + txt(x); }).join('\n'));
+      if (L(syn.bremsen).length) fd.append('4 · Was bremst', L(syn.bremsen).map(function (x) { return '– ' + txt(x); }).join('\n'));
+      if (schritte.length) fd.append('5 · Nächste Schritte', schritte.map(function (x, i) { return (i + 1) + '. ' + (x.titel || '') + (x.text ? ': ' + x.text : ''); }).join('\n'));
+      if (r.kurzbefund) fd.append('6 · Technischer Check', r.kurzbefund);
+      return fetch(ziel.getAttribute('data-endpoint'), { method: 'POST', headers: { Accept: 'application/json' }, body: fd, keepalive: true });
     }).catch(function () {});
   }
 
