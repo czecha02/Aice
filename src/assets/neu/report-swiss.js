@@ -349,6 +349,45 @@ function swissHtml(daten, opt) {
 </section>`);
   }
 
+  /* ---------- 8a Social Media und Werbung ---------- */
+  const so = syn.social || {};
+  const soK = liste(so.kanaele).filter(k => k && k.kanal);
+  if (soK.length || so.einordnung || so.empfehlung) {
+    teile.push(`<section class="sw-plakat sw-stein sw-social" aria-labelledby="sw-so-h">
+  <div class="sw-raster sw-kopf">
+    <div class="sw-s-links"><p class="sw-marke-klein">${t('Social Media und Werbung', 'Social media and advertising')}</p>${h(2, 'sw-titel-m sw-abstand', t('Wo deine Kundschaft scrollt', 'Where your customers scroll'), ' id="sw-so-h"')}</div>
+    ${so.einordnung ? `<p class="sw-s-rechts sw-lead sw-unten">${esc(so.einordnung)}</p>` : ''}
+  </div>
+  ${soK.length ? `<div class="sw-tabelle-wrap"><table class="sw-social-tabelle"><thead><tr><th scope="col">${t('Kanal', 'Channel')}</th><th scope="col">${t('Bei dir', 'You')}</th><th scope="col">${t('Bei den Mitbewerbern', 'Competitors')}</th></tr></thead><tbody>${soK.map(k => `<tr><th scope="row"><span class="sw-social-kanal">${esc(k.kanal)}</span><span class="sw-social-bew">${q(k.bewertung)}${esc(BEW[k.bewertung] || '')}</span></th><td>${esc(k.du || '–')}</td><td>${esc(k.wettbewerb || '–')}</td></tr>`).join('')}</tbody></table></div>` : ''}
+  <div class="sw-raster sw-oben-s">
+    ${so.werbung ? `<div class="sw-s-halb">${h(3, 'sw-h-klein', t('Sichtbare Werbung', 'Visible advertising'))}<p class="sw-text">${esc(so.werbung)}</p></div>` : ''}
+    ${so.empfehlung ? `<div class="sw-s-halb sw-empfehlung"><p class="sw-empfehlung-label">${t('Unser Ansatz für dich', 'Our approach for you')}</p><p>${esc(so.empfehlung)}</p></div>` : ''}
+  </div>
+</section>`);
+  }
+
+  /* ---------- 8a2 Strategien der Wettbewerber ---------- */
+  const ws = liste(syn.wettbewerber_strategien).filter(w => w && w.name);
+  if (ws.length) {
+    const quelleVon = name => { const w = liste(ki.wettbewerber).find(x => x && x.name === name); return w && w.umsatz_quelle_url ? w : null; };
+    teile.push(`<section class="sw-plakat sw-strat" aria-labelledby="sw-st-h">
+  <div class="sw-raster sw-kopf">
+    <div class="sw-s-links"><p class="sw-marke-klein">${t('Wettbewerb im Detail', 'Competition in detail')}</p>${h(2, 'sw-titel-m sw-abstand', t('Wie deine Mitbewerber wachsen', 'How your competitors grow'), ' id="sw-st-h"')}</div>
+    <p class="sw-s-rechts sw-ruhig sw-unten">${t('Strategie, Social Media, Werbung und Umsatz, soweit öffentlich belegt. Umsätze nur mit Quelle.', 'Strategy, social media, advertising and revenue, as far as publicly documented. Revenue only with a source.')}</p>
+  </div>
+  <div class="sw-strat-raster">${ws.map(w => { const qv = quelleVon(w.name); return `<article class="sw-strat-karte">
+    ${h(3, 'sw-strat-name', esc(w.name))}
+    <dl class="sw-strat-daten">
+      ${w.strategie ? `<div><dt>${t('Strategie', 'Strategy')}</dt><dd>${esc(w.strategie)}</dd></div>` : ''}
+      ${w.social ? `<div><dt>Social Media</dt><dd>${esc(w.social)}</dd></div>` : ''}
+      ${w.werbung ? `<div><dt>${t('Werbung', 'Advertising')}</dt><dd>${esc(w.werbung)}</dd></div>` : ''}
+      <div><dt>${t('Umsatz', 'Revenue')}</dt><dd>${qv && qv.umsatz ? `${esc(qv.umsatz)}${qv.umsatz_jahr ? ` (${esc(qv.umsatz_jahr)})` : ''} · ${link(qv.umsatz_quelle_url, t('Quelle', 'Source'))}` : `<span class="sw-ruhig">${t('nicht öffentlich', 'not public')}</span>`}</dd></div>
+    </dl>
+    ${w.lernen ? `<p class="sw-lernen"><b>${t('Das kannst du übernehmen', 'What you can adopt')}</b>${esc(w.lernen)}</p>` : ''}
+  </article>`; }).join('')}</div>
+</section>`);
+  }
+
   /* ---------- 8b So machen es andere ---------- */
   const methoden = liste(syn.methoden).filter(m => m && m.methode);
   if (methoden.length) {
@@ -379,7 +418,21 @@ function swissHtml(daten, opt) {
   /* ---------- 9b Wachstumsrichtungen ---------- */
   const wa = syn.wachstum || {};
   const opts = liste(wa.optionen).filter(o => o && o.titel);
-  if (opts.length) {
+  const hi = wa.hauptidee && wa.hauptidee.titel ? wa.hauptidee : null;
+  if (hi) {
+    const fakt = (k, v) => v ? `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>` : '';
+    teile.push(`<section class="sw-plakat sw-navy sw-wachstum sw-idee" aria-labelledby="sw-wa-h">
+  <div class="sw-raster sw-kopf">
+    <div class="sw-s-links"><p class="sw-marke-klein">${t('Wachstum', 'Growth')} · ${esc((RICHTUNG[hi.richtung] || [hi.richtung])[0])}</p>${h(2, 'sw-titel-m sw-abstand', esc(hi.titel), ' id="sw-wa-h"')}</div>
+    ${hi.kernidee ? `<p class="sw-s-rechts sw-unten sw-lead">${esc(hi.kernidee)}</p>` : ''}
+  </div>
+  <dl class="sw-idee-fakten">${fakt(t('Warum du', 'Why you'), hi.warum)}${fakt(t('Für wen', 'For whom'), hi.zielgruppe)}${fakt(t('Das Angebot', 'The offer'), hi.angebot)}${fakt(t('Über welche Kanäle', 'Through which channels'), hi.kanaele)}</dl>
+  ${liste(hi.ablauf).length ? `${h(3, 'sw-h-klein sw-idee-zw', t('So setzt du es um', 'How to implement it'))}<ol class="sw-idee-ablauf">${liste(hi.ablauf).map((x, i) => `<li><span class="sw-idee-nr" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span><b>${esc(x.titel)}</b><p>${esc(x.text)}</p></li>`).join('')}</ol>` : ''}
+  <dl class="sw-idee-fuss">${fakt(t('Woran du Erfolg misst', 'How you measure success'), hi.messen)}${fakt(t('Größtes Risiko', 'Biggest risk'), hi.risiko)}${fakt(t('Erster Schritt', 'First step'), hi.erster_schritt)}</dl>
+  <p class="sw-richtung-meta sw-idee-meta"><span>${t('Potenzial', 'Potential')}: ${esc(AUFWAND[hi.potenzial] || hi.potenzial)}</span><span>${t('Aufwand', 'Effort')}: ${esc(AUFWAND[hi.aufwand] || hi.aufwand)}</span></p>
+  ${opts.length ? `<div class="sw-idee-weitere">${h(3, 'sw-h-klein', t('Weitere Richtungen, kurz', 'Other directions, briefly'))}<ul>${opts.map(o => `<li><span>${esc((RICHTUNG[o.richtung] || [o.richtung])[0])}</span><b>${esc(o.titel)}</b>${o.idee ? ` ${esc(o.idee)}` : ''}</li>`).join('')}</ul></div>` : ''}
+</section>`);
+  } else if (opts.length) {
     const gruppen = ['horizontal', 'vertikal_vor', 'vertikal_rueck', 'neuer_markt', 'diversifikation'].map(r0 => [r0, opts.filter(o => o.richtung === r0)]).filter(g => g[1].length);
     teile.push(`<section class="sw-plakat sw-navy sw-wachstum" aria-labelledby="sw-wa-h">
   <div class="sw-raster sw-kopf">

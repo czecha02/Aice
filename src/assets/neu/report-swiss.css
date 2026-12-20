@@ -550,3 +550,60 @@
   .sw .sw-inhalt-liste a b{font-size:9pt}
   .sw .sw-zahl,.sw .sw-zwei>*,.sw .sw-erloese,.sw .sw-chips{break-inside:avoid}
 }
+
+/* Social Media, Wettbewerber-Strategien, ausgearbeitete Wachstumsidee */
+.sw .sw-social-tabelle{width:100%;border-collapse:collapse;border-top:2px solid var(--sw-navy);margin-top:8px}
+.sw .sw-social-tabelle th,.sw .sw-social-tabelle td{text-align:left;vertical-align:top;padding:14px 16px 14px 0;border-bottom:1px solid var(--sw-navy);font-size:15px;line-height:1.45}
+.sw .sw-social-tabelle thead th{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--sw-grau);font-weight:700}
+.sw .sw-social-tabelle tbody th{width:22%}
+.sw .sw-social-tabelle td{width:39%}
+.sw .sw-social-kanal{display:block;font-weight:800;font-size:17px}
+.sw .sw-social-bew{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;font-weight:600}
+.sw .sw-empfehlung{border-left:4px solid var(--sw-signal);padding:4px 0 4px 18px}
+.sw .sw-empfehlung-label{font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--sw-signal);margin-bottom:6px}
+.sw .sw-empfehlung p:last-child{font-size:16px;line-height:1.55}
+.sw .sw-strat-raster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sw-spalte);margin-top:8px}
+.sw .sw-strat-karte{border-top:3px solid var(--sw-navy);padding-top:16px;display:flex;flex-direction:column}
+.sw .sw-strat-name{font-weight:800;font-size:22px;letter-spacing:-.02em;margin-bottom:10px}
+.sw .sw-strat-daten>div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--sw-linie,#d9deea)}
+.sw .sw-strat-daten dt{font-size:13px;font-weight:700;color:var(--sw-grau)}
+.sw .sw-strat-daten dd{margin:0;font-size:15px;line-height:1.5}
+.sw .sw-lernen{margin-top:auto;padding:14px 16px;background:#fff4ef;border-left:4px solid var(--sw-signal);font-size:15px;line-height:1.5}
+.sw .sw-lernen b{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--sw-signal);margin-bottom:4px}
+.sw .sw-idee-fakten,.sw .sw-idee-fuss{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--sw-spalte);border-top:1px solid var(--sw-navy-line);margin:8px 0 0}
+.sw .sw-idee-fuss{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:28px}
+.sw .sw-idee-fakten>div,.sw .sw-idee-fuss>div{padding:16px 0;border-bottom:1px solid var(--sw-navy-line)}
+.sw .sw-idee-fakten dt,.sw .sw-idee-fuss dt{font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--sw-mint)}
+.sw .sw-idee-fuss>div:last-child dt{color:var(--sw-signal)}
+.sw .sw-idee-fakten dd,.sw .sw-idee-fuss dd{margin:6px 0 0;font-size:15px;line-height:1.5;color:#e6ecf5}
+.sw .sw-idee-zw{margin-top:32px}
+.sw .sw-idee-ablauf{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border-top:2px solid var(--sw-mint)}
+.sw .sw-idee-ablauf li{padding:16px 16px 16px 0;border-right:1px solid var(--sw-navy-line)}
+.sw .sw-idee-ablauf li+li{padding-left:16px}
+.sw .sw-idee-ablauf li:last-child{border-right:0}
+.sw .sw-idee-nr{display:block;font:500 13px ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--sw-mint);margin-bottom:8px}
+.sw .sw-idee-ablauf b{display:block;font-size:16px;line-height:1.25}
+.sw .sw-idee-ablauf p{margin-top:6px;font-size:14px;line-height:1.45;color:var(--sw-hell)}
+.sw .sw-idee-meta{margin-top:18px}
+.sw .sw-idee-weitere{margin-top:32px;padding-top:16px;border-top:2px solid var(--sw-navy-line)}
+.sw .sw-idee-weitere ul{list-style:none;margin:10px 0 0;padding:0}
+.sw .sw-idee-weitere li{padding:10px 0;border-bottom:1px solid var(--sw-navy-line);font-size:15px;color:var(--sw-hell)}
+.sw .sw-idee-weitere li span{display:inline-block;min-width:150px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--sw-mint)}
+.sw .sw-idee-weitere li b{color:#fff}
+/* Navy-Flächen: keine türkisen Kästen mehr, ruhiger Hinweis mit Akzentlinie */
+.sw .sw-navy .sw-erst{background:rgba(255,255,255,.06);color:#e6ecf5;border-left:3px solid var(--sw-signal)}
+.sw .sw-navy .sw-erst b{color:#fff}
+.sw .sw-wachstum-raster{grid-auto-rows:1fr}
+@container sw (max-width:700px){
+  .sw .sw-strat-raster,.sw .sw-idee-fakten,.sw .sw-idee-fuss{grid-template-columns:minmax(0,1fr)}
+  .sw .sw-idee-ablauf{grid-template-columns:minmax(0,1fr)}
+  .sw .sw-idee-ablauf li,.sw .sw-idee-ablauf li+li{padding:14px 0;border-right:0;border-bottom:1px solid var(--sw-navy-line)}
+  .sw .sw-social-tabelle tbody th,.sw .sw-social-tabelle td{width:auto}
+}
+@media print{
+  .sw .sw-social-tabelle th,.sw .sw-social-tabelle td,.sw .sw-strat-daten dd,.sw .sw-lernen,.sw .sw-idee-fakten dd,.sw .sw-idee-fuss dd,.sw .sw-idee-weitere li,.sw .sw-empfehlung p:last-child{font-size:8.5pt}
+  .sw .sw-idee-ablauf p{font-size:8pt}.sw .sw-idee-ablauf b{font-size:10pt}
+  .sw .sw-strat-name{font-size:14pt}.sw .sw-social-kanal{font-size:11pt}
+  .sw .sw-strat-karte,.sw .sw-social-tabelle tr,.sw .sw-idee-ablauf li,.sw .sw-idee-fakten>div,.sw .sw-idee-fuss>div{break-inside:avoid}
+  .sw .sw-strat-daten>div{grid-template-columns:22mm minmax(0,1fr);padding:2mm 0}
+}
