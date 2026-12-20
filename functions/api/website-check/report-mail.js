@@ -21,7 +21,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
 
   const sprache = s.report.sprache ? spracheAus(s.report.sprache) : spracheAus(body.sprache);
   const html = druckHtml(s.report, { origin: new URL(request.url).origin, sprache });
-  waitUntil(sendeReport({ daten: s.report, html, kunde: body.email.trim(), sprache, env })
+  waitUntil(sendeReport({ daten: s.report, html, sprache, env })
     .catch(e => console.log('report-mail: Versand fehlgeschlagen', String(e))));
   return antwortJson(202, { ok: true });
 }
