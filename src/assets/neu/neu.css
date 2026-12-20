@@ -1526,3 +1526,25 @@ html[lang=en] .wc .wc-schritte::before{content:"Steps"}
   .zw-lbl{padding-bottom:6px;background:var(--paper)}.zw-kopf .zw-lbl,.zw-knoepfe .zw-lbl{display:none}
   .zw-zeile>[data-w]::before{content:attr(data-w);display:block;font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mint-dunkel);margin-bottom:4px}
 }
+
+/* Knöpfe im Swiss-Stil: Mono-Großbuchstaben, Haarlinie, beim Darüberfahren invertiert */
+.btn{font:600 13px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;border-width:1px;transition:background-color .2s,color .2s,border-color .2s,transform .15s}
+.btn-gross{font-size:14px}
+.btn-mint{border-color:var(--navy)}
+.btn-mint:hover{background:var(--navy);color:var(--mint);border-color:var(--mint)}
+.btn-navy{border-color:var(--navy)}
+.btn-navy:hover{background:var(--mint);color:var(--navy);border-color:var(--navy)}
+.btn-umriss-hell:hover{background:#fff;color:var(--navy);border-color:#fff}
+.btn-mini{font:600 11.5px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+
+/* Kopfzeile: ein Block mit Haarlinien (Sprache | Business Screening | Erstgespräch | Menü) */
+.kopf-aktionen{gap:0;border:1px solid var(--navy);border-radius:10px;overflow:hidden;height:42px;background:#fff}
+.kopf-aktionen>.btn,.kopf-aktionen>.sprachwahl-kopf{height:100%;min-height:0;min-width:0;margin:0;padding:0 16px;border:0;border-right:1px solid var(--navy);border-radius:0;background:transparent;color:var(--navy);box-shadow:none;transform:none;opacity:1;font:600 12.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;display:inline-flex;align-items:center;gap:8px;transition:background-color .2s,color .2s}
+.kopf-aktionen>*:last-child{border-right:0}
+.kopf-aktionen>.btn:hover,.kopf-aktionen>.sprachwahl-kopf:hover,.kopf-aktionen>.sprachwahl-kopf:focus-visible{background:var(--navy);color:#fff}
+.kopf-aktionen>.btn-mint{background:var(--mint)}
+.kopf-aktionen>.btn-mint:hover{background:var(--navy);color:var(--mint)}
+.kopf-aktionen>.btn:focus-visible{outline:2px solid var(--mint-dunkel);outline-offset:-3px}
+.kopf-menue-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:600px){.kopf-aktionen>.btn-kopf-check{display:none}}
+@media(max-width:440px){.kopf-aktionen>.btn,.kopf-aktionen>.sprachwahl-kopf{padding:0 11px}}

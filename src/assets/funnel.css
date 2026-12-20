@@ -152,7 +152,7 @@
 .pz-hero h1{font-size:clamp(40px,6vw,80px);line-height:1.04;text-shadow:none;margin-bottom:24px}
 .pz-hero h1 em{font-style:italic;color:var(--pz-accent)}
 .pz-lead{max-width:620px;color:#c3d0e4;font-size:clamp(16px,1.5vw,19px);line-height:1.6;margin-bottom:36px}
-.pz-cta{font:600 17px/1 var(--pz-mono);letter-spacing:0;text-transform:none;color:var(--pz-accent-ink);border:0;border-radius:10px;padding:18px 30px;
+.pz-cta{font:600 14px/1 var(--pz-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--pz-accent-ink);border:0;border-radius:10px;padding:18px 30px;
   background:linear-gradient(135deg,var(--pz-accent),#7dd3fc);box-shadow:0 10px 30px color-mix(in srgb,var(--pz-accent) 30%,transparent)}
 .pz-cta span{display:inline-block;margin-left:6px;transition:transform .15s}
 .pz-cta:hover{box-shadow:0 0 0 4px color-mix(in srgb,var(--pz-accent) 30%,transparent),0 14px 34px color-mix(in srgb,var(--pz-accent) 35%,transparent)}
