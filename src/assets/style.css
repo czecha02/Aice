@@ -269,7 +269,7 @@ main{overflow-x:clip}
 .mark{background:linear-gradient(transparent 62%,var(--sun) 62%,var(--sun) 92%,transparent 92%);padding:0 .08em}
 .fn-lead{font-size:19px;color:var(--muted);max-width:540px;margin-bottom:32px}
 .fn-ctas{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
-.fn-btn{font-size:17px;padding:16px 30px;border-radius:999px;box-shadow:0 10px 24px rgba(15,42,82,.22);transition:transform .2s,box-shadow .2s}
+.fn-btn{font-size:17px;padding:16px 30px;border-radius:10px;box-shadow:0 10px 24px rgba(15,42,82,.22);transition:transform .2s,box-shadow .2s}
 .fn-btn:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(15,42,82,.28)}
 .fn-link{font-weight:600;color:var(--ink);text-decoration:none;border-bottom:2px solid var(--line);padding-bottom:2px;transition:border-color .2s}
 .fn-link:hover{border-color:var(--blue)}
@@ -411,7 +411,7 @@ footer .wordmark{color:var(--cream)}
 .btn-light{background:var(--cream);color:var(--ink)}
 .btn-light:hover{background:#ffffff}
 .nav-min .wrap{padding-top:16px;padding-bottom:16px}
-.nav-min .btn{padding:11px 20px;font-size:14.5px;border-radius:999px}
+.nav-min .btn{padding:11px 20px;font-size:14.5px;border-radius:10px}
 @media(max-width:520px){.nav-min .btn{display:none}}
 .mark{background:linear-gradient(transparent 60%,var(--sun) 60%,var(--sun) 92%,transparent 92%)}
 
@@ -490,7 +490,7 @@ footer .wordmark{color:var(--cream)}
 .fx-pillars p{color:var(--muted);font-size:15.5px;margin-bottom:18px}
 .fx-pmore{margin-top:auto;font-weight:600;color:var(--ink)}
 .fx-offer-ctas{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:auto}
-.fx-offer-ctas .btn{border-radius:999px}
+.fx-offer-ctas .btn{border-radius:10px}
 .fx-guarantee{background:var(--ink);color:var(--cream);padding:64px 0}
 .fx-guarantee-in{display:grid;grid-template-columns:auto 1fr auto;gap:32px;align-items:center}
 .fx-seal{width:84px;height:84px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--neon) 55%,transparent);display:grid;place-items:center;color:var(--sun)}
@@ -693,7 +693,7 @@ body:has(.fx-hero) footer{border-image:none;border-top:1px solid color-mix(in sr
 .quiz-chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 2px}
 .quiz-chips label{cursor:pointer}
 .quiz-chips input{position:absolute;opacity:0;pointer-events:none}
-.quiz-chips span{display:inline-block;padding:9px 14px;border:1.5px solid var(--line);border-radius:999px;font-size:14px;font-weight:500;color:var(--ink);background:var(--bg);transition:all .15s}
+.quiz-chips span{display:inline-block;padding:9px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:14px;font-weight:500;color:var(--ink);background:var(--bg);transition:all .15s}
 .quiz-chips label:hover span{border-color:var(--ink)}
 .quiz-chips input:checked+span{background:var(--neon);border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
 .quiz-chips input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
@@ -799,10 +799,10 @@ main:has(.fx-hero) .fn-note{color:#b9c7de}main:has(.fx-hero) .fn-note a{color:va
 footer .wordmark,.nav .wordmark{font-size:26px}
 
 /* Sprachumschalter DE/EN */
-.nav-links a.sprachwahl{font-size:13px;font-weight:600;letter-spacing:.06em;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:5px 10px;line-height:1}
+.nav-links a.sprachwahl{font-size:13px;font-weight:600;letter-spacing:.06em;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 10px;line-height:1}
 .nav-links a.sprachwahl:hover{border-color:var(--ink)}
 .nav-rechts{display:flex;gap:14px;align-items:center}
-.nav-rechts .sprachwahl{font-size:13px;font-weight:600;letter-spacing:.06em;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 10px}
+.nav-rechts .sprachwahl{font-size:13px;font-weight:600;letter-spacing:.06em;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:5px 10px}
 @media (max-width:1120px){.nav-links a.sprachwahl{align-self:flex-start;margin:12px 0 4px;padding:7px 12px;border-bottom:1px solid var(--line)}}
 
 /* Umsatz-Potenzial-Rechner (tools.html) */
