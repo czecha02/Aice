@@ -1691,3 +1691,24 @@ html[lang=en] .wc .wc-schritte::before{content:"Steps"}
 @media(prefers-reduced-motion:reduce){.wc .wc-vorschau-marke::before{animation:none}}
 .bewegung-aus .wc .wc-vorschau-marke::before{animation:none}
 html[lang="en"] .wc .wc-start-haupt .eyebrow::after{content:"Free"}
+
+/* Business Screening (Bühne): ruhiger, Text links ausgeglichen, Knopf bündig im Feld */
+.buehne-fuss.screening{align-items:center;gap:clamp(20px,4vw,56px)}
+.screening .check-text{display:flex;flex-direction:column;gap:10px}
+.screening-badge{margin:0}
+.screening-badge span{padding:0;border:0;border-radius:0;background:none;color:#9fb1cc;font:500 12px/1 var(--mono);letter-spacing:.14em;gap:8px}
+.screening-badge span::before{background:var(--signal);box-shadow:0 0 0 4px rgba(255,74,28,.2)}
+.screening .check-titel{margin:0;line-height:1.05}
+.screening .check-sub{margin:0;max-width:44ch;text-wrap:balance;color:rgba(255,255,255,.72)}
+.screening-punkte{margin:2px 0 0;gap:0 14px}
+.screening-punkte li{padding:0;border:0;border-radius:0;background:none;font:500 12.5px/1.8 var(--mono);color:#c3d0e4;gap:6px}
+.screening-punkte li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--mint)}
+.screening .hero-check-zeile{height:62px;padding:6px 6px 6px 16px;border:1px solid rgba(255,255,255,.9);border-radius:14px;box-shadow:0 24px 44px -26px rgba(0,0,0,.7)}
+.screening .hero-check-zeile:focus-within{border-color:var(--mint);box-shadow:0 0 0 4px rgba(94,234,212,.25)}
+.screening .hero-check input{font:15.5px var(--mono)}
+.screening .hero-check .btn{height:100%;padding:0 18px;border-radius:9px;font:500 14px/1 var(--mono)}
+.buehne-fuss.screening{grid-template-columns:minmax(0,1.15fr) minmax(0,.95fr)}
+@media (max-width:860px){.buehne-fuss.screening{grid-template-columns:1fr}}
+@media (max-width:520px){.screening .hero-check-zeile{height:auto;padding:6px;flex-wrap:wrap}.screening .hero-check input{flex:1 1 100%;height:48px}.screening .hero-check .btn{flex:1 1 100%;height:48px;justify-content:center}}
+/* Website-Check: wieder ohne Karte, über die volle Breite */
+.wc .wc-start{background:none;border:0;box-shadow:none;padding:0;border-radius:0}
