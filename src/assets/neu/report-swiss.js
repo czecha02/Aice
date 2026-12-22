@@ -350,53 +350,95 @@ function swissHtml(daten, opt) {
 </section>`);
   }
 
+  /* ---------- 8a/8a2 Wettbewerb und Kanäle: gemeinsame Daten ---------- */
+  const KANAL_ALLE = ['Instagram', 'Facebook', 'TikTok', 'Pinterest', 'YouTube', 'LinkedIn', 'Google-Profil', 'Newsletter'];
+  const KANAL_KURZ = { Instagram: 'IG', Facebook: 'FB', TikTok: 'TT', Pinterest: 'PI', YouTube: 'YT', LinkedIn: 'IN', 'Google-Profil': 'G', Newsletter: '@' };
+  const STUFE_N = { aktiv: 3, gelegentlich: 2, kaum: 1, keins: 0 };
+  const STUFE_T = { aktiv: t('aktiv', 'active'), gelegentlich: t('gelegentlich', 'occasional'), kaum: t('kaum', 'rarely'), keins: t('kein Profil', 'no profile'), unklar: t('unklar', 'unclear') };
+  const profS = (ki.profil && ki.profil.social) || {};
+  const wRoh = liste(ki.wettbewerber).filter(w => w && w.name);
+  const spaltenV = liste((ki.vergleich || {}).spalten);
+  const eigenSp = spaltenV.find(sp => sp && sp.eigen);
+  const nennung = w => { const d = String(w.domain || '').toLowerCase(); let n = 0; fragen.forEach(f => { if (liste(f && f.stattdessen).some(a => a && ((d && String(a.domain || '').toLowerCase().replace(/^www\./, '') === d) || a.name === w.name))) n++; }); return n; };
+  const akteure = [{ name: t('Du', 'You'), du: true, kanaele: liste(profS.kanaele), bewertung: profS.bewertung, ki: getestet ? genannt : null, sp: eigenSp }]
+    .concat(wRoh.map(w => ({ name: w.name, domain: w.domain, kanaele: liste(w.kanaele), bewertung: w.bewertung, ki: getestet ? nennung(w) : null, umsatz: w.umsatz_quelle_url && w.umsatz ? w : null, sp: spaltenV.find(sp => sp && !sp.eigen && (sp.name === w.name || (w.domain && sp.domain === w.domain))) })));
+  const stufeVon = (a, k) => { const x = a.kanaele.find(z => z && z.kanal === k); return x || null; };
+  const kanalZeilen = KANAL_ALLE.filter(k => akteure.some(a => { const x = stufeVon(a, k); return x && x.stufe !== 'keins' && x.stufe !== 'unklar'; }));
+  const signal = x => { const st = x ? x.stufe : 'unklar'; const n = STUFE_N[st]; return `<span class="sw-sig sw-sig-${esc(st)}" title="${esc(STUFE_T[st] || st)}">${n == null ? '<i class="sw-sig-q">?</i>' : [1, 2, 3].map(b => `<i class="${b <= n ? 'an' : ''}"></i>`).join('')}</span><span class="sw-vh">${esc(STUFE_T[st] || st)}</span>${x && x.follower ? `<span class="sw-sig-f">${esc(x.follower)}</span>` : ''}`; };
+  const balken = (wert, max, cls) => `<span class="sw-vb ${cls || ''}"><i style="width:${max ? Math.max(0, Math.min(100, Math.round(wert / max * 100))) : 0}%"></i></span>`;
+  const sterneZahl = b => { const v = parseFloat(String(b && b.sterne || '').replace(',', '.')); return isFinite(v) ? v : null; };
+  const meter = (v, label) => { const n = { hoch: 3, mittel: 2, niedrig: 1 }[v] || 0; return `<span class="sw-meter"><span class="sw-meter-l">${label}</span><span class="sw-meter-b">${[1, 2, 3].map(b => `<i class="${b <= n ? 'an' : ''}"></i>`).join('')}</span><span class="sw-vh">${esc(AUFWAND[v] || v)}</span></span>`; };
+
   /* ---------- 8a Social Media und Werbung ---------- */
   const so = syn.social || {};
   const soK = liste(so.kanaele).filter(k => k && k.kanal);
-  if (soK.length || so.einordnung || so.empfehlung) {
+  if (kanalZeilen.length || soK.length || so.empfehlung) {
+    const matrix = kanalZeilen.length ? `<div class="sw-tabelle-wrap"><table class="sw-kmatrix"><thead><tr><th scope="col"><span class="sw-vh">${t('Kanal', 'Channel')}</span></th>${akteure.map(a => `<th scope="col" class="${a.du ? 'sw-km-du' : ''}">${esc(a.name)}</th>`).join('')}</tr></thead><tbody>${kanalZeilen.map(k => `<tr><th scope="row"><span class="sw-km-icon" aria-hidden="true">${esc(KANAL_KURZ[k] || k[0])}</span>${esc(k)}</th>${akteure.map(a => `<td class="${a.du ? 'sw-km-du' : ''}">${signal(stufeVon(a, k))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <p class="sw-legende sw-km-legende">${['aktiv', 'gelegentlich', 'kaum', 'keins'].map(st => `<span>${signal({ stufe: st })}${esc(STUFE_T[st])}</span>`).join('')}</p>`
+      : `<div class="sw-tabelle-wrap"><table class="sw-social-tabelle"><tbody>${soK.map(k => `<tr><th scope="row"><span class="sw-social-kanal">${esc(k.kanal)}</span><span class="sw-social-bew">${q(k.bewertung)}${esc(BEW[k.bewertung] || '')}</span></th><td>${esc(k.du || '–')}</td><td>${esc(k.wettbewerb || '–')}</td></tr>`).join('')}</tbody></table></div>`;
     teile.push(`<section class="sw-plakat sw-stein sw-social" aria-labelledby="sw-so-h">
   <div class="sw-raster sw-kopf">
     <div class="sw-s-links"><p class="sw-marke-klein">${t('Social Media und Werbung', 'Social media and advertising')}</p>${h(2, 'sw-titel-m sw-abstand', t('Wo deine Kundschaft scrollt', 'Where your customers scroll'), ' id="sw-so-h"')}</div>
-    ${so.einordnung ? `<p class="sw-s-rechts sw-lead sw-unten">${esc(so.einordnung)}</p>` : ''}
+    ${so.einordnung ? `<p class="sw-s-rechts sw-unten sw-ruhig">${esc(so.einordnung)}</p>` : ''}
   </div>
-  ${soK.length ? `<div class="sw-tabelle-wrap"><table class="sw-social-tabelle"><thead><tr><th scope="col">${t('Kanal', 'Channel')}</th><th scope="col">${t('Bei dir', 'You')}</th><th scope="col">${t('Bei den Mitbewerbern', 'Competitors')}</th></tr></thead><tbody>${soK.map(k => `<tr><th scope="row"><span class="sw-social-kanal">${esc(k.kanal)}</span><span class="sw-social-bew">${q(k.bewertung)}${esc(BEW[k.bewertung] || '')}</span></th><td>${esc(k.du || '–')}</td><td>${esc(k.wettbewerb || '–')}</td></tr>`).join('')}</tbody></table></div>` : ''}
-  <div class="sw-raster sw-oben-s">
-    ${so.werbung ? `<div class="sw-s-halb">${h(3, 'sw-h-klein', t('Sichtbare Werbung', 'Visible advertising'))}<p class="sw-text">${esc(so.werbung)}</p></div>` : ''}
-    ${so.empfehlung ? `<div class="sw-s-halb sw-empfehlung"><p class="sw-empfehlung-label">${t('Unser Ansatz für dich', 'Our approach for you')}</p><p>${esc(so.empfehlung)}</p></div>` : ''}
+  ${matrix}
+  <div class="sw-paar">
+    ${so.werbung ? `<div class="sw-paar-karte">${h(3, 'sw-paar-titel', t('Sichtbare Werbung', 'Visible advertising'))}<p>${esc(so.werbung)}</p></div>` : ''}
+    ${so.empfehlung ? `<div class="sw-paar-karte sw-paar-akzent">${h(3, 'sw-paar-titel', t('Unser Ansatz für dich', 'Our approach for you'))}<p>${esc(so.empfehlung)}</p></div>` : ''}
   </div>
 </section>`);
   }
 
-  /* ---------- 8a2 Wettbewerb im Detail (Deep Dive, Kernkapitel) ---------- */
+  /* ---------- 8a2 Wettbewerb im Detail (Kernkapitel, visuell) ---------- */
   const ws = liste(syn.wettbewerber_strategien).filter(w => w && w.name);
   const wIdeen = liste(syn.wettbewerb_ideen).filter(x => x && x.titel);
-  if (ws.length) {
+  if (ws.length || wRoh.length) {
     const wett2 = syn.wettbewerb || {};
-    const roh = name => liste(ki.wettbewerber).find(x => x && x.name === name) || {};
-    const spalteVon = w => liste((ki.vergleich || {}).spalten).find(sp => sp && !sp.eigen && (sp.name === w.name || (roh(w.name).domain && sp.domain === roh(w.name).domain)));
-    const kiNenn = w => { const d = String(roh(w.name).domain || '').toLowerCase(); let n = 0; fragen.forEach(f => { if (liste(f && f.stattdessen).some(a => a && ((d && String(a.domain || '').toLowerCase().replace(/^www\./, '') === d) || a.name === w.name))) n++; }); return n; };
-    const WIRK = { stark: t('Funktioniert gut', 'Works well'), mittel: t('Funktioniert teilweise', 'Works partly'), schwach: t('Funktioniert kaum', 'Barely works'), unklar: t('Wirkung unklar', 'Effect unclear') };
-    const zeile = (k, v) => v ? `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>` : '';
+    const WIRK = { stark: t('Wirkt stark', 'Works well'), mittel: t('Wirkt teilweise', 'Works partly'), schwach: t('Wirkt kaum', 'Barely works'), unklar: t('Wirkung unklar', 'Effect unclear') };
+    const mitUmsatz = akteure.some(a => a.umsatz);
+    const zeilen = akteure.map(a => { const st = sterneZahl(a.bewertung), aktiv = a.kanaele.filter(k => k && (k.stufe === 'aktiv' || k.stufe === 'gelegentlich')).length; return `<tr class="${a.du ? 'sw-vg-du' : ''}"><th scope="row">${esc(a.name)}</th>
+      <td><span class="sw-vg-zahl">${st == null ? '–' : esc(a.bewertung.sterne) + ' ★'}</span>${balken(st || 0, 5)}<span class="sw-vg-klein">${st == null ? t('keine Angabe', 'not found') : `${a.bewertung.anzahl ? esc(a.bewertung.anzahl) + ' · ' : ''}${link(a.bewertung.quelle_url, a.bewertung.plattform || t('Quelle', 'Source'))}`}</span></td>
+      <td><span class="sw-vg-zahl">${a.ki == null ? '–' : `${a.ki}/${getestet}`}</span>${balken(a.ki || 0, getestet, 'sw-vb-signal')}<span class="sw-vg-klein">${t('KI-Antworten', 'AI answers')}</span></td>
+      <td><span class="sw-vg-zahl">${a.sp && a.sp.gezaehlt ? `${a.sp.erfuellt}/${a.sp.gezaehlt}` : '–'}</span>${balken(a.sp ? a.sp.erfuellt : 0, a.sp ? a.sp.gezaehlt : 0, 'sw-vb-grau')}<span class="sw-vg-klein">${t('Website-Check', 'Website check')}</span></td>
+      <td><span class="sw-vg-zahl">${a.kanaele.length ? aktiv : '–'}</span><span class="sw-vg-punkte">${KANAL_ALLE.map(k => { const x = stufeVon(a, k); return `<i class="${x && (x.stufe === 'aktiv' || x.stufe === 'gelegentlich') ? 'an' : ''}"></i>`; }).join('')}</span><span class="sw-vg-klein">${t('aktive Kanäle', 'active channels')}</span></td>
+      ${mitUmsatz ? `<td><span class="sw-vg-zahl">${a.umsatz ? esc(a.umsatz.umsatz) : '–'}</span><span class="sw-vg-klein">${a.umsatz ? `${esc(a.umsatz.umsatz_jahr || '')} · ${link(a.umsatz.umsatz_quelle_url, t('Quelle', 'Source'))}` : t('nicht öffentlich', 'not public')}</span></td>` : ''}</tr>`; }).join('');
+    const vergleich = `<div class="sw-tabelle-wrap"><table class="sw-vg"><thead><tr><th scope="col"><span class="sw-vh">${t('Anbieter', 'Provider')}</span></th><th scope="col">${t('Bewertungen', 'Reviews')}</th><th scope="col">${t('Von der KI genannt', 'Named by AI')}</th><th scope="col">${t('Website', 'Website')}</th><th scope="col">${t('Kanäle', 'Channels')}</th>${mitUmsatz ? `<th scope="col">${t('Umsatz', 'Revenue')}</th>` : ''}</tr></thead><tbody>${zeilen}</tbody></table></div>`;
+    const karten = ws.length ? `<div class="sw-wk-raster">${ws.map(w => `<article class="sw-wk">
+      <header class="sw-wk-kopf">${h(3, 'sw-wk-name', esc(w.name))}<span class="sw-pill sw-pill-${esc(w.wirkung || 'unklar')}">${esc(WIRK[w.wirkung] || WIRK.unklar)}</span></header>
+      ${w.positionierung ? `<p class="sw-wk-pos">${esc(w.positionierung)}</p>` : ''}
+      ${liste(w.schwerpunkte).length ? `<div class="sw-wk-block"><p class="sw-wk-label">${t('Strategie', 'Strategy')}</p><ul class="sw-chips2">${liste(w.schwerpunkte).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+      ${liste(w.massnahmen).length ? `<div class="sw-wk-block"><p class="sw-wk-label">Marketing</p><ul class="sw-wk-mass">${liste(w.massnahmen).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+      ${w.wirkung_grund ? `<p class="sw-wk-grund">${esc(w.wirkung_grund)}</p>` : ''}
+      ${w.lernen ? `<p class="sw-wk-lernen"><b>${t('Übernehmen', 'Adopt')}</b>${esc(w.lernen)}</p>` : ''}
+    </article>`).join('')}</div>` : '';
     teile.push(`<section class="sw-plakat sw-strat" aria-labelledby="sw-st-h">
   <div class="sw-raster sw-kopf">
-    <div class="sw-s-links"><p class="sw-marke-klein">${t('Wettbewerb im Detail', 'Competition in detail')}</p>${h(2, 'sw-titel sw-abstand', t('Was deine Mitbewerber machen und was davon wirkt', 'What your competitors do and what works'), ' id="sw-st-h"')}</div>
-    <p class="sw-s-rechts sw-lead sw-unten">${esc(wett2.einordnung || t('Strategie, Marketing und Belege dafür, wie gut es läuft. Umsätze nur mit Quelle.', 'Strategy, marketing and evidence of how well it works. Revenue only with a source.'))}</p>
+    <div class="sw-s-links"><p class="sw-marke-klein">${t('Wettbewerb im Detail', 'Competition in detail')}</p>${h(2, 'sw-titel-m sw-abstand', t('Was deine Mitbewerber machen und was davon wirkt', 'What your competitors do and what works'), ' id="sw-st-h"')}</div>
+    ${wett2.einordnung ? `<p class="sw-s-rechts sw-unten sw-ruhig">${esc(wett2.einordnung)}</p>` : ''}
   </div>
-  <div class="sw-strat-liste">${ws.map(w => { const r0 = roh(w.name), sp = spalteVon(w), nk = getestet ? kiNenn(w) : null; return `<article class="sw-strat-karte">
-    <header class="sw-strat-kopf">
-      <div>${h(3, 'sw-strat-name', esc(w.name))}${r0.domain ? `<p class="sw-strat-domain">${esc(r0.domain)}</p>` : ''}${w.positionierung ? `<p class="sw-strat-pos">${esc(w.positionierung)}</p>` : ''}</div>
-      <p class="sw-wirkung sw-wirkung-${esc(w.wirkung || 'unklar')}"><b>${esc(WIRK[w.wirkung] || WIRK.unklar)}</b>${w.wirkung_grund ? `<span>${esc(w.wirkung_grund)}</span>` : ''}</p>
-    </header>
-    <ul class="sw-strat-kennzahlen">
-      <li><b>${nk == null ? '–' : `${nk}/${getestet}`}</b><span>${t('Von der KI genannt', 'Named by the AI')}</span></li>
-      <li><b>${sp && sp.gezaehlt ? `${sp.erfuellt}/${sp.gezaehlt}` : '–'}</b><span>${t('Website-Check', 'Website check')}</span></li>
-      <li><b>${r0.umsatz_quelle_url && r0.umsatz ? esc(r0.umsatz) : '–'}</b><span>${r0.umsatz_quelle_url && r0.umsatz ? `${t('Umsatz', 'Revenue')}${r0.umsatz_jahr ? ' ' + esc(r0.umsatz_jahr) : ''} · ${link(r0.umsatz_quelle_url, t('Quelle', 'Source'))}` : t('Umsatz nicht öffentlich', 'Revenue not public')}</span></li>
-    </ul>
-    <dl class="sw-strat-daten">${zeile(t('Strategie', 'Strategy'), w.strategie)}${zeile('Marketing', w.marketing)}${zeile('Social Media', w.social)}${zeile(t('Werbung', 'Advertising'), w.werbung)}${zeile(t('Belege', 'Evidence'), w.belege)}</dl>
-    ${w.lernen ? `<p class="sw-lernen"><b>${t('Das kannst du übernehmen', 'What you can adopt')}</b>${esc(w.lernen)}</p>` : ''}
-  </article>`; }).join('')}</div>
-  ${wIdeen.length ? `<div class="sw-wideen">${h(3, 'sw-titel-s', t('Ideen aus dem Wettbewerb für dich', 'Ideas from the competition for you'))}<ol>${wIdeen.map((x, i) => `<li><span class="sw-idee-nr" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>${h(4, 'sw-wideen-titel', esc(x.titel))}${x.idee ? `<p>${esc(x.idee)}</p>` : ''}${x.vorbild || x.beleg ? `<p class="sw-wideen-beleg">${x.vorbild ? `<b>${t('Vorbild', 'Model')}: ${esc(x.vorbild)}</b>` : ''}${x.beleg ? ` ${esc(x.beleg)}` : ''}</p>` : ''}${x.erster_schritt ? `<p class="sw-wideen-schritt"><b>${t('Erster Schritt', 'First step')}</b> ${esc(x.erster_schritt)}</p>` : ''}</li>`).join('')}</ol></div>` : ''}
+  ${vergleich}
+  ${karten}
 </section>`);
+
+    if (wIdeen.length) {
+      teile.push(`<section class="sw-plakat sw-navy sw-wideen-plakat" aria-labelledby="sw-wi-h">
+  <div class="sw-raster sw-kopf">
+    <div class="sw-s-links"><p class="sw-marke-klein">${t('Aus dem Wettbewerb', 'From the competition')}</p>${h(2, 'sw-titel-m sw-abstand', t(`${wIdeen.length} Ideen und was sie bringen können`, `${wIdeen.length} ideas and what they can bring`), ' id="sw-wi-h"')}</div>
+    <p class="sw-s-rechts sw-unten sw-ruhig">${t('Kennzahlen mit Quelle stammen aus Studien oder Branchendaten. „Annahme“ heißt: vorsichtig geschätzt, keine Messung bei dir.', 'Figures with a source come from studies or industry data. “Assumption” means a cautious estimate, not a measurement for you.')}</p>
+  </div>
+  <ol class="sw-ik-raster">${wIdeen.map((x, i) => { const k = x.kennzahl; return `<li class="sw-ik">
+    <p class="sw-ik-nr" aria-hidden="true">${String(i + 1).padStart(2, '0')}</p>
+    <div class="sw-ik-zahl">${k ? `<b>${esc(k.wert)}</b><span>${esc(k.bezug)}</span><em class="sw-ik-q sw-ik-q-${esc(k.herkunft)}">${k.herkunft === 'benchmark' ? `${t('Quelle', 'Source')}: ${link(k.quelle_url, k.quelle_name || host(k.quelle_url))}` : t('Annahme', 'Assumption')}</em>` : `<b>–</b><span>${t('Keine Kennzahl', 'No figure')}</span>`}</div>
+    ${h(3, 'sw-ik-titel', esc(x.titel))}
+    ${x.idee ? `<p class="sw-ik-text">${esc(x.idee)}</p>` : ''}
+    <div class="sw-ik-fuss">
+      <div class="sw-ik-meter">${meter(x.potenzial, t('Potenzial', 'Potential'))}${meter(x.aufwand, t('Aufwand', 'Effort'))}</div>
+      ${x.vorbild ? `<p class="sw-ik-vorbild">${t('Vorbild', 'Model')}: <b>${esc(x.vorbild)}</b></p>` : ''}
+      ${x.erster_schritt ? `<p class="sw-ik-schritt"><b>${t('Erster Schritt', 'First step')}</b>${esc(x.erster_schritt)}</p>` : ''}
+    </div>
+  </li>`; }).join('')}</ol>
+</section>`);
+    }
   }
 
   /* ---------- 8b So machen es andere ---------- */
@@ -510,7 +552,7 @@ function swissHtml(daten, opt) {
 
   /* ---------- Reihenfolge: Wettbewerb im Detail vor Social Media ---------- */
   { const iS = teile.findIndex(x => x.indexOf('<section class="sw-plakat sw-strat"') === 0), iSo = teile.findIndex(x => x.indexOf('<section class="sw-plakat sw-stein sw-social"') === 0);
-    if (iS > -1 && iSo > -1 && iS > iSo) teile.splice(iSo, 0, teile.splice(iS, 1)[0]); }
+    if (iS > -1 && iSo > -1 && iS > iSo) { const iI = teile.findIndex(x => x.indexOf('<section class="sw-plakat sw-navy sw-wideen-plakat"') === 0); const block = teile.splice(iS, iI > iS ? 2 : 1); teile.splice(iSo, 0, ...block); } }
 
   /* ---------- Gliederung: Kapitelnummern und Inhaltsverzeichnis (Web und PDF) ---------- */
   const kapitel = [];

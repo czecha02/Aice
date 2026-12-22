@@ -1068,20 +1068,109 @@ window.AICE_BEISPIEL = {
      "quelle_name": "Umfrage (Beispiel)",
      "quelle_url": "https://umfrage.example/bewertungen"
     }
-   ]
+   ],
+   "social": {
+    "kanaele": [
+     {
+      "kanal": "Instagram",
+      "url": "",
+      "stufe": "gelegentlich",
+      "follower": ""
+     },
+     {
+      "kanal": "Pinterest",
+      "url": "",
+      "stufe": "keins",
+      "follower": ""
+     },
+     {
+      "kanal": "Google-Profil",
+      "url": "",
+      "stufe": "kaum",
+      "follower": ""
+     },
+     {
+      "kanal": "Newsletter",
+      "url": "",
+      "stufe": "keins",
+      "follower": ""
+     }
+    ],
+    "werbung": "",
+    "bewertung": null
+   }
   },
   "wettbewerber": [
    {
     "name": "Mitbewerber A",
     "url": "https://mitbewerber-a.example/",
     "domain": "mitbewerber-a.example",
-    "warum": "Gleiche Nische, stärker bei lokalen Suchen."
+    "warum": "Gleiche Nische, stärker bei lokalen Suchen.",
+    "bewertung": {
+     "sterne": "4,8",
+     "anzahl": "300",
+     "plattform": "Google",
+     "quelle_url": "https://mitbewerber-a.example/"
+    },
+    "kanaele": [
+     {
+      "kanal": "Instagram",
+      "url": "",
+      "stufe": "aktiv",
+      "follower": ""
+     },
+     {
+      "kanal": "Google-Profil",
+      "url": "",
+      "stufe": "aktiv",
+      "follower": ""
+     },
+     {
+      "kanal": "Newsletter",
+      "url": "",
+      "stufe": "gelegentlich",
+      "follower": ""
+     },
+     {
+      "kanal": "TikTok",
+      "url": "",
+      "stufe": "kaum",
+      "follower": ""
+     }
+    ]
    },
    {
     "name": "Mitbewerber B",
     "url": "https://mitbewerber-b.example/",
     "domain": "mitbewerber-b.example",
-    "warum": "Größeres Sortiment, günstigere Preise."
+    "warum": "Größeres Sortiment, günstigere Preise.",
+    "bewertung": null,
+    "kanaele": [
+     {
+      "kanal": "Pinterest",
+      "url": "",
+      "stufe": "aktiv",
+      "follower": ""
+     },
+     {
+      "kanal": "Newsletter",
+      "url": "",
+      "stufe": "aktiv",
+      "follower": ""
+     },
+     {
+      "kanal": "Instagram",
+      "url": "",
+      "stufe": "gelegentlich",
+      "follower": ""
+     },
+     {
+      "kanal": "Facebook",
+      "url": "",
+      "stufe": "kaum",
+      "follower": ""
+     }
+    ]
    }
   ],
   "sichtbarkeit": {
@@ -1817,51 +1906,86 @@ window.AICE_BEISPIEL = {
     {
      "name": "Mitbewerber A",
      "positionierung": "Handwerk mit Gesicht: jede Serie mit Namen der Töpferin.",
-     "strategie": "Setzt auf Nähe zur Werkstatt: Videos, Namen der Töpferinnen und lokale Märkte. Gewinnt Kundschaft vor allem über Instagram und lokale Suche.",
-     "marketing": "Wöchentliche Werkstatt-Clips, Töpfermärkte in der Region, Google-Profil mit vielen Fotos.",
-     "social": "Instagram mit wöchentlichen Werkstatt-Clips, Google-Profil mit vielen Fotos.",
+     "schwerpunkte": [
+      "Handwerk zeigen",
+      "Lokale Nähe",
+      "Gesichter"
+     ],
+     "massnahmen": [
+      "Werkstatt-Clips",
+      "Töpfermärkte",
+      "Google-Fotos",
+      "Video-Anzeigen"
+     ],
      "werbung": "Anzeigen mit Werkstatt-Videos (Beispiel).",
-     "belege": "Rund 300 Google-Bewertungen mit 4,8 Sternen, aktive Kommentare unter den Clips (Beispiel).",
      "wirkung": "stark",
      "wirkung_grund": "Viele Bewertungen und die meisten KI-Nennungen deuten auf ein Vorgehen, das trägt.",
-     "umsatz": "nicht öffentlich",
      "lernen": "Werkstatt-Geschichten als festes Format, nicht als Ausnahme."
     },
     {
      "name": "Mitbewerber B",
      "positionierung": "Günstige Sets für Anlässe, schnell geliefert.",
-     "strategie": "Gewinnt über Preis und Auswahl, mit Sets für Anlässe und schneller Lieferung.",
-     "marketing": "Pinterest-Ideen, Newsletter mit 10 % Rabatt, Sets für Hochzeit und Einzug.",
-     "social": "Pinterest mit Tischdeko-Ideen, Newsletter mit Rabatt.",
+     "schwerpunkte": [
+      "Preis",
+      "Sets für Anlässe"
+     ],
+     "massnahmen": [
+      "Pinterest-Ideen",
+      "Newsletter-Rabatt",
+      "Anlass-Sets",
+      "Schnelle Lieferung"
+     ],
      "werbung": "Keine Anzeigen gefunden.",
-     "belege": "Keine Bewertungszahlen gefunden; Pinterest-Pins mit wenigen Reaktionen (Beispiel).",
      "wirkung": "mittel",
      "wirkung_grund": "Gute Auswahl, aber wenig sichtbare Bindung an die Marke.",
-     "umsatz": "nicht öffentlich",
      "lernen": "Sets nach Anlass bündeln und über Pinterest zeigen."
     }
    ],
    "wettbewerb_ideen": [
     {
      "titel": "Werkstatt-Reihe mit Namen",
-     "idee": "Jede Woche ein kurzer Clip aus einer Werkstatt, die Töpferin mit Namen. Der Clip verlinkt direkt aufs gezeigte Stück.",
+     "idee": "Wöchentlich ein kurzer Clip aus einer Werkstatt, verlinkt aufs gezeigte Stück.",
      "vorbild": "Mitbewerber A",
-     "beleg": "Dort die meisten Bewertungen und KI-Nennungen.",
+     "kennzahl": {
+      "wert": "+10 %",
+      "bezug": "mehr Besuche aus Social Media",
+      "quelle_name": "",
+      "quelle_url": "",
+      "herkunft": "annahme"
+     },
+     "aufwand": "mittel",
+     "potenzial": "hoch",
      "erster_schritt": "Fünf Clips mit zwei Werkstätten drehen."
     },
     {
      "titel": "Sets nach Anlass",
-     "idee": "Bestehende Stücke zu Sets für Hochzeit, Einzug und Geburtstag bündeln. Je Set eine eigene Seite.",
+     "idee": "Bestehende Stücke zu Sets für Hochzeit, Einzug und Geburtstag bündeln.",
      "vorbild": "Mitbewerber B",
-     "beleg": "Sets sind dort das zentrale Angebot.",
+     "kennzahl": {
+      "wert": "+15 %",
+      "bezug": "höherer Warenkorb bei Set-Käufen",
+      "quelle_name": "",
+      "quelle_url": "",
+      "herkunft": "annahme"
+     },
+     "aufwand": "niedrig",
+     "potenzial": "mittel",
      "erster_schritt": "Drei Sets zusammenstellen und fotografieren."
     },
     {
-     "titel": "Bewertungen aktiv einsammeln",
-     "idee": "Nach jeder Lieferung um eine Bewertung mit Foto bitten. Die besten auf den Produktseiten zeigen.",
+     "titel": "Bewertungen einsammeln",
+     "idee": "Nach jeder Lieferung um eine Bewertung mit Foto bitten.",
      "vorbild": "Mitbewerber A",
-     "beleg": "Viele Bewertungen machen Vertrauen sichtbar.",
-     "erster_schritt": "Eine Bewertungs-Mail nach Lieferung einrichten."
+     "kennzahl": {
+      "wert": "9 von 10",
+      "bezug": "lesen vor dem Kauf Bewertungen",
+      "quelle_name": "Umfrage (Beispiel)",
+      "quelle_url": "https://beispiel-studie.example/",
+      "herkunft": "benchmark"
+     },
+     "aufwand": "niedrig",
+     "potenzial": "hoch",
+     "erster_schritt": "Bewertungs-Mail nach Lieferung einrichten."
     }
    ],
    "wachstum": {
@@ -3044,20 +3168,109 @@ window.AICE_BEISPIEL_EN = {
      "quelle_name": "Survey (example)",
      "quelle_url": "https://survey.example/reviews"
     }
-   ]
+   ],
+   "social": {
+    "kanaele": [
+     {
+      "kanal": "Instagram",
+      "url": "",
+      "stufe": "gelegentlich",
+      "follower": ""
+     },
+     {
+      "kanal": "Pinterest",
+      "url": "",
+      "stufe": "keins",
+      "follower": ""
+     },
+     {
+      "kanal": "Google-Profil",
+      "url": "",
+      "stufe": "kaum",
+      "follower": ""
+     },
+     {
+      "kanal": "Newsletter",
+      "url": "",
+      "stufe": "keins",
+      "follower": ""
+     }
+    ],
+    "werbung": "",
+    "bewertung": null
+   }
   },
   "wettbewerber": [
    {
     "name": "Competitor A",
     "url": "https://competitor-a.example/",
     "domain": "competitor-a.example",
-    "warum": "Same niche, stronger in local searches."
+    "warum": "Same niche, stronger in local searches.",
+    "bewertung": {
+     "sterne": "4,8",
+     "anzahl": "300",
+     "plattform": "Google",
+     "quelle_url": "https://competitor-a.example/"
+    },
+    "kanaele": [
+     {
+      "kanal": "Instagram",
+      "url": "",
+      "stufe": "aktiv",
+      "follower": ""
+     },
+     {
+      "kanal": "Google-Profil",
+      "url": "",
+      "stufe": "aktiv",
+      "follower": ""
+     },
+     {
+      "kanal": "Newsletter",
+      "url": "",
+      "stufe": "gelegentlich",
+      "follower": ""
+     },
+     {
+      "kanal": "TikTok",
+      "url": "",
+      "stufe": "kaum",
+      "follower": ""
+     }
+    ]
    },
    {
     "name": "Competitor B",
     "url": "https://competitor-b.example/",
     "domain": "competitor-b.example",
-    "warum": "Larger range, lower prices."
+    "warum": "Larger range, lower prices.",
+    "bewertung": null,
+    "kanaele": [
+     {
+      "kanal": "Pinterest",
+      "url": "",
+      "stufe": "aktiv",
+      "follower": ""
+     },
+     {
+      "kanal": "Newsletter",
+      "url": "",
+      "stufe": "aktiv",
+      "follower": ""
+     },
+     {
+      "kanal": "Instagram",
+      "url": "",
+      "stufe": "gelegentlich",
+      "follower": ""
+     },
+     {
+      "kanal": "Facebook",
+      "url": "",
+      "stufe": "kaum",
+      "follower": ""
+     }
+    ]
    }
   ],
   "sichtbarkeit": {
@@ -3793,50 +4006,85 @@ window.AICE_BEISPIEL_EN = {
     {
      "name": "Competitor A",
      "positionierung": "Craft with a face: every series carries the potter’s name.",
-     "strategie": "Bets on closeness to the workshop: videos, potters’ names and local markets. Wins customers mainly through Instagram and local search.",
-     "marketing": "Weekly workshop clips, pottery markets in the region, Google profile with many photos.",
-     "social": "Instagram with weekly workshop clips, Google profile with many photos.",
+     "schwerpunkte": [
+      "Show the craft",
+      "Local presence",
+      "Faces"
+     ],
+     "massnahmen": [
+      "Workshop clips",
+      "Pottery markets",
+      "Google photos",
+      "Video ads"
+     ],
      "werbung": "Ads with workshop videos (example).",
-     "belege": "Around 300 Google reviews at 4.8 stars, active comments under the clips (example).",
      "wirkung": "stark",
      "wirkung_grund": "Many reviews and the most AI mentions point to an approach that works.",
-     "umsatz": "not public",
      "lernen": "Workshop stories as a fixed format, not an exception."
     },
     {
      "name": "Competitor B",
      "positionierung": "Affordable sets for occasions, delivered fast.",
-     "strategie": "Wins on price and range, with sets for occasions and fast delivery.",
-     "marketing": "Pinterest ideas, newsletter with 10 % off, sets for weddings and moving in.",
-     "social": "Pinterest with table decoration ideas, newsletter with a discount.",
+     "schwerpunkte": [
+      "Price",
+      "Occasion sets"
+     ],
+     "massnahmen": [
+      "Pinterest ideas",
+      "Newsletter discount",
+      "Occasion sets",
+      "Fast delivery"
+     ],
      "werbung": "No ads found.",
-     "belege": "No review counts found; Pinterest pins with few reactions (example).",
      "wirkung": "mittel",
      "wirkung_grund": "Good range, but little visible attachment to the brand.",
-     "umsatz": "not public",
      "lernen": "Bundle sets by occasion and show them on Pinterest."
     }
    ],
    "wettbewerb_ideen": [
     {
      "titel": "Named workshop series",
-     "idee": "One short clip from a workshop each week, with the potter’s name. The clip links straight to the piece shown.",
+     "idee": "One short weekly clip from a workshop, linked to the piece shown.",
      "vorbild": "Competitor A",
-     "beleg": "Most reviews and AI mentions there.",
+     "kennzahl": {
+      "wert": "+10 %",
+      "bezug": "more visits from social media",
+      "quelle_name": "",
+      "quelle_url": "",
+      "herkunft": "annahme"
+     },
+     "aufwand": "mittel",
+     "potenzial": "hoch",
      "erster_schritt": "Film five clips with two workshops."
     },
     {
      "titel": "Sets by occasion",
-     "idee": "Bundle existing pieces into sets for weddings, moving in and birthdays. One page per set.",
+     "idee": "Bundle existing pieces into sets for weddings, moving in and birthdays.",
      "vorbild": "Competitor B",
-     "beleg": "Sets are the core offer there.",
+     "kennzahl": {
+      "wert": "+15 %",
+      "bezug": "larger basket on set purchases",
+      "quelle_name": "",
+      "quelle_url": "",
+      "herkunft": "annahme"
+     },
+     "aufwand": "niedrig",
+     "potenzial": "mittel",
      "erster_schritt": "Put together and photograph three sets."
     },
     {
-     "titel": "Actively collect reviews",
-     "idee": "Ask for a review with a photo after every delivery. Show the best ones on product pages.",
+     "titel": "Collect reviews",
+     "idee": "Ask for a review with a photo after every delivery.",
      "vorbild": "Competitor A",
-     "beleg": "Many reviews make trust visible.",
+     "kennzahl": {
+      "wert": "9 in 10",
+      "bezug": "read reviews before buying",
+      "quelle_name": "Survey (example)",
+      "quelle_url": "https://example-study.example/",
+      "herkunft": "benchmark"
+     },
+     "aufwand": "niedrig",
+     "potenzial": "hoch",
      "erster_schritt": "Set up a review email after delivery."
     }
    ],
