@@ -588,7 +588,8 @@
 .sw .sw-idee-weitere{margin-top:32px;padding-top:16px;border-top:2px solid var(--sw-navy-line)}
 .sw .sw-idee-weitere ul{list-style:none;margin:10px 0 0;padding:0}
 .sw .sw-idee-weitere li{padding:10px 0;border-bottom:1px solid var(--sw-navy-line);font-size:15px;color:var(--sw-hell)}
-.sw .sw-idee-weitere li span{display:inline-block;min-width:150px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--sw-mint)}
+.sw .sw-idee-weitere li{display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:12px}
+.sw .sw-idee-weitere li span{display:block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--sw-mint)}
 .sw .sw-idee-weitere li b{color:#fff}
 /* Navy-Flächen: keine türkisen Kästen mehr, ruhiger Hinweis mit Akzentlinie */
 .sw .sw-navy .sw-erst{background:rgba(255,255,255,.06);color:#e6ecf5;border-left:3px solid var(--sw-signal)}
@@ -606,4 +607,56 @@
   .sw .sw-strat-name{font-size:14pt}.sw .sw-social-kanal{font-size:11pt}
   .sw .sw-strat-karte,.sw .sw-social-tabelle tr,.sw .sw-idee-ablauf li,.sw .sw-idee-fakten>div,.sw .sw-idee-fuss>div{break-inside:avoid}
   .sw .sw-strat-daten>div{grid-template-columns:22mm minmax(0,1fr);padding:2mm 0}
+}
+
+/* Kompakter Report: Übersicht mit Einschätzung, Wettbewerb als Deep Dive, Anhang */
+.sw .sw-u-stand{display:block;font-weight:400;font-size:14px;line-height:1.45;color:var(--sw-grau);margin-top:4px;max-width:52ch}
+.sw .sw-strat-liste{display:grid;gap:40px;margin-top:8px}
+.sw .sw-strat .sw-strat-karte{border-top:3px solid var(--sw-navy);padding-top:20px}
+.sw .sw-strat-kopf{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:var(--sw-spalte);align-items:start}
+.sw .sw-strat .sw-strat-name{font-size:30px;margin-bottom:2px}
+.sw .sw-strat-domain{font:500 13px ui-monospace,"SF Mono",Menlo,monospace;color:var(--sw-grau)}
+.sw .sw-strat-pos{margin-top:10px;font-size:17px;line-height:1.5}
+.sw .sw-wirkung{padding:12px 14px;border-left:4px solid var(--sw-grau);background:var(--sw-stein)}
+.sw .sw-wirkung b{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.sw .sw-wirkung span{display:block;margin-top:4px;font-size:14px;line-height:1.45}
+.sw .sw-wirkung-stark{border-color:var(--sw-mint-dunkel);background:#e6f7f4}
+.sw .sw-wirkung-stark b{color:var(--sw-mint-dunkel)}
+.sw .sw-wirkung-schwach{border-color:var(--sw-signal);background:#fff4ef}
+.sw .sw-wirkung-schwach b{color:var(--sw-signal)}
+.sw .sw-strat-kennzahlen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 6px;border-top:1px solid var(--sw-navy);border-bottom:1px solid var(--sw-navy)}
+.sw .sw-strat-kennzahlen li{padding:12px 12px 12px 0}
+.sw .sw-strat-kennzahlen li+li{padding-left:12px;border-left:1px solid #d9deea}
+.sw .sw-strat-kennzahlen b{display:block;font:400 30px/1.1 var(--sw-serif)}
+.sw .sw-strat-kennzahlen span{display:block;margin-top:4px;font-size:13px;color:var(--sw-grau)}
+.sw .sw-strat .sw-strat-daten{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--sw-spalte)}
+.sw .sw-strat .sw-strat-daten>div{grid-template-columns:minmax(0,1fr);gap:4px;align-content:start}
+.sw .sw-strat .sw-lernen{margin-top:14px}
+.sw .sw-wideen{margin-top:48px;padding-top:20px;border-top:3px solid var(--sw-signal)}
+.sw .sw-wideen ol{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sw-spalte)}
+.sw .sw-wideen li{display:flex;flex-direction:column;gap:8px}
+.sw .sw-wideen .sw-idee-nr{color:var(--sw-signal);margin:0}
+.sw .sw-wideen-titel{font-weight:800;font-size:19px;line-height:1.25}
+.sw .sw-wideen li p{font-size:15px;line-height:1.5}
+.sw .sw-wideen-beleg{color:var(--sw-grau)}
+.sw .sw-wideen-beleg b{color:var(--sw-navy)}
+.sw .sw-wideen-schritt{margin-top:auto;padding-top:10px;border-top:1px solid #d9deea}
+.sw .sw-anhang{border-top:1px solid #d9deea}
+.sw .sw-anhang>summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:16px;padding:28px var(--sw-rand);background:var(--sw-stein)}
+.sw .sw-anhang>summary::-webkit-details-marker{display:none}
+.sw .sw-anhang>summary b{font-size:20px;flex:1}
+.sw .sw-anhang>summary i{font-style:normal;font-size:26px}
+.sw .sw-anhang[open]>summary i{transform:rotate(45deg)}
+@container sw (max-width:700px){
+  .sw .sw-strat-kopf,.sw .sw-strat .sw-strat-daten,.sw .sw-wideen ol{grid-template-columns:minmax(0,1fr)}
+  .sw .sw-strat-kennzahlen b{font-size:22px}
+  .sw .sw-idee-weitere li{grid-template-columns:minmax(0,1fr)}
+}
+@media print{
+  .sw .sw-strat .sw-strat-name{font-size:16pt}.sw .sw-strat-pos{font-size:9.5pt}
+  .sw .sw-strat-kennzahlen b{font-size:16pt}.sw .sw-strat-kennzahlen span,.sw .sw-wirkung span,.sw .sw-u-stand{font-size:8pt}
+  .sw .sw-strat-liste{gap:8mm}.sw .sw-wideen{margin-top:8mm;break-inside:avoid}
+  .sw .sw-wideen-titel{font-size:11pt}.sw .sw-wideen li p{font-size:8.5pt}
+  .sw .sw-strat .sw-strat-karte{break-inside:avoid}
+  .sw .sw-anhang{display:none}
 }
