@@ -1,5 +1,5 @@
 import { archivAktiv, ARCHIV_KEY } from '../../lib/check-archive.mjs';
-import { messungAktiv, kostenUsd, tarifeLesen } from '../../lib/check-usage.mjs';
+import { messungAktiv, kostenUsd, tarifeLesen, eingabeHost } from '../../lib/check-usage.mjs';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const headers = {
@@ -40,6 +40,17 @@ function historischZeile(entry) {
   const v=entry.metadata;
   if (!['bericht_mail','freischaltung_mail'].includes(v?.art) || !Number.isFinite(Date.parse(v.zeit))) return '';
   return `<tr><td>${esc(fmtTime.format(new Date(v.zeit)))}</td><td>${esc(v.host)}</td><td>${v.art==='bericht_mail'?'Report-fertig-Mail':'Freischaltungs-Mail'}</td><td>Nicht erfasst</td></tr>`;
+}
+
+// The Cloudflare console supports plain values without KV metadata.
+function historieImport(raw) {
+  if (typeof raw !== 'string' || raw.length > 30_000) return [];
+  let rows;
+  try { rows=JSON.parse(raw); } catch { return []; }
+  if (!Array.isArray(rows) || rows.length > 100) return [];
+  return rows.filter(e=>/^history:\d{13}:[a-f0-9]{24}$/.test(e?.key||'') &&
+    typeof e.metadata?.host === 'string' && eingabeHost(e.metadata.host) === e.metadata.host && e.metadata.host)
+    .map(e=>({name:e.key,metadata:e.metadata}));
 }
 
 function zeile(row,rates) {
@@ -85,13 +96,14 @@ export async function onRequestGet({request,env}) {
       'Content-Disposition':`attachment; filename="AICE-Report-${id}-${typ}.${ext}"`,
       'Content-Security-Policy':"sandbox; default-src 'none'; frame-ancestors 'none'"}});
   }
-  let data, archiv, historisch;
+  let data, archiv, historisch, uiImport;
   const cursor=query.get('archiv')||'';
   try {
-    [data,archiv,historisch]=await Promise.all([
+    [data,archiv,historisch,uiImport]=await Promise.all([
       kv.list({prefix:'check:',limit:250}),
       archivAktiv(env) ? env.CHECK_ARCHIVE_KV.list({prefix:'archive:',limit:60,...(cursor&&cursor.length<2500?{cursor}:{})}) : {keys:[]},
       kv.list({prefix:'history:',limit:100}),
+      kv.get('import:formsubmit:v1'),
     ]);
   } catch { return new Response('Dashboard-Daten gerade nicht verfügbar',{status:503,headers}); }
   const rows=new Map();
@@ -103,7 +115,9 @@ export async function onRequestGet({request,env}) {
   }
   const rates=tarifeLesen(env);
   const body=[...rows.values()].filter(x=>x.events.some(e=>e.art==='check')).sort((a,b)=>b.zeit.localeCompare(a.zeit)).map(x=>zeile(x,rates)).join('');
-  const historischHtml=historisch.keys.map(historischZeile).join('');
+  const historie=new Map(historieImport(uiImport).map(e=>[e.name,e]));
+  for (const e of historisch.keys) if (e.metadata) historie.set(e.name,e);
+  const historischHtml=[...historie.values()].sort((a,b)=>String(b.metadata?.zeit).localeCompare(String(a.metadata?.zeit))).map(historischZeile).join('');
   const archivHtml=archiv.keys.map(archivZeile).join('');
   const weiter=archiv.list_complete===false && archiv.cursor ? `<p><a href="?archiv=${encodeURIComponent(archiv.cursor)}#archiv">Ältere Archivdateien</a> · <a href="?#archiv">Neueste</a></p>` : '';
   return new Response(`<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AICE Website-Check · Nutzung</title><style>
