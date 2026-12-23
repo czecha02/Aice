@@ -1769,3 +1769,15 @@ html[lang="en"] .wc .wc-start-haupt .eyebrow::after{content:"Free"}
   .zw-sektion .zw-lbl{font-size:12.5px}
   .zw-sektion .zw-regler i{height:10px}
 }
+
+/* FAQ breit, zweispaltig; Kontakt mittelbreit */
+.faq-breit{border-top:1px solid var(--linie,#e3e6ec)}
+.faq-kopf .blog-links{margin-top:22px}
+@media (min-width:961px){
+  .faq-raster{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.6fr);gap:clamp(40px,6vw,120px);align-items:start}
+  .faq-kopf{position:sticky;top:110px}
+  .faq-breit h2{font-size:clamp(44px,4.6vw,76px);line-height:1.02;hyphens:manual;-webkit-hyphens:manual;text-wrap:balance}
+  .faq-breit .akk-faq{margin-top:0}
+  .faq-breit .akk-faq .l-name{font-size:clamp(22px,1.7vw,28px)}
+}
+#kontakt h2{font-size:clamp(40px,5vw,80px);line-height:1.02;hyphens:manual;-webkit-hyphens:manual;text-wrap:balance}
