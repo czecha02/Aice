@@ -1,0 +1,132 @@
+import { archivAktiv, ARCHIV_KEY } from '../../lib/check-archive.mjs';
+import { messungAktiv, kostenUsd, tarifeLesen, eingabeHost } from '../../lib/check-usage.mjs';
+
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const headers = {
+  'Content-Type':'text/html; charset=utf-8', 'Cache-Control':'private, no-store',
+  'X-Robots-Tag':'noindex, nofollow', 'X-Content-Type-Options':'nosniff',
+  'Referrer-Policy':'no-referrer', 'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+};
+
+async function admin(request, secret) {
+  const auth = request.headers.get('Authorization');
+  if (!auth?.startsWith('Basic ') || auth.length > 1536) return false;
+  let parsed;
+  try { parsed = atob(auth.slice(6)); } catch { return false; }
+  const hash = v => crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));
+  const [a,b] = (await Promise.all([hash(parsed),hash(`aik:${secret}`)])).map(v=>new Uint8Array(v));
+  if (typeof crypto.subtle.timingSafeEqual === 'function') return crypto.subtle.timingSafeEqual(a,b);
+  let diff=0; for (let i=0;i<a.length;i++) diff |= a[i]^b[i];
+  return diff === 0;
+}
+
+const fmtTime=new Intl.DateTimeFormat('de-AT',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Vienna'});
+const ints=new Intl.NumberFormat('de-AT');
+const usd=new Intl.NumberFormat('de-AT',{style:'currency',currency:'USD',minimumFractionDigits:3,maximumFractionDigits:6});
+
+const archivLink = (key) => {
+  if (!ARCHIV_KEY.test(key||'')) return '';
+  const ext=key.split(':').at(-1);
+  return `<a href="?datei=${encodeURIComponent(key)}">${ext.toUpperCase()} herunterladen</a>`;
+};
+
+function archivZeile(entry) {
+  const v=entry.metadata;
+  if (!ARCHIV_KEY.test(entry.name||'') || !Number.isFinite(Date.parse(v?.zeit))) return '';
+  return `<tr><td>${esc(fmtTime.format(new Date(v.zeit)))}<small>${esc(v.id)}</small></td><td>${esc(v.host||'–')}</td><td>${v.typ==='deep_dive'?'KI-Report':'Technik-Check'}</td><td>${archivLink(entry.name)}</td></tr>`;
+}
+
+function historischZeile(entry) {
+  const v=entry.metadata;
+  if (!['bericht_mail','freischaltung_mail'].includes(v?.art) || !Number.isFinite(Date.parse(v.zeit))) return '';
+  return `<tr><td>${esc(fmtTime.format(new Date(v.zeit)))}</td><td>${esc(v.host)}</td><td>${v.art==='bericht_mail'?'Report-fertig-Mail':'Freischaltungs-Mail'}</td><td>Nicht erfasst</td></tr>`;
+}
+
+// The Cloudflare console supports plain values without KV metadata.
+function historieImport(raw) {
+  if (typeof raw !== 'string' || raw.length > 30_000) return [];
+  let rows;
+  try { rows=JSON.parse(raw); } catch { return []; }
+  if (!Array.isArray(rows) || rows.length > 100) return [];
+  return rows.filter(e=>/^history:\d{13}:[a-f0-9]{24}$/.test(e?.key||'') &&
+    typeof e.metadata?.host === 'string' && eingabeHost(e.metadata.host) === e.metadata.host && e.metadata.host)
+    .map(e=>({name:e.key,metadata:e.metadata}));
+}
+
+function zeile(row,rates) {
+  const check=row.events.find(x=>x.art==='check');
+  const ki=row.events.filter(x=>x.art==='ki');
+  const print=row.events.filter(x=>x.art==='druck');
+  const mails=row.events.filter(x=>x.art==='mail').sort((a,b)=>b.beobachtet.localeCompare(a.beobachtet));
+  const m=mails[0];
+  const measured=ki.flatMap(x=>x.modelle||[]);
+  const input=measured.reduce((a,x)=>a+x.input,0), cached=measured.reduce((a,x)=>a+x.cached,0), output=measured.reduce((a,x)=>a+x.output,0);
+  const searches=measured.reduce((a,x)=>a+x.searches,0);
+  const complete=ki.some(x=>x.status==='fertig');
+  const cachedRun=ki.some(x=>x.status==='cache');
+  const ratesFor=measured.map(x=>kostenUsd(x,rates));
+  const hasGaps=ki.some(x=>x.fehlend>0 || x.status==='abgebrochen') || (measured.length>0 && !complete);
+  const estimate=measured.length && !ratesFor.includes(null) ? usd.format(ratesFor.reduce((a,b)=>a+b,0)) : null;
+  const price=estimate ? `${hasGaps?'Teilsumme':'Schätzung'} ${estimate}` : measured.length ? 'kein vollständiger Tarif hinterlegt' : cachedRun ? '0 USD zusätzliche KI-Kosten (Cache)' : ki.length ? 'nicht messbar' : 'kein KI-Aufruf erfasst';
+  let attachment=(m?.status==='angenommen') ? `${m.format.toUpperCase()} an Resend übergeben` : m ? 'Versand fehlgeschlagen' : 'kein Mailanhang erfasst';
+  if (m?.renderMs !== null && m?.renderMs !== undefined) attachment += ` · Render-Anfrage ${ints.format(m.renderMs)} ms`;
+  const mode=complete || cachedRun || print.some(x=>x.status==='deep_dive') ? 'KI-Report' : ki.length ? 'KI gestartet' : check?.status==='teilreport' ? 'Teilreport' : check?.status==='fehler' ? 'Check fehlgeschlagen' : 'Technik-Check';
+  const tokens=measured.length ? `${ints.format(input)} Input · ${ints.format(cached)} Cache-Input · ${ints.format(output)} Output · ${ints.format(searches)} Suchaufrufe erfasst` : 'Keine Tokens erfasst';
+  const ausgaben=row.events.map(e=>e.archiv).filter(Boolean);
+  const links=[...new Set(ausgaben.filter(x=>x.status==='gespeichert').map(x=>x.key))].map(archivLink).filter(Boolean).join(' · ');
+  const fehler=ausgaben.some(x=>!['gespeichert','aus'].includes(x.status));
+  return `<tr><td>${esc(fmtTime.format(new Date(row.zeit)))}<small>${esc(row.id)}</small></td><td>${esc(check?.host||'–')}</td><td>${esc(mode)}<small>${cachedRun?'Cache-Treffer':complete?'Neu berechnet':''}${print.length?` · ${print.length} Druckansicht(en)`:''}</small></td><td>${esc(tokens)}<small>${esc(price)}</small></td><td>${esc(attachment)}<small>${esc(m?.filename||'')}</small>${links?`<small>${links}</small>`:''}${fehler?'<small>Mindestens eine Datei konnte nicht archiviert werden.</small>':''}</td></tr>`;
+}
+
+export async function onRequestGet({request,env}) {
+  if (!messungAktiv(env)) return new Response('Nicht gefunden',{status:404,headers});
+  if (!await admin(request,env.CHECK_USAGE_ADMIN_SECRET)) {
+    return new Response('Anmeldung erforderlich',{status:401,headers:{...headers,'WWW-Authenticate':'Basic realm="AICE Website-Check", charset="UTF-8"'}});
+  }
+  const query=new URL(request.url).searchParams;
+  const kv=env.CHECK_USAGE_KV;
+  if (query.has('datei')) {
+    const key=query.get('datei');
+    if (!archivAktiv(env) || !ARCHIV_KEY.test(key)) return new Response('Nicht gefunden',{status:404,headers});
+    let file;
+    try { file=await env.CHECK_ARCHIVE_KV.getWithMetadata(key,{type:'stream'}); } catch { return new Response('Abruf nicht verfügbar',{status:503,headers}); }
+    if (!file.value) return new Response('Datei nicht gefunden',{status:404,headers});
+    const [, , id, typ, ext]=key.split(':');
+    return new Response(file.value,{headers:{...headers,'Content-Type':'application/octet-stream',
+      'Content-Disposition':`attachment; filename="AICE-Report-${id}-${typ}.${ext}"`,
+      'Content-Security-Policy':"sandbox; default-src 'none'; frame-ancestors 'none'"}});
+  }
+  let data, archiv, historisch, uiImport;
+  const cursor=query.get('archiv')||'';
+  try {
+    [data,archiv,historisch,uiImport]=await Promise.all([
+      kv.list({prefix:'check:',limit:250}),
+      archivAktiv(env) ? env.CHECK_ARCHIVE_KV.list({prefix:'archive:',limit:60,...(cursor&&cursor.length<2500?{cursor}:{})}) : {keys:[]},
+      kv.list({prefix:'history:',limit:100}),
+      kv.get('import:formsubmit:v1'),
+    ]);
+  } catch { return new Response('Dashboard-Daten gerade nicht verfügbar',{status:503,headers}); }
+  const rows=new Map();
+  for (const key of data.keys) {
+    const e=key.metadata;
+    if (!/^[0-9a-f]{12}$/.test(e?.id||'') || !Number.isFinite(Date.parse(e.zeit))) continue;
+    if (!rows.has(e.id)) rows.set(e.id,{id:e.id,zeit:e.zeit,events:[]});
+    rows.get(e.id).events.push(e);
+  }
+  const rates=tarifeLesen(env);
+  const body=[...rows.values()].filter(x=>x.events.some(e=>e.art==='check')).sort((a,b)=>b.zeit.localeCompare(a.zeit)).map(x=>zeile(x,rates)).join('');
+  const historie=new Map(historieImport(uiImport).map(e=>[e.name,e]));
+  for (const e of historisch.keys) if (e.metadata) historie.set(e.name,e);
+  const historischHtml=[...historie.values()].sort((a,b)=>String(b.metadata?.zeit).localeCompare(String(a.metadata?.zeit))).map(historischZeile).join('');
+  const archivHtml=archiv.keys.map(archivZeile).join('');
+  const weiter=archiv.list_complete===false && archiv.cursor ? `<p><a href="?archiv=${encodeURIComponent(archiv.cursor)}#archiv">Ältere Archivdateien</a> · <a href="?#archiv">Neueste</a></p>` : '';
+  return new Response(`<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AICE Website-Check · Nutzung</title><style>
+    *{box-sizing:border-box}body{font:16px system-ui,sans-serif;margin:0;background:#f5f7fb;color:#16253a}main{max-width:1250px;margin:auto;padding:32px 20px 48px}h2{margin:33px 0 8px;font-size:23px}a{color:#174eac;font-weight:600}h1{margin:0 0 8px;font-size:clamp(23px,4vw,34px)}p{max-width:80ch;color:#334965;margin:8px 0 20px;line-height:1.55}.table{overflow-x:auto;background:white;border:1px solid #d4dfef;border-radius:14px}table{border-collapse:collapse;width:100%;min-width:790px;text-align:left;font-size:14px}th,td{padding:13px 15px;vertical-align:top}thead{background:#e6eefb}tr+tr{border-top:1px solid #e4e9f2}small{display:block;color:#415873;margin-top:4px}footer{margin-top:18px}
+  </style><main><h1>Website-Check · Nutzung</h1><p>Jüngste erfasste Checks, Uhrzeit Wien. Verbrauchseinträge laufen nach 14 Tagen aus. Das private Dateiarchiv ist getrennt.</p><div class="table"><table><thead><tr><th>Zeit / Report-ID</th><th>Eingegebene Domain</th><th>Report</th><th>KI-Verbrauch / Kosten</th><th>Mailanhang / Rendering</th></tr></thead><tbody>${body||'<tr><td colspan="5">Noch keine Checks erfasst.</td></tr>'}</tbody></table></div>
+  <section id="archiv"><h2>Privates Dateiarchiv</h2><p>Erzeugte Reportdateien ohne automatisches Ablaufdatum. Nur für den angemeldeten Zugriff.</p>
+  <div class="table"><table><thead><tr><th>Zeit / Report-ID</th><th>Domain</th><th>Report</th><th>Datei</th></tr></thead><tbody>${archivHtml||'<tr><td colspan="4">Keine Dateien auf dieser Seite.</td></tr>'}</tbody></table></div>${weiter}</section>
+  <section><h2>Historische Mailereignisse</h2><p>Vor Beginn der Messung aus FormSubmit. Zeit = Maileingang, nicht Prüfungsbeginn. Freischaltungs- und Report-Mails können zum selben Check gehören. Keine ursprünglichen Dateien oder Tokenwerte.</p>
+  <div class="table"><table><thead><tr><th>Maileingang</th><th>Domain</th><th>Ereignis</th><th>Kosten</th></tr></thead><tbody>${historischHtml||'<tr><td colspan="4">Keine historischen Ereignisse importiert.</td></tr>'}</tbody></table></div></section><footer><p>Nur die neuesten 250 Messereignisse. Kosten sind USD-Schätzungen aus erfassten Provider-Antworten; abgebrochene Anfragen können unvollständig sein. Renderzeit ist keine Kostenabrechnung. „An Resend übergeben“ bestätigt keine Zustellung; eine Druckansicht bestätigt keinen Download.</p></footer></main></html>`,{headers});
+}
+
+export function onRequest() { return new Response(null,{status:405,headers:{...headers,Allow:'GET'}}); }
