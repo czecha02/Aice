@@ -536,17 +536,17 @@ function swissHtml(daten, opt) {
 </section>`);
   }
 
-  /* ---------- 9d Was AICE umsetzen kann: KI-Agenten, Bots, Automationen ---------- */
+  /* ---------- 9d Automatisieren und ausbauen: KI-Agenten, Bots, Automationen, Website-Funktionen ---------- */
   const loes = liste(syn.aice_loesungen).filter(x => x && x.titel);
   if (loes.length) {
     const ART = EN ? { ki_agent: 'AI agent', chatbot: 'Chatbot', automation: 'Automation', website_funktion: 'Website feature', analytics: 'Analytics', shop: 'Shop' } : { ki_agent: 'KI-Agent', chatbot: 'Chatbot', automation: 'Automation', website_funktion: 'Website-Funktion', analytics: 'Analytics', shop: 'Shop' };
     teile.push(`<section class="sw-plakat sw-navy sw-loes-plakat" aria-labelledby="sw-lo-h">
   <div class="sw-raster sw-kopf">
-    <div class="sw-s-links"><p class="sw-marke-klein">${t('Was AICE für dich bauen kann', 'What AICE can build for you')}</p>${h(2, 'sw-titel-m sw-abstand', t('KI-Agenten, Automationen und neue Funktionen', 'AI agents, automations and new features'), ' id="sw-lo-h"')}</div>
-    <p class="sw-s-rechts sw-ruhig sw-unten">${t('Markiert ist das Vorgehen, das sich im Verhältnis zum Aufwand am meisten auszahlt.', 'Marked is the approach with the best payoff relative to effort.')}</p>
+    <div class="sw-s-links"><p class="sw-marke-klein">${t('Automatisieren und ausbauen', 'Automate and extend')}</p>${h(2, 'sw-titel-m sw-abstand', t('Wo dir KI und Automationen Arbeit abnehmen', 'Where AI and automation take work off your plate'), ' id="sw-lo-h"')}</div>
+    <p class="sw-s-rechts sw-ruhig sw-unten">${t('Hervorgehoben ist der Ansatz mit dem besten Verhältnis von Aufwand zu Ertrag.', 'Highlighted is the approach with the best ratio of effort to return.')}</p>
   </div>
   <div class="sw-loes">${loes.map(l => `<article class="sw-lo${l.top ? ' sw-lo-top' : ''}">
-    <p class="sw-lo-kopf"><span class="sw-lo-art">${esc(ART[l.art] || l.art)}</span>${l.top ? `<span class="sw-top">${t('Top · zahlt sich am meisten aus', 'Top · best payoff')}</span>` : ''}</p>
+    <p class="sw-lo-kopf"><span class="sw-lo-art">${esc(ART[l.art] || l.art)}</span>${l.top ? `<span class="sw-top">${t('Größter Hebel', 'Biggest lever')}</span>` : ''}</p>
     ${h(3, 'sw-lo-titel', esc(l.titel))}
     ${l.nutzen ? `<p class="sw-lo-z">${esc(l.nutzen)}</p><p class="sw-lo-b">${esc(l.nutzen_bezug)} · ${l.nutzen_herkunft === 'benchmark' && l.quelle_url ? link(l.quelle_url, t('Quelle', 'Source')) : `<span class="sw-lo-annahme">${t('Annahme', 'Assumption')}</span>`}</p>` : ''}
     ${l.problem ? `<p class="sw-lo-p"><b>${t('Heute', 'Today')}:</b> ${esc(l.problem)}</p>` : ''}
@@ -565,7 +565,7 @@ function swissHtml(daten, opt) {
     <div class="sw-s-links"><p class="sw-marke-klein">${t('Plan', 'Plan')}</p>${h(2, 'sw-titel sw-abstand', schritte.length === 1 ? t('Dein nächster Schritt', 'Your next step') : t(`Deine nächsten ${schritte.length} Schritte`, `Your next ${schritte.length} steps`), ' id="sw-n-h"')}</div>
     <p class="sw-s-rechts sw-ruhig sw-unten">${t('In dieser Reihenfolge. Oben steht, was am meisten bringt.', 'In this order. What brings the most comes first.')}</p>
   </div>
-  <ol class="sw-schritte">${schritte.map((s, i) => `<li><span class="sw-schritt-nr" aria-hidden="true">${i + 1}</span>${h(3, 'sw-schritt-titel', `${i === 0 && schritte.length > 1 ? `<span class="sw-top sw-top-schritt">${t('Top · zuerst angehen', 'Top · do this first')}</span>` : ''}<span class="sw-vh">${t('Schritt', 'Step')} ${i + 1}: </span>${esc(s.titel)}`)}<p class="sw-schritt-text">${esc(s.text)}</p><div class="sw-schritt-meta">${s.wirkung ? `<span class="sw-tag${s.wirkung === 'hoch' ? ' sw-tag-hoch' : ''}">${esc(WIRKUNG[s.wirkung] || s.wirkung)}</span>` : ''}${bereichName(s.bereich) ? `<span>${esc(bereichName(s.bereich))}</span>` : ''}</div></li>`).join('')}</ol>
+  <ol class="sw-schritte">${schritte.map((s, i) => `<li><span class="sw-schritt-nr" aria-hidden="true">${i + 1}</span>${h(3, 'sw-schritt-titel', `${i === 0 && schritte.length > 1 ? `<span class="sw-top sw-top-schritt">${t('Zuerst', 'First')}</span>` : ''}<span class="sw-vh">${t('Schritt', 'Step')} ${i + 1}: </span>${esc(s.titel)}`)}<p class="sw-schritt-text">${esc(s.text)}</p><div class="sw-schritt-meta">${s.wirkung ? `<span class="sw-tag${s.wirkung === 'hoch' ? ' sw-tag-hoch' : ''}">${esc(WIRKUNG[s.wirkung] || s.wirkung)}</span>` : ''}${bereichName(s.bereich) ? `<span>${esc(bereichName(s.bereich))}</span>` : ''}</div></li>`).join('')}</ol>
 </section>`);
   }
 
@@ -601,7 +601,7 @@ function swissHtml(daten, opt) {
   { const iS = teile.findIndex(x => x.indexOf('<section class="sw-plakat sw-strat"') === 0), iSo = teile.findIndex(x => x.indexOf('<section class="sw-plakat sw-stein sw-social"') === 0);
     if (iS > -1 && iSo > -1 && iS > iSo) { const iI = teile.findIndex(x => x.indexOf('<section class="sw-plakat sw-navy sw-wideen-plakat"') === 0); const block = teile.splice(iS, iI > iS ? 2 : 1); teile.splice(iSo, 0, ...block); } }
 
-  /* ---------- Reihenfolge: Was AICE bauen kann direkt nach den Ideen aus dem Wettbewerb ---------- */
+  /* ---------- Reihenfolge: Automatisieren und ausbauen direkt nach den Ideen aus dem Wettbewerb ---------- */
   { const iL = teile.findIndex(x => x.indexOf('<section class="sw-plakat sw-navy sw-loes-plakat"') === 0);
     if (iL > -1) { const block = teile.splice(iL, 1)[0]; const iI = teile.findIndex(x => x.indexOf('<section class="sw-plakat sw-navy sw-wideen-plakat"') === 0); teile.splice(iI > -1 ? iI + 1 : iL, 0, block); } }
 

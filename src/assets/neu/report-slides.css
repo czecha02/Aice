@@ -126,14 +126,14 @@
 .sl-punkte-nav button{appearance:none;width:10px;height:10px;padding:0;border:0;border-radius:999px;background:var(--sl-linie);cursor:pointer;transition:width .2s}
 .sl-punkte-nav button[aria-current="true"]{width:28px;background:var(--sl-mint)}
 .sl a:focus-visible,.sl button:focus-visible{outline:3px solid var(--sl-signal);outline-offset:2px}
-.sl-top{display:inline-block;vertical-align:middle;background:var(--sl-signal);color:#fff;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:4px 9px;border-radius:999px}
-.sl-top-karte{border:2px solid var(--sl-signal);background:rgba(255,74,28,.08)}
+.sl-top{display:inline-block;vertical-align:middle;border:1px solid var(--sl-mint);color:var(--sl-mint);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:4px 9px;border-radius:999px}
+.sl-top-karte{border-color:var(--sl-mint)}
 .sl-loes.sl-karten-3{grid-template-columns:1.3fr 1fr 1fr}
 .sl-art{margin:0;color:var(--sl-mint)}
 .sl-mini-ablauf{margin:0;padding-left:20px;font-size:14px;color:var(--sl-hell)}
 .sl-mini-ablauf li{padding:2px 0}
 .sl-top-zeile b{color:#fff}
-.sl-top-zeile .sl-ablauf-n{background:var(--sl-signal);color:#fff}
+.sl-top-zeile .sl-ablauf-n{background:var(--sl-mint);color:#0b1830}
 .sl-us-unter{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 18px;color:var(--sl-hell);font-weight:600}
 .sl-us-sig{margin-left:10px}
 .sl-annahmen em.ok{color:var(--sl-mint)}

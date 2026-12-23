@@ -202,13 +202,13 @@ function slidesHtml(daten, opt) {
       ${liste(sz.annahmen).length ? `<ul class="sl-annahmen">${liste(sz.annahmen).slice(0, 4).map(a => `<li><b>${esc(a && a.wert)}</b><span>${esc(a && a.groesse)}</span><em>${a && a.herkunft === 'annahme' ? t('Annahme', 'Assumption') : a && a.herkunft === 'benchmark' ? t('Branchenwert', 'Industry figure') : ''}</em></li>`).join('')}</ul>` : ''}`);
   }
 
-  /* ---------- 10b Was AICE bauen kann ---------- */
+  /* ---------- 10b Automatisieren und ausbauen ---------- */
   const loes = liste(syn.aice_loesungen).filter(x => x && x.titel).slice(0, 3);
   if (loes.length) {
     const ART = EN ? { ki_agent: 'AI agent', chatbot: 'Chatbot', automation: 'Automation', website_funktion: 'Website feature', analytics: 'Analytics', shop: 'Shop' } : { ki_agent: 'KI-Agent', chatbot: 'Chatbot', automation: 'Automation', website_funktion: 'Website-Funktion', analytics: 'Analytics', shop: 'Shop' };
-    folie(t('Was AICE bauen kann', 'What AICE can build'), t('Agenten, Automationen, Funktionen', 'Agents, automations, features'), `
+    folie(t('Automatisieren', 'Automate'), t('Wo KI dir Arbeit abnimmt', 'Where AI takes work off your plate'), `
       <div class="sl-karten sl-karten-${loes.length} sl-loes">${loes.map(l => `<div class="sl-karte${l.top ? ' sl-top-karte' : ''}">
-        <p class="sl-karte-kopf"><span class="sl-mini sl-art">${esc(ART[l.art] || l.art)}</span>${l.top ? `<span class="sl-top">${t('Top', 'Top')}</span>` : ''}</p>
+        <p class="sl-karte-kopf"><span class="sl-mini sl-art">${esc(ART[l.art] || l.art)}</span>${l.top ? `<span class="sl-top">${t('Größter Hebel', 'Biggest lever')}</span>` : ''}</p>
         <p class="sl-karte-t"><b>${esc(l.titel)}</b></p>
         ${l.nutzen ? `<p class="sl-idee-z">${esc(l.nutzen)}</p><p class="sl-idee-q">${esc(l.nutzen_bezug)} · ${l.nutzen_herkunft === 'benchmark' && /^https?:\/\//i.test(l.quelle_url || '') ? `<a href="${esc(l.quelle_url)}" target="_blank" rel="noopener noreferrer nofollow">${t('Quelle', 'Source')}</a>` : `<span class="sl-annahme">${t('Annahme', 'Assumption')}</span>`}</p>` : ''}
         ${liste(l.ablauf).length ? `<ol class="sl-mini-ablauf">${liste(l.ablauf).slice(0, 3).map(z => `<li>${esc(z)}</li>`).join('')}</ol>` : ''}
@@ -221,7 +221,7 @@ function slidesHtml(daten, opt) {
   const schritte = liste(syn.naechste_schritte).filter(s => s && s.titel).slice(0, 5);
   if (schritte.length) {
     folie(t('Nächste Schritte', 'Next steps'), t('Damit fängst du an', 'Start here'), `
-      <ol class="sl-schritte">${schritte.map((s, i) => `<li class="${i === 0 && schritte.length > 1 ? 'sl-top-zeile' : ''}"><span class="sl-ablauf-n">${i + 1}</span><b>${esc(s.titel)}${i === 0 && schritte.length > 1 ? ` <span class="sl-top">${t('Top', 'Top')}</span>` : ''}</b>${s.wirkung ? meter(s.wirkung, t('Wirkung', 'Impact')) : ''}</li>`).join('')}</ol>
+      <ol class="sl-schritte">${schritte.map((s, i) => `<li class="${i === 0 && schritte.length > 1 ? 'sl-top-zeile' : ''}"><span class="sl-ablauf-n">${i + 1}</span><b>${esc(s.titel)}${i === 0 && schritte.length > 1 ? ` <span class="sl-top">${t('Zuerst', 'First')}</span>` : ''}</b>${s.wirkung ? meter(s.wirkung, t('Wirkung', 'Impact')) : ''}</li>`).join('')}</ol>
       <p class="sl-hinweis">${t('Erstellt mit KI und Websuche. Eine Einschätzung, bitte prüfen.', 'Created with AI and web search. An assessment, please check.')}</p>`);
   }
 
