@@ -11,6 +11,7 @@ const map=new Map(), archivMap=new Map();
 let read=0, put=0;
 const kv=(map)=>({
   async put(key,value,info) { put++; map.set(key,{key,value,...info}); },
+  async get(key) { read++; return map.get(key)?.value ?? null; },
   async list({prefix}) { read++; return {keys:[...map.values()].filter(x=>x.key.startsWith(prefix)).map(x=>({...x,name:x.key})),list_complete:true}; },
   async getWithMetadata(key) {
     read++;
@@ -123,6 +124,25 @@ test('private persistent archive, history and safe download', async()=>{
   if(process.env.AICE_PREVIEW_PATH) await (await import('node:fs/promises')).writeFile(process.env.AICE_PREVIEW_PATH,view);
 });
 
+
+test('history can be imported via the private KV console without metadata', async()=>{
+  const key='history:8233765488123:0123456789abcdef00000000';
+  const metadata={zeit:'2026-12-22T03:48:48Z',host:'console.example.org',art:'freischaltung_mail'};
+  const invalid={key:'history:8233765488122:0123456789abcdef00000000',metadata:{...metadata,host:'console.example.org/private'}};
+  const onlyImport={key:'history:8233765488121:0123456789abcdef00000000',metadata:{...metadata,host:'import.example.org'}};
+  await env.CHECK_USAGE_KV.put('import:formsubmit:v1',JSON.stringify([{key,metadata},invalid,onlyImport]));
+  await env.CHECK_USAGE_KV.put(key,'1',{metadata});
+  const base='https://example.com/intern/check-usage';
+  const n=read;
+  assert.equal((await onRequestGet({request:new Request(base),env})).status,401);
+  assert.equal(read,n);
+  const headers={Authorization:`Basic ${btoa(`aik:${env.CHECK_USAGE_ADMIN_SECRET}`)}`};
+  const page=await onRequestGet({request:new Request(base,{headers}),env});
+  const html=await page.text();
+  assert.equal((html.match(/console\.example\.org/g)||[]).length,1);
+  assert.match(html,/import\.example\.org/);
+  assert(!html.includes('/private'));
+});
 
 test('system mail copy stays optional and skips an identical recipient', ()=>{
   const primary='operations@example.invalid';
