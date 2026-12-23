@@ -1,3 +1,4 @@
+import { checkEreignis, messungAktiv, usageSammler } from '../../../lib/check-usage.mjs';
 /* POST /api/website-check/ki  {"token": "…", "email": "…", "phase": "recherche"|"test"|"bericht", "zwischen": "…", "sprache": "de"|"en"}
    KI-Analyse nach der Freischaltung, in drei Phasen (je eine Anfrage, damit keine das Zeitlimit von Cloudflare erreicht).
    Antwort im NDJSON-Format:
@@ -102,6 +103,7 @@ export async function onRequestPost({ request, env }) {
   } else if (!test) {
     const gemerkt = await ausCache(request, report, sprache);
     if (gemerkt && gemerkt.ki) {
+      await checkEreignis(env, report, { art:'ki', status:'cache', phase:'recherche' });
       // Gleiche Seite in den letzten 7 Tagen schon analysiert: kein neuer KI-Aufruf
       const ki = { ...gemerkt.ki, zwischengespeichert: gemerkt.zeit };
       const token = await versiegeln({ ...daten, ki }, env);
@@ -125,12 +127,14 @@ export async function onRequestPost({ request, env }) {
   if (request.signal) request.signal.addEventListener('abort', () => { offen = false; abbruch.abort(); });
 
   let puls;
+  const messung = !test && messungAktiv(env) ? usageSammler() : null;
+  let messStatus = 'abgebrochen';
   (async () => {
     try {
       await sende({ e: 'start' });
       // Lebenszeichen: Cloudflare trennt Antworten, die länger als ~100 s nichts senden
       puls = setInterval(() => { sende({ e: 'puls' }); }, 20000);
-      const opt = { signal: abbruch.signal, sprache, onSchritt: (id) => { sende({ e: 'schritt', id }); } };
+      const opt = { signal: abbruch.signal, sprache, onUsage:messung?.add, onSchritt: (id) => { sende({ e: 'schritt', id }); } };
       const SCHRITTE = { recherche: ['profil'], test: ['fragen', 'wettbewerb'], bericht: ['strategie'] };
       if (phase === 'bericht') {
         let ki;
@@ -154,6 +158,7 @@ export async function onRequestPost({ request, env }) {
         const zwischen = await versiegeln({ art: 'ki-zwischen', rid: report.id, phase, stand: neu }, env);
         await sende({ e: 'zwischen', zwischen, weiter: phase === 'recherche' ? 'test' : 'bericht' });
       }
+      messStatus = phase === 'bericht' ? 'fertig' : 'phase_fertig';
     } catch (e) {
       console.error('ki-fehler', e && e.status, e && e.code, e && e.name, String((e && e.message) || '').slice(0, 400));
       const en = sprache === 'en';
@@ -167,6 +172,7 @@ export async function onRequestPost({ request, env }) {
       await sende({ e: 'fehler', meldung, naechster: S('Der technische Check oben bleibt gültig. Den Deep Dive später mit einer neuen Prüfung erneut versuchen.') });
     } finally {
       clearInterval(puls);
+      if (messung) await checkEreignis(env, report, { art:'ki', phase, status:messStatus, ...messung.result() });
       offen = false;
       try { await schreiber.close(); } catch (e) { /* zu */ }
     }

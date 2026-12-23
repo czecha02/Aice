@@ -1,3 +1,4 @@
+import { checkEreignis, eingabeHost } from '../../../lib/check-usage.mjs';
 /* POST /api/website-check  {"url": "dein-shop.de", "sprache": "de"|"en"}
    Antwort: Zeilen im NDJSON-Format, eine pro bestätigtem Meilenstein des Prüfmotors:
      {"e":"start"}
@@ -58,7 +59,7 @@ function fixturesErlaubt(request, env) {
   return env && env.CHECK_FIXTURES === '1' && (host === 'localhost' || host === '127.0.0.1');
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   const { antwort, body } = await leseAnfrage(request, 4096);
   if (antwort) return antwort;
   const sprache = spracheAus(body.sprache);
@@ -89,6 +90,8 @@ export async function onRequestPost({ request, env }) {
         onSchritt: (id) => { sende({ e: 'schritt', id }); },
       });
       const r = ergebnis.checks[0].report;
+      const messung = checkEreignis(env, r, { art:'check', status:r.status, host:r.status === 'fehler' ? '' : eingabeHost(url) });
+      if (waitUntil) waitUntil(messung); else await messung;
       if (r.status === 'fehler') {
         await sende({ e: 'fehler', code: r.code, meldung: r.meldung || fehlerText(r.code, sprache) || S('Die Prüfung ist fehlgeschlagen.'), detail: r.detail || '', naechster: (sprache === 'en' ? NAECHSTER_EN : NAECHSTER)[r.code] || S('Die Prüfung neu starten.') });
       } else {

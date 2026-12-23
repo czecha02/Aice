@@ -1,3 +1,5 @@
+import { archivieren } from '../../../lib/check-archive.mjs';
+import { checkEreignis } from '../../../lib/check-usage.mjs';
 /* POST /api/website-check/pdf  {"token": "…", "email": "…", "sprache": "de"|"en"}  oder  {"beispiel": true, "sprache": …}
    Liefert den A4-Report als druckfertiges HTML aus demselben versiegelten Snapshot.
    Sprache: die im Snapshot versiegelte (daten.sprache), sonst die der Anfrage; Beispiel nach Anfrage.
@@ -14,7 +16,7 @@ function html(text) {
   });
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   const { antwort, body } = await leseAnfrage(request, 400000);
   if (antwort) return antwort;
   const origin = new URL(request.url).origin;
@@ -26,7 +28,11 @@ export async function onRequestPost({ request, env }) {
   const s = await oeffnen(body.token, env);
   if (s.fehler === 'abgelaufen') return antwortJson(410, { fehler: S('Dieser Report ist abgelaufen. Bitte die Prüfung neu starten.') });
   if (s.fehler) return antwortJson(403, { fehler: S('Kein gültiger Report. Bitte die Prüfung neu starten.') });
-  return html(druckHtml(s.report, { origin, sprache: s.report.sprache ? spracheAus(s.report.sprache) : sprache }));
+  const dokument = druckHtml(s.report, { origin, sprache: s.report.sprache ? spracheAus(s.report.sprache) : sprache });
+  const speicherung = archivieren(env,s.report,'html',dokument).then(archiv =>
+    checkEreignis(env,s.report.checks?.[0]?.report,{art:'druck',status:s.report.ki ? 'deep_dive' : 'technik',archiv}));
+  if (waitUntil) waitUntil(speicherung); else await speicherung;
+  return html(dokument);
 }
 
 export function onRequest({ request }) {

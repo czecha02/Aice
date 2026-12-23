@@ -1,3 +1,4 @@
+import { checkEreignis } from '../../../lib/check-usage.mjs';
 /* POST /api/website-check/report-mail  {"token": "…", "email": "…", "sprache": "de"|"en"}
    Schickt den fertigen Report (versiegelter Snapshot nach der KI-Analyse) als PDF an AICE.
    Empfänger kommt nur aus der Server-Konfiguration (lib/report-mail.mjs), nie aus der Anfrage.
@@ -21,8 +22,14 @@ export async function onRequestPost({ request, env, waitUntil }) {
 
   const sprache = s.report.sprache ? spracheAus(s.report.sprache) : spracheAus(body.sprache);
   const html = druckHtml(s.report, { origin: new URL(request.url).origin, sprache });
-  waitUntil(sendeReport({ daten: s.report, html, kunde: body.email.trim(), sprache, env })
-    .catch(e => console.log('report-mail: Versand fehlgeschlagen', String(e))));
+  const bericht = s.report.checks?.[0]?.report;
+  let archiv;
+  waitUntil(sendeReport({ daten: s.report, html, sprache, env, onArchiv:a=>{archiv=a;} })
+    .then(({pdf, renderMs, filename}) => checkEreignis(env, bericht, {art:'mail', status:'angenommen', format:pdf ? 'pdf' : 'html', filename, renderMs, archiv}))
+    .catch(e => {
+      console.log('report-mail: Versand fehlgeschlagen', String(e));
+      return checkEreignis(env, bericht, {art:'mail', status:'fehlgeschlagen', archiv});
+    }));
   return antwortJson(202, { ok: true });
 }
 
