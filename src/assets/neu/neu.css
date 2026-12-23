@@ -1750,3 +1750,22 @@ html[lang="en"] .wc .wc-start-haupt .eyebrow::after{content:"Free"}
 .bewegung-aus .wc-term-aktiv .wc-term-name::after,.bewegung-aus .wc-term-fertig,.bewegung-aus .wc-term-aktiv{animation:none}
 .wc-ergebnis .wc-ki-lauf.wc-term{width:min(1240px,calc(100vw - 32px));position:relative;left:50%;transform:translateX(-50%)}
 .wc .wc-ki-lauf.wc-term h3{hyphens:manual;text-wrap:balance}
+
+/* Wechsel voll breit / eingerückt auf dem PC */
+.wrap-breit{max-width:1680px;padding-left:clamp(18px,4vw,64px);padding-right:clamp(18px,4vw,64px)}
+.wrap-mittel{max-width:1320px}
+.wc.wc-breit{background:var(--wc-flaeche);border-top:1px solid var(--wc-linie);border-bottom:1px solid var(--wc-linie)}
+.wc-breit .wc-start{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(28px,6vw,120px)}
+.wc-breit .wc-start h2{font-size:clamp(38px,5.4vw,78px);max-width:13ch}
+.wc-breit .wc-vorschau{align-self:stretch}
+/* Du entscheidest: etwas größer */
+.zw-sektion h2{font-size:clamp(38px,5.2vw,72px);max-width:20ch}
+@media (min-width:861px){
+  .zw-sektion .zw-zeile{grid-template-columns:220px repeat(3,minmax(0,1fr))}
+  .zw-sektion .zw-zeile>*{padding:22px 28px;font-size:17px}
+  .zw-sektion .zw-kopf>*{padding:32px 28px 26px}
+  .zw-sektion .zw-kopf h3{font-size:clamp(28px,2.6vw,38px)}
+  .zw-sektion .zw-kopf p{font-size:21px}
+  .zw-sektion .zw-lbl{font-size:12.5px}
+  .zw-sektion .zw-regler i{height:10px}
+}
