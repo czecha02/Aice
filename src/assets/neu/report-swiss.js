@@ -150,7 +150,7 @@ function swissHtml(daten, opt) {
     : (genannt === getestet ? t('Du wurdest in jeder Antwort genannt.', 'You were mentioned in every answer.')
       : (genannt ? t(`Bei ${getestet - genannt} von ${getestet} Fragen kamst du nicht vor.`, `You did not come up in ${getestet - genannt} of ${getestet} questions.`)
         : t('In keiner Antwort kamst du vor.', 'You did not come up in any answer.')));
-  teile.push(`<section class="sw-plakat sw-zahlen" aria-labelledby="sw-zahlen-h">${h(2, 'sw-vh', t('Auf einen Blick', 'At a glance'), ' id="sw-zahlen-h"')}
+  if (!DRUCK || !(syn.umsatz_schaetzung && (syn.umsatz_schaetzung.von || syn.umsatz_schaetzung.bis))) teile.push(`<section class="sw-plakat sw-zahlen" aria-labelledby="sw-zahlen-h">${h(2, 'sw-vh', t('Auf einen Blick', 'At a glance'), ' id="sw-zahlen-h"')}
   <div class="sw-zahlen-raster">
     <div class="sw-zahl sw-zahl-mint"><p class="sw-ziffer">${zahl(techErf, techGep)}</p><p class="sw-zahl-text">${t('Technische Grundlagen erfüllt', 'Technical basics met')}<span>${esc(r.kurzbefund || '')}</span></p></div>
     <div class="sw-zahl sw-zahl-weiss"><p class="sw-ziffer">${zahl(gutSum, bewSum)}</p><p class="sw-zahl-text">${t(`Prüfpunkte ${inBereichen} gut`, `Checkpoints rated good ${inBereichen}`)}<span>${!bewSum ? t('Die KI konnte keine Punkte bewerten.', 'The AI could not rate any points.') : (gutSum === bewSum ? t('Alle bewerteten Punkte sind gut.', 'All rated points are good.') : t('Der Rest ist ausbaufähig, fehlt oder ist nicht erkennbar.', 'The rest could be better, is missing or is not recognisable.'))}</span></p></div>
@@ -168,6 +168,32 @@ function swissHtml(daten, opt) {
   </section>`);
   }
 
+  /* ---------- 3a Umsatz und Verkäufe (Schätzung) ---------- */
+  const us = syn.umsatz_schaetzung;
+  const bvAlle = liste(syn.benchmark_vergleich);
+  if (us && (us.von || us.bis)) {
+    const SICH = { hoch: [3, t('Hohe Sicherheit', 'High confidence')], mittel: [2, t('Mittlere Sicherheit', 'Medium confidence')], niedrig: [1, t('Grobe Schätzung', 'Rough estimate')] };
+    const UH = { quelle: t('Quelle', 'Source'), website: t('Von deiner Seite', 'From your site'), benchmark: t('Branchenwert', 'Industry figure'), annahme: t('Annahme', 'Assumption') };
+    const si = SICH[us.sicherheit] || SICH.niedrig;
+    const spanne = us.von && us.bis ? `${esc(us.von)}<i>–</i>${esc(us.bis)}` : esc(us.von || us.bis);
+    const kpis = bvAlle.filter(b => b && b.kennzahl && b.branchenwert).slice(0, 4);
+    teile.push(`<section class="sw-plakat sw-stein sw-umsatz" aria-labelledby="sw-us-h">
+  <div class="sw-raster sw-kopf">
+    <div class="sw-s-links"><p class="sw-marke-klein">${t('Umsatz und Verkäufe · Schätzung', 'Revenue and sales · estimate')}</p>${h(2, 'sw-titel-m sw-abstand', t('Was du wahrscheinlich umsetzt', 'What you probably turn over'), ' id="sw-us-h"')}
+      ${us.einordnung ? `<p class="sw-text sw-us-text">${esc(us.einordnung)}</p>` : ''}</div>
+    <div class="sw-s-rechts sw-unten">
+      <p class="sw-us-spanne">${spanne}</p><p class="sw-us-zeit">${esc(us.zeitraum || t('pro Jahr', 'per year'))}</p>
+      ${us.bestellungen ? `<p class="sw-us-best"><b>≈ ${esc(us.bestellungen)}</b> ${t('Bestellungen oder Aufträge', 'orders or jobs')}</p>` : ''}
+      <p class="sw-us-sicher"><span class="sw-us-sig" aria-hidden="true">${[1, 2, 3].map(b => `<i class="${b <= si[0] ? 'an' : ''}"></i>`).join('')}</span>${esc(si[1])}</p>
+    </div>
+  </div>
+  ${us.rechnung ? `<p class="sw-us-rechnung">${esc(us.rechnung)}</p>` : ''}
+  ${liste(us.annahmen).length ? `<dl class="sw-sz-annahmen sw-us-annahmen">${liste(us.annahmen).map(a => `<div><dt>${esc(a.groesse)}</dt><dd>${esc(a.wert)}<span class="sw-us-h sw-us-h-${esc(a.herkunft)}">${a.quelle_url ? link(a.quelle_url, UH[a.herkunft] || a.herkunft) : esc(UH[a.herkunft] || a.herkunft)}</span></dd></div>`).join('')}</dl>` : ''}
+  ${kpis.length ? `${h(3, 'sw-titel-s sw-oben', t('Kennzahlen, die deine Verkäufe bestimmen', 'Key figures that drive your sales'))}<ul class="sw-uk">${kpis.map(b => `<li><p class="sw-uk-n">${esc(b.kennzahl)}</p><p class="sw-uk-w"><span><small>${t('Du', 'You')}</small>${b.du ? esc(b.du) : '–'}</span><span><small>${t('Branche', 'Industry')}</small>${esc(b.branchenwert)}</span></p>${b.einordnung ? `<p class="sw-uk-t">${esc(b.einordnung)}</p>` : ''}</li>`).join('')}</ul>` : ''}
+  <p class="sw-klein sw-sz-hinweis">${esc(us.methode ? us.methode + ' ' : '')}${t('Eine Schätzung aus öffentlichen Signalen, keine Kenntnis deiner echten Zahlen. Mit deinen Zahlen aus Shop oder Buchhaltung wird es genau.', 'An estimate from public signals, without knowing your real figures. With your numbers from the shop or accounting it becomes exact.')}</p>
+</section>`);
+  }
+
   /* ---------- 3b Markt, Branche, Benchmarks ---------- */
   const bm = liste(pr0.benchmarks).filter(b => b && b.kennzahl && b.wert);
   const bv = liste(syn.benchmark_vergleich);
@@ -177,7 +203,7 @@ function swissHtml(daten, opt) {
     const zuVgl = name => bv.find(x => x && String(x.kennzahl).toLowerCase() === String(name).toLowerCase()) || null;
     const zeilen = bm.map(b => {
       const v0 = zuVgl(b.kennzahl);
-      return `<tr><th scope="row">${esc(b.kennzahl)}${b.bezug ? `<span class="sw-beleg">${esc(b.bezug)}</span>` : ''}</th><td class="sw-bm-wert">${esc(b.wert)}</td><td>${v0 ? `<span class="sw-stat">${q(VGL_Q[v0.status] || 'unklar')}${esc(VGL[v0.status] || VGL.unbekannt)}</span>${v0.einordnung ? `<span class="sw-bm-text">${esc(v0.einordnung)}</span>` : ''}` : `<span class="sw-ruhig">–</span>`}</td><td class="sw-bm-quelle">${link(b.quelle_url, b.quelle_name || host(b.quelle_url))}</td></tr>`;
+      return `<tr><th scope="row">${esc(b.kennzahl)}${b.bezug ? `<span class="sw-beleg">${esc(b.bezug)}</span>` : ''}</th><td class="sw-bm-wert">${esc(b.wert)}</td><td>${v0 && v0.du ? `<b class="sw-bm-du">${esc(v0.du)}</b>` : ''}${v0 ? `<span class="sw-stat">${q(VGL_Q[v0.status] || 'unklar')}${esc(VGL[v0.status] || VGL.unbekannt)}</span>${v0.einordnung ? `<span class="sw-bm-text">${esc(v0.einordnung)}</span>` : ''}` : `<span class="sw-ruhig">–</span>`}</td><td class="sw-bm-quelle">${link(b.quelle_url, b.quelle_name || host(b.quelle_url))}</td></tr>`;
     }).join('');
     anh.push(`<section class="sw-plakat sw-stein sw-markt" aria-labelledby="sw-markt-h">
   <div class="sw-raster sw-kopf">
@@ -185,7 +211,7 @@ function swissHtml(daten, opt) {
     <div class="sw-s-rechts sw-unten sw-text">${mk.einordnung ? `<p>${esc(mk.einordnung)}</p>` : ''}${br.einordnung ? `<p class="sw-oben-s"><b>${t('Was in deiner Branche entscheidet', 'What decides success in your industry')}:</b> ${esc(br.einordnung)}</p>` : ''}</div>
   </div>
   ${zeilen ? `${h(3, 'sw-titel-s', t('Kennzahlen der Branche', 'Industry key figures'))}<div class="sw-tabelle-wrap" role="region" tabindex="0" aria-label="${t('Branchen-Kennzahlen', 'Industry key figures')}"><table class="sw-tech-tabelle sw-bm"><thead><tr><th scope="col">${t('Kennzahl', 'Key figure')}</th><th scope="col">${t('Branche', 'Industry')}</th><th scope="col">${t('Du', 'You')}</th><th scope="col">${t('Quelle', 'Source')}</th></tr></thead><tbody>${zeilen}</tbody></table></div>
-  <p class="sw-ruhig sw-klein">${t('Branchenwerte stammen aus den verlinkten Quellen und gelten für die angegebene Region und das Jahr. Deine eigenen Zahlen (Besucher, Umsatz) kennen wir nicht; die Einordnung beruht auf dem, was auf deiner Seite sichtbar ist.', 'Industry values come from the linked sources and apply to the region and year stated. We do not know your own figures (visitors, revenue); the assessment is based on what is visible on your site.')}</p>` : ''}
+  <p class="sw-ruhig sw-klein">${t('Branchenwerte stammen aus den verlinkten Quellen und gelten für die angegebene Region und das Jahr. Werte mit ≈ sind Schätzungen aus öffentlichen Signalen; deine echten Zahlen kennen wir nicht.', 'Industry values come from the linked sources and apply to the region and year stated. Values with ≈ are estimates from public signals; we do not know your real figures.')}</p>` : ''}
   ${trends.length ? `${h(3, 'sw-titel-s sw-oben', t('Trends', 'Trends'))}<ul class="sw-liste-punkte">${trends.map(x => `<li>${esc(x.trend)}${x.quelle_url ? ` <span class="sw-ruhig">(${link(x.quelle_url, host(x.quelle_url))})</span>` : ''}</li>`).join('')}</ul>` : ''}
 </section>`);
   }
@@ -510,6 +536,27 @@ function swissHtml(daten, opt) {
 </section>`);
   }
 
+  /* ---------- 9d Was AICE umsetzen kann: KI-Agenten, Bots, Automationen ---------- */
+  const loes = liste(syn.aice_loesungen).filter(x => x && x.titel);
+  if (loes.length) {
+    const ART = EN ? { ki_agent: 'AI agent', chatbot: 'Chatbot', automation: 'Automation', website_funktion: 'Website feature', analytics: 'Analytics', shop: 'Shop' } : { ki_agent: 'KI-Agent', chatbot: 'Chatbot', automation: 'Automation', website_funktion: 'Website-Funktion', analytics: 'Analytics', shop: 'Shop' };
+    teile.push(`<section class="sw-plakat sw-navy sw-loes-plakat" aria-labelledby="sw-lo-h">
+  <div class="sw-raster sw-kopf">
+    <div class="sw-s-links"><p class="sw-marke-klein">${t('Was AICE für dich bauen kann', 'What AICE can build for you')}</p>${h(2, 'sw-titel-m sw-abstand', t('KI-Agenten, Automationen und neue Funktionen', 'AI agents, automations and new features'), ' id="sw-lo-h"')}</div>
+    <p class="sw-s-rechts sw-ruhig sw-unten">${t('Markiert ist das Vorgehen, das sich im Verhältnis zum Aufwand am meisten auszahlt.', 'Marked is the approach with the best payoff relative to effort.')}</p>
+  </div>
+  <div class="sw-loes">${loes.map(l => `<article class="sw-lo${l.top ? ' sw-lo-top' : ''}">
+    <p class="sw-lo-kopf"><span class="sw-lo-art">${esc(ART[l.art] || l.art)}</span>${l.top ? `<span class="sw-top">${t('Top · zahlt sich am meisten aus', 'Top · best payoff')}</span>` : ''}</p>
+    ${h(3, 'sw-lo-titel', esc(l.titel))}
+    ${l.nutzen ? `<p class="sw-lo-z">${esc(l.nutzen)}</p><p class="sw-lo-b">${esc(l.nutzen_bezug)} · ${l.nutzen_herkunft === 'benchmark' && l.quelle_url ? link(l.quelle_url, t('Quelle', 'Source')) : `<span class="sw-lo-annahme">${t('Annahme', 'Assumption')}</span>`}</p>` : ''}
+    ${l.problem ? `<p class="sw-lo-p"><b>${t('Heute', 'Today')}:</b> ${esc(l.problem)}</p>` : ''}
+    ${l.ablauf.length ? `<ol class="sw-lo-ablauf">${l.ablauf.map(z => `<li>${esc(z)}</li>`).join('')}</ol>` : (l.loesung ? `<p class="sw-lo-p">${esc(l.loesung)}</p>` : '')}
+    <p class="sw-lo-meter">${meter(l.potenzial, t('Potenzial', 'Potential'))}${meter(l.aufwand, t('Aufwand', 'Effort'))}</p>
+    ${l.top && l.warum_top ? `<p class="sw-lo-warum">${esc(l.warum_top)}</p>` : ''}
+  </article>`).join('')}</div>
+</section>`);
+  }
+
   /* ---------- 10 Nächste Schritte ---------- */
   const schritte = liste(syn.naechste_schritte);
   if (schritte.length) {
@@ -518,7 +565,7 @@ function swissHtml(daten, opt) {
     <div class="sw-s-links"><p class="sw-marke-klein">${t('Plan', 'Plan')}</p>${h(2, 'sw-titel sw-abstand', schritte.length === 1 ? t('Dein nächster Schritt', 'Your next step') : t(`Deine nächsten ${schritte.length} Schritte`, `Your next ${schritte.length} steps`), ' id="sw-n-h"')}</div>
     <p class="sw-s-rechts sw-ruhig sw-unten">${t('In dieser Reihenfolge. Oben steht, was am meisten bringt.', 'In this order. What brings the most comes first.')}</p>
   </div>
-  <ol class="sw-schritte">${schritte.map((s, i) => `<li><span class="sw-schritt-nr" aria-hidden="true">${i + 1}</span>${h(3, 'sw-schritt-titel', `<span class="sw-vh">${t('Schritt', 'Step')} ${i + 1}: </span>${esc(s.titel)}`)}<p class="sw-schritt-text">${esc(s.text)}</p><div class="sw-schritt-meta">${s.wirkung ? `<span class="sw-tag${s.wirkung === 'hoch' ? ' sw-tag-hoch' : ''}">${esc(WIRKUNG[s.wirkung] || s.wirkung)}</span>` : ''}${bereichName(s.bereich) ? `<span>${esc(bereichName(s.bereich))}</span>` : ''}</div></li>`).join('')}</ol>
+  <ol class="sw-schritte">${schritte.map((s, i) => `<li><span class="sw-schritt-nr" aria-hidden="true">${i + 1}</span>${h(3, 'sw-schritt-titel', `${i === 0 && schritte.length > 1 ? `<span class="sw-top sw-top-schritt">${t('Top · zuerst angehen', 'Top · do this first')}</span>` : ''}<span class="sw-vh">${t('Schritt', 'Step')} ${i + 1}: </span>${esc(s.titel)}`)}<p class="sw-schritt-text">${esc(s.text)}</p><div class="sw-schritt-meta">${s.wirkung ? `<span class="sw-tag${s.wirkung === 'hoch' ? ' sw-tag-hoch' : ''}">${esc(WIRKUNG[s.wirkung] || s.wirkung)}</span>` : ''}${bereichName(s.bereich) ? `<span>${esc(bereichName(s.bereich))}</span>` : ''}</div></li>`).join('')}</ol>
 </section>`);
   }
 
@@ -553,6 +600,10 @@ function swissHtml(daten, opt) {
   /* ---------- Reihenfolge: Wettbewerb im Detail vor Social Media ---------- */
   { const iS = teile.findIndex(x => x.indexOf('<section class="sw-plakat sw-strat"') === 0), iSo = teile.findIndex(x => x.indexOf('<section class="sw-plakat sw-stein sw-social"') === 0);
     if (iS > -1 && iSo > -1 && iS > iSo) { const iI = teile.findIndex(x => x.indexOf('<section class="sw-plakat sw-navy sw-wideen-plakat"') === 0); const block = teile.splice(iS, iI > iS ? 2 : 1); teile.splice(iSo, 0, ...block); } }
+
+  /* ---------- Reihenfolge: Was AICE bauen kann direkt nach den Ideen aus dem Wettbewerb ---------- */
+  { const iL = teile.findIndex(x => x.indexOf('<section class="sw-plakat sw-navy sw-loes-plakat"') === 0);
+    if (iL > -1) { const block = teile.splice(iL, 1)[0]; const iI = teile.findIndex(x => x.indexOf('<section class="sw-plakat sw-navy sw-wideen-plakat"') === 0); teile.splice(iI > -1 ? iI + 1 : iL, 0, block); } }
 
   /* ---------- Gliederung: Kapitelnummern und Inhaltsverzeichnis (Web und PDF) ---------- */
   const kapitel = [];

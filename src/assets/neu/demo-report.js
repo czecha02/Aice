@@ -1046,6 +1046,23 @@ window.AICE_BEISPIEL = {
      }
     ]
    },
+   "umsatz_signale": [
+    {
+     "signal": "Produkte im Shop",
+     "wert": "rund 60",
+     "quelle_url": ""
+    },
+    {
+     "signal": "Preisspanne",
+     "wert": "18–90 €",
+     "quelle_url": ""
+    },
+    {
+     "signal": "Besuche pro Monat (Traffic-Schätzung)",
+     "wert": "ca. 2.000",
+     "quelle_url": "https://traffic-tool.example/beispiel-shop"
+    }
+   ],
    "benchmarks": [
     {
      "kennzahl": "Conversion-Rate Wohnaccessoires",
@@ -1859,6 +1876,7 @@ window.AICE_BEISPIEL = {
      "kennzahl": "Conversion-Rate Wohnaccessoires",
      "branchenwert": "1,5–2,5 %",
      "quelle": "Branchenstudie (Beispiel)",
+     "du": "≈ 1,5 %",
      "einordnung": "Ohne Messung nicht vergleichbar; fehlende Versandinfos am Preis sprechen eher für einen Wert darunter.",
      "status": "unbekannt"
     },
@@ -1866,6 +1884,7 @@ window.AICE_BEISPIEL = {
      "kennzahl": "Durchschnittlicher Warenkorb",
      "branchenwert": "65 €",
      "quelle": "Branchenstudie (Beispiel)",
+     "du": "≈ 65 €",
      "einordnung": "Preise zwischen 18 und 90 € mit Sets ab 64 € liegen in diesem Bereich.",
      "status": "gleich"
     },
@@ -1873,10 +1892,100 @@ window.AICE_BEISPIEL = {
      "kennzahl": "Anteil Käufe mit Bewertungen gelesen",
      "branchenwert": "9 von 10",
      "quelle": "Umfrage (Beispiel)",
+     "du": "",
      "einordnung": "Der Shop zeigt keine Bewertungen.",
      "status": "schlechter"
     }
    ],
+   "aice_loesungen": [
+    {
+     "titel": "Werkstatt einreichen mit Vorbewertung",
+     "art": "website_funktion",
+     "problem": "Neue Werkstätten melden sich per E-Mail, Auswahl dauert Wochen.",
+     "loesung": "Formular mit Foto-Upload; ein KI-Agent prüft Stil und Preis und schlägt die besten vor.",
+     "ablauf": [
+      "Werkstatt lädt Fotos hoch",
+      "KI bewertet Stil und Preis",
+      "Top-Kandidaten im Postfach"
+     ],
+     "nutzen": "+2 Serien",
+     "nutzen_bezug": "neue Kollektionen pro Quartal",
+     "nutzen_herkunft": "annahme",
+     "quelle_url": "",
+     "aufwand": "niedrig",
+     "potenzial": "hoch",
+     "top": true,
+     "warum_top": "Mehr Sortiment ohne Mehraufwand; in zwei Wochen umsetzbar."
+    },
+    {
+     "titel": "KI-Assistent für Produktfragen",
+     "art": "chatbot",
+     "problem": "Fragen zu Pflege und Versand bleiben unbeantwortet, Kauf bricht ab.",
+     "loesung": "Assistent auf jeder Produktseite, beantwortet Pflege-, Versand- und Geschenkfragen.",
+     "ablauf": [
+      "Frage auf der Produktseite",
+      "Antwort aus Shopdaten",
+      "Link in den Warenkorb"
+     ],
+     "nutzen": "+10 %",
+     "nutzen_bezug": "mehr Käufe bei Fragenden",
+     "nutzen_herkunft": "annahme",
+     "quelle_url": "",
+     "aufwand": "mittel",
+     "potenzial": "mittel",
+     "top": false,
+     "warum_top": ""
+    },
+    {
+     "titel": "Bewertungen automatisch einsammeln",
+     "art": "automation",
+     "problem": "Der Shop zeigt keine Bewertungen.",
+     "loesung": "Nach der Lieferung automatische Bitte um Bewertung mit Foto, Antwort per KI-Entwurf.",
+     "ablauf": [
+      "Lieferung bestätigt",
+      "Mail mit Bewertungslink",
+      "Bewertung auf Produktseite"
+     ],
+     "nutzen": "9 von 10",
+     "nutzen_bezug": "lesen vor dem Kauf Bewertungen",
+     "nutzen_herkunft": "benchmark",
+     "quelle_url": "https://umfrage.example/bewertungen",
+     "aufwand": "niedrig",
+     "potenzial": "mittel",
+     "top": false,
+     "warum_top": ""
+    }
+   ],
+   "umsatz_schaetzung": {
+    "von": "20.000 €",
+    "bis": "40.000 €",
+    "zeitraum": "pro Jahr (Beispiel)",
+    "bestellungen": "25–40 pro Monat",
+    "methode": "Geschätzt aus Besuchen, Branchen-Conversion und Warenkorb aus den Shop-Preisen.",
+    "rechnung": "2.000 Besuche × 1,5–2,5 % × 65 € × 12 ≈ 23.000–39.000 €, vorsichtig gerundet",
+    "annahmen": [
+     {
+      "groesse": "Besuche pro Monat",
+      "wert": "ca. 2.000",
+      "herkunft": "quelle",
+      "quelle_url": "https://traffic-tool.example/beispiel-shop"
+     },
+     {
+      "groesse": "Conversion-Rate",
+      "wert": "1,5–2,5 %",
+      "herkunft": "benchmark",
+      "quelle_url": "https://branchenstudie.example/conversion"
+     },
+     {
+      "groesse": "Warenkorb",
+      "wert": "65 €",
+      "herkunft": "website",
+      "quelle_url": ""
+     }
+    ],
+    "sicherheit": "mittel",
+    "einordnung": "Ein kleiner Shop mit Luft nach oben: schon 0,5 Prozentpunkte mehr Conversion wären rund 8.000 € im Jahr."
+   },
    "social": {
     "einordnung": "Bei handgemachter Keramik verkaufen Bilder und Geschichten: Instagram und Pinterest sind die Schaufenster der Branche. Der Shop ist auf Instagram vertreten, nutzt den Kanal aber eher als Produktkatalog (erfundenes Beispiel).",
     "werbung": "Für den Shop wurden keine Anzeigen gefunden. Mitbewerber A schaltet laut Werbebibliothek Anzeigen mit Werkstatt-Videos (Beispiel).",
@@ -3146,6 +3255,23 @@ window.AICE_BEISPIEL_EN = {
      }
     ]
    },
+   "umsatz_signale": [
+    {
+     "signal": "Products in the shop",
+     "wert": "around 60",
+     "quelle_url": ""
+    },
+    {
+     "signal": "Price range",
+     "wert": "€18–90",
+     "quelle_url": ""
+    },
+    {
+     "signal": "Visits per month (traffic estimate)",
+     "wert": "approx. 2,000",
+     "quelle_url": "https://traffic-tool.example/beispiel-shop"
+    }
+   ],
    "benchmarks": [
     {
      "kennzahl": "Conversion rate, home accessories",
@@ -3959,6 +4085,7 @@ window.AICE_BEISPIEL_EN = {
      "kennzahl": "Conversion rate, home accessories",
      "branchenwert": "1.5–2.5%",
      "quelle": "Industry study (example)",
+     "du": "≈ 1.5%",
      "einordnung": "Not comparable without measurement; missing shipping info at the price suggests a lower value.",
      "status": "unbekannt"
     },
@@ -3966,6 +4093,7 @@ window.AICE_BEISPIEL_EN = {
      "kennzahl": "Average order value",
      "branchenwert": "€65",
      "quelle": "Industry study (example)",
+     "du": "≈ €65",
      "einordnung": "Prices from €18 to €90 with sets from €64 are in this range.",
      "status": "gleich"
     },
@@ -3973,10 +4101,100 @@ window.AICE_BEISPIEL_EN = {
      "kennzahl": "Shoppers who read reviews before buying",
      "branchenwert": "9 in 10",
      "quelle": "Survey (example)",
+     "du": "",
      "einordnung": "The shop shows no reviews.",
      "status": "schlechter"
     }
    ],
+   "aice_loesungen": [
+    {
+     "titel": "Workshop submission with pre-check",
+     "art": "website_funktion",
+     "problem": "New workshops get in touch by email; selection takes weeks.",
+     "loesung": "Form with photo upload; an AI agent checks style and price and suggests the best.",
+     "ablauf": [
+      "Workshop uploads photos",
+      "AI rates style and price",
+      "Top candidates in your inbox"
+     ],
+     "nutzen": "+2 series",
+     "nutzen_bezug": "new collections per quarter",
+     "nutzen_herkunft": "annahme",
+     "quelle_url": "",
+     "aufwand": "niedrig",
+     "potenzial": "hoch",
+     "top": true,
+     "warum_top": "More range without more work; doable in two weeks."
+    },
+    {
+     "titel": "AI assistant for product questions",
+     "art": "chatbot",
+     "problem": "Questions on care and shipping go unanswered, purchases drop off.",
+     "loesung": "Assistant on every product page answering care, shipping and gift questions.",
+     "ablauf": [
+      "Question on product page",
+      "Answer from shop data",
+      "Link into the cart"
+     ],
+     "nutzen": "+10%",
+     "nutzen_bezug": "more purchases among askers",
+     "nutzen_herkunft": "annahme",
+     "quelle_url": "",
+     "aufwand": "mittel",
+     "potenzial": "mittel",
+     "top": false,
+     "warum_top": ""
+    },
+    {
+     "titel": "Collect reviews automatically",
+     "art": "automation",
+     "problem": "The shop shows no reviews.",
+     "loesung": "Automatic review request with photo after delivery, replies drafted by AI.",
+     "ablauf": [
+      "Delivery confirmed",
+      "Email with review link",
+      "Review on product page"
+     ],
+     "nutzen": "9 in 10",
+     "nutzen_bezug": "read reviews before buying",
+     "nutzen_herkunft": "benchmark",
+     "quelle_url": "https://umfrage.example/bewertungen",
+     "aufwand": "niedrig",
+     "potenzial": "mittel",
+     "top": false,
+     "warum_top": ""
+    }
+   ],
+   "umsatz_schaetzung": {
+    "von": "€20,000",
+    "bis": "€40,000",
+    "zeitraum": "per year (example)",
+    "bestellungen": "25–40 per month",
+    "methode": "Estimated from visits, industry conversion and order value from the shop prices.",
+    "rechnung": "2,000 visits × 1.5–2.5% × €65 × 12 ≈ €23,000–39,000, cautiously rounded",
+    "annahmen": [
+     {
+      "groesse": "Visits per month",
+      "wert": "approx. 2,000",
+      "herkunft": "quelle",
+      "quelle_url": "https://traffic-tool.example/beispiel-shop"
+     },
+     {
+      "groesse": "Conversion rate",
+      "wert": "1.5–2.5%",
+      "herkunft": "benchmark",
+      "quelle_url": "https://branchenstudie.example/conversion"
+     },
+     {
+      "groesse": "Order value",
+      "wert": "€65",
+      "herkunft": "website",
+      "quelle_url": ""
+     }
+    ],
+    "sicherheit": "mittel",
+    "einordnung": "A small shop with room to grow: just 0.5 percentage points more conversion would be around €8,000 a year."
+   },
    "social": {
     "einordnung": "With handmade ceramics, pictures and stories sell: Instagram and Pinterest are the shop windows of the industry. The shop is on Instagram but uses it more like a product catalogue (invented example).",
     "werbung": "No ads were found for the shop. According to the ad library, Competitor A runs ads with workshop videos (example).",
