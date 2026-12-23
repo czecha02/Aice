@@ -1771,10 +1771,10 @@ window.AICE_BEISPIEL = {
      "erster_schritt": "Eine Landingpage und drei Set-Varianten anlegen."
     },
     {
-     "titel": "Werkstatt-Geschichten als Content",
-     "idee": "Kurze Videos aus der Werkstatt für Instagram und die Produktseiten.",
-     "warum": "Macht den Unterschied zu Massenware sichtbar.",
-     "erster_schritt": "Fünf 30-Sekunden-Clips drehen."
+     "titel": "Zwei feste Saison-Kollektionen",
+     "idee": "Frühjahr und Herbst je eine kleine Kollektion mit Vorbestellung.",
+     "warum": "Planbare Spitzen und ein Grund, wiederzukommen.",
+     "erster_schritt": "Frühjahrskollektion mit Vorbestellseite planen."
     },
     {
      "titel": "Zweiter Kanal über einen Marktplatz",
@@ -1989,11 +1989,11 @@ window.AICE_BEISPIEL = {
    "social": {
     "einordnung": "Bei handgemachter Keramik verkaufen Bilder und Geschichten: Instagram und Pinterest sind die Schaufenster der Branche. Der Shop ist auf Instagram vertreten, nutzt den Kanal aber eher als Produktkatalog (erfundenes Beispiel).",
     "werbung": "Für den Shop wurden keine Anzeigen gefunden. Mitbewerber A schaltet laut Werbebibliothek Anzeigen mit Werkstatt-Videos (Beispiel).",
-    "empfehlung": "Eine feste Reihe „Aus der Werkstatt“: jede Woche ein 20-Sekunden-Clip einer Töpferin, verlinkt auf genau das gezeigte Produkt. Die zwei Clips mit den meisten Speicherungen bekommen ein kleines Anzeigenbudget in der Region. So entsteht aus vorhandenem Material ein Grund zum Folgen und ein messbarer Weg in den Shop.",
+    "empfehlung": "Pinterest als Geschenke-Schaufenster: je Anlass (Hochzeit, Einzug, Weihnachten) eine Pinnwand mit 15 Pins, jeder direkt auf das Produkt verlinkt. Pinterest wird oft Wochen vor dem Kauf genutzt, die Pins bringen also langfristig Besuche (Beispiel).",
     "kanaele": [
      {
       "kanal": "Instagram",
-      "du": "Profil verlinkt, vor allem Produktfotos ohne Werkstatt-Einblicke.",
+      "du": "Profil verlinkt, vor allem Produktfotos, kaum Bilder im Alltag.",
       "wettbewerb": "Mitbewerber A zeigt wöchentlich kurze Clips aus der Werkstatt.",
       "bewertung": "ausbaufaehig"
      },
@@ -2029,7 +2029,7 @@ window.AICE_BEISPIEL = {
      "werbung": "Anzeigen mit Werkstatt-Videos (Beispiel).",
      "wirkung": "stark",
      "wirkung_grund": "Viele Bewertungen und die meisten KI-Nennungen deuten auf ein Vorgehen, das trägt.",
-     "lernen": "Werkstatt-Geschichten als festes Format, nicht als Ausnahme."
+     "lernen": "Google-Profil mit aktuellen Fotos und Antworten pflegen."
     },
     {
      "name": "Mitbewerber B",
@@ -2047,7 +2047,7 @@ window.AICE_BEISPIEL = {
      "werbung": "Keine Anzeigen gefunden.",
      "wirkung": "mittel",
      "wirkung_grund": "Gute Auswahl, aber wenig sichtbare Bindung an die Marke.",
-     "lernen": "Sets nach Anlass bündeln und über Pinterest zeigen."
+     "lernen": "Versandkostenfrei-Grenze zeigen, damit der Warenkorb wächst."
     }
    ],
    "wettbewerb_ideen": [
@@ -3980,10 +3980,10 @@ window.AICE_BEISPIEL_EN = {
      "erster_schritt": "Create a landing page and three set variants."
     },
     {
-     "titel": "Workshop stories as content",
-     "idee": "Short videos from the workshop for Instagram and the product pages.",
-     "warum": "Makes the difference from mass-produced goods visible.",
-     "erster_schritt": "Shoot five 30-second clips."
+     "titel": "Two fixed seasonal collections",
+     "idee": "A small collection with pre-orders in spring and autumn.",
+     "warum": "Predictable peaks and a reason to come back.",
+     "erster_schritt": "Plan the spring collection with a pre-order page."
     },
     {
      "titel": "A second channel through a marketplace",
@@ -4198,11 +4198,11 @@ window.AICE_BEISPIEL_EN = {
    "social": {
     "einordnung": "With handmade ceramics, pictures and stories sell: Instagram and Pinterest are the shop windows of the industry. The shop is on Instagram but uses it more like a product catalogue (invented example).",
     "werbung": "No ads were found for the shop. According to the ad library, Competitor A runs ads with workshop videos (example).",
-    "empfehlung": "A fixed series “From the workshop”: one 20-second clip of a potter every week, linked to exactly the product shown. The two clips saved most often get a small regional ad budget. This turns existing material into a reason to follow and a measurable path into the shop.",
+    "empfehlung": "Pinterest as a gift shop window: one board per occasion (wedding, moving in, Christmas) with 15 pins, each linked directly to the product. Pinterest is often used weeks before buying, so the pins bring visits over time (example).",
     "kanaele": [
      {
       "kanal": "Instagram",
-      "du": "Profile linked, mostly product photos without workshop insights.",
+      "du": "Profile linked, mostly product photos, hardly any everyday shots.",
       "wettbewerb": "Competitor A posts short workshop clips every week.",
       "bewertung": "ausbaufaehig"
      },
@@ -4238,7 +4238,7 @@ window.AICE_BEISPIEL_EN = {
      "werbung": "Ads with workshop videos (example).",
      "wirkung": "stark",
      "wirkung_grund": "Many reviews and the most AI mentions point to an approach that works.",
-     "lernen": "Workshop stories as a fixed format, not an exception."
+     "lernen": "Keep the Google profile up to date with photos and replies."
     },
     {
      "name": "Competitor B",
@@ -4256,7 +4256,7 @@ window.AICE_BEISPIEL_EN = {
      "werbung": "No ads found.",
      "wirkung": "mittel",
      "wirkung_grund": "Good range, but little visible attachment to the brand.",
-     "lernen": "Bundle sets by occasion and show them on Pinterest."
+     "lernen": "Show a free-shipping threshold so orders grow."
     }
    ],
    "wettbewerb_ideen": [
