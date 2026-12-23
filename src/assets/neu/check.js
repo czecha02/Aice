@@ -476,6 +476,7 @@
   /* Bericht mit KI-Analyse: Swiss Poster (lib/report-swiss.mjs, von build.py als report-swiss.js bereitgestellt) */
   function swissKnoepfe() {
     return '<button type="button" class="sw-knopf js-wc-pdf">' + T('PDF herunterladen', 'Download PDF') + '</button>' +
+      (window.AICE_SLIDES ? '<button type="button" class="sw-knopf sw-knopf-zweit js-wc-slides">' + T('Als Slides ansehen', 'View as slides') + '</button>' : '') +
       '<button type="button" class="sw-knopf sw-knopf-zweit js-wc-neu">' + T('Andere Seite prüfen', 'Check another page') + '</button>' +
       '<p class="sw-hinweis js-wc-pdf-hinweis">' + T('Öffnet den Druckdialog. Dort „Als PDF sichern“ wählen.', 'Opens the print dialog. Choose “Save as PDF” there.') + '</p>';
   }
@@ -493,6 +494,8 @@
     el.ergebnis.innerHTML = html;
     zeige('ergebnis');
     $('.js-wc-neu', el.ergebnis).addEventListener('click', neu);
+    var slidesKnopf = $('.js-wc-slides', el.ergebnis);
+    if (slidesKnopf) slidesKnopf.addEventListener('click', function () { slidesOeffnen(daten, this); });
     $('.js-wc-pdf', el.ergebnis).addEventListener('click', function () { pdf(beispiel ? { beispiel: true, sprache: SPRACHE } : { token: z.token, email: z.email, sprache: SPRACHE }, this); });
     if (opt.echt) el.wartet.hidden = true;
     if (!opt.still) fokus($('.wc-ergebnis-domain, .sw-domain', el.ergebnis));
@@ -642,6 +645,74 @@
     }).then(function () {
       knopf.disabled = false; knopf.textContent = T('PDF herunterladen', 'Download PDF');
     });
+  }
+
+  /* ---------------------------------------------------------------- Slides: Vollbild, eine Folie pro Kategorie, nach rechts wischen */
+  function slidesOeffnen(daten, ausloeser) {
+    if (!window.AICE_SLIDES) return;
+    var alt = document.querySelector('.sl'); if (alt) alt.parentNode.removeChild(alt);
+    var box = document.createElement('div');
+    box.className = 'sl';
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-label', T('Report als Slides', 'Report as slides'));
+    box.innerHTML = '<div class="sl-kopf"><p class="sl-kopf-marke">AICE <span>' + T('Slides', 'Slides') + '</span></p>' +
+      '<p class="sl-zaehler" aria-live="polite"></p><button type="button" class="sl-zu" aria-label="' + T('Slides schließen', 'Close slides') + '">✕</button></div>' +
+      window.AICE_SLIDES.html(daten, { sprache: SPRACHE }) +
+      '<div class="sl-fuss"><button type="button" class="sl-pfeil sl-zurueck" aria-label="' + T('Vorherige Folie', 'Previous slide') + '">←</button>' +
+      '<div class="sl-punkte-nav"></div><button type="button" class="sl-pfeil sl-vor" aria-label="' + T('Nächste Folie', 'Next slide') + '">→</button></div>';
+    document.body.appendChild(box);
+    var spur = $('.sl-spur', box), folien = Array.prototype.slice.call(box.querySelectorAll('.sl-folie'));
+    var zaehler = $('.sl-zaehler', box), nav = $('.sl-punkte-nav', box), zurueck = $('.sl-zurueck', box), vor = $('.sl-vor', box);
+    var aktuell = 0, ueberlauf = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    nav.innerHTML = folien.map(function (f, i) { return '<button type="button" aria-label="' + T('Folie ', 'Slide ') + (i + 1) + '"></button>'; }).join('');
+    var punkte = Array.prototype.slice.call(nav.querySelectorAll('button'));
+    function markiere(i) {
+      aktuell = i;
+      zaehler.textContent = (i + 1) + ' / ' + folien.length;
+      punkte.forEach(function (p, j) { p.setAttribute('aria-current', j === i ? 'true' : 'false'); });
+      zurueck.disabled = i === 0; vor.disabled = i === folien.length - 1;
+      folien.forEach(function (f, j) { f.setAttribute('aria-hidden', j === i ? 'false' : 'true'); if ('inert' in f) f.inert = j !== i; });
+    }
+    function geh(i) {
+      i = Math.max(0, Math.min(folien.length - 1, i));
+      spur.scrollTo({ left: i * spur.clientWidth });
+      markiere(i);
+    }
+    var warte = null;
+    spur.addEventListener('scroll', function () {
+      clearTimeout(warte);
+      warte = setTimeout(function () { var i = Math.round(spur.scrollLeft / Math.max(1, spur.clientWidth)); if (i !== aktuell) markiere(i); }, 80);
+    });
+    punkte.forEach(function (p, i) { p.addEventListener('click', function () { geh(i); }); });
+    zurueck.addEventListener('click', function () { geh(aktuell - 1); });
+    vor.addEventListener('click', function () { geh(aktuell + 1); });
+    function zu() {
+      document.removeEventListener('keydown', taste, true);
+      window.removeEventListener('resize', groesse);
+      document.documentElement.style.overflow = ueberlauf;
+      if (box.parentNode) box.parentNode.removeChild(box);
+      if (ausloeser && ausloeser.focus) ausloeser.focus();
+    }
+    function taste(e) {
+      if (e.key === 'Escape') { e.preventDefault(); zu(); }
+      else if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); geh(aktuell + 1); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); geh(aktuell - 1); }
+      else if (e.key === 'Home') { e.preventDefault(); geh(0); }
+      else if (e.key === 'End') { e.preventDefault(); geh(folien.length - 1); }
+      else if (e.key === 'Tab') {
+        var f = Array.prototype.slice.call(box.querySelectorAll('button:not([disabled]), a[href]')).filter(function (x) { return !x.closest('[inert]'); });
+        if (!f.length) return;
+        if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+      }
+    }
+    function groesse() { spur.scrollLeft = aktuell * spur.clientWidth; }
+    document.addEventListener('keydown', taste, true);
+    window.addEventListener('resize', groesse);
+    $('.sl-zu', box).addEventListener('click', zu);
+    markiere(0);
+    $('.sl-zu', box).focus();
   }
 
   /* ---------------------------------------------------------------- Beispielreport (erfundene Daten, frei sichtbar) */

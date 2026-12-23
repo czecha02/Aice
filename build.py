@@ -491,6 +491,27 @@ def erzeuge_laien():
         ziel.write_text(inhalt, encoding="utf-8")
 
 
+def erzeuge_slides():
+    """Slides-Ansicht aus lib/report-slides.mjs: klassisches Script (window.AICE_SLIDES) und CSS, ohne Importe."""
+    import re
+    q = (ROOT / "lib" / "report-slides.mjs").read_text(encoding="utf-8")
+    m = re.search(r"export const SLIDES_CSS = `(.*?)`;", q, re.S)
+    if not m or "${" in m.group(1) or "\\" in m.group(1):
+        raise SystemExit("report-slides.mjs: SLIDES_CSS nicht gefunden oder nicht rein statisch")
+    css = m.group(1).strip() + "\n"
+    js = re.sub(r"^export ", "", q[:m.start()] + q[m.end():], flags=re.M)
+    if re.search(r"^\s*(import|export)\b", js, re.M):
+        raise SystemExit("report-slides.mjs: unerwartetes import/export")
+    kopf = "/* Automatisch erzeugt von build.py aus lib/report-slides.mjs – nicht von Hand ändern. */\n"
+    dateien = {
+        SRC / "assets" / "neu" / "report-slides.js": kopf + "(function () {\n'use strict';\n" + js.strip() + "\nwindow.AICE_SLIDES = { html: slidesHtml };\n})();\n",
+        SRC / "assets" / "neu" / "report-slides.css": kopf + css,
+    }
+    for ziel, inhalt in dateien.items():
+        if not ziel.exists() or ziel.read_text(encoding="utf-8") != inhalt:
+            ziel.write_text(inhalt, encoding="utf-8")
+
+
 def erzeuge_swiss():
     """Swiss-Poster-Renderer aus lib/report-swiss.mjs für die Webansicht: klassisches Script (window.AICE_SWISS) und CSS.
     Eine Quelle für Web und PDF; die Laien-Texte kommen im Browser aus laien.js (window.AICE_LAIEN…)."""
@@ -796,10 +817,11 @@ def render(p, pages, partials_je):
     neu_head = (
         '<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;700;800;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">\n'
         f'<link rel="stylesheet" href="/assets/neu/neu.css?v={asset_v("neu/neu.css")}">\n'
-        f'<link rel="stylesheet" href="/assets/neu/report-swiss.css?v={asset_v("neu/report-swiss.css")}">')
+        f'<link rel="stylesheet" href="/assets/neu/report-swiss.css?v={asset_v("neu/report-swiss.css")}">\n'
+        f'<link rel="stylesheet" href="/assets/neu/report-slides.css?v={asset_v("neu/report-slides.css")}">')
     alt_scripts = f'<script src="/assets/main.js?v={asset_v("main.js")}" defer></script>'
     neu_scripts = "\n".join(
-        f'<script src="/assets/neu/{n}?v={asset_v("neu/" + n)}" defer></script>' for n in ("demo-report.js", "laien.js", "report-swiss.js", "report.js", "neu.js", "check.js"))
+        f'<script src="/assets/neu/{n}?v={asset_v("neu/" + n)}" defer></script>' for n in ("demo-report.js", "laien.js", "report-swiss.js", "report-slides.js", "report.js", "neu.js", "check.js"))
     return f'''<!DOCTYPE html>
 <html lang="{p["lang"]}">
 <head>
@@ -841,6 +863,7 @@ def render(p, pages, partials_je):
 def main():
     erzeuge_laien()
     erzeuge_swiss()
+    erzeuge_slides()
     if DIST.exists():
         shutil.rmtree(DIST)
     shutil.copytree(SRC / "assets", DIST / "assets")
