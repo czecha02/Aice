@@ -1874,6 +1874,8 @@ window.AICE_BEISPIEL = {
    "benchmark_vergleich": [
     {
      "kennzahl": "Conversion-Rate Wohnaccessoires",
+     "fachbegriff": "Conversion Rate (CR)",
+     "erklaerung": "Anteil der Besuche, die kaufen",
      "branchenwert": "1,5–2,5 %",
      "quelle": "Branchenstudie (Beispiel)",
      "du": "≈ 1,5 %",
@@ -1882,6 +1884,8 @@ window.AICE_BEISPIEL = {
     },
     {
      "kennzahl": "Durchschnittlicher Warenkorb",
+     "fachbegriff": "Average Order Value (AOV)",
+     "erklaerung": "Durchschnittlicher Betrag pro Bestellung",
      "branchenwert": "65 €",
      "quelle": "Branchenstudie (Beispiel)",
      "du": "≈ 65 €",
@@ -1890,6 +1894,8 @@ window.AICE_BEISPIEL = {
     },
     {
      "kennzahl": "Anteil Käufe mit Bewertungen gelesen",
+     "fachbegriff": "Social Proof",
+     "erklaerung": "Vertrauen durch Urteile anderer Kunden",
      "branchenwert": "9 von 10",
      "quelle": "Umfrage (Beispiel)",
      "du": "",
@@ -2029,7 +2035,15 @@ window.AICE_BEISPIEL = {
      "werbung": "Anzeigen mit Werkstatt-Videos (Beispiel).",
      "wirkung": "stark",
      "wirkung_grund": "Viele Bewertungen und die meisten KI-Nennungen deuten auf ein Vorgehen, das trägt.",
-     "lernen": "Google-Profil mit aktuellen Fotos und Antworten pflegen."
+     "lernen": "Google-Profil mit aktuellen Fotos und Antworten pflegen.",
+     "usp": "Jede Serie mit Namen der Töpferin",
+     "preis": "hoch · 35–140 €",
+     "umsatz_von": "150.000 €",
+     "umsatz_bis": "300.000 €",
+     "umsatz_herkunft": "schaetzung",
+     "umsatz_basis": "≈ 4 Mitarbeitende, 300 Google-Bewertungen (Beispiel)",
+     "staerke": "Starke Marke, viele Google-Bewertungen",
+     "schwaeche": "Hohe Preise, wenig Geschenk-Sets"
     },
     {
      "name": "Mitbewerber B",
@@ -2047,7 +2061,53 @@ window.AICE_BEISPIEL = {
      "werbung": "Keine Anzeigen gefunden.",
      "wirkung": "mittel",
      "wirkung_grund": "Gute Auswahl, aber wenig sichtbare Bindung an die Marke.",
-     "lernen": "Versandkostenfrei-Grenze zeigen, damit der Warenkorb wächst."
+     "lernen": "Versandkostenfrei-Grenze zeigen, damit der Warenkorb wächst.",
+     "usp": "Fertige Sets für jeden Anlass",
+     "preis": "niedrig · 15–60 €",
+     "umsatz_von": "400.000 €",
+     "umsatz_bis": "700.000 €",
+     "umsatz_herkunft": "quelle",
+     "umsatz_basis": "Veröffentlichter Umsatz 2024 (Beispiel)",
+     "staerke": "Große Auswahl, schnelle Lieferung",
+     "schwaeche": "Massenware, kaum Handwerk"
+    }
+   ],
+   "du_preis": "mittel · 18–90 €",
+   "erfolgsfaktoren": [
+    {
+     "begriff": "Social Proof",
+     "erklaerung": "Vertrauen durch Bewertungen und Fotos",
+     "warum": "Handgemachtes kostet mehr; Käufer suchen Bestätigung.",
+     "stand": "fehlt",
+     "befund": "Keine Bewertungen im Shop sichtbar."
+    },
+    {
+     "begriff": "Average Order Value (AOV)",
+     "erklaerung": "Betrag pro Bestellung",
+     "warum": "Versandkosten fressen bei kleinen Bestellungen die Marge.",
+     "stand": "ausbaufaehig",
+     "befund": "Sets vorhanden, aber keine Versandkostenfrei-Grenze."
+    },
+    {
+     "begriff": "Wiederkaufrate",
+     "erklaerung": "Anteil der Kundschaft, die erneut kauft",
+     "warum": "Geschirr wird nachgekauft und ergänzt.",
+     "stand": "unklar",
+     "befund": "Kein Newsletter-Angebot im Shop gefunden."
+    },
+    {
+     "begriff": "Saisonalität",
+     "erklaerung": "Umsatzspitzen zu Festen und Anlässen",
+     "warum": "Ein großer Teil der Käufe sind Geschenke.",
+     "stand": "ausbaufaehig",
+     "befund": "Keine Geschenk- oder Anlass-Seiten."
+    },
+    {
+     "begriff": "Local Pack",
+     "erklaerung": "Google-Kartenergebnisse bei lokalen Suchen",
+     "warum": "Viele suchen nach Töpferei in der Nähe.",
+     "stand": "gut",
+     "befund": "Google-Profil vorhanden und gepflegt."
     }
    ],
    "wettbewerb_ideen": [
@@ -4083,6 +4143,8 @@ window.AICE_BEISPIEL_EN = {
    "benchmark_vergleich": [
     {
      "kennzahl": "Conversion rate, home accessories",
+     "fachbegriff": "Conversion Rate (CR)",
+     "erklaerung": "Share of visits that buy",
      "branchenwert": "1.5–2.5%",
      "quelle": "Industry study (example)",
      "du": "≈ 1.5%",
@@ -4091,6 +4153,8 @@ window.AICE_BEISPIEL_EN = {
     },
     {
      "kennzahl": "Average order value",
+     "fachbegriff": "Average Order Value (AOV)",
+     "erklaerung": "Average amount per order",
      "branchenwert": "€65",
      "quelle": "Industry study (example)",
      "du": "≈ €65",
@@ -4099,6 +4163,8 @@ window.AICE_BEISPIEL_EN = {
     },
     {
      "kennzahl": "Shoppers who read reviews before buying",
+     "fachbegriff": "Social proof",
+     "erklaerung": "Trust through other customers’ verdicts",
      "branchenwert": "9 in 10",
      "quelle": "Survey (example)",
      "du": "",
@@ -4238,7 +4304,15 @@ window.AICE_BEISPIEL_EN = {
      "werbung": "Ads with workshop videos (example).",
      "wirkung": "stark",
      "wirkung_grund": "Many reviews and the most AI mentions point to an approach that works.",
-     "lernen": "Keep the Google profile up to date with photos and replies."
+     "lernen": "Keep the Google profile up to date with photos and replies.",
+     "usp": "Every series named after its potter",
+     "preis": "high · €35–140",
+     "umsatz_von": "€150,000",
+     "umsatz_bis": "€300,000",
+     "umsatz_herkunft": "schaetzung",
+     "umsatz_basis": "≈ 4 employees, 300 Google reviews (example)",
+     "staerke": "Strong brand, many Google reviews",
+     "schwaeche": "High prices, few gift sets"
     },
     {
      "name": "Competitor B",
@@ -4256,7 +4330,53 @@ window.AICE_BEISPIEL_EN = {
      "werbung": "No ads found.",
      "wirkung": "mittel",
      "wirkung_grund": "Good range, but little visible attachment to the brand.",
-     "lernen": "Show a free-shipping threshold so orders grow."
+     "lernen": "Show a free-shipping threshold so orders grow.",
+     "usp": "Ready-made sets for every occasion",
+     "preis": "low · €15–60",
+     "umsatz_von": "€400,000",
+     "umsatz_bis": "€700,000",
+     "umsatz_herkunft": "quelle",
+     "umsatz_basis": "Published revenue 2024 (example)",
+     "staerke": "Wide range, fast delivery",
+     "schwaeche": "Mass-produced, little craft"
+    }
+   ],
+   "du_preis": "mid · €18–90",
+   "erfolgsfaktoren": [
+    {
+     "begriff": "Social proof",
+     "erklaerung": "Trust through reviews and photos",
+     "warum": "Handmade costs more; buyers look for reassurance.",
+     "stand": "fehlt",
+     "befund": "No reviews visible in the shop."
+    },
+    {
+     "begriff": "Average Order Value (AOV)",
+     "erklaerung": "Amount per order",
+     "warum": "Shipping eats the margin on small orders.",
+     "stand": "ausbaufaehig",
+     "befund": "Sets exist, but no free-shipping threshold."
+    },
+    {
+     "begriff": "Repeat purchase rate",
+     "erklaerung": "Share of customers who buy again",
+     "warum": "Tableware gets reordered and extended.",
+     "stand": "unklar",
+     "befund": "No newsletter offer found in the shop."
+    },
+    {
+     "begriff": "Seasonality",
+     "erklaerung": "Revenue peaks around holidays and occasions",
+     "warum": "A large share of purchases are gifts.",
+     "stand": "ausbaufaehig",
+     "befund": "No gift or occasion pages."
+    },
+    {
+     "begriff": "Local pack",
+     "erklaerung": "Google map results for local searches",
+     "warum": "Many search for a pottery nearby.",
+     "stand": "gut",
+     "befund": "Google profile exists and is maintained."
     }
    ],
    "wettbewerb_ideen": [
