@@ -1786,19 +1786,19 @@ window.AICE_BEISPIEL = {
    "naechste_schritte": [
     {
      "titel": "Infoseiten zu den vier Kundenfragen",
-     "text": "Je Frage eine Seite mit direkter Antwort und passenden Produkten.",
+     "erster_schritt": "Eine der vier Fragen auswählen und in 5 Sätzen beantworten.", "aufwand": "mittel", "text": "Je Frage eine Seite mit direkter Antwort und passenden Produkten.",
      "wirkung": "hoch",
      "bereich": "werbung"
     },
     {
      "titel": "Bewertungen sammeln und zeigen",
-     "text": "Nach dem Kauf automatisch um eine Bewertung bitten.",
+     "erster_schritt": "Die letzten 20 Käuferinnen und Käufer persönlich um eine Bewertung bitten.", "aufwand": "niedrig", "text": "Nach dem Kauf automatisch um eine Bewertung bitten.",
      "wirkung": "hoch",
      "bereich": "gestaltung"
     },
     {
      "titel": "Versand und Rückgabe am Preis",
-     "text": "Eine Zeile unter jedem Preis.",
+     "erster_schritt": "Eine Zeile mit Versandkosten, Lieferzeit und Rückgabe in die Produktvorlage setzen.", "aufwand": "niedrig", "text": "Eine Zeile unter jedem Preis.",
      "wirkung": "hoch",
      "bereich": "shop"
     },
@@ -4055,19 +4055,19 @@ window.AICE_BEISPIEL_EN = {
    "naechste_schritte": [
     {
      "titel": "Info pages for the four customer questions",
-     "text": "One page per question with a direct answer and matching products.",
+     "erster_schritt": "Pick one of the four questions and answer it in 5 sentences.", "aufwand": "mittel", "text": "One page per question with a direct answer and matching products.",
      "wirkung": "hoch",
      "bereich": "werbung"
     },
     {
      "titel": "Collect and show reviews",
-     "text": "Automatically ask for a review after a purchase.",
+     "erster_schritt": "Personally ask the last 20 buyers for a review.", "aufwand": "niedrig", "text": "Automatically ask for a review after a purchase.",
      "wirkung": "hoch",
      "bereich": "gestaltung"
     },
     {
      "titel": "Shipping and returns next to the price",
-     "text": "One line below every price.",
+     "erster_schritt": "Add one line with shipping costs, delivery time and returns to the product template.", "aufwand": "niedrig", "text": "One line below every price.",
      "wirkung": "hoch",
      "bereich": "shop"
     },

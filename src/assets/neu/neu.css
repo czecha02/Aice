@@ -1832,3 +1832,8 @@ html[lang="en"] .wc .wc-start-haupt .eyebrow::after{content:"Free"}
 .wc .adv-kauf .wc-btn:hover{background:#fff;border-color:#fff}
 .wc .adv-kauf .wc-btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media (max-width:860px){.adv-band{grid-template-columns:1fr}.adv-kauf{width:auto;padding:20px 0 0;border-left:0;border-top:1px solid rgba(255,255,255,.24)}.adv-band ul{flex-direction:column}}
+.wc-modus{margin:0 0 18px;padding:14px 18px;background:var(--navy);color:#fff;font-weight:600}
+.wc-einschaetzung{display:grid;gap:8px;padding:20px clamp(18px,5vw,60px);background:#e4e8ee;color:#0b1830;font-size:15px}
+.wc-einschaetzung textarea{width:100%;padding:12px;border:2px solid #0b1830;border-radius:0;font:16px/1.5 var(--sans);resize:vertical}
+.advanced-preis .wc-link{margin-left:10px}
+@media (min-width:620px){.panel-advanced .felder{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel-advanced .advanced-liste{margin-bottom:12px}}

@@ -1,3 +1,4 @@
+import { admin } from '../../lib/intern-login.mjs';
 import { archivAktiv, ARCHIV_KEY } from '../../lib/check-archive.mjs';
 import { messungAktiv, kostenUsd, tarifeLesen, eingabeHost } from '../../lib/check-usage.mjs';
 
@@ -7,18 +8,6 @@ const headers = {
   'X-Robots-Tag':'noindex, nofollow', 'X-Content-Type-Options':'nosniff',
   'Referrer-Policy':'no-referrer', 'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
 };
-
-async function admin(request, secret) {
-  const auth = request.headers.get('Authorization');
-  if (!auth?.startsWith('Basic ') || auth.length > 1536) return false;
-  let parsed;
-  try { parsed = atob(auth.slice(6)); } catch { return false; }
-  const hash = v => crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));
-  const [a,b] = (await Promise.all([hash(parsed),hash(`aik:${secret}`)])).map(v=>new Uint8Array(v));
-  if (typeof crypto.subtle.timingSafeEqual === 'function') return crypto.subtle.timingSafeEqual(a,b);
-  let diff=0; for (let i=0;i<a.length;i++) diff |= a[i]^b[i];
-  return diff === 0;
-}
 
 const fmtTime=new Intl.DateTimeFormat('de-AT',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Vienna'});
 const ints=new Intl.NumberFormat('de-AT');
@@ -33,7 +22,7 @@ const archivLink = (key) => {
 function archivZeile(entry) {
   const v=entry.metadata;
   if (!ARCHIV_KEY.test(entry.name||'') || !Number.isFinite(Date.parse(v?.zeit))) return '';
-  return `<tr><td>${esc(fmtTime.format(new Date(v.zeit)))}<small>${esc(v.id)}</small></td><td>${esc(v.host||'–')}</td><td>${v.typ==='deep_dive'?'KI-Report':'Technik-Check'}</td><td>${archivLink(entry.name)}</td></tr>`;
+  return `<tr><td>${esc(fmtTime.format(new Date(v.zeit)))}<small>${esc(v.id)}</small></td><td>${esc(v.host||'–')}</td><td>${v.typ==='deep_dive'?'Advanced':v.typ==='kurz'?'Screening':'Technik-Check'}</td><td>${archivLink(entry.name)}</td></tr>`;
 }
 
 function historischZeile(entry) {
@@ -122,7 +111,7 @@ export async function onRequestGet({request,env}) {
   const weiter=archiv.list_complete===false && archiv.cursor ? `<p><a href="?archiv=${encodeURIComponent(archiv.cursor)}#archiv">Ältere Archivdateien</a> · <a href="?#archiv">Neueste</a></p>` : '';
   return new Response(`<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AICE Website-Check · Nutzung</title><style>
     *{box-sizing:border-box}body{font:16px system-ui,sans-serif;margin:0;background:#f5f7fb;color:#16253a}main{max-width:1250px;margin:auto;padding:32px 20px 48px}h2{margin:33px 0 8px;font-size:23px}a{color:#174eac;font-weight:600}h1{margin:0 0 8px;font-size:clamp(23px,4vw,34px)}p{max-width:80ch;color:#334965;margin:8px 0 20px;line-height:1.55}.table{overflow-x:auto;background:white;border:1px solid #d4dfef;border-radius:14px}table{border-collapse:collapse;width:100%;min-width:790px;text-align:left;font-size:14px}th,td{padding:13px 15px;vertical-align:top}thead{background:#e6eefb}tr+tr{border-top:1px solid #e4e9f2}small{display:block;color:#415873;margin-top:4px}footer{margin-top:18px}
-  </style><main><h1>Website-Check · Nutzung</h1><p>Jüngste erfasste Checks, Uhrzeit Wien. Verbrauchseinträge laufen nach 14 Tagen aus. Das private Dateiarchiv ist getrennt.</p><div class="table"><table><thead><tr><th>Zeit / Report-ID</th><th>Eingegebene Domain</th><th>Report</th><th>KI-Verbrauch / Kosten</th><th>Mailanhang / Rendering</th></tr></thead><tbody>${body||'<tr><td colspan="5">Noch keine Checks erfasst.</td></tr>'}</tbody></table></div>
+  </style><main><h1>Website-Check · Nutzung</h1><p><a href="/intern/advanced">Advanced Screening erstellen</a></p><p>Jüngste erfasste Checks, Uhrzeit Wien. Verbrauchseinträge laufen nach 14 Tagen aus. Das private Dateiarchiv ist getrennt.</p><div class="table"><table><thead><tr><th>Zeit / Report-ID</th><th>Eingegebene Domain</th><th>Report</th><th>KI-Verbrauch / Kosten</th><th>Mailanhang / Rendering</th></tr></thead><tbody>${body||'<tr><td colspan="5">Noch keine Checks erfasst.</td></tr>'}</tbody></table></div>
   <section id="archiv"><h2>Privates Dateiarchiv</h2><p>Erzeugte Reportdateien ohne automatisches Ablaufdatum. Nur für den angemeldeten Zugriff.</p>
   <div class="table"><table><thead><tr><th>Zeit / Report-ID</th><th>Domain</th><th>Report</th><th>Datei</th></tr></thead><tbody>${archivHtml||'<tr><td colspan="4">Keine Dateien auf dieser Seite.</td></tr>'}</tbody></table></div>${weiter}</section>
   <section><h2>Historische Mailereignisse</h2><p>Vor Beginn der Messung aus FormSubmit. Zeit = Maileingang, nicht Prüfungsbeginn. Freischaltungs- und Report-Mails können zum selben Check gehören. Keine ursprünglichen Dateien oder Tokenwerte.</p>

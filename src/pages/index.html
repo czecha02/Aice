@@ -61,7 +61,7 @@ style: neu
         <div class="check-text">
           <p class="screening-badge"><span>Kostenlos</span></p>
           <label class="check-titel" for="hero-check-url">Business Screening</label>
-          <p class="check-sub">Technik, SEO und Sichtbarkeit in ChatGPT &amp; Co. sofort. Mit KI-Analyse auch Branche, Wettbewerb und Wachstumschancen.</p>
+          <p class="check-sub">Technik und SEO deiner Website, dazu ein kurzer Vergleich mit dem Wettbewerb. Als PDF mit höchstens 5 Seiten.</p>
           <ul class="screening-punkte" aria-label="Was das Screening prüft"><li>Technik &amp; Tempo</li><li>SEO</li><li>KI-Sichtbarkeit</li><li>Branche &amp; Wettbewerb</li></ul>
         </div>
         <form class="hero-check" action="#check" novalidate>
@@ -238,16 +238,16 @@ document.querySelector('.hero-check').addEventListener('submit', function (e) {
             <button type="submit" class="wc-btn js-wc-start-btn">Website prüfen</button>
           </div>
           <p class="wc-fehler js-wc-url-fehler" id="wc-url-fehler" hidden></p>
-          <p class="wc-hinweis" id="wc-url-hinweis">Für den vollständigen Report und das PDF brauchst du eine E-Mail-Adresse.</p>
+          <p class="wc-hinweis" id="wc-url-hinweis">Für den Report und das PDF brauchst du eine E-Mail-Adresse.</p>
         </form>
-        <p class="wc-klein">Wir rufen nur diese eine Seite und ihre robots.txt ab. <button type="button" class="wc-link js-wc-beispiel">Beispielreport ansehen</button></p>
+        <p class="wc-klein">Wir rufen nur diese eine Seite und ihre robots.txt ab. <button type="button" class="wc-link js-wc-beispiel">Beispiel eines Advanced Reports ansehen</button></p>
       </div>
       <aside class="wc-vorschau" aria-labelledby="wc-vorschau-titel">
         <p class="wc-vorschau-marke" id="wc-vorschau-titel">So läuft der Check</p>
         <ol class="wc-vorschau-liste">
           <li><b>Adresse eingeben</b><span>Technik-Check deiner Seite in Sekunden.</span></li>
-          <li><b>E-Mail eingeben</b><span>KI prüft 22 Punkte in 5 Bereichen, inklusive Wettbewerb. Dauer ca. 6 Minuten.</span></li>
-          <li><b>Report erhalten</b><span>Mit klaren nächsten Schritten, als PDF.</span></li>
+          <li><b>E-Mail eingeben</b><span>Dazu kommen ein kurzer Vergleich mit dem Wettbewerb und eine kleine KI-Einschätzung.</span></li>
+          <li><b>Report erhalten</b><span>Höchstens 5 Seiten, auch als PDF.</span></li>
         </ol>
       </aside>
     </div>
@@ -273,7 +273,7 @@ document.querySelector('.hero-check').addEventListener('submit', function (e) {
 
       <form class="wc-mail js-wc-mail" novalidate hidden>
         <p class="wc-mail-titel js-wc-mail-titel" tabindex="-1">Dein Report ist gleich da</p>
-        <p class="wc-mail-text js-wc-mail-text">Mit deiner E-Mail-Adresse schaltest du den vollständigen Report und das PDF frei. Der Report öffnet sich hier.</p>
+        <p class="wc-mail-text js-wc-mail-text">Mit deiner E-Mail-Adresse schaltest du deinen Report und das PDF frei. Der Report öffnet sich hier.</p>
         <label class="wc-label" for="wc-email">E-Mail-Adresse</label>
         <div class="wc-zeile">
           <input id="wc-email" name="email" type="email" autocomplete="email" spellcheck="false" aria-describedby="wc-mail-hinweis" required>

@@ -1,9 +1,10 @@
 import { checkEreignis, messungAktiv, usageSammler } from '../../../lib/check-usage.mjs';
-/* POST /api/website-check/ki  {"token": "…", "email": "…", "phase": "recherche"|"test"|"bericht", "zwischen": "…", "sprache": "de"|"en"}
-   KI-Analyse nach der Freischaltung, in drei Phasen (je eine Anfrage, damit keine das Zeitlimit von Cloudflare erreicht).
+/* POST /api/website-check/ki  {"token": "…", "email": "…", "phase": "kurz"|"recherche"|"test"|"bericht", "zwischen": "…", "zugang": "…", "sprache": "de"|"en"}
+   KI-Analyse nach der Freischaltung. Kostenloses Screening: eine kleine Anfrage, Phase „kurz“ (Standard).
+   Advanced: drei Phasen (je eine Anfrage, damit keine das Zeitlimit von Cloudflare erreicht), nur mit Zugang aus /intern/advanced.
    Antwort im NDJSON-Format:
      {"e":"start"}
-     {"e":"schritt","id":"profil"|"fragen"|"wettbewerb"|"strategie"}
+     {"e":"schritt","id":"kurz"|"vergleich"|"profil"|"fragen"|"wettbewerb"|"strategie"}
      {"e":"zwischen","zwischen":"…","weiter":"test"|"bericht"}   versiegelter Zwischenstand für die nächste Phase
      {"e":"fertig","ki":{…},"token":"…"}   neuer versiegelter Snapshot (Check + Analyse) für das PDF
      {"e":"fehler","meldung":"…"}
@@ -12,7 +13,8 @@ import { checkEreignis, messungAktiv, usageSammler } from '../../../lib/check-us
    Sprache: maßgeblich ist die im Snapshot versiegelte (daten.sprache); nur solange der Snapshot noch nicht
    geöffnet ist (E-Mail-/Siegel-Fehler), gilt die Sprache der Anfrage. Prompts, Texte und PDF folgen ihr. */
 import { oeffnen, versiegeln, pruefeEmail, antwortJson, leseAnfrage } from '../../../lib/check-siegel.mjs';
-import { kiRecherche, kiTest, kiBericht, KiFehler, waehleAnbieter } from '../../../lib/ki-analyse.mjs';
+import { hatAdvancedZugang } from '../../../lib/advanced-zugang.mjs';
+import { kiKurz, kiKurzBeispiel, kiRecherche, kiTest, kiBericht, KiFehler, waehleAnbieter } from '../../../lib/ki-analyse.mjs';
 import { kiBeispiel } from '../../../lib/ki-beispiel.mjs';
 import { spracheAus, serverText } from '../../../lib/website-check.mjs';
 
@@ -56,21 +58,21 @@ const warte = (ms) => new Promise(ok => setTimeout(ok, ms));
 
 /* Zwischenspeicher: dasselbe KI-Ergebnis pro Domain und Sprache 24 h wiederverwenden (Cloudflare Cache, nur Analyse der öffentlichen Seite, keine E-Mail) */
 const CACHE_SEK = 7 * 24 * 60 * 60; // 7 Tage: dieselbe Seite kostet in dieser Zeit keinen weiteren KI-Aufruf
-function cacheSchluessel(request, report, sprache) {
+function cacheSchluessel(request, report, sprache, kurz) {
   const dom = String(report.domain || '').toLowerCase().replace(/^www\./, '');
-  return new Request(new URL('/__ki-cache/v3/' + sprache + '/' + encodeURIComponent(dom), request.url).toString());
+  return new Request(new URL('/__ki-cache/v4/' + (kurz ? 'kurz' : 'advanced') + '/' + sprache + '/' + encodeURIComponent(dom), request.url).toString());
 }
-async function ausCache(request, report, sprache) {
+async function ausCache(request, report, sprache, kurz) {
   try {
     if (typeof caches === 'undefined') return null;
-    const r = await caches.default.match(cacheSchluessel(request, report, sprache));
+    const r = await caches.default.match(cacheSchluessel(request, report, sprache, kurz));
     return r ? await r.json() : null;
   } catch (e) { return null; }
 }
-async function inCache(request, report, sprache, ki) {
+async function inCache(request, report, sprache, ki, kurz) {
   try {
     if (typeof caches === 'undefined') return;
-    await caches.default.put(cacheSchluessel(request, report, sprache), new Response(JSON.stringify({ ki, zeit: new Date().toISOString() }), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=' + CACHE_SEK } }));
+    await caches.default.put(cacheSchluessel(request, report, sprache, kurz), new Response(JSON.stringify({ ki, zeit: new Date().toISOString() }), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=' + CACHE_SEK } }));
   } catch (e) { /* ohne Cache weiter */ }
 }
 
@@ -89,10 +91,13 @@ export async function onRequestPost({ request, env }) {
   if (daten.sprache || report.sprache) sprache = spracheAus(daten.sprache || report.sprache);
   if (daten.ki) return antwortJson(409, { fehler: S('Für diesen Report gibt es bereits einen Deep Dive.') });
 
-  const phase = ['recherche', 'test', 'bericht'].includes(body.phase) ? body.phase : 'recherche';
+  const phase = ['recherche', 'test', 'bericht'].includes(body.phase) ? body.phase : 'kurz';
+  const kurz = phase === 'kurz';
+  // Die ausführliche Analyse ist der kostenpflichtige Teil: Sperre auf dem Server, nicht nur in der Oberfläche
+  if (!kurz && !await hatAdvancedZugang(body.zugang, env)) return antwortJson(403, { fehler: S('Der ausführliche Report gehört zum Advanced Business Screening.') });
   const test = lokalTest(request, env, report);
   let stand = null;
-  if (phase !== 'recherche') {
+  if (phase === 'test' || phase === 'bericht') {
     // Folgephasen nur mit dem eigenen, versiegelten Zwischenstand desselben Reports
     const z = await oeffnen(body.zwischen, env);
     const vorher = phase === 'test' ? 'recherche' : 'test';
@@ -101,9 +106,9 @@ export async function onRequestPost({ request, env }) {
     }
     stand = z.report.stand;
   } else if (!test) {
-    const gemerkt = await ausCache(request, report, sprache);
+    const gemerkt = await ausCache(request, report, sprache, kurz);
     if (gemerkt && gemerkt.ki) {
-      await checkEreignis(env, report, { art:'ki', status:'cache', phase:'recherche' });
+      await checkEreignis(env, report, { art:'ki', status:'cache', phase });
       // Gleiche Seite in den letzten 7 Tagen schon analysiert: kein neuer KI-Aufruf
       const ki = { ...gemerkt.ki, zwischengespeichert: gemerkt.zeit };
       const token = await versiegeln({ ...daten, ki }, env);
@@ -113,7 +118,7 @@ export async function onRequestPost({ request, env }) {
     if (!waehleAnbieter(env)) return antwortJson(503, { fehler: S('Der KI-Deep-Dive ist gerade nicht verfügbar.') });
     const ip = request.headers.get('cf-connecting-ip') || 'unbekannt';
     if (verbraucht.has(report.id)) return antwortJson(409, { fehler: S('Für diesen Report läuft bereits ein Deep Dive.') });
-    if (zuViele(ip) || await tageslimitErreicht(ip, env)) return antwortJson(429, { fehler: S('Zu viele Deep Dives in kurzer Zeit. Bitte später erneut versuchen.') }, { 'retry-after': '3600' });
+    if (kurz && (zuViele(ip) || await tageslimitErreicht(ip, env))) return antwortJson(429, { fehler: S('Zu viele Deep Dives in kurzer Zeit. Bitte später erneut versuchen.') }, { 'retry-after': '3600' });
     verbraucht.set(report.id, Date.now());
     if (verbraucht.size > 5000) verbraucht.clear();
   }
@@ -135,8 +140,18 @@ export async function onRequestPost({ request, env }) {
       // Lebenszeichen: Cloudflare trennt Antworten, die länger als ~100 s nichts senden
       puls = setInterval(() => { sende({ e: 'puls' }); }, 20000);
       const opt = { signal: abbruch.signal, sprache, onUsage:messung?.add, onSchritt: (id) => { sende({ e: 'schritt', id }); } };
-      const SCHRITTE = { recherche: ['profil'], test: ['fragen', 'wettbewerb'], bericht: ['strategie'] };
-      if (phase === 'bericht') {
+      const SCHRITTE = { kurz: ['kurz', 'vergleich'], recherche: ['profil'], test: ['fragen', 'wettbewerb'], bericht: ['strategie'] };
+      if (kurz) {
+        let ki;
+        if (test) {
+          for (const id of SCHRITTE.kurz) { await sende({ e: 'schritt', id }); await warte(700); }
+          ki = kiKurzBeispiel(report, sprache);
+        } else {
+          ki = await kiKurz(report, env, opt);
+          await inCache(request, report, sprache, ki, true);
+        }
+        await sende({ e: 'fertig', ki, token: await versiegeln({ ...daten, ki }, env) });
+      } else if (phase === 'bericht') {
         let ki;
         if (test) {
           await sende({ e: 'schritt', id: 'strategie' }); await warte(700);
@@ -158,7 +173,7 @@ export async function onRequestPost({ request, env }) {
         const zwischen = await versiegeln({ art: 'ki-zwischen', rid: report.id, phase, stand: neu }, env);
         await sende({ e: 'zwischen', zwischen, weiter: phase === 'recherche' ? 'test' : 'bericht' });
       }
-      messStatus = phase === 'bericht' ? 'fertig' : 'phase_fertig';
+      messStatus = kurz || phase === 'bericht' ? 'fertig' : 'phase_fertig';
     } catch (e) {
       console.error('ki-fehler', e && e.status, e && e.code, e && e.name, String((e && e.message) || '').slice(0, 400));
       const en = sprache === 'en';

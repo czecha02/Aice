@@ -1,0 +1,109 @@
+/* Automatisch erzeugt von build.py aus lib/report-kurz.mjs – nicht von Hand ändern. */
+(function () {
+'use strict';
+const LAIEN_DE = window.AICE_LAIEN || {}, LAIEN_EN = window.AICE_LAIEN_EN || {},
+  STATUS_EINFACH_DE = window.AICE_STATUS_EINFACH || {}, STATUS_EINFACH_EN = window.AICE_STATUS_EINFACH_EN || {};
+/* Kostenloses Business Screening: Kurzreport mit höchstens 5 A4-Seiten im Swiss-Stil.
+   1 Titel · 2 Technik auf einen Blick · 3 alle Prüfpunkte · 4 Wettbewerb und KI (entfällt ohne KI-Ergebnis) · 5 Methode und Advanced.
+   - kurzHtml(daten, opt) liefert Web- und Druckfassung; opt: { sprache, druck, knoepfe, hinweis }.
+   - Baut auf den Stilen aus report-swiss.mjs auf (Wurzel .sw), eigene Regeln stehen in KURZ_CSS unter .swk.
+   - Reine Funktion ohne DOM-Zugriff; build.py erzeugt daraus src/assets/neu/report-kurz.js und .css.
+   - Alle Texte aus fremdem HTML und aus KI-Antworten werden maskiert und gekürzt, damit jede Seite auf ein Blatt passt. */
+
+function esc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+const liste = a => (Array.isArray(a) ? a : []);
+const kurz = (v, n) => { const s = String(v == null ? '' : v).trim(); return s.length <= n ? s : s.slice(0, n - 1).replace(/[ ,;:.]+[^ ]*$/, '') + ' …'; };
+
+function kurzHtml(daten, opt) {
+  opt = opt || {};
+  daten = daten || {};
+  const EN = (opt.sprache || daten.sprache) === 'en';
+  const DRUCK = !!opt.druck;
+  const t = (de, en) => (EN ? en : de);
+  const LAIEN = (EN ? LAIEN_EN : LAIEN_DE) || {};
+  const EINFACH = (EN ? STATUS_EINFACH_EN : STATUS_EINFACH_DE) || {};
+  const r = ((liste(daten.checks)[0] || {}).report) || {};
+  const ki = daten.ki || {};
+  const k = ki.kurz || null;
+  const domain = r.domain || r.eingabe || '';
+  const kats = liste(r.kategorien);
+  const prios = liste(r.prioritaeten).slice(0, 3);
+  const h = (n, cls, inhalt, attr) => { const lv = n + (DRUCK ? 0 : 1); return `<h${lv} class="${cls}"${attr || ''}>${inhalt}</h${lv}>`; };
+  const q = st => `<i class="sw-q sw-q-${esc(st || 'na')}" aria-hidden="true"></i>`;
+  const stat = st => `<span class="sw-stat">${q(st)}${esc((EINFACH[st] || ['', st])[1])}</span>`;
+  const name = (id, titel) => (LAIEN[id] ? LAIEN[id][0] : titel);
+  function datum(iso) {
+    const d = new Date(iso);
+    if (!iso || isNaN(d)) return '';
+    return new Intl.DateTimeFormat(EN ? 'en-GB' : 'de-DE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Berlin' }).format(d);
+  }
+  const punkt = domain.lastIndexOf('.');
+  const domainHtml = punkt > 0 ? esc(domain.slice(0, punkt)) + '<span>' + esc(domain.slice(punkt)) + '</span>' : esc(domain || t('Deine Website', 'Your website'));
+  const erf = kats.reduce((a, x) => a + (x.erfuellt || 0), 0), gep = kats.reduce((a, x) => a + (x.geprueft || 0), 0);
+  // Im Druck muss die Tabelle auf ein Blatt passen: bei vielen langen Beobachtungen einzeilig kürzen
+  const lange = kats.reduce((a, x) => a + liste(x.befunde).filter(b => String(b.beobachtung || '').length > 58).length, 0);
+  const beobachtung = b => kurz(b.beobachtung, DRUCK && lange > 4 ? 56 : 95);
+  const adresse = v => { const a = String(v || ''); return a.length > 120 ? a.slice(0, 119) + '…' : a; };
+  const marke = ki.testdaten ? t('Lokale Testdaten · keine echte KI-Analyse', 'Local test data · not a real AI analysis') : '';
+
+  const seiten = [];
+  const kopf = (klein, titel, id, text) => `<div class="sw-raster sw-kopf"><div class="sw-s-links"><p class="sw-marke-klein">${klein}</p>${h(2, 'sw-titel-m sw-abstand', titel, ` id="${id}"`)}</div>${text ? `<p class="sw-s-rechts sw-ruhig sw-unten">${text}</p>` : ''}</div>`;
+
+  /* 1 Titel */
+  seiten.push(['sw-navy sw-cover', 'swk-h1', `<div class="sw-raster">
+    ${marke ? `<p class="sw-s-voll sw-band">${esc(marke)}</p>` : ''}
+    <p class="sw-s-voll sw-marke-klein">Business Screening${r.status === 'teilreport' ? ' · ' + t('Teilreport', 'Partial report') : ''}</p>
+    ${h(1, 'sw-s-voll sw-cover-domain sw-domain', domainHtml, ' id="swk-h1" tabindex="-1"')}
+  </div>
+  <div class="sw-raster swk-cover-unten">
+    <div class="sw-s-links"><p class="sw-ziffer sw-ziffer-mint">${gep ? `${erf}<small>/${gep}</small>` : '–'}</p><p class="swk-cover-zahl">${t('technische Grundlagen erfüllt', 'technical basics met')}</p></div>
+    <p class="sw-s-rechts sw-lead sw-ruhig sw-unten">${esc(kurz(r.kurzbefund, 420))}</p>
+    <div class="sw-s-voll sw-cover-fuss"><span>${datum(r.erstellt) ? t('Erstellt am ', 'Created on ') + esc(datum(r.erstellt)) : ''}</span><span>${t('Technischer Kurzcheck von AICE', 'Technical short check by AICE')}</span></div>
+  </div>`]);
+
+  /* 2 Technik auf einen Blick */
+  seiten.push(['', 'swk-h2', kopf(t('Technik', 'Technology'), t('Auf einen Blick', 'At a glance'), 'swk-h2', t('Jedes Quadrat ist ein Prüfpunkt.', 'Each square is one checkpoint.')) +
+    `<ul class="swk-kats">${kats.map(x => `<li><b>${esc(x.titel)}</b><span class="sw-quadrate">${liste(x.befunde).map(b => q(b.status)).join('')}</span><span class="swk-kat-zahl">${x.geprueft ? `${esc(x.erfuellt)}<small>/${esc(x.geprueft)}</small>` : '–'}</span></li>`).join('')}</ul>
+    <p class="sw-legende sw-legende-abstand">${['ok', 'hinweis', 'fehlt', 'manuell'].map(s => `<span>${q(s)}${esc((EINFACH[s] || ['', s])[1])}</span>`).join('')}</p>
+    ${h(3, 'sw-titel-s swk-zuerst', t('Damit fängst du an', 'Where to start'))}
+    ${prios.length ? `<ol class="swk-prios">${prios.map((p, i) => { const l = LAIEN[p.id] || [p.titel, p.grund, p.naechster_schritt]; return `<li><span aria-hidden="true">${i + 1}</span><div>${h(4, 'sw-h3', esc(l[0]))}<p>${esc(kurz(l[2] || p.naechster_schritt, 240))}</p></div></li>`; }).join('')}</ol>` : `<p>${t('Keine der geprüften Grundlagen fehlt.', 'None of the basics checked are missing.')}</p>`}`]);
+
+  /* 3 Alle Prüfpunkte */
+  seiten.push(['', 'swk-h3', kopf(t('Technik', 'Technology'), t('Alle Prüfpunkte', 'All checkpoints'), 'swk-h3', t('Gelesen aus dem HTML dieser Seite und aus robots.txt.', 'Read from the HTML of this page and from robots.txt.')) +
+    `<table class="swk-tab"><thead class="sw-vh"><tr><th scope="col">${t('Prüfpunkt', 'Checkpoint')}</th><th scope="col">Status</th><th scope="col">${t('Gesehen', 'Seen')}</th></tr></thead>
+    ${kats.map(x => `<tbody><tr class="swk-tab-kat"><th scope="colgroup" colspan="3">${esc(x.titel)}</th></tr>${liste(x.befunde).map(b => `<tr><th scope="row">${esc(name(b.id, b.titel))}</th><td>${stat(b.status)}</td><td>${esc(beobachtung(b))}</td></tr>`).join('')}</tbody>`).join('')}</table>`]);
+
+  /* 4 Wettbewerb und KI, bewusst klein */
+  if (k) {
+    const sp = liste(ki.vergleich && ki.vergleich.spalten).slice(0, 4);
+    const warum = d => { const w = liste(k.wettbewerber).find(x => x.domain === d); return w ? w.warum : ''; };
+    seiten.push(['sw-stein', 'swk-h4', kopf(t('Wettbewerb und KI', 'Competition and AI'), t('Ein kurzer Blick nach draußen', 'A quick look outside'), 'swk-h4', esc(kurz(k.branche, 90))) +
+      (sp.length > 1 ? `<ul class="swk-wett">${sp.map(x => `<li${x.eigen ? ' class="swk-du"' : ''}><div><b>${esc(kurz(x.eigen ? t('Du', 'You') + ' · ' + x.name : x.name, 60))}</b>${x.eigen ? '' : `<p>${esc(kurz(warum(x.domain), 105))}</p>`}</div>
+        <span class="swk-balken" aria-hidden="true"><i style="width:${x.gezaehlt ? Math.round(x.erfuellt / x.gezaehlt * 100) : 0}%"></i></span><span class="swk-kat-zahl">${x.gezaehlt ? `${esc(x.erfuellt)}<small>/${esc(x.gezaehlt)}</small>` : '–'}</span></li>`).join('')}</ul>
+        <p class="sw-klein sw-ruhig">${t('Verglichen werden dieselben technischen Grundlagen auf der Startseite. „–“ heißt: Seite war nicht prüfbar.', 'The same technical basics on the home page are compared. “–” means the page could not be checked.')}</p>`
+        : `<p>${t('Es konnte kein passender Wettbewerber geprüft werden.', 'No suitable competitor could be checked.')}</p>`) +
+      `<div class="swk-ki">${h(3, 'sw-h-klein', t('Kurze KI-Einschätzung', 'Short AI assessment'))}<p class="swk-ki-text">${esc(kurz(k.einschaetzung, 340))}</p>${k.tipp ? `<p><b>${t('Ein Tipp', 'One tip')}:</b> ${esc(kurz(k.tipp, 190))}</p>` : ''}
+        <p class="sw-klein sw-ruhig">${t('Erstellt mit KI und Websuche. Bitte prüfen.', 'Created with AI and web search. Please check.')}</p></div>`]);
+  }
+
+  /* 5 Methode und Advanced */
+  const mehr = EN ? ['The 3 most important actions, with effort and first step', 'Personal assessment by AICE', 'Competitors in detail: strategy, prices, marketing', 'Test whether AI assistants recommend you', 'Industry, revenue estimate and growth ideas']
+    : ['Die 3 wichtigsten Maßnahmen, mit Aufwand und erstem Schritt', 'Persönliche Einschätzung von AICE', 'Wettbewerber im Detail: Strategie, Preise, Marketing', 'Test, ob KI-Assistenten dich empfehlen', 'Branche, Umsatzschätzung und Wachstumsideen'];
+  const quellen = liste(ki.quellen).filter(x => x && /^https?:\/\//i.test(x.url || '')).slice(0, 5);
+  seiten.push(['sw-navy', 'swk-h5', kopf('Advanced Business Screening', t('Wenn du es genauer wissen willst', 'If you want to know more'), 'swk-h5', t('49 €, einmalig. Für Unternehmen und Selbstständige.', '€49, one-off. For businesses and the self-employed.')) +
+    `<ul class="swk-mehr">${mehr.map(x => `<li>${q('ok')}<span>${esc(x)}</span></li>`).join('')}</ul>
+    ${DRUCK ? '<p class="swk-url">www.myaice.de</p>' : `<button type="button" class="sw-knopf swk-get" data-oeffnet="advanced" aria-haspopup="dialog">Get it →</button>`}
+    <div class="swk-methode">${h(3, 'sw-h-klein', t('So ist dieser Report entstanden', 'How this report was created'))}<p class="sw-ruhig">${esc(kurz(r.methode, 420))}</p>
+      <p class="sw-ruhig">${t('Geprüfte Adresse', 'Address checked')}: ${esc(adresse(r.final_url || r.eingabe))} · ${t('Report-ID', 'Report ID')}: ${esc(r.id)}</p>
+      ${quellen.length ? `<p class="sw-ruhig">${t('Quellen der KI', 'AI sources')}: ${quellen.map(x => `<a href="${esc(x.url)}"${DRUCK ? '' : ' target="_blank" rel="noopener noreferrer nofollow"'}>${esc(new URL(x.url).hostname.replace(/^www\./, ''))}</a>`).join(', ')}</p>` : ''}</div>`]);
+
+  const leiste = !DRUCK && opt.knoepfe ? `<div class="sw-leiste"><p class="sw-leiste-marke">AICE <span>Business Screening</span></p><div class="sw-knoepfe">${opt.knoepfe}</div></div>` : '';
+  return `<div class="sw swk${DRUCK ? ' sw-druck' : ''}">${leiste}${!DRUCK && opt.hinweis ? `<div class="swk-hinweis" role="alert">${opt.hinweis}</div>` : ''}${seiten.map(([cls, id, inhalt], i) =>
+    `<section class="sw-plakat swk-seite ${cls}" aria-labelledby="${id}">${inhalt}${DRUCK && i ? `<p class="swk-fuss"><span>AICE Business Screening · ${esc(domain)}</span><span>${i + 1} / ${seiten.length}</span></p>` : ''}</section>`).join('\n')}</div>`;
+}
+
+/* Nur Selektoren unter .swk. Keine Backticks, Backslashes und kein Dollar-Klammer (build.py). */
+window.AICE_KURZ = { html: kurzHtml };
+})();

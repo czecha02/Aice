@@ -21,7 +21,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   if (await schonGesendet(body.token)) return antwortJson(200, { ok: true, doppelt: true });
 
   const sprache = s.report.sprache ? spracheAus(s.report.sprache) : spracheAus(body.sprache);
-  const html = druckHtml(s.report, { origin: new URL(request.url).origin, sprache });
+  const html = druckHtml(s.report, { sprache });
   const bericht = s.report.checks?.[0]?.report;
   let archiv;
   waitUntil(sendeReport({ daten: s.report, html, sprache, env, onArchiv:a=>{archiv=a;} })

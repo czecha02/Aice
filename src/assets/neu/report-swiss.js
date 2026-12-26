@@ -111,14 +111,14 @@ function swissHtml(daten, opt) {
 
   /* ---------- Leiste mit Knöpfen (nur Web) ---------- */
   if (!DRUCK && opt.knoepfe) {
-    teile.push(`<div class="sw-leiste"><p class="sw-leiste-marke">AICE <span>${t('Website-Report', 'website report')}</span></p><div class="sw-knoepfe">${opt.knoepfe}</div></div>`);
+    teile.push(`<div class="sw-leiste"><p class="sw-leiste-marke">AICE <span>Advanced Business Screening</span></p><div class="sw-knoepfe">${opt.knoepfe}</div></div>`);
   }
 
   /* ---------- 1 Cover ---------- */
   teile.push(`<section class="sw-plakat sw-navy sw-cover" aria-labelledby="sw-cover-h">
   <div class="sw-raster">
     ${marke ? `<p class="sw-s-voll sw-band"><span aria-hidden="true">◆</span> ${esc(marke)}</p>` : ''}
-    <p class="sw-s-voll sw-marke-klein">${t('Website-Report für', 'Website report for')}${teil ? ` · ${t('Teilreport', 'Partial report')}` : ''}</p>
+    <p class="sw-s-voll sw-marke-klein">Advanced Business Screening${teil ? ` · ${t('Teilreport', 'Partial report')}` : ''}</p>
     ${h(1, 'sw-s-voll sw-cover-domain sw-domain', domainSplit(domain), ' id="sw-cover-h" tabindex="-1"')}
   </div>
   <div class="sw-raster">
@@ -127,6 +127,21 @@ function swissHtml(daten, opt) {
     <div class="sw-s-voll sw-cover-fuss"><span>${datum(r.erstellt || ki.erstellt) ? t('Erstellt am ', 'Created on ') + esc(datum(r.erstellt || ki.erstellt)) : ''}</span><span>${t('Technischer Check und KI-Analyse von AICE', 'Technical check and AI analysis by AICE')}</span>${beispiel || testdaten ? '' : `<span>${esc(kiHinweis)}</span>`}</div>
   </div>
 </section>`);
+
+  /* ---------- 1a Die 3 wichtigsten Maßnahmen, dazu der persönliche Text von AICE ---------- */
+  const alleSchritte = liste(syn.naechste_schritte).filter(x => x && x.titel);
+  const top3 = alleSchritte.slice(0, 3);
+  const persoenlich = String(opt.einschaetzung || '').trim();
+  if (top3.length) {
+    teile.push(`<section class="sw-plakat sw-mint sw-top3" aria-labelledby="sw-t3-h">
+  <div class="sw-raster sw-kopf">
+    <div class="sw-s-links"><p class="sw-marke-klein">${t('Das Wichtigste zuerst', 'Most important first')}</p>${h(2, 'sw-titel sw-abstand', top3.length === 3 ? t('Deine 3 wichtigsten Maßnahmen', 'Your 3 most important actions') : t('Deine wichtigsten Maßnahmen', 'Your most important actions'), ' id="sw-t3-h"')}</div>
+  </div>
+  <ol class="sw-t3">${top3.map((x, i) => `<li><span class="sw-t3-nr" aria-hidden="true">${i + 1}</span><div class="sw-t3-text">${h(3, 'sw-h3', esc(x.titel))}<p>${esc(x.text)}</p></div>
+    <div class="sw-t3-los">${x.erster_schritt ? `<p><b>${t('Erster Schritt', 'First step')}</b>${esc(x.erster_schritt)}</p>` : ''}<p class="sw-t3-meta"><span>${esc(WIRKUNG[x.wirkung] || '')}</span>${x.aufwand ? `<span>${t('Aufwand', 'Effort')}: ${esc({ hoch: t('hoch', 'high'), mittel: t('mittel', 'medium'), niedrig: t('niedrig', 'low') }[x.aufwand])}</span>` : ''}</p></div></li>`).join('')}</ol>
+  ${persoenlich ? `<div class="sw-persoenlich">${h(3, 'sw-h-klein', t('Persönliche Einschätzung von AICE', 'Personal assessment by AICE'))}${persoenlich.split(/\n+/).filter(Boolean).map(x => `<p>${esc(x)}</p>`).join('')}</div>` : ''}
+</section>`);
+  }
 
   /* ---------- 1b Dein Business: Einordnung, Erlösmodell ---------- */
   const eq = liste(em.quellen).filter(x => x && x.quelle);
@@ -521,14 +536,14 @@ function swissHtml(daten, opt) {
   }
 
   /* ---------- 10 Nächste Schritte ---------- */
-  const schritte = liste(syn.naechste_schritte);
+  const schritte = alleSchritte.slice(3);
   if (schritte.length) {
     teile.push(`<section class="sw-plakat sw-schritte-plakat" aria-labelledby="sw-n-h">
   <div class="sw-raster sw-kopf">
-    <div class="sw-s-links"><p class="sw-marke-klein">${t('Plan', 'Plan')}</p>${h(2, 'sw-titel sw-abstand', schritte.length === 1 ? t('Dein nächster Schritt', 'Your next step') : t(`Deine nächsten ${schritte.length} Schritte`, `Your next ${schritte.length} steps`), ' id="sw-n-h"')}</div>
-    <p class="sw-s-rechts sw-ruhig sw-unten">${t('In dieser Reihenfolge. Oben steht, was am meisten bringt.', 'In this order. What brings the most comes first.')}</p>
+    <div class="sw-s-links"><p class="sw-marke-klein">${t('Plan', 'Plan')}</p>${h(2, 'sw-titel sw-abstand', t('Was danach kommt', 'What comes next'), ' id="sw-n-h"')}</div>
+    <p class="sw-s-rechts sw-ruhig sw-unten">${t('Wenn die 3 wichtigsten Maßnahmen laufen, geht es hier weiter.', 'Once the 3 most important actions are under way, continue here.')}</p>
   </div>
-  <ol class="sw-schritte">${schritte.map((s, i) => `<li><span class="sw-schritt-nr" aria-hidden="true">${i + 1}</span>${h(3, 'sw-schritt-titel', `${i === 0 && schritte.length > 1 ? `<span class="sw-top sw-top-schritt">${t('Zuerst', 'First')}</span>` : ''}<span class="sw-vh">${t('Schritt', 'Step')} ${i + 1}: </span>${esc(s.titel)}`)}<p class="sw-schritt-text">${esc(s.text)}</p><div class="sw-schritt-meta">${s.wirkung ? `<span class="sw-tag${s.wirkung === 'hoch' ? ' sw-tag-hoch' : ''}">${esc(WIRKUNG[s.wirkung] || s.wirkung)}</span>` : ''}${bereichName(s.bereich) ? `<span>${esc(bereichName(s.bereich))}</span>` : ''}</div></li>`).join('')}</ol>
+  <ol class="sw-schritte">${schritte.map((s, i) => `<li><span class="sw-schritt-nr" aria-hidden="true">${i + 4}</span>${h(3, 'sw-schritt-titel', `<span class="sw-vh">${t('Schritt', 'Step')} ${i + 1}: </span>${esc(s.titel)}`)}<p class="sw-schritt-text">${esc(s.text)}</p><div class="sw-schritt-meta">${s.wirkung ? `<span class="sw-tag${s.wirkung === 'hoch' ? ' sw-tag-hoch' : ''}">${esc(WIRKUNG[s.wirkung] || s.wirkung)}</span>` : ''}${bereichName(s.bereich) ? `<span>${esc(bereichName(s.bereich))}</span>` : ''}</div></li>`).join('')}</ol>
 </section>`);
   }
 

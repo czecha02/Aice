@@ -513,6 +513,28 @@ def erzeuge_slides():
             ziel.write_text(inhalt, encoding="utf-8")
 
 
+def erzeuge_kurz():
+    """Kurzreport des kostenlosen Screenings aus lib/report-kurz.mjs (window.AICE_KURZ) und CSS, eine Quelle für Web und PDF."""
+    import re
+    q = (ROOT / "lib" / "report-kurz.mjs").read_text(encoding="utf-8")
+    m = re.search(r"export const KURZ_CSS = `(.*?)`;", q, re.S)
+    if not m or "${" in m.group(1) or "\\" in m.group(1):
+        raise SystemExit("report-kurz.mjs: KURZ_CSS nicht gefunden oder nicht rein statisch")
+    js = q[:m.start()] + q[m.end():]
+    js = re.sub(r"^import \{[^}]*\} from './laien\.mjs';\n", "", js, count=1, flags=re.M).replace("export { kurzHtml };", "")
+    if re.search(r"^\s*(import|export)\b", js, re.M):
+        raise SystemExit("report-kurz.mjs: unerwartetes import/export")
+    kopf = "/* Automatisch erzeugt von build.py aus lib/report-kurz.mjs – nicht von Hand ändern. */\n"
+    laien = ("const LAIEN_DE = window.AICE_LAIEN || {}, LAIEN_EN = window.AICE_LAIEN_EN || {},\n"
+             "  STATUS_EINFACH_DE = window.AICE_STATUS_EINFACH || {}, STATUS_EINFACH_EN = window.AICE_STATUS_EINFACH_EN || {};\n")
+    for ziel, inhalt in {
+        SRC / "assets" / "neu" / "report-kurz.js": kopf + "(function () {\n'use strict';\n" + laien + js.strip() + "\nwindow.AICE_KURZ = { html: kurzHtml };\n})();\n",
+        SRC / "assets" / "neu" / "report-kurz.css": kopf + m.group(1).strip() + "\n",
+    }.items():
+        if not ziel.exists() or ziel.read_text(encoding="utf-8") != inhalt:
+            ziel.write_text(inhalt, encoding="utf-8")
+
+
 def erzeuge_swiss():
     """Swiss-Poster-Renderer aus lib/report-swiss.mjs für die Webansicht: klassisches Script (window.AICE_SWISS) und CSS.
     Eine Quelle für Web und PDF; die Laien-Texte kommen im Browser aus laien.js (window.AICE_LAIEN…)."""
@@ -665,10 +687,12 @@ def advanced_dialog():
     url = stripe_link()
     if not url:
         return ""
-    punkte = D(["Alles aus dem kostenlosen Business Screening", "Von AICE persönlich geprüft und eingeordnet",
-                "Die 3 wichtigsten Maßnahmen für dein Business, mit Aufwand und erstem Schritt", "Als PDF per E-Mail, innerhalb von 3 Werktagen"],
-               ["Everything in the free Business Screening", "Checked and put into context by AICE in person",
-                "The 3 most important actions for your business, with effort and first step", "As a PDF by email, within 3 working days"])
+    punkte = D(["Ausführlicher Report zu Technik, Markt und Wettbewerb",
+                "Die 3 wichtigsten Maßnahmen, mit Aufwand und erstem Schritt",
+                "Von AICE persönlich geprüft und eingeordnet", "Als PDF per E-Mail, innerhalb von 3 Werktagen"],
+               ["Detailed report on technology, market and competitors",
+                "The 3 most important actions, with effort and first step",
+                "Checked and put into context by AICE in person", "As a PDF by email, within 3 working days"])
     agb = f'<a href="{D("/agb.html", "/en/terms.html")}" target="_blank" rel="noopener">{D("AGB", "terms and conditions")}</a>'
     ds = f'<a href="{D("/datenschutz.html", "/en/privacy.html")}" target="_blank" rel="noopener">{D("Datenschutzerklärung", "privacy policy")}</a>'
     return f'''<dialog id="advanced" class="panel panel-projekt panel-funnel panel-advanced" aria-labelledby="advanced-titel">
@@ -677,7 +701,7 @@ def advanced_dialog():
       <h2 id="advanced-titel" class="panel-titel">Advanced Business Screening</h2>
       <button type="button" class="x" data-schliesst aria-label="{D("Schließen", "Close")}"><span aria-hidden="true">×</span></button>
     </div>
-    <p class="advanced-preis"><b>{D("49 €", "€49")}</b> {D("einmalig, kein Abo", "one-off, no subscription")}</p>
+    <p class="advanced-preis"><b>{D("49 €", "€49")}</b> {D("einmalig, kein Abo", "one-off, no subscription")} <button type="button" class="wc-link js-advanced-beispiel">{D("Beispiel ansehen", "See a sample")}</button></p>
     <ul class="advanced-liste">{"".join(f"<li>{E(x)}</li>" for x in punkte)}</ul>
     <form class="js-advanced" data-endpoint="{E(SITE.get("formular_endpoint", ""))}" data-stripe="{E(url)}">
       <input type="hidden" name="_subject" value="{D("Advanced Screening: Bestellung begonnen (Zahlung in Stripe prüfen)", "Advanced screening: order started (check payment in Stripe)")}">
@@ -887,10 +911,11 @@ def render(p, pages, partials_je):
         '<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;700;800;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">\n'
         f'<link rel="stylesheet" href="/assets/neu/neu.css?v={asset_v("neu/neu.css")}">\n'
         f'<link rel="stylesheet" href="/assets/neu/report-swiss.css?v={asset_v("neu/report-swiss.css")}">\n'
+        f'<link rel="stylesheet" href="/assets/neu/report-kurz.css?v={asset_v("neu/report-kurz.css")}">\n'
         f'<link rel="stylesheet" href="/assets/neu/report-slides.css?v={asset_v("neu/report-slides.css")}">')
     alt_scripts = f'<script src="/assets/main.js?v={asset_v("main.js")}" defer></script>'
     neu_scripts = "\n".join(
-        f'<script src="/assets/neu/{n}?v={asset_v("neu/" + n)}" defer></script>' for n in ("demo-report.js", "laien.js", "report-swiss.js", "report-slides.js", "report.js", "neu.js", "check.js"))
+        f'<script src="/assets/neu/{n}?v={asset_v("neu/" + n)}" defer></script>' for n in ("demo-report.js", "laien.js", "report-swiss.js", "report-kurz.js", "report-slides.js", "report.js", "neu.js", "check.js"))
     return f'''<!DOCTYPE html>
 <html lang="{p["lang"]}">
 <head>
@@ -931,6 +956,7 @@ def render(p, pages, partials_je):
 
 def main():
     erzeuge_laien()
+    erzeuge_kurz()
     erzeuge_swiss()
     erzeuge_slides()
     if DIST.exists():

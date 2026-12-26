@@ -34,14 +34,6 @@
     { id: 'auswertung', name: 'Signale auswerten', fertig: 'Signale ausgewertet' },
     { id: 'fertig', name: 'Report fertig', fertig: 'Report fertig' },
   ];
-  var STATUS = EN ? {
-    ok: ['✓', 'Met'], fehlt: ['✕', 'Missing'], hinweis: ['!', 'Note'],
-    nicht_geprueft: ['–', 'Not checked'], manuell: ['?', 'Check manually'], na: ['·', 'Not applicable'],
-  } : {
-    ok: ['✓', 'Erfüllt'], fehlt: ['✕', 'Fehlt'], hinweis: ['!', 'Hinweis'],
-    nicht_geprueft: ['–', 'Nicht geprüft'], manuell: ['?', 'Manuell prüfen'], na: ['·', 'Nicht anwendbar'],
-  };
-
   var el = {
     start: $('.js-wc-start'), form: $('.js-wc-form'), url: $('#check-url'), startBtn: $('.js-wc-start-btn'), urlFehler: $('.js-wc-url-fehler'),
     beispiel: $('.js-wc-beispiel'),
@@ -75,17 +67,18 @@
   function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
   }
-  function zeitText(iso) {
-    var d = new Date(iso);
-    if (isNaN(d)) return esc(iso);
-    try {
-      return new Intl.DateTimeFormat(EN ? 'en-GB' : 'de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' }).format(d);
-    } catch (e) { return d.toISOString().replace('T', ' ').slice(0, 16) + ' UTC'; }
+  /* Advanced-Modus: AICE öffnet die Seite über /intern/advanced mit einem versiegelten Zugang hinter dem #.
+     Ob er gilt, entscheidet allein der Server. */
+  var ADVANCED = (/^#advanced=([A-Za-z0-9_-]{40,2000})$/.exec(location.hash) || [])[1] || '';
+  if (ADVANCED) {
+    history.replaceState(null, '', location.pathname);
+    var hinweisAdv = document.createElement('p');
+    hinweisAdv.className = 'wc-modus';
+    hinweisAdv.textContent = T('Advanced-Modus: Der nächste Check erstellt den ausführlichen Report. Gilt eine Stunde, bis du die Seite neu lädst.', 'Advanced mode: the next check creates the detailed report. Valid for one hour, until you reload the page.');
+    el.start.insertAdjacentElement('beforebegin', hinweisAdv);
+    setTimeout(function () { hinweisAdv.scrollIntoView({ block: 'center' }); }, 300);
   }
-  function statusHtml(s) {
-    var t = STATUS[s] || ['·', s || T('Unbekannt', 'Unknown')];
-    return '<span class="wc-st wc-st-' + esc(s) + '"><span class="wc-st-sym" aria-hidden="true">' + t[0] + '</span>' + esc(t[1]) + '</span>';
-  }
+
   function domainAus(eingabe) {
     var s = String(eingabe || '').trim();
     try { return new URL(s.indexOf('://') < 0 ? 'https://' + s : s).hostname; } catch (e) { return s; }
@@ -132,7 +125,7 @@
       el.mailText.textContent = T('Gib deine E-Mail-Adresse ein, um den Report und das PDF freizuschalten. Der Report öffnet sich hier.', 'Enter your email address to unlock the report and the PDF. The report opens right here.');
     } else {
       el.mailTitel.textContent = T('Dein Report ist gleich da', 'Your report is almost ready');
-      el.mailText.textContent = T('Mit deiner E-Mail-Adresse schaltest du den vollständigen Report und das PDF frei. Der Report öffnet sich hier.', 'Enter your email address to unlock the full report and the PDF. The report opens right here.');
+      el.mailText.textContent = T('Mit deiner E-Mail-Adresse schaltest du deinen Report und das PDF frei. Der Report öffnet sich hier.', 'Enter your email address to unlock your report and the PDF. The report opens right here.');
     }
   }
 
@@ -398,113 +391,65 @@
   el.neuLauf.addEventListener('click', neu);
 
   /* ---------------------------------------------------------------- Ergebnis: ein Bericht aus technischem Check und KI-Analyse */
-  var LAIEN = (EN ? window.AICE_LAIEN_EN : window.AICE_LAIEN) || {};
-  var EINFACH = (EN ? window.AICE_STATUS_EINFACH_EN : window.AICE_STATUS_EINFACH) || STATUS;
-  function einfachStatus(s) {
-    var t = EINFACH[s] || STATUS[s] || ['·', s || T('Unbekannt', 'Unknown')];
-    return '<span class="wc-st wc-st-' + esc(s) + '"><span class="wc-st-sym" aria-hidden="true">' + t[0] + '</span>' + esc(t[1]) + '</span>';
-  }
-  function laie(b) { return LAIEN[b.id] || [b.titel, '', b.naechster_schritt || '']; }
-
-  /* Ein technischer Prüfpunkt, in einfachen Worten; die Messdetails stehen darunter für Fachleute */
-  function befundHtml(b) {
-    var l = laie(b);
-    return '<li class="wc-befund"><details>' +
-      '<summary><span class="wc-befund-titel">' + esc(l[0]) + '</span>' + einfachStatus(b.status) + '<span class="wc-pfeil" aria-hidden="true"></span></summary>' +
-      '<div class="wc-befund-inhalt">' +
-        (l[1] ? '<p class="wc-laie-was">' + esc(l[1]) + '</p>' : '') +
-        '<dl class="wc-ki-raster wc-laie">' +
-          '<div><dt>' + T('Was wir gesehen haben', 'What we saw') + '</dt><dd>' + esc(b.beobachtung) + '</dd></div>' +
-          (b.status !== 'ok' && b.status !== 'na' && l[2] ? '<div><dt>' + T('So gehst du es an', 'How to tackle it') + '</dt><dd>' + esc(l[2]) + '</dd></div>' : '') +
-        '</dl>' +
-        '<details class="wc-technik"><summary>' + T('Technische Details für deine Agentur', 'Technical details for your agency') + '</summary><dl class="wc-beleg">' +
-          '<div><dt>' + T('Prüfpunkt', 'Checkpoint') + '</dt><dd>' + esc(b.titel) + '</dd></div>' +
-          '<div><dt>' + T('Messwert', 'Measured value') + '</dt><dd>' + esc(b.beleg || T('Nicht gemessen', 'Not measured')) + '</dd></div>' +
-          '<div><dt>' + T('Fundstelle und Methode', 'Where found and method') + '</dt><dd>' + esc(b.quelle || '–') + '</dd></div>' +
-          (b.status !== 'ok' && b.naechster_schritt ? '<div><dt>' + T('Technischer nächster Schritt', 'Technical next step') + '</dt><dd>' + esc(b.naechster_schritt) + '</dd></div>' : '') +
-        '</dl></details></div></details></li>';
-  }
-
-  function kapitel(nr, id, titel, inhalt, zusatz) {
-    return '<section class="wc-block wc-kap" aria-labelledby="' + id + '"><p class="wc-kap-nr">' + nr + '</p><h3 id="' + id + '">' + esc(titel) + '</h3>' + (zusatz ? '<p class="wc-erklaerung">' + zusatz + '</p>' : '') + inhalt + '</section>';
-  }
-  /* Kopf der technischen Ansicht (ohne KI: Analyse läuft noch oder ist fehlgeschlagen) */
-  function kopfHtml(r, beispiel) {
-    var teil = r.status === 'teilreport';
-    return (beispiel ? '<p class="wc-demo"><span aria-hidden="true">◆</span> ' + T('Beispielreport / kein Live-Check. Erfundene Beispieldaten.', 'Sample report / not a live check. Invented sample data.') + '</p>' : '') +
-      '<header class="wc-kopf">' +
-        '<p class="wc-ueber">' + T('AICE Website-Report', 'AICE website report') + (teil ? ' · <span class="wc-teil">' + T('Teilreport', 'Partial report') + '</span>' : '') + '</p>' +
-        '<h2 class="wc-ergebnis-domain" tabindex="-1">' + esc(r.domain || r.eingabe) + '</h2>' +
-        '<dl class="wc-eckdaten">' +
-          '<div><dt>' + T('Erstellt am', 'Created on') + '</dt><dd>' + zeitText(r.erstellt) + '</dd></div>' +
-          '<div><dt>' + T('Geprüfte Adresse', 'Address checked') + '</dt><dd class="wc-url">' + esc(r.final_url || '–') + '</dd></div>' +
-          '<div><dt>' + T('Grundlage', 'Based on') + '</dt><dd>' + T('Technischer Check dieser einen Seite', 'Technical check of this one page') + '</dd></div>' +
-        '</dl>' +
-        '<div class="wc-kurz"><p class="wc-kurz-titel">' + T('Kurzbefund', 'Summary') + '</p><p>' + esc(r.kurzbefund) + '</p></div>' +
-        '<div class="wc-knoepfe">' +
-          '<button type="button" class="wc-btn js-wc-pdf">' + T('PDF herunterladen', 'Download PDF') + '</button>' +
-          '<button type="button" class="wc-btn wc-btn-zweit js-wc-neu">' + T('Andere Seite prüfen', 'Check another page') + '</button>' +
-        '</div>' +
-        '<p class="wc-hinweis js-wc-pdf-hinweis">' + T('Öffnet den Druckdialog. Dort „Als PDF sichern“ wählen.', 'Opens the print dialog. Choose “Save as PDF” there.') + '</p>' +
-      '</header>';
-  }
-
-  function methodeHtml(r) {
-    return '<section class="wc-block wc-grenzen" aria-labelledby="wc-methode">' +
-      '<h3 id="wc-methode">' + T('So ist dieser Report entstanden', 'How this report was created') + '</h3>' +
-      '<p><b>' + T('Technischer Check', 'Technical check') + ':</b> ' + esc(r.methode) + '</p>' +
-      '<ul>' + (r.nicht_gemessen || []).map(function (n) { return '<li><b>' + esc(n.titel) + ':</b> ' + esc(n.grund) + '</li>'; }).join('') + '</ul>' +
-    '</section>';
-  }
-
-  /* Nur technischer Check (Beispiel ohne KI, KI nicht verfügbar oder fehlgeschlagen) */
-  function technikHtml(r) {
-    var kats = r.kategorien || [], prios = r.prioritaeten || [];
-    return kapitel('01', 'wc-prios', T('Das solltest du zuerst angehen', 'What you should tackle first'),
-        (prios.length ? '<ol class="wc-ki-schritte-liste">' + prios.map(function (p) {
-          var l = LAIEN[p.id] || [p.titel, p.grund, p.naechster_schritt];
-          return '<li><div class="wc-ki-ausbau-kopf"><b>' + esc(l[0]) + '</b>' + einfachStatus(p.status) + '</div><p>' + esc(l[1] || p.grund) + '</p><p><b>' + T('So gehst du es an', 'How to tackle it') + ':</b> ' + esc(l[2] || p.naechster_schritt) + '</p></li>';
-        }).join('') + '</ol>' : '<p>' + T('Keine der geprüften Grundlagen fehlt.', 'None of the basics checked are missing.') + '</p>')) +
-      kapitel('02', 'wc-bereiche', T('Alle Prüfpunkte', 'All checkpoints'),
-        kats.map(function (k) {
-          return '<div class="wc-bereich"><div class="wc-bereich-kopf"><h4>' + esc(k.titel) + '</h4><p>' +
-            (k.geprueft ? '<b>' + esc(k.erfuellt) + '</b>' + T(' von ', ' of ') + esc(k.geprueft) + T(' passen', ' fine') : T('Nicht gemessen', 'Not measured')) + '</p></div>' +
-            '<ul class="wc-befunde">' + (k.befunde || []).map(befundHtml).join('') + '</ul></div>';
-        }).join(''), T('Jeder Punkt ist in einfachen Worten erklärt. Zum Aufklappen.', 'Every point is explained in plain words. Click to expand.'));
+  /* Kopf, solange die Analyse läuft */
+  function kopfHtml(r) {
+    return '<header class="wc-kopf"><p class="wc-ueber">' + (ADVANCED ? 'Advanced Business Screening' : 'Business Screening') + '</p>' +
+      '<h2 class="wc-ergebnis-domain" tabindex="-1">' + esc(r.domain || r.eingabe) + '</h2>' +
+      '<div class="wc-kurz"><p class="wc-kurz-titel">' + T('Kurzbefund', 'Summary') + '</p><p>' + esc(r.kurzbefund) + '</p></div></header>';
   }
 
   /* Bericht mit KI-Analyse: Swiss Poster (lib/report-swiss.mjs, von build.py als report-swiss.js bereitgestellt) */
-  function swissKnoepfe() {
+  function reportKnoepfe(slides) {
     return '<button type="button" class="sw-knopf js-wc-pdf">' + T('PDF herunterladen', 'Download PDF') + '</button>' +
-      (window.AICE_SLIDES ? '<button type="button" class="sw-knopf sw-knopf-zweit js-wc-slides">' + T('Als Slides ansehen', 'View as slides') + '</button>' : '') +
+      (slides && window.AICE_SLIDES ? '<button type="button" class="sw-knopf sw-knopf-zweit js-wc-slides">' + T('Als Slides ansehen', 'View as slides') + '</button>' : '') +
       '<button type="button" class="sw-knopf sw-knopf-zweit js-wc-neu">' + T('Andere Seite prüfen', 'Check another page') + '</button>' +
       '<p class="sw-hinweis js-wc-pdf-hinweis">' + T('Öffnet den Druckdialog. Dort „Als PDF sichern“ wählen.', 'Opens the print dialog. Choose “Save as PDF” there.') + '</p>';
   }
 
+  /* Drei Ansichten: Analyse läuft (opt.echt), Advanced-Report oder Kurzreport (auch ohne KI-Ergebnis, dann mit opt.hinweis) */
   function zeigeErgebnis(daten, opt) {
     opt = opt || {};
     var r = daten.checks[0].report;
     var beispiel = !!(daten.beispiel || r.art === 'beispiel');
+    var laeuft = !!opt.echt && !daten.ki, voll = !!(daten.ki && daten.ki.stufe !== 'kurz');
     z.daten = daten;
-    var html, swiss = !!(daten.ki && window.AICE_SWISS);
-    if (swiss) html = window.AICE_SWISS.html(daten, { sprache: SPRACHE, druck: false, knoepfe: swissKnoepfe() });
-    else if (opt.echt) html = kopfHtml(r, beispiel).replace('<div class="wc-knoepfe">', '<div class="wc-knoepfe" hidden>').replace('<p class="wc-hinweis js-wc-pdf-hinweis">', '<p class="wc-hinweis js-wc-pdf-hinweis" hidden>') + '<section class="wc-block js-wc-ki" aria-live="polite"></section>';
-    else html = kopfHtml(r, beispiel) + (opt.hinweis ? '<section class="wc-block js-wc-ki">' + opt.hinweis + '</section>' : '') + technikHtml(r) + methodeHtml(r);
-    el.ergebnis.classList.toggle('ist-swiss', swiss);
-    el.ergebnis.innerHTML = html;
+    if (laeuft) el.ergebnis.innerHTML = kopfHtml(r) + '<section class="wc-block js-wc-ki" aria-live="off"></section>';
+    else if (voll) el.ergebnis.innerHTML = window.AICE_SWISS.html(daten, { sprache: SPRACHE, druck: false, knoepfe: reportKnoepfe(true) });
+    else el.ergebnis.innerHTML = window.AICE_KURZ.html(daten, { sprache: SPRACHE, druck: false, knoepfe: reportKnoepfe(false), hinweis: opt.hinweis });
+    el.ergebnis.classList.toggle('ist-swiss', !laeuft);
     zeige('ergebnis');
+    if (opt.echt) el.wartet.hidden = true;
+    if (laeuft) {
+      fokus($('.wc-ergebnis-domain', el.ergebnis));
+      sage(T('Report freigeschaltet. Die Analyse läuft.', 'Report unlocked. The analysis is running.'));
+      starteKi();
+      return;
+    }
     $('.js-wc-neu', el.ergebnis).addEventListener('click', neu);
     var slidesKnopf = $('.js-wc-slides', el.ergebnis);
     if (slidesKnopf) slidesKnopf.addEventListener('click', function () { slidesOeffnen(daten, this); });
-    $('.js-wc-pdf', el.ergebnis).addEventListener('click', function () { pdf(beispiel ? { beispiel: true, sprache: SPRACHE } : { token: z.token, email: z.email, sprache: SPRACHE }, this); });
-    if (opt.echt) el.wartet.hidden = true;
-    if (!opt.still) fokus($('.wc-ergebnis-domain, .sw-domain', el.ergebnis));
-    if (!daten.ki && opt.echt) { sage(T('Report freigeschaltet. Die Analyse läuft.', 'Report unlocked. The analysis is running.')); starteKi(); }
-    else sage((beispiel ? T('Beispielreport geöffnet. ', 'Sample report opened. ') : T('Report fertig. ', 'Report ready. ')) + ((daten.ki && daten.ki.synthese && daten.ki.synthese.titel) || r.kurzbefund || ''));
+    var text = null;
+    if (voll && ADVANCED && !beispiel) {
+      // Nur für AICE: persönlicher Text, der in das PDF kommt
+      var feld = document.createElement('label');
+      feld.className = 'wc-einschaetzung';
+      feld.innerHTML = '<b>' + T('Persönliche Einschätzung (erscheint im PDF auf der Seite mit den 3 Maßnahmen)', 'Personal assessment (appears in the PDF on the page with the 3 actions)') + '</b><textarea rows="4" maxlength="1500"></textarea>';
+      $('.sw-leiste', el.ergebnis).insertAdjacentElement('afterend', feld);
+      text = $('textarea', feld);
+    }
+    $('.js-wc-pdf', el.ergebnis).addEventListener('click', function () {
+      pdf(beispiel ? { beispiel: true, sprache: SPRACHE } : { token: z.token, email: z.email, sprache: SPRACHE, zugang: ADVANCED || undefined, einschaetzung: text ? text.value : undefined }, this);
+    });
+    if (!opt.still) fokus($('.sw-domain', el.ergebnis));
+    sage((beispiel ? T('Beispielreport geöffnet. ', 'Sample report opened. ') : T('Report fertig. ', 'Report ready. ')) + ((voll && daten.ki.synthese && daten.ki.synthese.titel) || r.kurzbefund || ''));
   }
 
   /* ---------------------------------------------------------------- Analyse nach der Freischaltung: ein Fortschritt, am Ende ein Bericht */
-  var KI_SCHRITTE = EN ? [
+  var KI_SCHRITTE = !ADVANCED ? [
+    { id: 'technik', name: T('Technischer Check der Seite', 'Technical check of the page') },
+    { id: 'kurz', name: T('Angebot und Wettbewerber ansehen', 'Looking at your offer and competitors') },
+    { id: 'vergleich', name: T('Technik kurz vergleichen', 'Quick technical comparison') },
+  ] : EN ? [
     { id: 'technik', name: 'Technical check of the page' },
     { id: 'profil', name: 'Researching offer, business model and competitors' },
     { id: 'fragen', name: 'Asking customer questions to an AI with web search' },
@@ -540,13 +485,13 @@
       return '<li class="wc-term-' + st + '"><span class="wc-term-sym" aria-hidden="true"></span><span class="wc-term-name">' + esc(s.name) + '</span><span class="wc-term-st">' + txt + '</span></li>';
     }).join('');
     return '<div class="wc-ki-lauf wc-term"><div class="wc-term-links"><p class="wc-ueber">' + T('Dein Report wird erstellt', 'Your report is being created') + '</p>' +
-      '<h3>' + T('Wir gehen dein Geschäft Punkt für Punkt durch', 'We go through your business point by point') + '</h3>' +
-      '<p class="wc-erklaerung">' + T('Das dauert meist 3 bis 5 Minuten. Du kannst die Seite offen lassen und nebenbei weiterarbeiten.', 'This usually takes 3 to 5 minutes. You can leave the page open and keep working in the meantime.') + '</p>' +
+      '<h3>' + (ADVANCED ? T('Wir gehen dein Geschäft Punkt für Punkt durch', 'We go through your business point by point') : T('Noch ein kurzer Blick auf deinen Wettbewerb', 'One quick look at your competitors')) + '</h3>' +
+      '<p class="wc-erklaerung">' + (ADVANCED ? T('Das dauert meist 3 bis 5 Minuten. Du kannst die Seite offen lassen und nebenbei weiterarbeiten.', 'This usually takes 3 to 5 minutes. You can leave the page open and keep working in the meantime.') : T('Danach öffnet sich dein Report. Lass die Seite so lange offen.', 'Your report opens right after that. Please keep the page open.')) + '</p>' +
       '<p class="wc-term-zahl" aria-hidden="true"><b class="js-ki-p">' + Math.floor(kiZeig) + '</b><small>%</small></p></div>' +
       '<div class="wc-term-fenster"><div class="wc-term-leiste" aria-hidden="true"><i></i><i></i><i></i><span>aice · business-report</span></div>' +
       '<p class="wc-term-prompt" aria-hidden="true"><span>$</span> aice report ' + esc(dom || T('deine-seite', 'your-site')) + '</p>' +
       '<ol class="wc-term-log">' + zeilen + '</ol>' +
-      '<p class="wc-term-fuss">' + n + ' / ' + KI_SCHRITTE.length + ' ' + T('Bereiche erledigt', 'areas done') + '</p></div></div>';
+      '<p class="wc-term-fuss">' + n + ' / ' + KI_SCHRITTE.length + ' ' + T('Schritte erledigt', 'steps done') + '</p></div></div>';
   }
 
   function starteKi() {
@@ -554,14 +499,14 @@
     var platz = $('.js-wc-ki', el.ergebnis);
     if (!platz || !meins.token || !meins.email) return;
     kiVorher = 0; kiZeig = 0; kiZiel = 0;
-    var fertig = { technik: true }, aktiv = 'profil';
+    var fertig = { technik: true }, aktiv = ADVANCED ? 'profil' : 'kurz';
     platz.innerHTML = kiLaufHtml(fertig, aktiv);
-    // Drei Phasen nacheinander, jede als eigene Anfrage: recherche -> test -> bericht
+    // Kostenlos: eine Anfrage „kurz“. Advanced: drei nacheinander, recherche -> test -> bericht
     function phase(name, zwischen) {
       var weiter = null, ende = false;
       return fetch('/api/website-check/ki', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', signal: meins.ac.signal,
-        body: JSON.stringify({ token: meins.token, email: meins.email, phase: name, zwischen: zwischen || undefined, sprache: SPRACHE }),
+        body: JSON.stringify({ token: meins.token, email: meins.email, phase: name, zugang: ADVANCED || undefined, zwischen: zwischen || undefined, sprache: SPRACHE }),
       }).then(function (res) {
         if (!res.ok || !res.body) return res.json().catch(function () { return {}; }).then(function (d) { ende = true; kiFehler(meins, serverText(d.fehler) || T('Die KI-Analyse ist gerade nicht verfügbar.', 'The AI analysis is not available right now.')); });
         var reader = res.body.getReader(), dek = new TextDecoder(), puffer = '';
@@ -600,7 +545,7 @@
         return lies();
       });
     }
-    phase('recherche').catch(function (e) {
+    phase(ADVANCED ? 'recherche' : 'kurz').catch(function (e) {
       if (meins !== z || (e && e.name === 'AbortError')) return;
       kiFehler(meins, T('Keine Verbindung zur KI-Analyse.', 'No connection to the AI analysis.'));
     });
@@ -609,8 +554,8 @@
   /* Ohne KI-Ergebnis zeigen wir den technischen Check allein, mit Hinweis oben */
   function kiFehler(meins, meldung, naechster) {
     if (meins !== z || !meins.daten) return;
-    zeigeErgebnis(meins.daten, { still: true, hinweis: '<div class="wc-ki-lauf" role="alert"><p class="wc-ueber">' + T('KI-Analyse', 'AI analysis') + '</p><p><span class="wc-st wc-st-fehlt"><span class="wc-st-sym" aria-hidden="true">✕</span>' + T('Nicht möglich', 'Not possible') + '</span> ' + esc(meldung) + '</p>' +
-      '<p class="wc-erklaerung">' + esc(naechster || T('Unten siehst du den technischen Check deiner Seite. Die KI-Analyse kannst du später mit einer neuen Prüfung erneut versuchen.', 'Below you can see the technical check of your page. You can try the AI analysis again later with a new check.')) + '</p></div>' });
+    zeigeErgebnis(meins.daten, { still: true, hinweis: '<p><b>' + T('Ohne KI-Teil:', 'Without the AI part:') + '</b> ' + esc(meldung) + ' ' +
+      esc(ADVANCED ? (naechster || '') : T('Der technische Check ist vollständig.', 'The technical check is complete.')) + '</p>' });
     sage(T('KI-Analyse nicht möglich. ', 'AI analysis not possible. ') + meldung);
   }
 

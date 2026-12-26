@@ -380,12 +380,16 @@
   /* ------------------------------------------------------------ Advanced Business Screening: Angaben an AICE, Zahlung bei Stripe */
   (function () {
     var form = $('.js-advanced'); if (!form) return;
-    // Aus dem laufenden Check heraus ist die Website schon bekannt
+    // Aus dem laufenden Check oder dem fertigen Kurzreport heraus ist die Website schon bekannt
     document.addEventListener('aice:dialog', function (e) {
       if (e.detail.id !== 'advanced' || !e.detail.offen) return;
       var lauf = $('.js-wc-lauf'), feld = form.elements.Website;
-      var bekannt = lauf && !lauf.hidden ? $('.js-wc-domain').textContent.trim() : '';
+      var bekannt = lauf && !lauf.hidden ? $('.js-wc-domain').textContent.trim() : (($('.swk .sw-domain') || {}).textContent || '').trim();
       if (bekannt && !feld.value) feld.value = bekannt;
+    });
+    $('.js-advanced-beispiel').addEventListener('click', function () {
+      Dialoge.schliessen({ fokusZurueck: false });
+      $('.js-wc-beispiel').click();
     });
     form.addEventListener('submit', function (e) {
       e.preventDefault();

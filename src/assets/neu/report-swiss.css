@@ -237,6 +237,21 @@
 .sw .sw-erst b{display:block;margin-bottom:4px}
 .sw .sw-warum{grid-column:6/-1}
 
+/* Die 3 wichtigsten Maßnahmen */
+.sw .sw-top3 .sw-kopf .sw-s-links{grid-column:1/-1}
+.sw .sw-top3 .sw-titel{hyphens:manual;-webkit-hyphens:manual;max-width:none}
+.sw .sw-t3{border-top:2px solid var(--sw-navy)}
+.sw .sw-t3 li{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--sw-spalte);row-gap:14px;padding:26px 0;border-bottom:1px solid var(--sw-navy);break-inside:avoid;page-break-inside:avoid}
+.sw .sw-t3-nr{grid-column:1/span 2;font:900 clamp(64px,9cqi,124px)/.8 var(--sw-grotesk);letter-spacing:-.06em}
+.sw .sw-t3-text{grid-column:3/span 6;font-size:16.5px;line-height:1.5}
+.sw .sw-t3-los{grid-column:9/-1;font-size:15px;line-height:1.45}
+.sw .sw-t3-los b{display:block;margin-bottom:3px}
+.sw .sw-t3-meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px!important;font-weight:700}
+.sw .sw-persoenlich{margin-top:32px;padding:24px 28px;background:var(--sw-navy);color:#fff;break-inside:avoid;page-break-inside:avoid}
+.sw .sw-persoenlich .sw-h-klein{color:var(--sw-mint)}
+.sw .sw-persoenlich p+p{margin-top:10px}
+@media screen{@container sw (max-width:860px){.sw .sw-t3-nr{grid-column:1/span 3}.sw .sw-t3-text,.sw .sw-t3-los{grid-column:4/-1}}}
+
 /* Nächste Schritte */
 .sw .sw-schritte li{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--sw-spalte);row-gap:10px;padding:22px 0;border-top:2px solid var(--sw-navy);align-items:start}
 .sw .sw-schritte li:last-child{border-bottom:2px solid var(--sw-navy)}

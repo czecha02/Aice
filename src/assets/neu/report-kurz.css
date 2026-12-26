@@ -1,0 +1,65 @@
+/* Automatisch erzeugt von build.py aus lib/report-kurz.mjs – nicht von Hand ändern. */
+.sw.swk .swk-cover-unten{align-items:end}
+.sw.swk .swk-cover-unten .sw-ziffer{font-size:clamp(80px,17cqi,220px)}
+.sw.swk .swk-cover-zahl{margin-top:18px;font:700 clamp(18px,2cqi,24px)/1.2 var(--sw-grotesk)}
+.sw.swk .swk-kats{border-top:2px solid var(--sw-navy)}
+.sw.swk .swk-kats li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--sw-navy)}
+.sw.swk .swk-kats b,.sw.swk .swk-wett b{font:800 clamp(18px,2cqi,23px)/1.15 var(--sw-grotesk);letter-spacing:-.02em;overflow-wrap:anywhere}
+.sw.swk .swk-kats .sw-quadrate{font-size:19px;gap:5px}
+.sw.swk .swk-kat-zahl{font:900 clamp(28px,3.4cqi,40px)/.9 var(--sw-grotesk);letter-spacing:-.05em;min-width:2.4em;text-align:right;white-space:nowrap}
+.sw.swk .swk-kat-zahl small{font-size:.5em;letter-spacing:0;margin-left:.1em}
+.sw.swk .swk-zuerst{margin-top:40px}
+.sw.swk .swk-prios li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:16px 0;border-top:1px solid var(--sw-navy)}
+.sw.swk .swk-prios li>span{font:900 52px/.85 var(--sw-grotesk);letter-spacing:-.06em}
+.sw.swk .swk-prios .sw-h3{margin-bottom:4px}
+.sw.swk .swk-prios p{font-size:16px;line-height:1.5}
+.sw.swk .swk-tab{width:100%;font-size:15px;line-height:1.35}
+.sw.swk .swk-tab :is(th,td){text-align:left;vertical-align:top;padding:8px 14px 8px 0;border-top:1px solid #b8c1d0}
+.sw.swk .swk-tab tbody th[scope=row]{font-weight:600;width:33%}
+.sw.swk .swk-tab td:nth-child(2){width:142px}
+.sw.swk .swk-tab .sw-stat{font-size:14px}
+.sw.swk .swk-tab .swk-tab-kat th{font:800 18px/1.2 var(--sw-grotesk);padding-top:18px;border-top:2px solid var(--sw-navy)}
+.sw.swk .swk-wett{border-top:2px solid var(--sw-navy)}
+.sw.swk .swk-wett li{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto;gap:20px;align-items:center;padding:14px 12px;border-bottom:1px solid var(--sw-navy)}
+.sw.swk .swk-wett p{font-size:14.5px;line-height:1.4;color:var(--sw-grau);margin-top:3px}
+.sw.swk .swk-du{background:var(--sw-mint)}
+.sw.swk .swk-balken{height:16px;background:rgba(11,24,48,.14)}
+.sw.swk .swk-balken i{display:block;height:100%;background:var(--sw-navy)}
+.sw.swk .swk-ki{margin-top:36px;padding-top:20px;border-top:2px solid var(--sw-navy)}
+.sw.swk .swk-ki-text{font:400 clamp(21px,2.5cqi,29px)/1.25 var(--sw-serif);margin-bottom:14px}
+.sw.swk .swk-mehr{border-top:2px solid var(--sw-mint)}
+.sw.swk .swk-mehr li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:14px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--sw-navy-line);font:700 clamp(18px,2cqi,22px)/1.25 var(--sw-grotesk)}
+.sw.swk .swk-mehr .sw-q{font-size:15px}
+.sw.swk .swk-get,.sw.swk .swk-url{margin-top:26px}
+.sw.swk .swk-url{font:800 24px/1 var(--sw-grotesk);color:var(--sw-mint)}
+.sw.swk .swk-methode{margin-top:56px;font-size:14.5px;line-height:1.5}
+.sw.swk .swk-methode p+p{margin-top:6px;overflow-wrap:anywhere}
+.sw.swk .swk-hinweis{padding:16px var(--sw-rand);background:var(--sw-stein);font-size:16px}
+@media screen{
+@container sw (max-width:620px){
+  .sw.swk .swk-kats li,.sw.swk .swk-wett li{grid-template-columns:minmax(0,1fr) auto}
+  .sw.swk .swk-kats .sw-quadrate{grid-column:1/-1;grid-row:2}
+  .sw.swk .swk-balken{display:none}
+  .sw.swk .swk-prios li{grid-template-columns:40px minmax(0,1fr)}
+  .sw.swk .swk-prios li>span{font-size:38px}
+  .sw.swk .swk-tab :is(tbody,tr,th,td){display:block;width:auto!important;border:0;padding:0}
+  .sw.swk .swk-tab tbody tr{padding:10px 0;border-top:1px solid #b8c1d0}
+  .sw.swk .swk-tab tbody .swk-tab-kat{padding-top:20px;border-top:2px solid var(--sw-navy)}
+  .sw.swk .swk-tab .sw-stat{margin:5px 0}
+}
+}
+.sw.swk.sw-druck{width:210mm;font-size:10.5pt}
+.sw.swk.sw-druck .swk-seite{width:210mm;height:297mm;padding:17mm 15mm 18mm;border:0;overflow:hidden;break-after:page;page-break-after:always}
+.sw.swk.sw-druck .swk-seite:last-child{break-after:auto;page-break-after:auto}
+.sw.swk.sw-druck .sw-kopf+*{margin-top:9mm}
+.sw.swk.sw-druck .sw-titel-m{font-size:27pt}
+.sw.swk.sw-druck .sw-cover-domain{font-size:54pt}
+.sw.swk.sw-druck .swk-cover-unten .sw-ziffer{font-size:120pt}
+.sw.swk.sw-druck .swk-tab{font-size:8.6pt;line-height:1.25}
+.sw.swk.sw-druck .swk-tab :is(th,td){padding:.95mm 3mm .95mm 0}
+.sw.swk.sw-druck .swk-tab .sw-stat{font-size:8.4pt;gap:5px}
+.sw.swk.sw-druck .swk-tab .sw-stat .sw-q{font-size:8pt}
+.sw.swk.sw-druck .swk-tab td:nth-child(2){width:30mm}
+.sw.swk.sw-druck .swk-tab .swk-tab-kat th{font-size:11pt;padding-top:2.4mm}
+.sw.swk.sw-druck .swk-fuss{position:absolute;left:15mm;right:15mm;bottom:9mm;display:flex;justify-content:space-between;font-size:8pt;color:var(--sw-grau)}
+.sw.swk.sw-druck .sw-navy .swk-fuss{color:var(--sw-hell)}
