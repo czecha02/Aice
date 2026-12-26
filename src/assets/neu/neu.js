@@ -439,6 +439,11 @@
         $$('input, textarea', s).forEach(function (i) { i.disabled = !an; });
         return an;
       });
+      // Einzelne Felder mit data-bei (letzter Schritt) richten sich ebenso nach Schritt 1
+      $$('.feld[data-bei]', form).forEach(function (f) {
+        var an = f.getAttribute('data-bei').split(',').some(function (v) { return gew.indexOf(v) > -1; });
+        f.hidden = !an; $$('input', f).forEach(function (i) { i.disabled = !an; });
+      });
       n = schritte.length;
       $('.js-n', form).textContent = String(n);
       $('.js-balken', form).style.width = (aktuell / n * 100) + '%';
@@ -454,8 +459,16 @@
       $('.js-balken', form).style.width = (i / n * 100) + '%';
       zur.hidden = i === 1;
       wei.textContent = i === n ? T('Anfrage senden', 'Send enquiry') : T('Weiter', 'Next');
+      knopf();
       if (fokus) { var l = $('legend', schritte[i - 1]); if (l) l.focus({ preventScroll: true }); }
       var inner = $('.panel-in', dlg); if (inner) inner.scrollTop = 0;
+    }
+
+    // Fragen gehen nach dem Antippen von selbst weiter. „Weiter“ erscheint nur im letzten Schritt,
+    // bei schon beantworteten Fragen (nach „Zurück“) und bei Bedienung mit der Tastatur.
+    function knopf() {
+      var s = schritte[aktuell - 1];
+      wei.hidden = !!$('input[type="radio"]', s) && !$('input:checked', s);
     }
 
     function fehler(s, text, el) {
@@ -492,7 +505,7 @@
       sende(form).then(function () {
         sendet = false; erledigt = true; wei.disabled = false;
         alle.forEach(function (x) { x.hidden = true; });
-        fertig.hidden = false; zur.hidden = true;
+        fertig.hidden = false; zur.hidden = true; wei.hidden = false;
         $('.schritt-kopf', form).hidden = true; $('.schritt-balken', form).hidden = true;
         wei.textContent = T('Schließen', 'Close');
         $('h3', fertig).focus({ preventScroll: true });
@@ -509,19 +522,19 @@
       var i = e.target;
       if (!i.matches('input')) return;
       var s = i.closest('.schritt');
-      if (i.checked && i.type === 'checkbox') {
-        // „Weiß ich noch nicht“ schließt die anderen Antworten aus und umgekehrt
-        var exkl = i.hasAttribute('data-exklusiv');
-        $$('input[name="' + i.name + '"]', form).forEach(function (o) {
-          if (o !== i && (exkl || o.hasAttribute('data-exklusiv'))) o.checked = false;
-        });
-      }
       if (i.checked) fehler(s, '');
       if (s === alle[0]) planen();
-      // Schritte mit nur einer Einzelauswahl gehen nach dem Antippen von selbst weiter
-      if (i.type === 'radio' && s && s.hasAttribute('data-auto') && s === schritte[aktuell - 1]) {
-        setTimeout(function () { if (s === schritte[aktuell - 1]) weiter(); }, 260);
-      }
+      if (i.type === 'radio' && document.documentElement.classList.contains('tastatur')) knopf();
+    });
+
+    // Antippen einer Antwort (auch der schon gewählten) führt zur nächsten Frage; Pfeiltasten wählen nur aus
+    var springt = null;
+    form.addEventListener('click', function (e) {
+      var i = e.target;
+      if (!i.matches('input[type="radio"]') || document.documentElement.classList.contains('tastatur')) return;
+      var s = i.closest('.schritt');
+      clearTimeout(springt);
+      springt = setTimeout(function () { if (s === schritte[aktuell - 1] && dlg.open) weiter(); }, 280);
     });
 
     // Nach dem Schließen: abgeschickte Funnels zurücksetzen, offene behalten ihren Stand
@@ -538,15 +551,16 @@
       zeige(1, false);
     }
 
-    // Klick auf eine Leistung: Fragebogen mit dieser Auswahl von vorn beginnen
+    // Klick auf eine Leistung: erste Frage ist damit beantwortet, weiter mit der zweiten
     document.addEventListener('click', function (e) {
       var el = e.target.closest('[data-funnel][data-dialog="' + dlg.id + '"]');
       if (!el || sendet || e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault();
       if (erledigt) neuBeginnen();
-      $$('input[type="checkbox"]', alle[0]).forEach(function (i) { i.checked = i.value === el.getAttribute('data-funnel'); });
+      $$('input', alle[0]).forEach(function (i) { i.checked = i.value === el.getAttribute('data-funnel'); });
       fehler(alle[0], '');
-      zeige(1, false);
+      planen();
+      zeige(2, false);
       Dialoge.oeffnen(dlg.id, el);
     });
 

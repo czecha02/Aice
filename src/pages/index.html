@@ -37,28 +37,22 @@ style: neu
       <section class="pfad pfad-hell" aria-labelledby="pfad-b">
         <p class="pfad-fuer">Umsetzung</p>
         <h2 id="pfad-b"><a class="pfad-ganz" href="/leistungen.html" data-oeffnet="funnel-b" aria-haspopup="dialog">Du brauchst eine Lösung.</a></h2>
-        <p class="pfad-wer">Von der ersten Idee bis zur Übergabe fertig gebaut.</p>
-        <ul class="pfad-liste pfad-liste-2">
-          <li><a href="/shop-starten.html" data-funnel="Shopify-Shop" data-dialog="funnel-b"><b>Shopify-Shops</b><span>Aufbau, Umzug, Weiterentwicklung</span><i aria-hidden="true">→</i></a></li>
-          <li><a href="/webseiten.html" data-funnel="Website" data-dialog="funnel-b"><b>Websites</b><span>Schnell, klar, leicht zu pflegen</span><i aria-hidden="true">→</i></a></li>
-          <li><a href="/seo.html" data-funnel="SEO &amp; KI-Suche" data-dialog="funnel-b"><b>SEO &amp; KI-Suche</b><span>Bei Google und in KI-Antworten</span><i aria-hidden="true">→</i></a></li>
-          <li><a href="/paid-ads.html" data-funnel="Google &amp; Meta Ads" data-dialog="funnel-b"><b>Google &amp; Meta Ads</b><span>Werbung, die sich messen lässt</span><i aria-hidden="true">→</i></a></li>
-          <li><a href="/ki-agenten.html" data-funnel="KI-Agenten" data-dialog="funnel-b"><b>KI-Agenten</b><span>Aufgaben über mehrere Schritte</span><i aria-hidden="true">→</i></a></li>
-          <li><a href="/ki-automatisierung.html" data-funnel="Automatisierung" data-dialog="funnel-b"><b>Automatisierungen</b><span>Routinearbeit abgeben</span><i aria-hidden="true">→</i></a></li>
-          <li><a href="/entwicklung.html" data-funnel="Individuelle Software" data-dialog="funnel-b"><b>Individuelle Software</b><span>Tools für deine Abläufe</span><i aria-hidden="true">→</i></a></li>
-          <li><a href="/analytics.html" data-funnel="Analytics &amp; BI" data-dialog="funnel-b"><b>Analytics &amp; BI</b><span>Sehen, was wirkt</span><i aria-hidden="true">→</i></a></li>
+        <p class="pfad-wer">Fertig gebaut, von der Idee bis zur Übergabe.</p>
+        <ul class="pfad-liste">
+          <li><a href="/shop-starten.html" data-funnel="Shops &amp; Websites" data-dialog="funnel-b"><b>Shops &amp; Websites</b><i aria-hidden="true">→</i></a></li>
+          <li><a href="/seo.html" data-funnel="SEO &amp; Werbung" data-dialog="funnel-b"><b>SEO &amp; Werbung</b><i aria-hidden="true">→</i></a></li>
+          <li><a href="/ki-automatisierung.html" data-funnel="KI &amp; Software" data-dialog="funnel-b"><b>KI &amp; Software</b><i aria-hidden="true">→</i></a></li>
         </ul>
         <div class="pfad-fuss"><button type="button" class="btn btn-gross btn-navy" data-oeffnet="funnel-b" aria-haspopup="dialog">Projekt starten</button><a class="pfad-alle" href="/leistungen.html">Alle Leistungen <span aria-hidden="true">→</span></a></div>
       </section>
       <section class="pfad pfad-dunkel" aria-labelledby="pfad-u">
         <p class="pfad-fuer">Beratung</p>
         <h2 id="pfad-u"><a class="pfad-ganz" href="/ki-beratung.html" data-oeffnet="funnel-u" aria-haspopup="dialog">Du willst es selbst angehen.</a></h2>
-        <p class="pfad-wer">Consulting und Sparring, bevor und während du etwas einführst.</p>
+        <p class="pfad-wer">Consulting und Sparring für deine Einführung.</p>
         <ul class="pfad-liste">
-          <li><a href="/ki-beratung.html" data-funnel="Herausfinden, wo KI sich lohnt" data-dialog="funnel-u"><b>KI-Beratung</b><span>Herausfinden, wo KI sich lohnt</span><i aria-hidden="true">→</i></a></li>
-          <li><a href="/ki-beratung.html" data-funnel="KI oder Software einführen" data-dialog="funnel-u"><b>Einführung &amp; Implementierung</b><span>KI und Software ins Team bringen</span><i aria-hidden="true">→</i></a></li>
-          <li><a href="/ki-beratung.html" data-funnel="Sparring zu meinem Projekt" data-dialog="funnel-u"><b>Sparring</b><span>Zweite Meinung zu Plan, Angebot und Technik</span><i aria-hidden="true">→</i></a></li>
-          <li><a href="/ki-sparring.html" data-funnel="KI-Sparring für mein Team" data-dialog="funnel-u"><b>KI-Sparring fürs Team</b><span>KI im Alltag sicher selbst nutzen</span><i aria-hidden="true">→</i></a></li>
+          <li><a href="/ki-beratung.html" data-funnel="KI-Beratung" data-dialog="funnel-u"><b>KI-Beratung</b><i aria-hidden="true">→</i></a></li>
+          <li><a href="/ki-beratung.html" data-funnel="Einführung &amp; Implementierung" data-dialog="funnel-u"><b>Einführung &amp; Implementierung</b><i aria-hidden="true">→</i></a></li>
+          <li><a href="/ki-sparring.html" data-funnel="Sparring" data-dialog="funnel-u"><b>Sparring</b><i aria-hidden="true">→</i></a></li>
         </ul>
         <div class="pfad-fuss"><button type="button" class="btn btn-gross btn-hell" data-oeffnet="funnel-u" aria-haspopup="dialog">Beratung anfragen</button><a class="pfad-alle" href="/ki-beratung.html">Mehr zur Beratung <span aria-hidden="true">→</span></a></div>
       </section>
@@ -630,54 +624,55 @@ document.querySelector('.hero-check').addEventListener('submit', function (e) {
       <input type="hidden" name="Anfrageart" value="Umsetzung">
       <p hidden><label>Nicht ausfüllen: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
       <div class="schritt-kopf">
-        <p class="funnel-intro">Eine Frage pro Schritt, etwa 2 Minuten.</p>
+        <p class="funnel-intro">Dauert etwa eine Minute.</p>
         <p class="schritt-zaehler" aria-live="polite"><span class="js-nr">1</span> von <span class="js-n">5</span></p>
       </div>
       <div class="schritt-balken" aria-hidden="true"><i class="js-balken"></i></div>
       <fieldset class="schritt" data-schritt="1">
         <legend tabindex="-1">Was brauchst du?</legend>
-        <p class="mini">Mehrfachauswahl möglich.</p>
-        <div class="chips" data-pflicht="Leistung"><label class="chip"><input type="checkbox" name="Leistung" value="Shopify-Shop"><span>Shopify-Shop</span></label><label class="chip"><input type="checkbox" name="Leistung" value="Website"><span>Website</span></label><label class="chip"><input type="checkbox" name="Leistung" value="SEO &amp; KI-Suche"><span>SEO &amp; KI-Suche</span></label><label class="chip"><input type="checkbox" name="Leistung" value="Google &amp; Meta Ads"><span>Google &amp; Meta Ads</span></label><label class="chip"><input type="checkbox" name="Leistung" value="KI-Agenten"><span>KI-Agenten</span></label><label class="chip"><input type="checkbox" name="Leistung" value="Automatisierung"><span>Automatisierung</span></label><label class="chip"><input type="checkbox" name="Leistung" value="Individuelle Software"><span>Individuelle Software</span></label><label class="chip"><input type="checkbox" name="Leistung" value="Analytics &amp; BI"><span>Analytics &amp; BI</span></label><label class="chip"><input type="checkbox" name="Leistung" value="Weiß ich noch nicht" data-exklusiv><span>Weiß ich noch nicht</span></label></div>
+        <div class="optionen optionen-klein" data-pflicht="Leistung"><label class="option"><input type="radio" name="Leistung" value="Shops &amp; Websites"><span>Shops &amp; Websites</span></label><label class="option"><input type="radio" name="Leistung" value="SEO &amp; Werbung"><span>SEO &amp; Werbung</span></label><label class="option"><input type="radio" name="Leistung" value="KI &amp; Software"><span>KI &amp; Software</span></label><label class="option"><input type="radio" name="Leistung" value="Mehreres davon oder noch unklar"><span>Mehreres davon oder noch unklar</span></label></div>
         <p class="feld-fehler js-fehler" role="alert" hidden></p>
       </fieldset>
-      <fieldset class="schritt" data-schritt="2" data-bei="Shopify-Shop,Website" hidden>
+      <fieldset class="schritt" data-schritt="2" data-bei="Shops &amp; Websites" hidden>
         <legend tabindex="-1">Was gibt es schon?</legend>
-        <div class="optionen optionen-klein" data-pflicht="Bestand"><label class="option"><input type="radio" name="Bestand" value="Noch nichts, ich starte neu"><span>Noch nichts, ich starte neu</span></label><label class="option"><input type="radio" name="Bestand" value="Einen Shopify-Shop"><span>Einen Shopify-Shop</span></label><label class="option"><input type="radio" name="Bestand" value="Einen Shop mit anderem System"><span>Einen Shop mit anderem System</span></label><label class="option"><input type="radio" name="Bestand" value="Eine Website ohne Shop"><span>Eine Website ohne Shop</span></label></div><label class="feld"><span>Adresse deiner Website oder Instagram <small>(optional)</small></span><input type="text" name="Link" placeholder="dein-shop.de" inputmode="url"></label>
+        <div class="optionen optionen-klein" data-pflicht="Bestand"><label class="option"><input type="radio" name="Bestand" value="Noch nichts, ich starte neu"><span>Noch nichts, ich starte neu</span></label><label class="option"><input type="radio" name="Bestand" value="Einen Shopify-Shop"><span>Einen Shopify-Shop</span></label><label class="option"><input type="radio" name="Bestand" value="Einen Shop mit anderem System"><span>Einen Shop mit anderem System</span></label><label class="option"><input type="radio" name="Bestand" value="Eine Website ohne Shop"><span>Eine Website ohne Shop</span></label></div>
         <p class="feld-fehler js-fehler" role="alert" hidden></p>
       </fieldset>
-      <fieldset class="schritt" data-schritt="3" data-bei="Shopify-Shop,Website" hidden>
-        <legend tabindex="-1">Was soll damit passieren?</legend>
-        <p class="mini">Mehrfachauswahl möglich.</p>
-        <div class="chips" data-pflicht="Vorhaben"><label class="chip"><input type="checkbox" name="Vorhaben" value="Neu aufbauen"><span>Neu aufbauen</span></label><label class="chip"><input type="checkbox" name="Vorhaben" value="Zu Shopify umziehen"><span>Zu Shopify umziehen</span></label><label class="chip"><input type="checkbox" name="Vorhaben" value="Design überarbeiten"><span>Design überarbeiten</span></label><label class="chip"><input type="checkbox" name="Vorhaben" value="Neue Funktionen"><span>Neue Funktionen</span></label><label class="chip"><input type="checkbox" name="Vorhaben" value="Mehr Käufe aus den Besuchen"><span>Mehr Käufe aus den Besuchen</span></label><label class="chip"><input type="checkbox" name="Vorhaben" value="Schneller machen"><span>Schneller machen</span></label></div>
+      <fieldset class="schritt" data-schritt="3" data-bei="Shops &amp; Websites" hidden>
+        <legend tabindex="-1">Was soll zuerst passieren?</legend>
+        <div class="optionen optionen-klein optionen-raster" data-pflicht="Vorhaben"><label class="option"><input type="radio" name="Vorhaben" value="Neu aufbauen"><span>Neu aufbauen</span></label><label class="option"><input type="radio" name="Vorhaben" value="Zu Shopify umziehen"><span>Zu Shopify umziehen</span></label><label class="option"><input type="radio" name="Vorhaben" value="Design überarbeiten"><span>Design überarbeiten</span></label><label class="option"><input type="radio" name="Vorhaben" value="Neue Funktionen"><span>Neue Funktionen</span></label><label class="option"><input type="radio" name="Vorhaben" value="Mehr Käufe aus den Besuchen"><span>Mehr Käufe aus den Besuchen</span></label><label class="option"><input type="radio" name="Vorhaben" value="Schneller machen"><span>Schneller machen</span></label></div>
         <p class="feld-fehler js-fehler" role="alert" hidden></p>
       </fieldset>
-      <fieldset class="schritt" data-schritt="4" data-bei="SEO &amp; KI-Suche,Google &amp; Meta Ads" hidden>
-        <legend tabindex="-1">Was soll dabei herauskommen?</legend>
-        <p class="mini">Mehrfachauswahl möglich.</p>
-        <div class="chips" data-pflicht="Ziele"><label class="chip"><input type="checkbox" name="Ziele" value="Mehr Besucher"><span>Mehr Besucher</span></label><label class="chip"><input type="checkbox" name="Ziele" value="Mehr Verkäufe oder Anfragen"><span>Mehr Verkäufe oder Anfragen</span></label><label class="chip"><input type="checkbox" name="Ziele" value="Bei Google weiter oben stehen"><span>Bei Google weiter oben stehen</span></label><label class="chip"><input type="checkbox" name="Ziele" value="In ChatGPT &amp; Co. empfohlen werden"><span>In ChatGPT &amp; Co. empfohlen werden</span></label><label class="chip"><input type="checkbox" name="Ziele" value="Bestehende Werbung verbessern"><span>Bestehende Werbung verbessern</span></label></div>
+      <fieldset class="schritt" data-schritt="4" data-bei="SEO &amp; Werbung" hidden>
+        <legend tabindex="-1">Was ist dir am wichtigsten?</legend>
+        <div class="optionen optionen-klein optionen-raster" data-pflicht="Ziele"><label class="option"><input type="radio" name="Ziele" value="Mehr Besucher"><span>Mehr Besucher</span></label><label class="option"><input type="radio" name="Ziele" value="Mehr Verkäufe oder Anfragen"><span>Mehr Verkäufe oder Anfragen</span></label><label class="option"><input type="radio" name="Ziele" value="Bei Google weiter oben stehen"><span>Bei Google weiter oben stehen</span></label><label class="option"><input type="radio" name="Ziele" value="In ChatGPT &amp; Co. empfohlen werden"><span>In ChatGPT &amp; Co. empfohlen werden</span></label><label class="option"><input type="radio" name="Ziele" value="Bestehende Werbung verbessern"><span>Bestehende Werbung verbessern</span></label></div>
         <p class="feld-fehler js-fehler" role="alert" hidden></p>
       </fieldset>
-      <fieldset class="schritt" data-schritt="5" data-bei="KI-Agenten,Automatisierung,Individuelle Software,Analytics &amp; BI" hidden>
-        <legend tabindex="-1">Womit arbeitest du heute?</legend>
-        <p class="mini">Mehrfachauswahl möglich.</p>
-        <div class="chips" data-pflicht="Systeme"><label class="chip"><input type="checkbox" name="Systeme" value="Microsoft 365"><span>Microsoft 365</span></label><label class="chip"><input type="checkbox" name="Systeme" value="Google Workspace"><span>Google Workspace</span></label><label class="chip"><input type="checkbox" name="Systeme" value="SAP oder anderes ERP"><span>SAP oder anderes ERP</span></label><label class="chip"><input type="checkbox" name="Systeme" value="DATEV"><span>DATEV</span></label><label class="chip"><input type="checkbox" name="Systeme" value="Salesforce oder HubSpot"><span>Salesforce oder HubSpot</span></label><label class="chip"><input type="checkbox" name="Systeme" value="Shopify"><span>Shopify</span></label><label class="chip"><input type="checkbox" name="Systeme" value="Vor allem Excel"><span>Vor allem Excel</span></label><label class="chip"><input type="checkbox" name="Systeme" value="Anderes"><span>Anderes</span></label></div><label class="feld"><span>Welcher Ablauf kostet am meisten Zeit? <small>(optional)</small></span><input type="text" name="Ablauf" placeholder="z. B. Angebote schreiben, Rechnungen prüfen"></label>
+      <fieldset class="schritt" data-schritt="5" data-bei="KI &amp; Software" hidden>
+        <legend tabindex="-1">Womit arbeitest du vor allem?</legend>
+        <div class="optionen optionen-klein optionen-raster" data-pflicht="Systeme"><label class="option"><input type="radio" name="Systeme" value="Microsoft 365"><span>Microsoft 365</span></label><label class="option"><input type="radio" name="Systeme" value="Google Workspace"><span>Google Workspace</span></label><label class="option"><input type="radio" name="Systeme" value="SAP oder anderes ERP"><span>SAP oder anderes ERP</span></label><label class="option"><input type="radio" name="Systeme" value="DATEV"><span>DATEV</span></label><label class="option"><input type="radio" name="Systeme" value="Salesforce oder HubSpot"><span>Salesforce oder HubSpot</span></label><label class="option"><input type="radio" name="Systeme" value="Shopify"><span>Shopify</span></label><label class="option"><input type="radio" name="Systeme" value="Vor allem Excel"><span>Vor allem Excel</span></label><label class="option"><input type="radio" name="Systeme" value="Anderes"><span>Anderes</span></label></div>
         <p class="feld-fehler js-fehler" role="alert" hidden></p>
       </fieldset>
-      <fieldset class="schritt" data-schritt="6" data-bei="Weiß ich noch nicht" hidden>
-        <legend tabindex="-1">Was soll besser werden?</legend>
-        <p class="mini">Mehrfachauswahl möglich.</p>
-        <div class="chips" data-pflicht="Wunsch"><label class="chip"><input type="checkbox" name="Wunsch" value="Mehr verkaufen"><span>Mehr verkaufen</span></label><label class="chip"><input type="checkbox" name="Wunsch" value="Besser gefunden werden"><span>Besser gefunden werden</span></label><label class="chip"><input type="checkbox" name="Wunsch" value="Weniger Handarbeit"><span>Weniger Handarbeit</span></label><label class="chip"><input type="checkbox" name="Wunsch" value="Zahlen auf einen Blick"><span>Zahlen auf einen Blick</span></label><label class="chip"><input type="checkbox" name="Wunsch" value="Etwas ganz Neues bauen"><span>Etwas ganz Neues bauen</span></label></div><label class="feld"><span>Beschreib es gern in einem Satz <small>(optional)</small></span><input type="text" name="Beschreibung"></label>
+      <fieldset class="schritt" data-schritt="6" data-bei="Mehreres davon oder noch unklar" hidden>
+        <legend tabindex="-1">Was soll zuerst besser werden?</legend>
+        <div class="optionen optionen-klein optionen-raster" data-pflicht="Wunsch"><label class="option"><input type="radio" name="Wunsch" value="Mehr verkaufen"><span>Mehr verkaufen</span></label><label class="option"><input type="radio" name="Wunsch" value="Besser gefunden werden"><span>Besser gefunden werden</span></label><label class="option"><input type="radio" name="Wunsch" value="Weniger Handarbeit"><span>Weniger Handarbeit</span></label><label class="option"><input type="radio" name="Wunsch" value="Zahlen auf einen Blick"><span>Zahlen auf einen Blick</span></label><label class="option"><input type="radio" name="Wunsch" value="Etwas ganz Neues bauen"><span>Etwas ganz Neues bauen</span></label></div>
         <p class="feld-fehler js-fehler" role="alert" hidden></p>
       </fieldset>
       <fieldset class="schritt" data-schritt="7" hidden>
-        <legend tabindex="-1">Budget und Zeitpunkt</legend>
+        <legend tabindex="-1">Welches Budget passt ungefähr?</legend>
         <p class="mini">Nur zur Einordnung, alles unverbindlich.</p>
-        <p class="funnel-unterfrage">Budget, ungefähr</p><div class="optionen optionen-klein optionen-raster"><label class="option"><input type="radio" name="Budget" value="bis 2.000 €"><span>bis 2.000 €</span></label><label class="option"><input type="radio" name="Budget" value="2.000–5.000 €"><span>2.000–5.000 €</span></label><label class="option"><input type="radio" name="Budget" value="5.000–10.000 €"><span>5.000–10.000 €</span></label><label class="option"><input type="radio" name="Budget" value="10.000–30.000 €"><span>10.000–30.000 €</span></label><label class="option"><input type="radio" name="Budget" value="über 30.000 €"><span>über 30.000 €</span></label><label class="option"><input type="radio" name="Budget" value="Weiß ich noch nicht"><span>Weiß ich noch nicht</span></label></div><p class="funnel-unterfrage">Wann soll es losgehen?</p><div class="optionen optionen-klein optionen-raster"><label class="option"><input type="radio" name="Zeitraum" value="So bald wie möglich"><span>So bald wie möglich</span></label><label class="option"><input type="radio" name="Zeitraum" value="In 1–3 Monaten"><span>In 1–3 Monaten</span></label><label class="option"><input type="radio" name="Zeitraum" value="In 3–6 Monaten"><span>In 3–6 Monaten</span></label><label class="option"><input type="radio" name="Zeitraum" value="Noch offen"><span>Noch offen</span></label></div>
+        <div class="optionen optionen-klein optionen-raster" data-pflicht="Budget"><label class="option"><input type="radio" name="Budget" value="bis 2.000 €"><span>bis 2.000 €</span></label><label class="option"><input type="radio" name="Budget" value="2.000–5.000 €"><span>2.000–5.000 €</span></label><label class="option"><input type="radio" name="Budget" value="5.000–10.000 €"><span>5.000–10.000 €</span></label><label class="option"><input type="radio" name="Budget" value="10.000–30.000 €"><span>10.000–30.000 €</span></label><label class="option"><input type="radio" name="Budget" value="über 30.000 €"><span>über 30.000 €</span></label><label class="option"><input type="radio" name="Budget" value="Weiß ich noch nicht"><span>Weiß ich noch nicht</span></label></div>
         <p class="feld-fehler js-fehler" role="alert" hidden></p>
       </fieldset>
       <fieldset class="schritt" data-schritt="8" hidden>
+        <legend tabindex="-1">Wann soll es losgehen?</legend>
+        <p class="mini">Nur zur Einordnung, alles unverbindlich.</p>
+        <div class="optionen optionen-klein" data-pflicht="Zeitraum"><label class="option"><input type="radio" name="Zeitraum" value="So bald wie möglich"><span>So bald wie möglich</span></label><label class="option"><input type="radio" name="Zeitraum" value="In 1–3 Monaten"><span>In 1–3 Monaten</span></label><label class="option"><input type="radio" name="Zeitraum" value="In 3–6 Monaten"><span>In 3–6 Monaten</span></label><label class="option"><input type="radio" name="Zeitraum" value="Noch offen"><span>Noch offen</span></label></div>
+        <p class="feld-fehler js-fehler" role="alert" hidden></p>
+      </fieldset>
+      <fieldset class="schritt" data-schritt="9" hidden>
         <legend tabindex="-1">Wohin geht die Antwort?</legend>
-        <div class="felder"><label class="feld"><span>E-Mail</span><input type="email" name="email" placeholder="du@beispiel.de" autocomplete="email" required></label><label class="feld"><span>Name <small>(optional)</small></span><input type="text" name="Name" autocomplete="name"></label><label class="feld"><span>Firma <small>(optional)</small></span><input type="text" name="Firma" autocomplete="organization"></label><label class="feld"><span>Telefon <small>(optional, für einen Rückruf)</small></span><input type="tel" name="Telefon" autocomplete="tel"></label><label class="feld"><span>Noch etwas Wichtiges? <small>(optional)</small></span><textarea name="Nachricht" rows="3"></textarea></label></div>
+        <div class="felder"><label class="feld"><span>E-Mail</span><input type="email" name="email" placeholder="du@beispiel.de" autocomplete="email" required></label><label class="feld"><span>Name <small>(optional)</small></span><input type="text" name="Name" autocomplete="name"></label><label class="feld"><span>Firma <small>(optional)</small></span><input type="text" name="Firma" autocomplete="organization"></label><label class="feld"><span>Telefon <small>(optional, für einen Rückruf)</small></span><input type="tel" name="Telefon" autocomplete="tel"></label><label class="feld" data-bei="Shops &amp; Websites"><span>Adresse deiner Website oder Instagram <small>(optional)</small></span><input type="text" name="Link" placeholder="dein-shop.de" inputmode="url"></label><label class="feld" data-bei="KI &amp; Software"><span>Welcher Ablauf kostet am meisten Zeit? <small>(optional)</small></span><input type="text" name="Ablauf" placeholder="z. B. Angebote schreiben, Rechnungen prüfen"></label><label class="feld"><span>Noch etwas Wichtiges? <small>(optional)</small></span><textarea name="Nachricht" rows="3"></textarea></label></div>
         <p class="mini">Deine Angaben gehen direkt an uns und werden nur für deine Anfrage genutzt. Mehr in der <a href="/datenschutz.html">Datenschutzerklärung</a>.</p>
         <p class="feld-fehler js-fehler" role="alert" hidden></p>
       </fieldset>
@@ -704,48 +699,45 @@ document.querySelector('.hero-check').addEventListener('submit', function (e) {
       <input type="hidden" name="Anfrageart" value="Beratung &amp; Sparring">
       <p hidden><label>Nicht ausfüllen: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
       <div class="schritt-kopf">
-        <p class="funnel-intro">Eine Frage pro Schritt, etwa 2 Minuten.</p>
+        <p class="funnel-intro">Dauert etwa eine Minute.</p>
         <p class="schritt-zaehler" aria-live="polite"><span class="js-nr">1</span> von <span class="js-n">5</span></p>
       </div>
       <div class="schritt-balken" aria-hidden="true"><i class="js-balken"></i></div>
       <fieldset class="schritt" data-schritt="1">
         <legend tabindex="-1">Wobei brauchst du Beratung?</legend>
-        <p class="mini">Mehrfachauswahl möglich.</p>
-        <div class="chips" data-pflicht="Thema"><label class="chip"><input type="checkbox" name="Thema" value="Herausfinden, wo KI sich lohnt"><span>Herausfinden, wo KI sich lohnt</span></label><label class="chip"><input type="checkbox" name="Thema" value="KI oder Software einführen"><span>KI oder Software einführen</span></label><label class="chip"><input type="checkbox" name="Thema" value="Sparring zu meinem Projekt"><span>Sparring zu meinem Projekt</span></label><label class="chip"><input type="checkbox" name="Thema" value="KI-Sparring für mein Team"><span>KI-Sparring für mein Team</span></label><label class="chip"><input type="checkbox" name="Thema" value="Weiß ich noch nicht" data-exklusiv><span>Weiß ich noch nicht</span></label></div>
+        <div class="optionen optionen-klein" data-pflicht="Thema"><label class="option"><input type="radio" name="Thema" value="KI-Beratung"><span>KI-Beratung</span></label><label class="option"><input type="radio" name="Thema" value="Einführung &amp; Implementierung"><span>Einführung &amp; Implementierung</span></label><label class="option"><input type="radio" name="Thema" value="Sparring"><span>Sparring</span></label><label class="option"><input type="radio" name="Thema" value="Mehreres davon oder noch unklar"><span>Mehreres davon oder noch unklar</span></label></div>
         <p class="feld-fehler js-fehler" role="alert" hidden></p>
       </fieldset>
-      <fieldset class="schritt" data-schritt="2" data-auto hidden>
+      <fieldset class="schritt" data-schritt="2" hidden>
         <legend tabindex="-1">Wo stehst du gerade?</legend>
         <div class="optionen optionen-klein" data-pflicht="Stand"><label class="option"><input type="radio" name="Stand" value="Ganz am Anfang"><span>Ganz am Anfang</span></label><label class="option"><input type="radio" name="Stand" value="Erste Versuche mit KI oder neuen Tools"><span>Erste Versuche mit KI oder neuen Tools</span></label><label class="option"><input type="radio" name="Stand" value="Lösung ausgewählt, jetzt kommt die Einführung"><span>Lösung ausgewählt, jetzt kommt die Einführung</span></label><label class="option"><input type="radio" name="Stand" value="Läuft schon, aber noch nicht rund"><span>Läuft schon, aber noch nicht rund</span></label></div>
         <p class="feld-fehler js-fehler" role="alert" hidden></p>
       </fieldset>
-      <fieldset class="schritt" data-schritt="3" data-bei="KI oder Software einführen" hidden>
-        <legend tabindex="-1">Was soll eingeführt werden?</legend>
-        <p class="mini">Mehrfachauswahl möglich.</p>
-        <div class="chips" data-pflicht="Einfuehrung"><label class="chip"><input type="checkbox" name="Einfuehrung" value="ChatGPT, Copilot oder ähnliche Assistenten"><span>ChatGPT, Copilot oder ähnliche Assistenten</span></label><label class="chip"><input type="checkbox" name="Einfuehrung" value="KI-Agenten"><span>KI-Agenten</span></label><label class="chip"><input type="checkbox" name="Einfuehrung" value="Automatisierungen"><span>Automatisierungen</span></label><label class="chip"><input type="checkbox" name="Einfuehrung" value="Neue Software"><span>Neue Software</span></label><label class="chip"><input type="checkbox" name="Einfuehrung" value="Online-Shop"><span>Online-Shop</span></label></div><label class="feld"><span>Welche Systeme sind schon da? <small>(optional)</small></span><input type="text" name="Systeme" placeholder="z. B. Microsoft 365, SAP, Shopify"></label>
+      <fieldset class="schritt" data-schritt="3" data-bei="Einführung &amp; Implementierung" hidden>
+        <legend tabindex="-1">Was soll zuerst eingeführt werden?</legend>
+        <div class="optionen optionen-klein optionen-raster" data-pflicht="Einfuehrung"><label class="option"><input type="radio" name="Einfuehrung" value="ChatGPT, Copilot oder ähnliche Assistenten"><span>ChatGPT, Copilot oder ähnliche Assistenten</span></label><label class="option"><input type="radio" name="Einfuehrung" value="KI-Agenten"><span>KI-Agenten</span></label><label class="option"><input type="radio" name="Einfuehrung" value="Automatisierungen"><span>Automatisierungen</span></label><label class="option"><input type="radio" name="Einfuehrung" value="Neue Software"><span>Neue Software</span></label><label class="option"><input type="radio" name="Einfuehrung" value="Online-Shop"><span>Online-Shop</span></label></div>
         <p class="feld-fehler js-fehler" role="alert" hidden></p>
       </fieldset>
-      <fieldset class="schritt" data-schritt="4" data-bei="Sparring zu meinem Projekt" hidden>
-        <legend tabindex="-1">Wobei hilft dir eine zweite Meinung?</legend>
-        <p class="mini">Mehrfachauswahl möglich.</p>
-        <div class="chips" data-pflicht="Sparring"><label class="chip"><input type="checkbox" name="Sparring" value="Angebote und Anbieter einschätzen"><span>Angebote und Anbieter einschätzen</span></label><label class="chip"><input type="checkbox" name="Sparring" value="Technische Entscheidungen"><span>Technische Entscheidungen</span></label><label class="chip"><input type="checkbox" name="Sparring" value="KI-Projekt planen"><span>KI-Projekt planen</span></label><label class="chip"><input type="checkbox" name="Sparring" value="Shop und Marketing"><span>Shop und Marketing</span></label><label class="chip"><input type="checkbox" name="Sparring" value="Kosten im Blick behalten"><span>Kosten im Blick behalten</span></label></div>
+      <fieldset class="schritt" data-schritt="4" data-bei="Sparring" hidden>
+        <legend tabindex="-1">Wobei hilft dir eine zweite Meinung am meisten?</legend>
+        <div class="optionen optionen-klein" data-pflicht="Sparring"><label class="option"><input type="radio" name="Sparring" value="Ein Projekt planen"><span>Ein Projekt planen</span></label><label class="option"><input type="radio" name="Sparring" value="Angebote einschätzen"><span>Angebote einschätzen</span></label><label class="option"><input type="radio" name="Sparring" value="Technische Entscheidungen"><span>Technische Entscheidungen</span></label><label class="option"><input type="radio" name="Sparring" value="KI im Team nutzen"><span>KI im Team nutzen</span></label></div>
         <p class="feld-fehler js-fehler" role="alert" hidden></p>
       </fieldset>
-      <fieldset class="schritt" data-schritt="5" data-bei="KI-Sparring für mein Team" hidden>
-        <legend tabindex="-1">Wofür soll dein Team KI nutzen?</legend>
-        <p class="mini">Mehrfachauswahl möglich.</p>
-        <div class="chips" data-pflicht="Teamthemen"><label class="chip"><input type="checkbox" name="Teamthemen" value="Texte und Bilder"><span>Texte und Bilder</span></label><label class="chip"><input type="checkbox" name="Teamthemen" value="Werbung und Social Media"><span>Werbung und Social Media</span></label><label class="chip"><input type="checkbox" name="Teamthemen" value="Kundenservice"><span>Kundenservice</span></label><label class="chip"><input type="checkbox" name="Teamthemen" value="Interne Abläufe"><span>Interne Abläufe</span></label><label class="chip"><input type="checkbox" name="Teamthemen" value="Regeln und Datenschutz"><span>Regeln und Datenschutz</span></label></div>
+      <fieldset class="schritt" data-schritt="5" hidden>
+        <legend tabindex="-1">Wie viele Leute sind dabei?</legend>
+        <div class="optionen optionen-klein optionen-raster" data-pflicht="Teamgroesse"><label class="option"><input type="radio" name="Teamgroesse" value="Nur ich"><span>Nur ich</span></label><label class="option"><input type="radio" name="Teamgroesse" value="2–10"><span>2–10</span></label><label class="option"><input type="radio" name="Teamgroesse" value="11–50"><span>11–50</span></label><label class="option"><input type="radio" name="Teamgroesse" value="51–250"><span>51–250</span></label><label class="option"><input type="radio" name="Teamgroesse" value="mehr als 250"><span>mehr als 250</span></label></div>
         <p class="feld-fehler js-fehler" role="alert" hidden></p>
       </fieldset>
       <fieldset class="schritt" data-schritt="6" hidden>
-        <legend tabindex="-1">Wie viele Leute sind dabei?</legend>
-        <div class="optionen optionen-klein" data-pflicht="Teamgroesse"><label class="option"><input type="radio" name="Teamgroesse" value="Nur ich"><span>Nur ich</span></label><label class="option"><input type="radio" name="Teamgroesse" value="2–10"><span>2–10</span></label><label class="option"><input type="radio" name="Teamgroesse" value="11–50"><span>11–50</span></label><label class="option"><input type="radio" name="Teamgroesse" value="51–250"><span>51–250</span></label><label class="option"><input type="radio" name="Teamgroesse" value="mehr als 250"><span>mehr als 250</span></label></div><label class="feld"><span>Branche <small>(optional)</small></span><input type="text" name="Branche" placeholder="z. B. Handel, Großhandel, Steuerberatung"></label>
+        <legend tabindex="-1">Welches Budget passt ungefähr?</legend>
+        <p class="mini">Nur zur Einordnung, alles unverbindlich.</p>
+        <div class="optionen optionen-klein optionen-raster" data-pflicht="Budget"><label class="option"><input type="radio" name="Budget" value="bis 2.000 €"><span>bis 2.000 €</span></label><label class="option"><input type="radio" name="Budget" value="2.000–5.000 €"><span>2.000–5.000 €</span></label><label class="option"><input type="radio" name="Budget" value="5.000–10.000 €"><span>5.000–10.000 €</span></label><label class="option"><input type="radio" name="Budget" value="über 10.000 €"><span>über 10.000 €</span></label><label class="option"><input type="radio" name="Budget" value="Weiß ich noch nicht"><span>Weiß ich noch nicht</span></label></div>
         <p class="feld-fehler js-fehler" role="alert" hidden></p>
       </fieldset>
       <fieldset class="schritt" data-schritt="7" hidden>
-        <legend tabindex="-1">Budget und Zeitpunkt</legend>
+        <legend tabindex="-1">Wann soll es losgehen?</legend>
         <p class="mini">Nur zur Einordnung, alles unverbindlich.</p>
-        <p class="funnel-unterfrage">Budget, ungefähr</p><div class="optionen optionen-klein optionen-raster"><label class="option"><input type="radio" name="Budget" value="bis 2.000 €"><span>bis 2.000 €</span></label><label class="option"><input type="radio" name="Budget" value="2.000–5.000 €"><span>2.000–5.000 €</span></label><label class="option"><input type="radio" name="Budget" value="5.000–10.000 €"><span>5.000–10.000 €</span></label><label class="option"><input type="radio" name="Budget" value="über 10.000 €"><span>über 10.000 €</span></label><label class="option"><input type="radio" name="Budget" value="Weiß ich noch nicht"><span>Weiß ich noch nicht</span></label></div><p class="funnel-unterfrage">Wann soll es losgehen?</p><div class="optionen optionen-klein optionen-raster"><label class="option"><input type="radio" name="Zeitraum" value="So bald wie möglich"><span>So bald wie möglich</span></label><label class="option"><input type="radio" name="Zeitraum" value="In 1–3 Monaten"><span>In 1–3 Monaten</span></label><label class="option"><input type="radio" name="Zeitraum" value="In 3–6 Monaten"><span>In 3–6 Monaten</span></label><label class="option"><input type="radio" name="Zeitraum" value="Noch offen"><span>Noch offen</span></label></div>
+        <div class="optionen optionen-klein" data-pflicht="Zeitraum"><label class="option"><input type="radio" name="Zeitraum" value="So bald wie möglich"><span>So bald wie möglich</span></label><label class="option"><input type="radio" name="Zeitraum" value="In 1–3 Monaten"><span>In 1–3 Monaten</span></label><label class="option"><input type="radio" name="Zeitraum" value="In 3–6 Monaten"><span>In 3–6 Monaten</span></label><label class="option"><input type="radio" name="Zeitraum" value="Noch offen"><span>Noch offen</span></label></div>
         <p class="feld-fehler js-fehler" role="alert" hidden></p>
       </fieldset>
       <fieldset class="schritt" data-schritt="8" hidden>
