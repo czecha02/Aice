@@ -107,7 +107,7 @@ LABEL_EN = {
     "Shopify-Umzug": "Shopify migration", "Branding": "Branding", "Blogs": "Blogs", "KI für Shops": "AI for shops",
     "KI für Online-Shops": "AI for online shops", "KI-Produkttexte": "AI product descriptions", "KI-Produktbilder": "AI product images",
     "KI-Chatbot": "AI chatbot", "KI in der Werbung": "AI in advertising", "In ChatGPT gefunden werden": "Get found in ChatGPT",
-    "KI-Automatisierung": "AI automation", "KI-Agenten": "AI agents", "KI-Workshop": "AI workshop", "KI-Beratung": "AI consulting", "Branchen": "Industries",
+    "KI-Automatisierung": "AI automation", "KI-Agenten": "AI agents", "KI-Sparring": "AI sparring", "KI-Beratung": "AI consulting", "Branchen": "Industries",
     "Kunstgalerien": "Art galleries", "Künstler:innen": "Artists", "Mode": "Fashion", "Kosmetik": "Cosmetics",
     "Manufakturen": "Makers & manufacturers", "Feinkost": "Fine food", "Standorte": "Locations",
     "Shopify-Agentur Wien": "Shopify agency Vienna", "Shopify-Agentur Mainz": "Shopify agency Mainz", "AICE": "AICE",
@@ -198,7 +198,7 @@ FOOTER = [
         ("KI-Agenten", "/ki-agenten.html"),
         ("Individuelle Software", "/entwicklung.html"),
         ("KI-Beratung", "/ki-beratung.html"),
-        ("KI-Workshop", "/ki-workshop.html"),
+        ("KI-Sparring", "/ki-sparring.html"),
     ]),
     ("Branchen & Orte", [
         ("Branchen", "/branchen.html"),
@@ -926,7 +926,9 @@ def main():
         warnings.append(f"{len(fehlend_en)} englische Seiten fehlen noch (Sprachumschalter führt dort zur englischen Startseite)")
 
     # Cloudflare Pages: Weiterleitungen und Header (Netlify nutzt netlify.toml)
-    (DIST / "_redirects").write_text("/umsatz-sprint.html /entwicklung.html 301\n", encoding="utf-8")
+    (DIST / "_redirects").write_text("/umsatz-sprint.html /entwicklung.html 301\n"
+        "/ki-workshop /ki-sparring 301\n/ki-workshop.html /ki-sparring 301\n"
+        "/en/ai-workshop /en/ai-sparring 301\n/en/ai-workshop.html /en/ai-sparring 301\n", encoding="utf-8")
     (DIST / "_headers").write_text(
         "/*\n  X-Frame-Options: DENY\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n"
         "/assets/*\n  Cache-Control: public, max-age=604800\n", encoding="utf-8")
