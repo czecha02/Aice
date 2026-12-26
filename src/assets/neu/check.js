@@ -47,7 +47,7 @@
     beispiel: $('.js-wc-beispiel'),
     lauf: $('.js-wc-lauf'), lauUeber: $('.js-wc-lauf-ueber'), domain: $('.js-wc-domain'), balken: $('.js-wc-balken'), prozent: $('.js-wc-prozent'), phase: $('.js-wc-phase'),
     live: $('.js-wc-live'), fehlerbox: $('.js-wc-fehlerbox'),
-    mail: $('.js-wc-mail'), mailTitel: $('.js-wc-mail-titel'), mailText: $('.js-wc-mail-text'), email: $('#wc-email'), mailBtn: $('.js-wc-mail-btn'),
+    mail: $('.js-wc-mail'), advanced: $('.js-wc-advanced'), mailTitel: $('.js-wc-mail-titel'), mailText: $('.js-wc-mail-text'), email: $('#wc-email'), mailBtn: $('.js-wc-mail-btn'),
     mailFehler: $('.js-wc-mail-fehler'), wartet: $('.js-wc-wartet'),
     abbrechen: $('.js-wc-abbrechen'), neuLauf: $('.js-wc-neu-lauf'), ergebnis: $('.js-wc-ergebnis'),
   };
@@ -123,7 +123,7 @@
 
   function zeigeMailfeld() {
     if (!el.mail.hidden || z.fehler) return;
-    el.mail.hidden = false;
+    el.mail.hidden = false; if (el.advanced) el.advanced.hidden = false;
     aktualisiereMailText();
   }
   function aktualisiereMailText() {
@@ -142,7 +142,7 @@
     z = neuerZustand();
     el.urlFehler.hidden = true; el.url.removeAttribute('aria-invalid');
     el.fehlerbox.hidden = true;
-    el.mail.hidden = true; el.mail.reset(); el.email.removeAttribute('aria-invalid');
+    el.mail.hidden = true; if (el.advanced) el.advanced.hidden = true; el.mail.reset(); el.email.removeAttribute('aria-invalid');
     el.mailFehler.hidden = true; el.wartet.hidden = true;
     el.email.disabled = false; el.mailBtn.disabled = false;
     el.abbrechen.hidden = false; el.neuLauf.hidden = true;
@@ -244,7 +244,7 @@
       z.fehler = true;
       setzeFortschritt();
       el.lauUeber.textContent = T('Prüfung nicht möglich', 'Check not possible');
-      el.mail.hidden = true;
+      el.mail.hidden = true; if (el.advanced) el.advanced.hidden = true;
       $('.js-wc-fehler-meldung').textContent = ev.meldung || T('Die Prüfung ist fehlgeschlagen.', 'The check failed.');
       $('.js-wc-fehler-detail').textContent = ev.detail || '';
       $('.js-wc-fehler-detail').hidden = !ev.detail;

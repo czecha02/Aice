@@ -74,7 +74,7 @@ TEXTE = {
         "start": "Start", "brotkrumen": "Brotkrumen", "startseite": "AICE Startseite", "hauptmenue": "Hauptmenü",
         "buchen": "Erstgespräch buchen", "einschaetzung": "Kostenlose Einschätzung", "menue_auf": "Menü öffnen",
         "skip": "Zum Inhalt springen", "fuss_text": "Beratung und fertige Lösungen aus Wien und Mainz: Online-Stores, Software, KI, Paid Ads und SEO für Marken und Betriebe in Deutschland, Österreich und der Schweiz.",
-        "orte": "Wien und Mainz", "impressum": "Impressum", "datenschutz": "Datenschutz", "alle_seiten": "Alle Seiten",
+        "orte": "Wien und Mainz", "impressum": "Impressum", "datenschutz": "Datenschutz", "agb": "AGB", "alle_seiten": "Alle Seiten",
         "cta_h": "Was hast du vor?", "cta_p": "15 Minuten am Telefon, kostenlos. Danach weißt du, was der nächste Schritt ist.",
         "cta_btn": "Erstgespräch buchen", "weiter": "Weiterlesen →", "blog": "Blog", "ratgeber": "Ratgeber",
         "wissen": "Wissen", "passend": "Passend dazu: Ratgeber und Lösungen.", "alle_blog": "Alle Blogartikel →", "alle_ratgeber": "Alle Ratgeber →",
@@ -84,7 +84,7 @@ TEXTE = {
         "start": "Home", "brotkrumen": "Breadcrumb", "startseite": "AICE home", "hauptmenue": "Main menu",
         "buchen": "Book a call", "einschaetzung": "Free assessment", "menue_auf": "Open menu",
         "skip": "Skip to content", "fuss_text": "Advice and finished solutions from Vienna and Mainz: online stores, software, AI, paid ads and SEO for brands and businesses in Germany, Austria and Switzerland.",
-        "orte": "Vienna and Mainz", "impressum": "Legal notice", "datenschutz": "Privacy", "alle_seiten": "All pages",
+        "orte": "Vienna and Mainz", "impressum": "Legal notice", "datenschutz": "Privacy", "agb": "Terms", "alle_seiten": "All pages",
         "cta_h": "What are you planning?", "cta_p": "15 minutes on the phone, free. Afterwards you’ll know what the next step is.",
         "cta_btn": "Book a call", "weiter": "Read more →", "blog": "Blog", "ratgeber": "Guide",
         "wissen": "Knowledge", "passend": "Related guides and solutions.", "alle_blog": "All blog posts →", "alle_ratgeber": "All guides →",
@@ -399,7 +399,7 @@ def footer_html():
   </div>
   {cols}
 </div>
-<div class="foot-bottom"><span>© {date.today().year} AICE · {T("orte")}{kontakt_zeile()}</span><span><a href="{L("/impressum.html")}">{T("impressum")}</a> · <a href="{L("/datenschutz.html")}">{T("datenschutz")}</a></span></div>
+<div class="foot-bottom"><span>© {date.today().year} AICE · {T("orte")}{kontakt_zeile()}</span><span><a href="{L("/impressum.html")}">{T("impressum")}</a> · <a href="{L("/datenschutz.html")}">{T("datenschutz")}</a> · <a href="{L("/agb.html")}">{T("agb")}</a></span></div>
 </div></footer>'''
 
 
@@ -635,16 +635,56 @@ def kalender_button():
     return f'<p class="quiz-hint">{D("Terminvorschläge bekommst du innerhalb von 24 Stunden.", "You’ll get suggested times within 24 hours.")}</p>'
 
 
-def advanced_html():
-    """Kaufbutton Advanced Business Screening (49 €). Erscheint erst, wenn in site.json ein Stripe-Zahlungslink steht."""
+def stripe_link():
+    """Stripe-Zahlungslink für das Advanced Business Screening. Ohne Link erscheint nirgends ein Kaufbutton."""
     url = os.environ.get("STRIPE_SCREENING_URL", SITE.get("stripe_screening_url", "")).strip()
+    if url and not re.fullmatch(r"https://buy\.stripe\.com/[A-Za-z0-9_]+", url):
+        raise SystemExit("stripe_screening_url muss ein Link der Form https://buy.stripe.com/... sein")
+    return url
+
+
+def advanced_html(ort="kopf"):
+    """Hinweis mit Button: ort 'kopf' (Startseite oben) oder 'mail' (E-Mail-Schritt im Check)."""
+    if not stripe_link():
+        return ""
+    text = D("Persönlich geprüft, mit den 3 wichtigsten Maßnahmen. Für Unternehmen und Selbstständige.",
+             "Checked by a person, with the 3 most important actions. For businesses and the self-employed.")
+    btn = "btn-umriss-hell" if ort == "kopf" else "btn-navy"
+    return (f'<div class="advanced advanced-{ort}"><p><b>Advanced Business Screening · {D("49 €", "€49")}</b><span>{text}</span></p>'
+            f'<button type="button" class="btn {btn}" data-oeffnet="advanced" aria-haspopup="dialog">Get it</button></div>')
+
+
+def advanced_dialog():
+    url = stripe_link()
     if not url:
         return ""
-    if not re.fullmatch(r"https://buy\.stripe\.com/[A-Za-z0-9_]+", url):
-        raise SystemExit("stripe_screening_url muss ein Link der Form https://buy.stripe.com/... sein")
-    return (f'<div class="advanced"><p><b>Advanced Business Screening</b>'
-            f'<span>{D("Mehr Tiefe, einmalig 49 €", "More depth, €49 one-off")}</span></p>'
-            f'<a class="btn btn-umriss-hell" href="{E(url)}" rel="noopener">{D("Für 49 € kaufen", "Buy for €49")}</a></div>')
+    punkte = D(["Alles aus dem kostenlosen Business Screening", "Von AICE persönlich geprüft und eingeordnet",
+                "Die 3 wichtigsten Maßnahmen für dein Business, mit Aufwand und erstem Schritt", "Als PDF per E-Mail, innerhalb von 3 Werktagen"],
+               ["Everything in the free Business Screening", "Checked and put into context by AICE in person",
+                "The 3 most important actions for your business, with effort and first step", "As a PDF by email, within 3 working days"])
+    agb = f'<a href="{D("/agb.html", "/en/terms.html")}" target="_blank" rel="noopener">{D("AGB", "terms and conditions")}</a>'
+    ds = f'<a href="{D("/datenschutz.html", "/en/privacy.html")}" target="_blank" rel="noopener">{D("Datenschutzerklärung", "privacy policy")}</a>'
+    return f'''<dialog id="advanced" class="panel panel-projekt panel-funnel panel-advanced" aria-labelledby="advanced-titel">
+  <div class="panel-in">
+    <div class="panel-kopf">
+      <h2 id="advanced-titel" class="panel-titel">Advanced Business Screening</h2>
+      <button type="button" class="x" data-schliesst aria-label="{D("Schließen", "Close")}"><span aria-hidden="true">×</span></button>
+    </div>
+    <p class="advanced-preis"><b>{D("49 €", "€49")}</b> {D("einmalig, kein Abo", "one-off, no subscription")}</p>
+    <ul class="advanced-liste">{"".join(f"<li>{E(x)}</li>" for x in punkte)}</ul>
+    <form class="js-advanced" data-endpoint="{E(SITE.get("formular_endpoint", ""))}" data-stripe="{E(url)}">
+      <input type="hidden" name="_subject" value="{D("Advanced Screening: Bestellung begonnen (Zahlung in Stripe prüfen)", "Advanced screening: order started (check payment in Stripe)")}">
+      <div class="felder">
+        <label class="feld"><span>{D("Welche Website?", "Which website?")}</span><input type="text" name="Website" inputmode="url" autocomplete="url" spellcheck="false" placeholder="{D("dein-shop.de", "your-shop.com")}" pattern="\\s*(https?:\\/\\/)?[^\\s\\/.]+(\\.[^\\s\\/.]+)+(\\/\\S*)?\\s*" title="{D("z. B. dein-shop.de", "e.g. your-shop.com")}" required></label>
+        <label class="feld"><span>{D("Firma oder Name deines Business", "Company or business name")}</span><input type="text" name="Firma" autocomplete="organization" maxlength="120" required></label>
+      </div>
+      <label class="advanced-haken"><input type="checkbox" name="Bestaetigung" value="{D("Unternehmer, AGB akzeptiert", "Business customer, terms accepted")}" required><span>{D(f"Ich bestelle für mein Unternehmen oder meine selbstständige Tätigkeit, nicht als Verbraucher, und akzeptiere die {agb}.", f"I am ordering for my business or self-employed work, not as a consumer, and accept the {agb}.")}</span></label>
+      <div class="schritt-nav"><button type="submit" class="btn btn-gross btn-navy">Get it <span aria-hidden="true">→</span></button></div>
+      <p class="mini">{D(f"Weiter zur sicheren Zahlung bei Stripe, in einem neuen Tab. Erst dort bestellst du verbindlich. Deine Angaben gehen an uns, damit wir die Bestellung zuordnen können. Mehr in der {ds}.", f"Continues to secure payment with Stripe in a new tab. Your order only becomes binding there. Your details are sent to us so we can match the order. More in the {ds}.")}</p>
+      <p class="mini js-advanced-link" hidden><a href="{E(url)}" target="_blank" rel="noopener">{D("Stripe hat sich nicht geöffnet? Hier klicken.", "Stripe did not open? Click here.")}</a></p>
+    </form>
+  </div>
+</dialog>'''
 
 
 def plaetze_html():
@@ -773,7 +813,7 @@ def fuss_neu_html():
   <p>{T("fuss_text")}</p></div>
   <nav class="fuss-spalten" aria-label="{T("alle_seiten")}">{spalten}</nav>
 </div>
-<div class="fuss-unten"><span>© {date.today().year} AICE · {T("orte")}{kontakt_zeile()}</span><span><a href="{L("/impressum.html")}">{T("impressum")}</a> · <a href="{L("/datenschutz.html")}">{T("datenschutz")}</a></span></div>
+<div class="fuss-unten"><span>© {date.today().year} AICE · {T("orte")}{kontakt_zeile()}</span><span><a href="{L("/impressum.html")}">{T("impressum")}</a> · <a href="{L("/datenschutz.html")}">{T("datenschutz")}</a> · <a href="{L("/agb.html")}">{T("agb")}</a></span></div>
 </div></footer>'''
 
 
@@ -804,6 +844,8 @@ def render(p, pages, partials_je):
                 .replace("{{kalender_button}}", kalender_button())
                 .replace("{{plaetze}}", plaetze_html())
                 .replace("{{advanced}}", advanced_html())
+                .replace("{{advanced_mail}}", advanced_html("mail"))
+                .replace("{{advanced_dialog}}", advanced_dialog())
                 .replace("{{stimmen}}", stimmen_html())
                 .replace("{{logo}}", LOGO))
     if "{{ratgeber_liste}}" in body:

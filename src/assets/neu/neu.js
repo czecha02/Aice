@@ -377,6 +377,30 @@
   })();
 
   // Links von Unterseiten (/#termin, /#anfrage) öffnen direkt die Anfrage
+  /* ------------------------------------------------------------ Advanced Business Screening: Angaben an AICE, Zahlung bei Stripe */
+  (function () {
+    var form = $('.js-advanced'); if (!form) return;
+    // Aus dem laufenden Check heraus ist die Website schon bekannt
+    document.addEventListener('aice:dialog', function (e) {
+      if (e.detail.id !== 'advanced' || !e.detail.offen) return;
+      var lauf = $('.js-wc-lauf'), feld = form.elements.Website;
+      var bekannt = lauf && !lauf.hidden ? $('.js-wc-domain').textContent.trim() : '';
+      if (bekannt && !feld.value) feld.value = bekannt;
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      // Stripe erlaubt in der Referenz nur Buchstaben, Ziffern, - und _ : Punkte werden zu _
+      var domain = form.elements.Website.value.trim().replace(/^https?:\/\//i, '').split('/')[0].toLowerCase();
+      var ref = domain.replace(/\./g, '_').replace(/[^a-z0-9_-]/g, '-').slice(0, 200);
+      var ziel = form.getAttribute('data-stripe') + '?locale=' + T('de', 'en') + '&client_reference_id=' + ref;
+      $('.js-advanced-link a', form).href = ziel;
+      $('.js-advanced-link', form).hidden = false;
+      window.open(ziel, '_blank', 'noopener');
+      sende(form).catch(function () {}); // Die Zahlung hängt nicht an der Benachrichtigung, die Website steht auch in Stripe
+    });
+  })();
+
   if (/^#(termin|anfrage)$/.test(location.hash)) Dialoge.oeffnen('projekt');
   addEventListener('hashchange', function () { if (/^#(termin|anfrage)$/.test(location.hash)) Dialoge.oeffnen('projekt'); });
 

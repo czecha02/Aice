@@ -2,7 +2,7 @@
   "_hinweis": "Hier alle persönlichen Angaben eintragen. Leere Felder bleiben als Platzhalter sichtbar bzw. werden ausgeblendet. freie_plaetze z. B. 'Aktuell 2 freie Projektplätze im Januar' (nur wenn es stimmt). stimmen: nur echte Kundenzitate mit Erlaubnis. Danach: python3 build.py",
   "formular_endpoint": "https://formsubmit.co/ajax/hallo@myaice.de",
   "kalender_url": "",
-  "stripe_screening_url": "",
+  "stripe_screening_url": "https://buy.stripe.com/28EcN7gKC4dV1x0551aMU00",
   "email": "hallo@myaice.de",
   "telefon": "+49 177 7616553",
   "freie_plaetze": "",

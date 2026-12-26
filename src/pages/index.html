@@ -283,6 +283,7 @@ document.querySelector('.hero-check').addEventListener('submit', function (e) {
         <p class="wc-hinweis" id="wc-mail-hinweis"><span class="js-wc-mail-vorschau" hidden>Lokale Vorschau: nur Test-Adressen wie name@example.com. </span>Deine Adresse und die geprüfte Seite gehen an uns, damit wir uns bei Fragen melden können. Kein Newsletter.</p>
         <p class="wc-wartet js-wc-wartet" role="status" hidden><span aria-hidden="true">◷</span> Dein Check läuft noch. Der Report öffnet sich, sobald er fertig ist.</p>
       </form>
+      <div class="js-wc-advanced" hidden>{{advanced_mail}}</div>
 
       <p class="wc-lauf-aktionen">
         <button type="button" class="wc-link js-wc-abbrechen">Prüfung abbrechen</button>
@@ -614,6 +615,7 @@ document.querySelector('.hero-check').addEventListener('submit', function (e) {
     </div>
   </div>
 </dialog>
+{{advanced_dialog}}
 <dialog id="funnel-b" class="panel panel-projekt panel-funnel js-funnel" aria-labelledby="funnel-b-titel">
   <div class="panel-in">
     <div class="panel-kopf">

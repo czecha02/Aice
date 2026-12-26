@@ -2,6 +2,7 @@
   "_hinweis": "Deutsche Seite -> englische Seite. build.py nutzt das fuer Sprachumschalter, hreflang und Linkpruefung.",
   "/": "/en/",
   "/404.html": "/en/404.html",
+  "/agb.html": "/en/terms.html",
   "/angebot.html": "/en/offer.html",
   "/blogs.html": "/en/blogs.html",
   "/branchen.html": "/en/industries.html",

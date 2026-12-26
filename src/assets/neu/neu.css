@@ -1808,3 +1808,14 @@ html[lang="en"] .wc .wc-start-haupt .eyebrow::after{content:"Free"}
 .advanced b,.advanced span{display:block}
 .advanced span{font-size:14px;color:rgba(255,255,255,.76)}
 @media (max-width:560px){.advanced .btn{width:100%}}
+.wc .advanced-mail{margin-top:18px;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.advanced-mail p,.advanced-mail b{color:var(--navy)}
+.advanced-mail span{color:var(--muted)}
+.advanced p{flex:1 1 220px}
+.advanced-preis{margin:0;color:var(--muted)}
+.advanced-preis b{font-size:34px;letter-spacing:-.03em;color:var(--navy);margin-right:6px}
+.advanced-liste{list-style:none;margin:14px 0 20px;padding:0;display:grid;gap:8px}
+.advanced-liste li{position:relative;padding-left:26px}
+.advanced-liste li::before{content:"✓";position:absolute;left:0;color:var(--mint-dunkel);font-weight:700}
+.advanced-haken{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:14.5px;line-height:1.45;cursor:pointer}
+.advanced-haken input{flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:var(--mint-dunkel)}
