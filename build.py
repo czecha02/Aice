@@ -546,6 +546,12 @@ def asset_v(name):
     return hashlib.md5((SRC / "assets" / name).read_bytes()).hexdigest()[:8]
 
 
+def vorlagen_version(seite):
+    """Hängt ?v=<hash> an Vorlagen-Links, weil Cloudflare /assets/ bis zu sieben Tage zwischenspeichert."""
+    return re.sub(r'"/assets/vorlagen/([\w-]+\.(?:pdf|html))"',
+                  lambda m: f'"/assets/vorlagen/{m[1]}?v={asset_v("vorlagen/" + m[1])}"', seite)
+
+
 # ---------------------------------------------------------------------------
 # Bausteine aus site.json
 
@@ -889,7 +895,7 @@ def main():
     for p in pages:
         out = DIST / p["rel"]
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(render(p, pages, partials), encoding="utf-8")
+        out.write_text(vorlagen_version(render(p, pages, partials)), encoding="utf-8")
         if len(p["title"]) > 65:
             warnings.append(f'Titel zu lang ({len(p["title"])}): {p["rel"]}')
         if len(p["description"]) > 160:
