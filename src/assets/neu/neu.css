@@ -1802,3 +1802,9 @@ html[lang="en"] .wc .wc-start-haupt .eyebrow::after{content:"Free"}
 .pfad-liste a{padding-block:18px}
 .pfad-liste b{font-size:18px}
 .pfad-liste i{grid-row:1}
+/* Kaufbutton Advanced Business Screening (nur mit Stripe-Link in site.json) */
+.advanced{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-top:22px;padding-top:18px;border-top:1px solid rgba(255,255,255,.16)}
+.advanced p{margin:0;color:#fff}
+.advanced b,.advanced span{display:block}
+.advanced span{font-size:14px;color:rgba(255,255,255,.76)}
+@media (max-width:560px){.advanced .btn{width:100%}}

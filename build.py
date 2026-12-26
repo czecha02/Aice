@@ -635,6 +635,18 @@ def kalender_button():
     return f'<p class="quiz-hint">{D("Terminvorschläge bekommst du innerhalb von 24 Stunden.", "You’ll get suggested times within 24 hours.")}</p>'
 
 
+def advanced_html():
+    """Kaufbutton Advanced Business Screening (49 €). Erscheint erst, wenn in site.json ein Stripe-Zahlungslink steht."""
+    url = os.environ.get("STRIPE_SCREENING_URL", SITE.get("stripe_screening_url", "")).strip()
+    if not url:
+        return ""
+    if not re.fullmatch(r"https://buy\.stripe\.com/[A-Za-z0-9_]+", url):
+        raise SystemExit("stripe_screening_url muss ein Link der Form https://buy.stripe.com/... sein")
+    return (f'<div class="advanced"><p><b>Advanced Business Screening</b>'
+            f'<span>{D("Mehr Tiefe, einmalig 49 €", "More depth, €49 one-off")}</span></p>'
+            f'<a class="btn btn-umriss-hell" href="{E(url)}" rel="noopener">{D("Für 49 € kaufen", "Buy for €49")}</a></div>')
+
+
 def plaetze_html():
     t = SITE.get("freie_plaetze", "").strip()
     return f'<div class="hero-badge"><span class="dot"></span> {E(t)}</div>' if t else ""
@@ -791,6 +803,7 @@ def render(p, pages, partials_je):
                 .replace("{{impressum}}", impressum_html())
                 .replace("{{kalender_button}}", kalender_button())
                 .replace("{{plaetze}}", plaetze_html())
+                .replace("{{advanced}}", advanced_html())
                 .replace("{{stimmen}}", stimmen_html())
                 .replace("{{logo}}", LOGO))
     if "{{ratgeber_liste}}" in body:
