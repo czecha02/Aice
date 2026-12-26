@@ -146,7 +146,7 @@
 
     $$('dialog').forEach(function (dlg) {
       dlg.addEventListener('cancel', function (e) { e.preventDefault(); schliessen(); }); // Escape
-      dlg.addEventListener('close', function () { if (offen === dlg) schliessen(); }); // falls der Browser selbst schließt
+      dlg.addEventListener('close', function () { if (offen === dlg && !dlg.open) schliessen(); }); // falls der Browser selbst schließt
       dlg.addEventListener('click', function (e) { if (e.target === dlg) schliessen(); }); // Klick auf Hintergrund
     });
 
@@ -423,15 +423,32 @@
      Ein Schritt pro Frage, Pflichtgruppen über data-pflicht, Versand im letzten Schritt wie die Projekt-Anfrage. */
   $$('dialog.js-funnel').forEach(function (dlg) {
     var form = $('.js-funnel-form', dlg);
-    var schritte = $$('.schritt[data-schritt]', form).filter(function (s) { return s.getAttribute('data-schritt') !== 'fertig'; });
+    var alle = $$('.schritt[data-schritt]', form).filter(function (s) { return s.getAttribute('data-schritt') !== 'fertig'; });
+    var schritte = alle;
     var fertig = $('[data-schritt="fertig"]', form);
     var zur = $('.js-f-zurueck', form), wei = $('.js-f-weiter', form);
     var n = schritte.length, aktuell = 1, sendet = false, erledigt = false;
 
+    // Schritte mit data-bei erscheinen nur, wenn die passende Antwort in Schritt 1 gewählt ist.
+    // Felder ausgelassener Schritte sind deaktiviert und werden nicht mitgesendet.
+    function planen() {
+      var gew = $$('input:checked', alle[0]).map(function (i) { return i.value; });
+      schritte = alle.filter(function (s) {
+        var bei = s.getAttribute('data-bei');
+        var an = !bei || bei.split(',').some(function (v) { return gew.indexOf(v) > -1; });
+        $$('input, textarea', s).forEach(function (i) { i.disabled = !an; });
+        return an;
+      });
+      n = schritte.length;
+      $('.js-n', form).textContent = String(n);
+      $('.js-balken', form).style.width = (aktuell / n * 100) + '%';
+    }
+
     function zeige(i, fokus) {
       form.setAttribute('data-richtung', i < aktuell ? 'zurueck' : 'vor');
       aktuell = i;
-      schritte.forEach(function (s, k) { s.hidden = k + 1 !== i; });
+      planen();
+      alle.forEach(function (s) { s.hidden = s !== schritte[i - 1]; });
       fertig.hidden = true;
       $('.js-nr', form).textContent = String(i);
       $('.js-balken', form).style.width = (i / n * 100) + '%';
@@ -474,7 +491,7 @@
       sendet = true; wei.disabled = true; wei.textContent = T('Wird gesendet …', 'Sending …');
       sende(form).then(function () {
         sendet = false; erledigt = true; wei.disabled = false;
-        schritte.forEach(function (x) { x.hidden = true; });
+        alle.forEach(function (x) { x.hidden = true; });
         fertig.hidden = false; zur.hidden = true;
         $('.schritt-kopf', form).hidden = true; $('.schritt-balken', form).hidden = true;
         wei.textContent = T('Schließen', 'Close');
@@ -500,9 +517,10 @@
         });
       }
       if (i.checked) fehler(s, '');
+      if (s === alle[0]) planen();
       // Schritte mit nur einer Einzelauswahl gehen nach dem Antippen von selbst weiter
-      if (i.type === 'radio' && s && s.hasAttribute('data-auto') && Number(s.getAttribute('data-schritt')) === aktuell) {
-        setTimeout(function () { if (Number(s.getAttribute('data-schritt')) === aktuell) weiter(); }, 260);
+      if (i.type === 'radio' && s && s.hasAttribute('data-auto') && s === schritte[aktuell - 1]) {
+        setTimeout(function () { if (s === schritte[aktuell - 1]) weiter(); }, 260);
       }
     });
 
@@ -510,11 +528,26 @@
     document.addEventListener('aice:dialog', function (e) {
       if (e.detail.id !== dlg.id) return;
       if (e.detail.offen) { if (!erledigt) zeige(aktuell, true); return; }
-      if (!erledigt) return;
+      if (erledigt) neuBeginnen();
+    });
+
+    function neuBeginnen() {
       erledigt = false; form.reset();
       $('.schritt-kopf', form).hidden = false; $('.schritt-balken', form).hidden = false;
       $$('.js-fehler', form).forEach(function (f) { f.hidden = true; });
       zeige(1, false);
+    }
+
+    // Klick auf eine Leistung: Fragebogen mit dieser Auswahl von vorn beginnen
+    document.addEventListener('click', function (e) {
+      var el = e.target.closest('[data-funnel][data-dialog="' + dlg.id + '"]');
+      if (!el || sendet || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      if (erledigt) neuBeginnen();
+      $$('input[type="checkbox"]', alle[0]).forEach(function (i) { i.checked = i.value === el.getAttribute('data-funnel'); });
+      fehler(alle[0], '');
+      zeige(1, false);
+      Dialoge.oeffnen(dlg.id, el);
     });
 
     zeige(1, false);
@@ -546,7 +579,7 @@
   if (form) { form.addEventListener('change', nachfragen); nachfragen(); }
   document.addEventListener('click', function (e) {
     var el = e.target.closest('[data-funnel]');
-    if (!el || !form || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (!el || el.hasAttribute('data-dialog') || !form || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
     var werte = el.getAttribute('data-funnel').split(',');
     [].slice.call(form.querySelectorAll('input[name="leistung"]')).forEach(function (i) { i.checked = werte.indexOf(i.value) > -1; });

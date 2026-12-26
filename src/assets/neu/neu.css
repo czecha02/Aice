@@ -1783,3 +1783,17 @@ html[lang="en"] .wc .wc-start-haupt .eyebrow::after{content:"Free"}
 #kontakt h2{font-size:clamp(40px,5vw,80px);line-height:1.02;hyphens:manual;-webkit-hyphens:manual;text-wrap:balance}
 
 #hero-titel{hyphens:manual;-webkit-hyphens:manual}
+
+/* Bühne: Umsetzung (acht Leistungen, zweispaltig) und Beratung, je mit eigenem Button */
+.buehne-wege{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.pfad-liste{margin-bottom:24px}
+.pfad-liste-2{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
+.pfad-liste a{height:100%;box-sizing:border-box;align-content:center}
+.pfad-fuss{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:auto}
+.pfad-fuss .pfad-alle{margin-top:0;align-self:center}
+.btn-hell{background:var(--mint);color:var(--navy);border-color:var(--mint)}
+.btn-hell:hover{background:#fff;border-color:#fff}
+@media (max-width:1020px){.buehne-wege{grid-template-columns:1fr}}
+@media (max-width:560px){.pfad-liste-2{grid-template-columns:1fr}.pfad-fuss .btn{width:100%}}
+.panel-funnel .schritt-balken{margin-bottom:24px}
+.panel-funnel .schritt-nav{margin-top:22px}
