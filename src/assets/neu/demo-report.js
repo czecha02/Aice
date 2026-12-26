@@ -1,4 +1,4 @@
-/* Automatisch erzeugt von tests/make_demo_report.py – Beispielreport, kein Live-Scan. */
+/* Beispielreport mit erfundenen Daten, kein Live-Scan. Der Teil „ki“ stammt aus lib/ki-beispiel.mjs. */
 window.AICE_BEISPIEL = {
  "lauf": "beispiel",
  "fertig": true,
@@ -1406,6 +1406,134 @@ window.AICE_BEISPIEL = {
     }
    ]
   },
+  "wettbewerb_detail": [
+   {
+    "name": "beispiel-shop.example",
+    "domain": "beispiel-shop.example",
+    "eigen": true,
+    "fakten": {
+     "einstieg": {
+      "wert": "Becher, 24 €",
+      "url": "https://beispiel-shop.example/",
+      "belegt": true
+     },
+     "beispiel": {
+      "wert": "Teller-Set für 4, 89 €",
+      "url": "https://beispiel-shop.example/",
+      "belegt": true
+     },
+     "lieferung": {
+      "wert": "2–3 Tage, 4,90 €",
+      "url": "https://beispiel-shop.example/",
+      "belegt": true
+     },
+     "zahlung": {
+      "wert": "Karte, PayPal, Rechnung",
+      "url": "https://beispiel-shop.example/",
+      "belegt": false
+     }
+    },
+    "lob": [
+     {
+      "text": "Schöne Glasuren, jedes Stück anders",
+      "url": "https://beispiel-shop.example/"
+     }
+    ],
+    "kritik": []
+   },
+   {
+    "name": "Mitbewerber A",
+    "domain": "mitbewerber-a.example",
+    "eigen": false,
+    "fakten": {
+     "einstieg": {
+      "wert": "Espressotasse, 35 €",
+      "url": "https://mitbewerber-a.example/",
+      "belegt": true
+     },
+     "beispiel": {
+      "wert": "Teller-Set für 4, 140 €",
+      "url": "https://mitbewerber-a.example/",
+      "belegt": true
+     },
+     "lieferung": {
+      "wert": "bis zu 10 Tage, ab 80 € frei",
+      "url": "https://mitbewerber-a.example/",
+      "belegt": false
+     },
+     "konditionen": {
+      "wert": "30 Tage Rückgabe",
+      "url": "https://mitbewerber-a.example/",
+      "belegt": true
+     },
+     "zahlung": {
+      "wert": "Karte, PayPal",
+      "url": "https://mitbewerber-a.example/",
+      "belegt": false
+     }
+    },
+    "lob": [
+     {
+      "text": "Persönliche Beratung in der Werkstatt",
+      "url": "https://mitbewerber-a.example/"
+     },
+     {
+      "text": "Hochwertig verarbeitet",
+      "url": "https://mitbewerber-a.example/"
+     }
+    ],
+    "kritik": [
+     {
+      "text": "Lange Lieferzeit",
+      "url": "https://mitbewerber-a.example/"
+     }
+    ]
+   },
+   {
+    "name": "Mitbewerber B",
+    "domain": "mitbewerber-b.example",
+    "eigen": false,
+    "fakten": {
+     "einstieg": {
+      "wert": "Becher, 15 €",
+      "url": "https://mitbewerber-b.example/",
+      "belegt": true
+     },
+     "beispiel": {
+      "wert": "Frühstücksset für 2, 60 €",
+      "url": "https://mitbewerber-b.example/",
+      "belegt": true
+     },
+     "lieferung": {
+      "wert": "1–2 Tage, 3,90 €",
+      "url": "https://mitbewerber-b.example/",
+      "belegt": true
+     },
+     "konditionen": {
+      "wert": "14 Tage Rückgabe",
+      "url": "https://mitbewerber-b.example/",
+      "belegt": true
+     },
+     "extras": {
+      "wert": "10 % für die Newsletter-Anmeldung",
+      "url": "https://mitbewerber-b.example/",
+      "belegt": true
+     }
+    },
+    "lob": [
+     {
+      "text": "Schnelle Lieferung",
+      "url": "https://mitbewerber-b.example/"
+     }
+    ],
+    "kritik": [
+     {
+      "text": "Ware kommt öfter zerbrochen an",
+      "url": "https://mitbewerber-b.example/"
+     }
+    ]
+   }
+  ],
   "synthese": {
    "titel": "Gutes Produkt, aber Kundschaft findet dich noch zu selten",
    "kurzbefund": "Das Sortiment ist klar und die Seite technisch solide. Bei typischen Kundenfragen tauchen aber meist Mitbewerber auf, und Vertrauenssignale fehlen. Der größte Hebel liegt bei Inhalten zu Kundenfragen und sichtbaren Bewertungen.",
@@ -1786,31 +1914,41 @@ window.AICE_BEISPIEL = {
    "naechste_schritte": [
     {
      "titel": "Infoseiten zu den vier Kundenfragen",
-     "erster_schritt": "Eine der vier Fragen auswählen und in 5 Sätzen beantworten.", "aufwand": "mittel", "text": "Je Frage eine Seite mit direkter Antwort und passenden Produkten.",
+     "text": "Je Frage eine Seite mit direkter Antwort und passenden Produkten.",
+     "erster_schritt": "Eine der vier Fragen auswählen und in 5 Sätzen beantworten.",
+     "aufwand": "mittel",
      "wirkung": "hoch",
      "bereich": "werbung"
     },
     {
      "titel": "Bewertungen sammeln und zeigen",
-     "erster_schritt": "Die letzten 20 Käuferinnen und Käufer persönlich um eine Bewertung bitten.", "aufwand": "niedrig", "text": "Nach dem Kauf automatisch um eine Bewertung bitten.",
+     "text": "Nach dem Kauf automatisch um eine Bewertung bitten.",
+     "erster_schritt": "Die letzten 20 Käuferinnen und Käufer persönlich um eine Bewertung bitten.",
+     "aufwand": "niedrig",
      "wirkung": "hoch",
      "bereich": "gestaltung"
     },
     {
      "titel": "Versand und Rückgabe am Preis",
-     "erster_schritt": "Eine Zeile mit Versandkosten, Lieferzeit und Rückgabe in die Produktvorlage setzen.", "aufwand": "niedrig", "text": "Eine Zeile unter jedem Preis.",
+     "text": "Eine Zeile unter jedem Preis.",
+     "erster_schritt": "Eine Zeile mit Versandkosten, Lieferzeit und Rückgabe in die Produktvorlage setzen.",
+     "aufwand": "niedrig",
      "wirkung": "hoch",
      "bereich": "shop"
     },
     {
      "titel": "Messung einrichten",
      "text": "Cookielose Analyse mit drei Zielen.",
+     "erster_schritt": "",
+     "aufwand": "",
      "wirkung": "mittel",
      "bereich": "analytics"
     },
     {
      "titel": "KI-Assistent für Produktfragen",
      "text": "Mit den häufigsten Fragen aus dem Postfach starten.",
+     "erster_schritt": "",
+     "aufwand": "",
      "wirkung": "mittel",
      "bereich": "ki"
     }
@@ -2110,6 +2248,38 @@ window.AICE_BEISPIEL = {
      "befund": "Google-Profil vorhanden und gepflegt."
     }
    ],
+   "wettbewerb_tief": {
+    "platz": "Für alle, die handgemachte Keramik mit nachvollziehbarer Herkunft suchen und dafür keine 100 € ausgeben wollen.",
+    "luecken": [
+     {
+      "titel": "Bezahlbar und handgemacht",
+      "beleg": "Mitbewerber A startet bei 35 €, Mitbewerber B ist günstig, aber Massenware.",
+      "zug": "Eine kleine Einstiegsserie unter 30 € mit Namen der Werkstatt zeigen."
+     },
+     {
+      "titel": "Bruchsicher verpackt",
+      "beleg": "Bei Mitbewerber B bemängeln Käuferinnen und Käufer mehrfach zerbrochene Ware.",
+      "zug": "Kostenlosen Ersatz bei Bruch zusagen und neben dem Preis nennen."
+     },
+     {
+      "titel": "Schnelle Geschenke",
+      "beleg": "Mitbewerber A nennt bis zu 10 Tage Lieferzeit.",
+      "zug": "Lagerware mit Lieferung in 2 bis 3 Tagen als Geschenk-Auswahl bündeln."
+     }
+    ],
+    "duelle": [
+     {
+      "name": "Mitbewerber A",
+      "fuer_dich": "Günstigerer Einstieg und schnellere Lieferung",
+      "fuer_sie": "Viele Bewertungen und Werkstatt zum Anfassen"
+     },
+     {
+      "name": "Mitbewerber B",
+      "fuer_dich": "Echte Handarbeit mit bekannter Herkunft",
+      "fuer_sie": "Fertige Sets und größere Auswahl"
+     }
+    ]
+   },
    "wettbewerb_ideen": [
     {
      "titel": "Werkstatt-Reihe mit Namen",
@@ -3675,6 +3845,134 @@ window.AICE_BEISPIEL_EN = {
     }
    ]
   },
+  "wettbewerb_detail": [
+   {
+    "name": "example-shop.example",
+    "domain": "example-shop.example",
+    "eigen": true,
+    "fakten": {
+     "einstieg": {
+      "wert": "Mug, €24",
+      "url": "https://example-shop.example/",
+      "belegt": true
+     },
+     "beispiel": {
+      "wert": "Plate set for 4, €89",
+      "url": "https://example-shop.example/",
+      "belegt": true
+     },
+     "lieferung": {
+      "wert": "2–3 days, €4.90",
+      "url": "https://example-shop.example/",
+      "belegt": true
+     },
+     "zahlung": {
+      "wert": "Card, PayPal, invoice",
+      "url": "https://example-shop.example/",
+      "belegt": false
+     }
+    },
+    "lob": [
+     {
+      "text": "Beautiful glazes, every piece different",
+      "url": "https://example-shop.example/"
+     }
+    ],
+    "kritik": []
+   },
+   {
+    "name": "Competitor A",
+    "domain": "competitor-a.example",
+    "eigen": false,
+    "fakten": {
+     "einstieg": {
+      "wert": "Espresso cup, €35",
+      "url": "https://competitor-a.example/",
+      "belegt": true
+     },
+     "beispiel": {
+      "wert": "Plate set for 4, €140",
+      "url": "https://competitor-a.example/",
+      "belegt": true
+     },
+     "lieferung": {
+      "wert": "up to 10 days, free from €80",
+      "url": "https://competitor-a.example/",
+      "belegt": false
+     },
+     "konditionen": {
+      "wert": "30-day returns",
+      "url": "https://competitor-a.example/",
+      "belegt": true
+     },
+     "zahlung": {
+      "wert": "Card, PayPal",
+      "url": "https://competitor-a.example/",
+      "belegt": false
+     }
+    },
+    "lob": [
+     {
+      "text": "Personal advice in the workshop",
+      "url": "https://competitor-a.example/"
+     },
+     {
+      "text": "High-quality finish",
+      "url": "https://competitor-a.example/"
+     }
+    ],
+    "kritik": [
+     {
+      "text": "Long delivery time",
+      "url": "https://competitor-a.example/"
+     }
+    ]
+   },
+   {
+    "name": "Competitor B",
+    "domain": "competitor-b.example",
+    "eigen": false,
+    "fakten": {
+     "einstieg": {
+      "wert": "Mug, €15",
+      "url": "https://competitor-b.example/",
+      "belegt": true
+     },
+     "beispiel": {
+      "wert": "Breakfast set for 2, €60",
+      "url": "https://competitor-b.example/",
+      "belegt": true
+     },
+     "lieferung": {
+      "wert": "1–2 days, €3.90",
+      "url": "https://competitor-b.example/",
+      "belegt": true
+     },
+     "konditionen": {
+      "wert": "14-day returns",
+      "url": "https://competitor-b.example/",
+      "belegt": true
+     },
+     "extras": {
+      "wert": "10% for newsletter sign-up",
+      "url": "https://competitor-b.example/",
+      "belegt": true
+     }
+    },
+    "lob": [
+     {
+      "text": "Fast delivery",
+      "url": "https://competitor-b.example/"
+     }
+    ],
+    "kritik": [
+     {
+      "text": "Items often arrive broken",
+      "url": "https://competitor-b.example/"
+     }
+    ]
+   }
+  ],
   "synthese": {
    "titel": "A good product, but customers still find you too rarely",
    "kurzbefund": "The range is clear and the site is technically solid. For typical customer questions, however, competitors usually come up, and signs of trust are missing. The biggest lever is content for customer questions and visible reviews.",
@@ -4055,31 +4353,41 @@ window.AICE_BEISPIEL_EN = {
    "naechste_schritte": [
     {
      "titel": "Info pages for the four customer questions",
-     "erster_schritt": "Pick one of the four questions and answer it in 5 sentences.", "aufwand": "mittel", "text": "One page per question with a direct answer and matching products.",
+     "text": "One page per question with a direct answer and matching products.",
+     "erster_schritt": "Pick one of the four questions and answer it in 5 sentences.",
+     "aufwand": "mittel",
      "wirkung": "hoch",
      "bereich": "werbung"
     },
     {
      "titel": "Collect and show reviews",
-     "erster_schritt": "Personally ask the last 20 buyers for a review.", "aufwand": "niedrig", "text": "Automatically ask for a review after a purchase.",
+     "text": "Automatically ask for a review after a purchase.",
+     "erster_schritt": "Personally ask the last 20 buyers for a review.",
+     "aufwand": "niedrig",
      "wirkung": "hoch",
      "bereich": "gestaltung"
     },
     {
      "titel": "Shipping and returns next to the price",
-     "erster_schritt": "Add one line with shipping costs, delivery time and returns to the product template.", "aufwand": "niedrig", "text": "One line below every price.",
+     "text": "One line below every price.",
+     "erster_schritt": "Add one line with shipping costs, delivery time and returns to the product template.",
+     "aufwand": "niedrig",
      "wirkung": "hoch",
      "bereich": "shop"
     },
     {
      "titel": "Set up measurement",
      "text": "Cookieless analytics with three goals.",
+     "erster_schritt": "",
+     "aufwand": "",
      "wirkung": "mittel",
      "bereich": "analytics"
     },
     {
      "titel": "AI assistant for product questions",
      "text": "Start with the most common questions from your inbox.",
+     "erster_schritt": "",
+     "aufwand": "",
      "wirkung": "mittel",
      "bereich": "ki"
     }
@@ -4379,6 +4687,38 @@ window.AICE_BEISPIEL_EN = {
      "befund": "Google profile exists and is maintained."
     }
    ],
+   "wettbewerb_tief": {
+    "platz": "For everyone who wants handmade ceramics with a traceable origin without spending €100.",
+    "luecken": [
+     {
+      "titel": "Affordable and handmade",
+      "beleg": "Competitor A starts at €35, Competitor B is cheap but mass-produced.",
+      "zug": "Show a small entry series below €30 with the name of the workshop."
+     },
+     {
+      "titel": "Packed to survive",
+      "beleg": "Buyers of Competitor B repeatedly complain about broken items.",
+      "zug": "Promise a free replacement for breakage and state it next to the price."
+     },
+     {
+      "titel": "Quick gifts",
+      "beleg": "Competitor A states up to 10 days for delivery.",
+      "zug": "Bundle stock items with 2 to 3 day delivery as a gift selection."
+     }
+    ],
+    "duelle": [
+     {
+      "name": "Competitor A",
+      "fuer_dich": "Cheaper entry and faster delivery",
+      "fuer_sie": "Many reviews and a workshop to visit"
+     },
+     {
+      "name": "Competitor B",
+      "fuer_dich": "Genuine handwork with a known origin",
+      "fuer_sie": "Ready-made sets and a larger range"
+     }
+    ]
+   },
    "wettbewerb_ideen": [
     {
      "titel": "Named workshop series",

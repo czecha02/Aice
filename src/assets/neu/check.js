@@ -70,6 +70,8 @@
   /* Advanced-Modus: AICE öffnet die Seite über /intern/advanced mit einem versiegelten Zugang hinter dem #.
      Ob er gilt, entscheidet allein der Server. */
   var ADVANCED = (/^#advanced=([A-Za-z0-9_-]{40,2000})$/.exec(location.hash) || [])[1] || '';
+  // Neuer Zugang in einer schon geöffneten Seite: neu laden, sonst gilt weiter der alte
+  window.addEventListener('hashchange', function () { if (location.hash.indexOf('#advanced=') === 0) location.reload(); });
   if (ADVANCED) {
     history.replaceState(null, '', location.pathname);
     var hinweisAdv = document.createElement('p');
@@ -454,12 +456,14 @@
     { id: 'profil', name: 'Researching offer, business model and competitors' },
     { id: 'fragen', name: 'Asking customer questions to an AI with web search' },
     { id: 'wettbewerb', name: 'Comparing competitors technically' },
+    { id: 'detail', name: 'Comparing prices, terms and reviews one by one' },
     { id: 'strategie', name: 'Rating all 5 areas and working out a strategy' },
   ] : [
     { id: 'technik', name: 'Technischer Check der Seite' },
     { id: 'profil', name: 'Angebot, Geschäftsmodell und Wettbewerber recherchieren' },
     { id: 'fragen', name: 'Kundenfragen an eine KI mit Websuche stellen' },
     { id: 'wettbewerb', name: 'Wettbewerber technisch vergleichen' },
+    { id: 'detail', name: 'Preise, Konditionen und Bewertungen einzeln vergleichen' },
     { id: 'strategie', name: 'Alle 5 Bereiche bewerten und Strategie ausarbeiten' },
   ];
 
@@ -486,7 +490,7 @@
     }).join('');
     return '<div class="wc-ki-lauf wc-term"><div class="wc-term-links"><p class="wc-ueber">' + T('Dein Report wird erstellt', 'Your report is being created') + '</p>' +
       '<h3>' + (ADVANCED ? T('Wir gehen dein Geschäft Punkt für Punkt durch', 'We go through your business point by point') : T('Noch ein kurzer Blick auf deinen Wettbewerb', 'One quick look at your competitors')) + '</h3>' +
-      '<p class="wc-erklaerung">' + (ADVANCED ? T('Das dauert meist 3 bis 5 Minuten. Du kannst die Seite offen lassen und nebenbei weiterarbeiten.', 'This usually takes 3 to 5 minutes. You can leave the page open and keep working in the meantime.') : T('Danach öffnet sich dein Report. Lass die Seite so lange offen.', 'Your report opens right after that. Please keep the page open.')) + '</p>' +
+      '<p class="wc-erklaerung">' + (ADVANCED ? T('Das dauert meist 4 bis 6 Minuten. Du kannst die Seite offen lassen und nebenbei weiterarbeiten.', 'This usually takes 4 to 6 minutes. You can leave the page open and keep working in the meantime.') : T('Danach öffnet sich dein Report. Lass die Seite so lange offen.', 'Your report opens right after that. Please keep the page open.')) + '</p>' +
       '<p class="wc-term-zahl" aria-hidden="true"><b class="js-ki-p">' + Math.floor(kiZeig) + '</b><small>%</small></p></div>' +
       '<div class="wc-term-fenster"><div class="wc-term-leiste" aria-hidden="true"><i></i><i></i><i></i><span>aice · business-report</span></div>' +
       '<p class="wc-term-prompt" aria-hidden="true"><span>$</span> aice report ' + esc(dom || T('deine-seite', 'your-site')) + '</p>' +
@@ -501,7 +505,7 @@
     kiVorher = 0; kiZeig = 0; kiZiel = 0;
     var fertig = { technik: true }, aktiv = ADVANCED ? 'profil' : 'kurz';
     platz.innerHTML = kiLaufHtml(fertig, aktiv);
-    // Kostenlos: eine Anfrage „kurz“. Advanced: drei nacheinander, recherche -> test -> bericht
+    // Kostenlos: eine Anfrage „kurz“. Advanced: vier nacheinander, recherche -> test -> detail -> bericht
     function phase(name, zwischen) {
       var weiter = null, ende = false;
       return fetch('/api/website-check/ki', {

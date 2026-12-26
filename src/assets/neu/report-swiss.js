@@ -436,6 +436,46 @@ function swissHtml(daten, opt) {
   ${karten}
 </section>`);
 
+    /* ---------- 8a3 Angebot und Preise nebeneinander ---------- */
+    const det = liste(ki.wettbewerb_detail).filter(d => d && d.name).slice(0, 4);
+    const tief = syn.wettbewerb_tief || {};
+    const FAKT_T = { einstieg: t('Günstigster Einstieg', 'Cheapest entry'), beispiel: t('Typisches Angebot', 'Typical offer'), lieferung: t('Lieferung oder Termin', 'Delivery or appointment'), konditionen: t('Rückgabe und Garantie', 'Returns and guarantee'), zahlung: t('Bezahlen und Buchen', 'Paying and booking'), extras: t('Rabatte und Extras', 'Discounts and extras') };
+    const faktZeilen = Object.keys(FAKT_T).filter(k => det.some(d => d.fakten && d.fakten[k]));
+    const offenePruefung = det.some(d => faktZeilen.some(k => { const f = d.fakten[k]; return f && !f.belegt && /[0-9]/.test(f.wert); }));
+    if (det.length > 1 && faktZeilen.length) {
+      const uspVon = d => (d.eigen ? ((ki.profil || {}).usp || '') : ((ws.find(w => w.name === d.name) || {}).usp || ''));
+      const kopfName = d => (d.eigen ? t('Du', 'You') : esc(d.name));
+      teile.push(`<section class="sw-plakat sw-preisvgl" aria-labelledby="sw-pv-h">
+  <div class="sw-raster sw-kopf">
+    <div class="sw-s-links"><p class="sw-marke-klein">${t('Wettbewerb', 'Competition')}</p>${h(2, 'sw-titel-m sw-abstand', t('Angebot und Preise nebeneinander', 'Offer and prices side by side'), ' id="sw-pv-h"')}</div>
+    <p class="sw-s-rechts sw-unten sw-ruhig">${t('Gelesen auf den Websites der Anbieter. „Nicht gefunden“ heißt nicht, dass es das dort nicht gibt.', 'Read on the providers\' websites. “Not found” does not mean it does not exist there.')}</p>
+  </div>
+  <div class="sw-tabelle-wrap"><table class="sw-pv"><thead><tr><th scope="col"><span class="sw-vh">${t('Merkmal', 'Feature')}</span></th>${det.map(d => `<th scope="col" class="${d.eigen ? 'sw-pv-du' : ''}">${kopfName(d)}</th>`).join('')}</tr></thead><tbody>
+    ${det.some(uspVon) ? `<tr><th scope="row">${t('Alleinstellung', 'Unique selling point')}</th>${det.map(d => `<td class="${d.eigen ? 'sw-pv-du' : ''}">${uspVon(d) ? esc(uspVon(d).length > 110 ? uspVon(d).slice(0, 109) + '…' : uspVon(d)) : '–'}</td>`).join('')}</tr>` : ''}
+    ${faktZeilen.map(k => `<tr><th scope="row">${FAKT_T[k]}</th>${det.map(d => { const f = d.fakten[k]; return `<td class="${d.eigen ? 'sw-pv-du' : ''}">${f ? `${esc(f.wert)}${!f.belegt && /[0-9]/.test(f.wert) ? '*' : ''} <span class="sw-pv-q">${link(f.url, t('Quelle', 'Source'))}</span>` : `<span class="sw-pv-leer">${t('nicht gefunden', 'not found')}</span>`}</td>`; }).join('')}</tr>`).join('')}
+  </tbody></table></div>
+  ${offenePruefung ? `<p class="sw-klein sw-ruhig sw-pv-stern">${t('* Von der KI gelesen, die Zahl ließ sich auf der Seite nicht automatisch bestätigen.', '* Read by the AI; the figure could not be confirmed automatically on the page.')}</p>` : ''}
+</section>`);
+    }
+
+    /* ---------- 8a4 Kundenstimmen, direkter Vergleich, Lücken im Markt ---------- */
+    const stimmen = det.filter(d => liste(d.lob).length || liste(d.kritik).length);
+    const duelle = liste(tief.duelle).filter(d => d && d.name);
+    const luecken = liste(tief.luecken).filter(l => l && l.titel);
+    if (stimmen.length || duelle.length || luecken.length) {
+      const punkte = (l, st) => l.map(x => `<li>${q(st)}<span>${esc(x.text)} <span class="sw-pv-q">${link(x.url, t('Quelle', 'Source'))}</span></span></li>`).join('');
+      teile.push(`<section class="sw-plakat sw-stein sw-luecken" aria-labelledby="sw-lu-h">
+  <div class="sw-raster sw-kopf">
+    <div class="sw-s-links"><p class="sw-marke-klein">${t('Wettbewerb', 'Competition')}</p>${h(2, 'sw-titel-m sw-abstand', t('Wo du gewinnen kannst', 'Where you can win'), ' id="sw-lu-h"')}</div>
+  </div>
+  ${tief.platz ? `<p class="sw-lu-platz">${esc(tief.platz)}</p>` : ''}
+  ${luecken.length ? `<ol class="sw-lu">${luecken.map((l, i) => `<li><span class="sw-lu-nr" aria-hidden="true">${i + 1}</span><div>${h(3, 'sw-h3', esc(l.titel))}${l.beleg ? `<p>${esc(l.beleg)}</p>` : ''}</div><p class="sw-lu-zug"><b>${t('Dein Zug', 'Your move')}</b>${esc(l.zug)}</p></li>`).join('')}</ol>` : ''}
+  ${duelle.length ? `<div class="sw-tabelle-wrap"><table class="sw-pv sw-duell"><thead><tr><th scope="col">${t('Im direkten Vergleich', 'In direct comparison')}</th><th scope="col">${t('Das spricht für dich', 'What speaks for you')}</th><th scope="col">${t('Das spricht für den anderen', 'What speaks for them')}</th></tr></thead><tbody>${duelle.map(d => `<tr><th scope="row">${esc(d.name)}</th><td>${esc(d.fuer_dich || '–')}</td><td>${esc(d.fuer_sie || '–')}</td></tr>`).join('')}</tbody></table></div>` : ''}
+  ${stimmen.length ? `<div class="sw-stimmen">${h(3, 'sw-titel-s', t('Was Kundschaft in Bewertungen sagt', 'What customers say in reviews'))}<div class="sw-stimmen-raster">${stimmen.map(d => `<div>${h(4, 'sw-h-klein', d.eigen ? t('Du', 'You') : esc(d.name))}<ul>${punkte(liste(d.lob), 'ok')}${punkte(liste(d.kritik), 'fehlt')}</ul></div>`).join('')}</div>
+    <p class="sw-klein sw-ruhig">${t('Grün: mehrfach gelobt. Rot: mehrfach bemängelt. Von der KI aus öffentlichen Bewertungen zusammengefasst, keine Zitate.', 'Green: praised repeatedly. Red: criticised repeatedly. Summarised by AI from public reviews, no quotes.')}</p></div>` : ''}
+</section>`);
+    }
+
     if (wIdeen.length) {
       teile.push(`<section class="sw-plakat sw-navy sw-wideen-plakat" aria-labelledby="sw-wi-h">
   <div class="sw-raster sw-kopf">
@@ -577,7 +617,7 @@ function swissHtml(daten, opt) {
 
   /* ---------- Reihenfolge: Wettbewerb im Detail vor Social Media ---------- */
   { const iS = teile.findIndex(x => x.indexOf('<section class="sw-plakat sw-strat"') === 0), iSo = teile.findIndex(x => x.indexOf('<section class="sw-plakat sw-stein sw-social"') === 0);
-    if (iS > -1 && iSo > -1 && iS > iSo) { const iI = teile.findIndex(x => x.indexOf('<section class="sw-plakat sw-navy sw-wideen-plakat"') === 0); const block = teile.splice(iS, iI > iS ? 2 : 1); teile.splice(iSo, 0, ...block); } }
+    if (iS > -1 && iSo > -1 && iS > iSo) { const iI = teile.findIndex(x => x.indexOf('<section class="sw-plakat sw-navy sw-wideen-plakat"') === 0); let ende = iS + 1; while (ende < teile.length && /^<section class="sw-plakat (sw-preisvgl|sw-stein sw-luecken|sw-navy sw-wideen-plakat)"/.test(teile[ende])) ende++; const block = teile.splice(iS, ende - iS); teile.splice(iSo, 0, ...block); } }
 
   /* ---------- Reihenfolge: Automatisieren und ausbauen direkt nach den Ideen aus dem Wettbewerb ---------- */
   { const iL = teile.findIndex(x => x.indexOf('<section class="sw-plakat sw-navy sw-loes-plakat"') === 0);

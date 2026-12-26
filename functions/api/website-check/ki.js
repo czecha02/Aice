@@ -1,11 +1,11 @@
 import { checkEreignis, messungAktiv, usageSammler } from '../../../lib/check-usage.mjs';
-/* POST /api/website-check/ki  {"token": "…", "email": "…", "phase": "kurz"|"recherche"|"test"|"bericht", "zwischen": "…", "zugang": "…", "sprache": "de"|"en"}
+/* POST /api/website-check/ki  {"token": "…", "email": "…", "phase": "kurz"|"recherche"|"test"|"detail"|"bericht", "zwischen": "…", "zugang": "…", "sprache": "de"|"en"}
    KI-Analyse nach der Freischaltung. Kostenloses Screening: eine kleine Anfrage, Phase „kurz“ (Standard).
-   Advanced: drei Phasen (je eine Anfrage, damit keine das Zeitlimit von Cloudflare erreicht), nur mit Zugang aus /intern/advanced.
+   Advanced: vier Phasen (je eine Anfrage, damit keine das Zeitlimit von Cloudflare erreicht), nur mit Zugang aus /intern/advanced.
    Antwort im NDJSON-Format:
      {"e":"start"}
      {"e":"schritt","id":"kurz"|"vergleich"|"profil"|"fragen"|"wettbewerb"|"strategie"}
-     {"e":"zwischen","zwischen":"…","weiter":"test"|"bericht"}   versiegelter Zwischenstand für die nächste Phase
+     {"e":"zwischen","zwischen":"…","weiter":"test"|"detail"|"bericht"}   versiegelter Zwischenstand für die nächste Phase
      {"e":"fertig","ki":{…},"token":"…"}   neuer versiegelter Snapshot (Check + Analyse) für das PDF
      {"e":"fehler","meldung":"…"}
    Ohne gültige E-Mail und gültigen Snapshot keine Analyse. Die E-Mail wird nicht an die KI übergeben,
@@ -14,7 +14,7 @@ import { checkEreignis, messungAktiv, usageSammler } from '../../../lib/check-us
    geöffnet ist (E-Mail-/Siegel-Fehler), gilt die Sprache der Anfrage. Prompts, Texte und PDF folgen ihr. */
 import { oeffnen, versiegeln, pruefeEmail, antwortJson, leseAnfrage } from '../../../lib/check-siegel.mjs';
 import { hatAdvancedZugang } from '../../../lib/advanced-zugang.mjs';
-import { kiKurz, kiKurzBeispiel, kiRecherche, kiTest, kiBericht, KiFehler, waehleAnbieter } from '../../../lib/ki-analyse.mjs';
+import { kiKurz, kiKurzBeispiel, kiDetail, kiRecherche, kiTest, kiBericht, KiFehler, waehleAnbieter } from '../../../lib/ki-analyse.mjs';
 import { kiBeispiel } from '../../../lib/ki-beispiel.mjs';
 import { spracheAus, serverText } from '../../../lib/website-check.mjs';
 
@@ -60,7 +60,7 @@ const warte = (ms) => new Promise(ok => setTimeout(ok, ms));
 const CACHE_SEK = 7 * 24 * 60 * 60; // 7 Tage: dieselbe Seite kostet in dieser Zeit keinen weiteren KI-Aufruf
 function cacheSchluessel(request, report, sprache, kurz) {
   const dom = String(report.domain || '').toLowerCase().replace(/^www\./, '');
-  return new Request(new URL('/__ki-cache/v4/' + (kurz ? 'kurz' : 'advanced') + '/' + sprache + '/' + encodeURIComponent(dom), request.url).toString());
+  return new Request(new URL('/__ki-cache/v5/' + (kurz ? 'kurz' : 'advanced') + '/' + sprache + '/' + encodeURIComponent(dom), request.url).toString());
 }
 async function ausCache(request, report, sprache, kurz) {
   try {
@@ -91,16 +91,17 @@ export async function onRequestPost({ request, env }) {
   if (daten.sprache || report.sprache) sprache = spracheAus(daten.sprache || report.sprache);
   if (daten.ki) return antwortJson(409, { fehler: S('Für diesen Report gibt es bereits einen Deep Dive.') });
 
-  const phase = ['recherche', 'test', 'bericht'].includes(body.phase) ? body.phase : 'kurz';
+  const phase = ['recherche', 'test', 'detail', 'bericht'].includes(body.phase) ? body.phase : 'kurz';
   const kurz = phase === 'kurz';
   // Die ausführliche Analyse ist der kostenpflichtige Teil: Sperre auf dem Server, nicht nur in der Oberfläche
-  if (!kurz && !await hatAdvancedZugang(body.zugang, env)) return antwortJson(403, { fehler: S('Der ausführliche Report gehört zum Advanced Business Screening.') });
+  if (!kurz && !await hatAdvancedZugang(body.zugang, env)) return antwortJson(403, { fehler: S(body.zugang ? 'Der Advanced-Zugang ist abgelaufen. Bitte unter /intern/advanced neu starten.' : 'Der ausführliche Report gehört zum Advanced Business Screening.') });
   const test = lokalTest(request, env, report);
   let stand = null;
-  if (phase === 'test' || phase === 'bericht') {
+  const VORHER = { test: 'recherche', detail: 'test', bericht: 'detail' };
+  if (VORHER[phase]) {
     // Folgephasen nur mit dem eigenen, versiegelten Zwischenstand desselben Reports
     const z = await oeffnen(body.zwischen, env);
-    const vorher = phase === 'test' ? 'recherche' : 'test';
+    const vorher = VORHER[phase];
     if (z.fehler || !z.report || z.report.art !== 'ki-zwischen' || z.report.rid !== report.id || z.report.phase !== vorher) {
       return antwortJson(403, { fehler: S('Der Zwischenstand der Analyse ist ungültig. Bitte die Prüfung neu starten.') });
     }
@@ -140,7 +141,7 @@ export async function onRequestPost({ request, env }) {
       // Lebenszeichen: Cloudflare trennt Antworten, die länger als ~100 s nichts senden
       puls = setInterval(() => { sende({ e: 'puls' }); }, 20000);
       const opt = { signal: abbruch.signal, sprache, onUsage:messung?.add, onSchritt: (id) => { sende({ e: 'schritt', id }); } };
-      const SCHRITTE = { kurz: ['kurz', 'vergleich'], recherche: ['profil'], test: ['fragen', 'wettbewerb'], bericht: ['strategie'] };
+      const SCHRITTE = { kurz: ['kurz', 'vergleich'], recherche: ['profil'], test: ['fragen', 'wettbewerb'], detail: ['detail'], bericht: ['strategie'] };
       if (kurz) {
         let ki;
         if (test) {
@@ -168,10 +169,10 @@ export async function onRequestPost({ request, env }) {
           for (const id of SCHRITTE[phase]) { await sende({ e: 'schritt', id }); await warte(700); }
           neu = { test: true };
         } else {
-          neu = phase === 'recherche' ? await kiRecherche(report, env, opt) : await kiTest(report, stand, env, opt);
+          neu = phase === 'recherche' ? await kiRecherche(report, env, opt) : phase === 'test' ? await kiTest(report, stand, env, opt) : await kiDetail(report, stand, env, opt);
         }
         const zwischen = await versiegeln({ art: 'ki-zwischen', rid: report.id, phase, stand: neu }, env);
-        await sende({ e: 'zwischen', zwischen, weiter: phase === 'recherche' ? 'test' : 'bericht' });
+        await sende({ e: 'zwischen', zwischen, weiter: { recherche: 'test', test: 'detail', detail: 'bericht' }[phase] });
       }
       messStatus = kurz || phase === 'bericht' ? 'fertig' : 'phase_fertig';
     } catch (e) {

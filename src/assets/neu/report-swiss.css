@@ -237,6 +237,31 @@
 .sw .sw-erst b{display:block;margin-bottom:4px}
 .sw .sw-warum{grid-column:6/-1}
 
+/* Wettbewerb: Angebot und Preise, Lücken im Markt */
+.sw .sw-pv{width:100%;border-collapse:collapse;table-layout:fixed;border-top:2px solid var(--sw-navy)}
+.sw .sw-pv :is(th,td){padding:13px 12px;border-bottom:1px solid #c3cad6;text-align:left;vertical-align:top;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.sw .sw-pv :is(th,td):first-child{padding-left:0}
+.sw .sw-pv thead th{font:800 18px/1.15 var(--sw-grotesk);letter-spacing:-.02em}
+.sw .sw-pv tbody th{font-weight:800}
+.sw .sw-pv .sw-pv-du{background:var(--sw-mint)}
+.sw .sw-pv-q{font-size:12px;white-space:nowrap}
+.sw .sw-pv-leer{color:var(--sw-grau)}
+.sw .sw-pv-stern{margin-top:12px}
+.sw .sw-lu-platz{max-width:24em;font:400 clamp(24px,3cqi,36px)/1.2 var(--sw-serif)}
+.sw .sw-lu{margin-top:30px;border-top:2px solid var(--sw-navy)}
+.sw .sw-lu li{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1fr);gap:20px;padding:18px 0;border-bottom:1px solid var(--sw-navy);break-inside:avoid;page-break-inside:avoid}
+.sw .sw-lu-nr{font:900 52px/.85 var(--sw-grotesk);letter-spacing:-.06em}
+.sw .sw-lu p{font-size:15.5px;line-height:1.45}
+.sw .sw-lu-zug b{display:block;margin-bottom:3px}
+.sw .sw-duell{margin-top:34px}
+.sw .sw-duell thead th:first-child{width:24%}
+.sw .sw-stimmen{margin-top:36px}
+.sw .sw-stimmen-raster{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px var(--sw-spalte);margin:16px 0}
+.sw .sw-stimmen li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:9px;align-items:baseline;padding:7px 0;border-top:1px solid #b8c1d0;font-size:14.5px;line-height:1.4}
+.sw .sw-stimmen .sw-q{font-size:11px}
+@media screen{@container sw (max-width:860px){.sw .sw-pv{min-width:720px}.sw .sw-duell{min-width:560px}.sw .sw-lu li{grid-template-columns:44px minmax(0,1fr)}.sw .sw-lu-nr{font-size:40px}.sw .sw-lu-zug{grid-column:2}}}
+@media print{.sw .sw-pv :is(th,td){font-size:8.6pt;padding:2.2mm 2.5mm}.sw .sw-pv thead th{font-size:10.5pt}.sw .sw-pv-q{font-size:7pt}.sw .sw-pv tr{break-inside:avoid;page-break-inside:avoid}.sw .sw-lu-platz{font-size:17pt}.sw .sw-lu{margin-top:6mm}.sw .sw-lu li{padding:3.5mm 0}.sw .sw-lu p{font-size:9pt}.sw .sw-duell,.sw .sw-stimmen{margin-top:7mm}.sw .sw-stimmen{break-inside:avoid;page-break-inside:avoid}.sw .sw-stimmen li{font-size:8.6pt}.sw .sw-stimmen-raster{grid-template-columns:repeat(4,minmax(0,1fr));gap:4mm}}
+
 /* Die 3 wichtigsten Maßnahmen */
 .sw .sw-top3 .sw-kopf .sw-s-links{grid-column:1/-1}
 .sw .sw-top3 .sw-titel{hyphens:manual;-webkit-hyphens:manual;max-width:none}
