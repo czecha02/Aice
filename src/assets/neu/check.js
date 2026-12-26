@@ -123,7 +123,7 @@
 
   function zeigeMailfeld() {
     if (!el.mail.hidden || z.fehler) return;
-    el.mail.hidden = false; if (el.advanced) el.advanced.hidden = false;
+    el.mail.hidden = false; if (el.advanced) el.advanced.hidden = false; // Kaufhinweis erscheint zusammen mit dem Mailfeld
     aktualisiereMailText();
   }
   function aktualisiereMailText() {
