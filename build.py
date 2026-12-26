@@ -73,9 +73,9 @@ TEXTE = {
     "de": {
         "start": "Start", "brotkrumen": "Brotkrumen", "startseite": "AICE Startseite", "hauptmenue": "Hauptmenü",
         "buchen": "Erstgespräch buchen", "einschaetzung": "Kostenlose Einschätzung", "menue_auf": "Menü öffnen",
-        "skip": "Zum Inhalt springen", "fuss_text": "Ein kleines Team aus Wien und Mainz: Online-Stores, KI-Integration, Paid Ads und SEO für Marken und Betriebe in Deutschland, Österreich und der Schweiz.",
+        "skip": "Zum Inhalt springen", "fuss_text": "Beratung und fertige Lösungen aus Wien und Mainz: Online-Stores, Software, KI, Paid Ads und SEO für Marken und Betriebe in Deutschland, Österreich und der Schweiz.",
         "orte": "Wien und Mainz", "impressum": "Impressum", "datenschutz": "Datenschutz", "alle_seiten": "Alle Seiten",
-        "cta_h": "Lass uns kurz sprechen.", "cta_p": "Im kostenlosen Erstgespräch erzählst du, wo es hakt. Wir sagen dir ehrlich, was sich lohnt und was nicht.",
+        "cta_h": "Was hast du vor?", "cta_p": "15 Minuten am Telefon, kostenlos. Danach weißt du, was der nächste Schritt ist.",
         "cta_btn": "Erstgespräch buchen", "weiter": "Weiterlesen →", "blog": "Blog", "ratgeber": "Ratgeber",
         "wissen": "Wissen", "passend": "Passend dazu: Ratgeber und Lösungen.", "alle_blog": "Alle Blogartikel →", "alle_ratgeber": "Alle Ratgeber →",
         "sprache_kurz": "EN", "sprache_name": "English", "sprache_label": "Switch to English",
@@ -83,9 +83,9 @@ TEXTE = {
     "en": {
         "start": "Home", "brotkrumen": "Breadcrumb", "startseite": "AICE home", "hauptmenue": "Main menu",
         "buchen": "Book a call", "einschaetzung": "Free assessment", "menue_auf": "Open menu",
-        "skip": "Skip to content", "fuss_text": "A small team from Vienna and Mainz: online stores, AI integration, paid ads and SEO for brands and businesses in Germany, Austria and Switzerland.",
+        "skip": "Skip to content", "fuss_text": "Advice and finished solutions from Vienna and Mainz: online stores, software, AI, paid ads and SEO for brands and businesses in Germany, Austria and Switzerland.",
         "orte": "Vienna and Mainz", "impressum": "Legal notice", "datenschutz": "Privacy", "alle_seiten": "All pages",
-        "cta_h": "Let’s talk briefly.", "cta_p": "In a free intro call you tell us where things are stuck. We tell you honestly what is worth doing and what isn’t.",
+        "cta_h": "What are you planning?", "cta_p": "15 minutes on the phone, free. Afterwards you’ll know what the next step is.",
         "cta_btn": "Book a call", "weiter": "Read more →", "blog": "Blog", "ratgeber": "Guide",
         "wissen": "Knowledge", "passend": "Related guides and solutions.", "alle_blog": "All blog posts →", "alle_ratgeber": "All guides →",
         "sprache_kurz": "DE", "sprache_name": "Deutsch", "sprache_label": "Auf Deutsch wechseln",
@@ -577,8 +577,8 @@ def kalender_html():
     mail = E(SITE.get("email", ""))
     if mail:
         return (f'<div class="cal-box"><b>{D("Termin anfragen", "Request a call")}</b><p>'
-                + D("Schreib uns kurz, wann es dir passt. Wir melden uns innerhalb von 24 Stunden mit Terminvorschlägen.",
-                    "Tell us briefly when suits you. We will get back to you within 24 hours with suggested times.") + '</p>'
+                + D("Schreib kurz, wann es dir passt. Terminvorschläge kommen innerhalb von 24 Stunden.",
+                    "Write briefly when suits you. Suggested times follow within 24 hours.") + '</p>'
                 f'<a class="btn btn-primary" href="{E(mailto(D("Terminanfrage 15-Minuten-Call", "15-minute call request")))}">{D("E-Mail an", "Email")} {mail}</a></div>')
     return '<div class="cal-ph"><b>Termin wählen</b>[ PLATZHALTER: Kalender-Link in site.json eintragen ]</div>'
 
@@ -600,15 +600,15 @@ def formular_ziel(part):
                                 '<input type="hidden" name="_template" value="table">\n    <input type="hidden" name="_captcha" value="false">\n    <input type="hidden" name="_subject"')
         submit, hint, done = (D("Kostenlose Einschätzung anfordern", "Request a free assessment"),
                               D("Kostenlos und unverbindlich. Deine Angaben gehen direkt an uns.", "Free and without obligation. Your details come straight to us."),
-                              D("Deine Anfrage ist bei uns. Wir melden uns innerhalb von 24 Stunden persönlich.", "We have your request. We will get back to you personally within 24 hours."))
+                              D("Deine Anfrage ist angekommen. Innerhalb von 24 Stunden bekommst du eine persönliche Antwort.", "Your request has arrived. You will get a personal reply within 24 hours."))
     else:
         part = part.replace('action="/danke.html" data-netlify="true"', f'action="mailto:{E(mail)}" data-mailto="{E(mail)}"')
         submit, hint, done = (D("Anfrage per E-Mail senden", "Send request by email"),
                               D(f"Beim Absenden öffnet sich dein E-Mail-Programm mit deinen Antworten an {E(mail)}. Du musst nur noch auf Senden klicken.",
                                 f"When you submit, your email app opens with your answers addressed to {E(mail)}. Just press send."),
-                              D("Dein E-Mail-Programm hat sich mit deinen Antworten geöffnet. Bitte dort noch auf Senden klicken. Wir melden uns innerhalb von 24 Stunden.",
-                                "Your email app has opened with your answers. Please press send there. We will get back to you within 24 hours."))
-    check_done = (D("Wir prüfen deine Seite und schicken dir das Ergebnis innerhalb von 48 Stunden.", "We will check your site and send you the result within 48 hours.") if url else
+                              D("Dein E-Mail-Programm hat sich mit deinen Antworten geöffnet. Bitte dort noch auf Senden klicken. Die Antwort kommt innerhalb von 24 Stunden.",
+                                "Your email app has opened with your answers. Please press send there. The reply follows within 24 hours."))
+    check_done = (D("Deine Seite wird geprüft. Das Ergebnis bekommst du innerhalb von 48 Stunden.", "Your site is being checked. You will get the result within 48 hours.") if url else
                   D("Dein E-Mail-Programm hat sich geöffnet. Bitte dort noch auf Senden klicken.", "Your email app has opened. Please press send there."))
     return (part.replace(' netlify-honeypot="bot-field"', "").replace("{{check_done}}", check_done)
                 .replace("{{quiz_submit}}", submit).replace("{{quiz_hint}}", hint).replace("{{quiz_done}}", done))
@@ -626,7 +626,7 @@ def kalender_button():
     url = SITE.get("kalender_url", "").strip()
     if url:
         return f'<a class="btn btn-primary quiz-cal" href="{E(url)}" target="_blank" rel="noopener">{D("Termin im Kalender wählen →", "Pick a time in the calendar →")}</a>'
-    return f'<p class="quiz-hint">{D("Wir melden uns innerhalb von 24 Stunden persönlich bei dir mit Terminvorschlägen.", "We will get back to you personally within 24 hours with suggested times.")}</p>'
+    return f'<p class="quiz-hint">{D("Terminvorschläge bekommst du innerhalb von 24 Stunden.", "You’ll get suggested times within 24 hours.")}</p>'
 
 
 def plaetze_html():
