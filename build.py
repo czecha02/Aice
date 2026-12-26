@@ -649,9 +649,16 @@ def advanced_html(ort="kopf"):
         return ""
     text = D("Persönlich geprüft, mit den 3 wichtigsten Maßnahmen. Für Unternehmen und Selbstständige.",
              "Checked by a person, with the 3 most important actions. For businesses and the self-employed.")
-    btn = "btn-umriss-hell" if ort == "kopf" else "btn-navy"
-    return (f'<div class="advanced advanced-{ort}"><p><b>Advanced Business Screening · {D("49 €", "€49")}</b><span>{text}</span></p>'
-            f'<button type="button" class="btn {btn}" data-oeffnet="advanced" aria-haspopup="dialog">Get it</button></div>')
+    if ort == "mail":
+        punkte = D(["Persönlich geprüft", "Die 3 wichtigsten Maßnahmen", "PDF in 3 Werktagen"],
+                   ["Checked by a person", "The 3 most important actions", "PDF within 3 working days"])
+        return (f'<div class="adv-band"><div class="adv-text"><p class="adv-marke">{D("Mehr Tiefe", "More depth")}</p>'
+                f'<p class="adv-titel">Advanced Business Screening</p>'
+                f'<ul>{"".join(f"<li>{E(x)}</li>" for x in punkte)}</ul></div>'
+                f'<div class="adv-kauf"><p class="adv-preis"><b>{D("49 €", "€49")}</b><span>{D("einmalig, für Unternehmen und Selbstständige", "one-off, for businesses and the self-employed")}</span></p>'
+                f'<button type="button" class="wc-btn" data-oeffnet="advanced" aria-haspopup="dialog">Get it <span aria-hidden="true">→</span></button></div></div>')
+    return (f'<div class="advanced"><p><b>Advanced Business Screening · {D("49 €", "€49")}</b><span>{text}</span></p>'
+            f'<button type="button" class="btn btn-umriss-hell" data-oeffnet="advanced" aria-haspopup="dialog">Get it</button></div>')
 
 
 def advanced_dialog():
