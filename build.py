@@ -107,7 +107,7 @@ LABEL_EN = {
     "Shopify-Umzug": "Shopify migration", "Branding": "Branding", "Blogs": "Blogs", "KI für Shops": "AI for shops",
     "KI für Online-Shops": "AI for online shops", "KI-Produkttexte": "AI product descriptions", "KI-Produktbilder": "AI product images",
     "KI-Chatbot": "AI chatbot", "KI in der Werbung": "AI in advertising", "In ChatGPT gefunden werden": "Get found in ChatGPT",
-    "KI-Automatisierung": "AI automation", "KI-Agenten": "AI agents", "KI-Workshop": "AI workshop", "Branchen": "Industries",
+    "KI-Automatisierung": "AI automation", "KI-Agenten": "AI agents", "KI-Workshop": "AI workshop", "KI-Beratung": "AI consulting", "Branchen": "Industries",
     "Kunstgalerien": "Art galleries", "Künstler:innen": "Artists", "Mode": "Fashion", "Kosmetik": "Cosmetics",
     "Manufakturen": "Makers & manufacturers", "Feinkost": "Fine food", "Standorte": "Locations",
     "Shopify-Agentur Wien": "Shopify agency Vienna", "Shopify-Agentur Mainz": "Shopify agency Mainz", "AICE": "AICE",
@@ -197,6 +197,7 @@ FOOTER = [
         ("KI-Automatisierung", "/ki-automatisierung.html"),
         ("KI-Agenten", "/ki-agenten.html"),
         ("Individuelle Software", "/entwicklung.html"),
+        ("KI-Beratung", "/ki-beratung.html"),
         ("KI-Workshop", "/ki-workshop.html"),
     ]),
     ("Branchen & Orte", [
