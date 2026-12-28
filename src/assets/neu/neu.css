@@ -110,10 +110,6 @@ button{font:inherit;color:inherit}
 .lauf-spur{display:flex;gap:28px;width:max-content;font:600 clamp(18px,2vw,24px)/1 var(--sans);letter-spacing:-.02em;white-space:nowrap;animation:lauf 38s linear infinite}
 .lauf-spur b{font-weight:400;font-size:.6em;align-self:center;color:var(--mint-2)}
 @keyframes lauf{to{transform:translateX(-50%)}}
-.band-pause{flex:none;margin:0 clamp(12px,3vw,24px);min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--navy);background:transparent;color:var(--navy);font-size:13.5px;font-weight:600;cursor:pointer}
-.band-pause:hover{background:var(--navy);color:#fff}
-.band-pause-dunkel{border-color:var(--navy);color:var(--navy)}
-.band-pause-dunkel:hover{background:var(--navy);color:#fff}
 .band-navy{background:var(--navy);color:#e8edf5}
 .band-navy-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 28px;padding-top:26px;padding-bottom:26px}
 .band-navy p{margin:0;font-size:clamp(17px,1.7vw,21px);max-width:44em}
@@ -125,7 +121,7 @@ button{font:inherit;color:inherit}
 .kunden-liste{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 0}
 .kunden-liste li{font:400 clamp(19px,1.8vw,23px)/1.2 var(--serif);color:#46506a}
 .kunden-liste li+li::before{content:"·";margin:0 16px;color:var(--mint-2)}
-.bewegung-aus .lauf-spur{animation-play-state:paused}
+.bewegung-aus .lauf-spur,.band:hover .lauf-spur{animation-play-state:paused}
 
 /* Sektionen */
 .sektion{padding:clamp(64px,9vw,120px) 0}
@@ -399,7 +395,6 @@ dialog::backdrop{background:rgba(6,12,22,.62)}
   .zusammenfassung div{grid-template-columns:1fr auto}
   .zusammenfassung dt{grid-column:1/-1}
   .band-lauf{flex-direction:column;align-items:stretch}
-  .band-pause{align-self:center;margin:0 0 12px}
   .schema-ki{flex-direction:column}
   .s-pfeil{width:2px;height:16px}
   /* Vergleich als beschriftete Karten */

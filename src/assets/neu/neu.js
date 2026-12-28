@@ -185,7 +185,7 @@
     });
   })();
 
-  /* ------------------------------------------------------------ Bewegung: pausierbar, bei reduced motion aus */
+  /* ------------------------------------------------------------ Bewegung: läuft von selbst, bei reduced motion aus */
   var Bewegung = (function () {
     var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     var an = !mq.matches;
@@ -208,14 +208,9 @@
     function setze(wert) {
       an = wert;
       document.documentElement.classList.toggle('bewegung-aus', !an);
-      $$('.js-bewegung').forEach(function (b) {
-        b.setAttribute('aria-pressed', an ? 'true' : 'false');
-        b.textContent = an ? T('Bewegung pausieren', 'Pause animation') : T('Bewegung abspielen', 'Play animation');
-      });
       if (an) tippe();
       else if (tippen) { clearInterval(tippTimer); tippen.textContent = tippText; }
     }
-    $$('.js-bewegung').forEach(function (b) { b.addEventListener('click', function () { setze(!an); }); });
     setze(an);
     return { an: function () { return an; }, setze: setze };
   })();
