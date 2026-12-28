@@ -625,9 +625,19 @@
       zurueck.disabled = i === 0; vor.disabled = i === folien.length - 1;
       folien.forEach(function (f, j) { f.setAttribute('aria-hidden', j === i ? 'false' : 'true'); if ('inert' in f) f.inert = j !== i; });
     }
+    // Am Computer passt sich jede Seite in die Höhe ein (höchstens auf 68 %), am Handy wird normal gescrollt
+    function einpassen() {
+      folien.forEach(function (f) {
+        var s = f.firstElementChild, z = 1;
+        s.style.zoom = '';
+        f.style.backgroundColor = getComputedStyle(s.firstElementChild).backgroundColor; // keine hellen Ränder durch Rundung
+        if (f.clientWidth < 1000) return;
+        while (z > 0.68 && f.scrollHeight > f.clientHeight + 2) { z = Math.max(0.68, z - 0.04); s.style.zoom = z.toFixed(2); }
+      });
+    }
     function geh(i) {
       i = Math.max(0, Math.min(folien.length - 1, i));
-      spur.scrollTo({ left: i * spur.clientWidth });
+      spur.scrollTo({ left: folien[i].offsetLeft - folien[0].offsetLeft });
       markiere(i);
     }
     var warte = null;
@@ -658,10 +668,12 @@
         else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
       }
     }
-    function groesse() { spur.scrollLeft = aktuell * spur.clientWidth; }
+    function groesse() { einpassen(); spur.scrollLeft = folien[aktuell].offsetLeft - folien[0].offsetLeft; }
     document.addEventListener('keydown', taste, true);
     window.addEventListener('resize', groesse);
     $('.sl-zu', box).addEventListener('click', zu);
+    einpassen();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(einpassen);
     markiere(0);
     $('.sl-zu', box).focus();
   }

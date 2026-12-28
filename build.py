@@ -502,7 +502,7 @@ def erzeuge_slides():
         raise SystemExit("report-slides.mjs: SLIDES_CSS nicht gefunden oder nicht rein statisch")
     css = m.group(1).strip() + "\n"
     js = re.sub(r"^export ", "", q[:m.start()] + q[m.end():], flags=re.M)
-    js = js.replace("import { ohneStriche } from './laien.mjs';\n", "const ohneStriche = window.AICE_OHNE_STRICHE || (h => h);\n")
+    js = js.replace("import { swissHtml } from './report-swiss.mjs';\n", "const swissHtml = (d, o) => window.AICE_SWISS.html(d, o);\n")
     if re.search(r"^\s*(import|export)\b", js, re.M):
         raise SystemExit("report-slides.mjs: unerwartetes import/export")
     kopf = "/* Automatisch erzeugt von build.py aus lib/report-slides.mjs – nicht von Hand ändern. */\n"

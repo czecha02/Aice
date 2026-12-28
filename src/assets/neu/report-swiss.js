@@ -119,7 +119,7 @@ function gmKompassSvg(gm, opt) {
   const achse = (x, y, an, text, fett, dreh) => `<text x="${x}" y="${y}" text-anchor="${an}" font-size="${fett ? 18 : 17}"${fett ? ' font-weight="700"' : ''} fill="${fett ? F.navy : F.grau}"${dreh ? ` transform="rotate(-90 ${x} ${y})"` : ''}>${text}</text>`;
   const alt = unklar ? (EN ? 'Classification not clear' : 'Einordnung nicht eindeutig')
     : `${firma.name}: ${N[gm.typ]}${ziel ? `, ${EN ? 'target' : 'Ziel'}: ${N[gm.ziel.typ]}` : ''}`;
-  return `<svg class="sw-gm-svg ${eng ? 'sw-gm-eng' : 'sw-gm-breit'}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${B} ${H}" ${eng ? 'aria-hidden="true"' : `role="img" aria-label="${e((EN ? 'Business model compass. ' : 'Geschäftsmodell-Kompass. ') + alt)}"`} font-family="${GM_SCHRIFT}">${felder}`
+  return `<svg class="sw-gm-svg ${eng ? 'sw-gm-eng' : 'sw-gm-breit'}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${B} ${H}" role="img" aria-label="${e((EN ? 'Business model compass. ' : 'Geschäftsmodell-Kompass. ') + alt)}" font-family="${GM_SCHRIFT}">${felder}`
     + achse(L + 4, H - 10, 'start', 'Standard') + achse(L + MX, H - 10, 'middle', EN ? 'made to measure →' : 'nach Maß →', true) + achse(B - 4, H - 10, 'end', EN ? 'individual' : 'individuell')
     + achse(24, SY - 4, 'start', EN ? 'single' : 'einzeln', false, true) + achse(24, MY, 'middle', EN ? 'more services →' : 'mehr Leistung →', true, true) + achse(24, 4, 'end', EN ? 'comprehensive' : 'umfassend', false, true)
     + pfeil + kreise + namen + '</svg>';
@@ -381,6 +381,49 @@ function swissHtml(daten, opt) {
 </section>`);
   }
 
+  /* ---------- 3a2 Umsatz im Vergleich mit den Mitbewerbern ---------- */
+  {
+    const nameK = v => String(v || '').toLowerCase().trim();
+    const wB = liste(ki.wettbewerber).filter(w => w && w.name), wS = liste(syn.wettbewerber_strategien).filter(w => w && w.name);
+    const namen = wB.concat(wS.filter(x => !wB.some(w => nameK(w.name) === nameK(x.name)))).slice(0, 4);
+    // Betrag in Euro, nur für die Balkenlänge. Steht mehr als ein Geldbetrag im Feld („120 € Warenwert“), ist es kein Jahresumsatz
+    const betrag = v => {
+      const txt = String(v || '').toLowerCase().replace(/^\s*(ca\.|circa|etwa|rund|über|unter|bis|approx\.?|about|over|under|up to|≈|~|>|<)\s*/, '');
+      const m = /^[€$£]?\s*(\d[\d.,']*)\s*(mrd\.?|milliarden|bn|billion|mio\.?|millionen|million|m|mn|tsd\.?|tausend|thousand|k)?\s*(€|eur|euro|chf|\$|usd|£|gbp)?\s*(pro jahr|im jahr|jährlich|p\. ?a\.|per year|a year)?\.?$/.exec(txt.trim());
+      if (!m) return null;
+      const e0 = m[2] || '', f = /^(mrd|milliarden|bn|billion)/.test(e0) ? 1e9 : /^(mio|mill|m$|mn)/.test(e0) ? 1e6 : e0 ? 1e3 : 1;
+      const n = parseFloat(m[1].replace(/'/g, '').replace(/[.,](?=\d{3}(?!\d))/g, '').replace(',', '.'));
+      return isFinite(n) ? n * f : null;
+    };
+    const zeile = (name, von, bis, herkunft, url, basis, du) => {
+      const v = betrag(von || bis), b = betrag(bis || von), ok = v != null && b != null && b >= v;
+      return { name, von, bis, herkunft, url, basis, du, v: ok ? v : null, b: ok ? b : null };
+    };
+    const us0 = syn.umsatz_schaetzung || {};
+    const zeilen = [zeile(t('Du', 'You'), us0.von, us0.bis, 'schaetzung', '', '', true)].concat(namen.map(w => {
+      const x = wS.find(y => nameK(y.name) === nameK(w.name)) || {}, belegt = !!(w.umsatz && w.umsatz_quelle_url);
+      return belegt ? zeile(w.name, w.umsatz, '', 'quelle', w.umsatz_quelle_url, w.umsatz_jahr || '') : zeile(w.name, x.umsatz_von, x.umsatz_bis, x.umsatz_herkunft || 'schaetzung', '', x.umsatz_basis || '');
+    }));
+    const da = zeilen.filter(z => z.v != null);
+    if (zeilen[0].v != null && da.length > 1) {
+      // Ein Riese (mehr als achtmal so groß wie der Nächste) würde alle anderen Balken unsichtbar machen: Er läuft über die Skala hinaus und wird benannt
+      const nachB = da.slice().sort((x, y) => y.b - x.b), riese = !nachB[0].du && nachB.length > 2 && nachB[0].b > nachB[1].b * 8 ? nachB[0] : null;
+      const max = (riese ? nachB[1].b : nachB[0].b) || 1;
+      teile.push(`<section class="sw-plakat sw-uvergleich" aria-labelledby="sw-uv-h">
+  <div class="sw-kopf sw-kopf2">
+    <div><p class="sw-marke-klein">${t('Wettbewerb · Umsatz', 'Competition · revenue')}</p>${h(2, 'sw-titel-m sw-abstand', t('Wer wie viel verkauft', 'Who sells how much'), ' id="sw-uv-h"')}</div>
+    <p class="sw-text">${t('Umsatz pro Jahr als Spanne. Je weiter rechts der Balken, desto größer das Geschäft.', 'Revenue per year as a range. The further right the bar, the bigger the business.')}</p>
+  </div>
+  <ul class="sw-uv">${zeilen.map(z => {
+        const l = z.v == null || z === riese ? 0 : z.v / max * 100, w = z.v == null ? 0 : z === riese ? 100 : Math.max(1.5, (z.b - z.v) / max * 100);
+        const text = z.v == null ? `<span class="sw-uv-x">${t('nicht schätzbar', 'cannot be estimated')}</span>` : z.von && z.bis && z.von !== z.bis ? `${esc(z.von)}${t(' bis ', ' to ')}${esc(z.bis)}` : esc(z.von || z.bis);
+        return `<li${z.du ? ' class="sw-uv-du"' : ''}><div class="sw-uv-n"><b>${esc(z.name)}</b>${z.basis && z.v != null ? `<small>${esc(z.basis)}</small>` : ''}</div><span class="sw-uv-b" aria-hidden="true">${z.v == null ? '' : `<i${z === riese ? ' class="sw-uv-riese"' : ''} style="left:${Math.min(l, 98.5).toFixed(1)}%;width:${w.toFixed(1)}%"></i>`}</span><p class="sw-uv-z">${text}</p><p class="sw-uv-h">${z.v == null ? '' : z.herkunft === 'quelle' ? (z.url ? link(z.url, t('Quelle', 'Source')) : t('Quelle', 'Source')) : t('Schätzung', 'Estimate')}</p></li>`;
+      }).join('')}</ul>
+  <p class="sw-klein sw-uv-fuss">${t('„Schätzung“ heißt: abgeleitet aus öffentlichen Hinweisen wie Mitarbeitenden, Besuchen, Bewertungen und Preisen, nicht veröffentlicht.', '“Estimate” means derived from public signs such as employees, visits, reviews and prices, not published.')}${riese ? ' ' + t(`${esc(riese.name)} ist um ein Vielfaches größer, der Balken geht über die Skala hinaus.`, `${esc(riese.name)} is many times bigger, its bar runs off the scale.`) : ''}</p>
+</section>`);
+    }
+  }
+
   /* ---------- 3b Markt, Branche, Benchmarks ---------- */
   const bm = liste(pr0.benchmarks).filter(b => b && b.kennzahl && b.wert);
   const bv = liste(syn.benchmark_vergleich);
@@ -474,26 +517,33 @@ function swissHtml(daten, opt) {
   kats.forEach(k => {
     const punkte = liste(k.punkte).map(p => {
       p = p || {};
-      const tech = liste(p.technik).map(id => befundNach[id]).filter(Boolean);
-      const techHtml = tech.length ? `<div class="sw-punkt-technik">${klapp(t('Technische Details', 'Technical details') + ` (${tech.length})`, tech.map(b =>
-        `<div class="sw-befund-zeile">${q(b.status)}<div><b>${esc(laienName(b.id, b.titel))}: ${esc(TST[b.status] || b.status)}</b>${esc(b.beobachtung)}</div></div>`).join(''))}</div>` : '';
       return `<li class="sw-punkt">
         <div class="sw-punkt-kopf">${h(3, 'sw-punkt-titel', esc(p.titel))}${stat(p.bewertung, BEW)}</div>
         ${p.befund ? `<div class="sw-punkt-spalte"><p class="sw-spalte-titel">${t('Was wir gesehen haben', 'What we saw')}</p><p>${esc(p.befund)}</p></div>` : ''}
         ${p.verbesserung ? `<div class="sw-punkt-spalte sw-punkt-besser"><p class="sw-spalte-titel">${t('So wird es besser', 'How to improve it')}</p><p>${esc(p.verbesserung)}</p></div>` : ''}
-        ${techHtml}</li>`;
+      </li>`;
     }).join('');
-    const ausbau = liste(k.ausbau);
-    const ausbauHtml = ausbau.length ? `<div class="sw-ausbau-block">${klapp(t('Ideen für den Ausbau', 'Ideas to build on') + ` (${ausbau.length})`, `<ul class="sw-ausbau">${ausbau.map(a => `<li><p class="sw-ausbau-titel">${esc(a.titel)}${a.wirkung ? ` <span class="sw-tag${a.wirkung === 'hoch' ? ' sw-tag-hoch' : ''}">${esc(WIRKUNG[a.wirkung] || a.wirkung)}</span>` : ''}</p><div class="sw-ausbau-text">${a.warum ? `<p>${esc(a.warum)}</p>` : ''}${a.erster_schritt ? `<p><b>${t('Erster Schritt', 'First step')}:</b> ${esc(a.erster_schritt)}</p>` : ''}</div></li>`).join('')}</ul>`)}</div>` : '';
-    anh.push(`<section class="sw-plakat sw-bereich" id="sw-b-${esc(k.id)}" aria-labelledby="sw-bh-${esc(k.id)}">
+    if (punkte) teile.push(`<section class="sw-plakat sw-bereich" id="sw-b-${esc(k.id)}" aria-labelledby="sw-bh-${esc(k.id)}">
   <div class="sw-raster sw-bereich-kopf sw-kopf">
     <div class="sw-s-links"><p class="sw-ziffer" aria-hidden="true">${zahl(k.gut, k.bewertet)}</p></div>
     <div class="sw-s-rechts"><p class="sw-marke-klein">${t('Bereich', 'Area')}${k.bewertet ? ` · ${t(`${esc(k.gut)} von ${esc(k.bewertet)} gut`, `${esc(k.gut)} of ${esc(k.bewertet)} good`)}` : ''}</p>${h(2, 'sw-titel-m sw-abstand', esc(k.titel || k.id), ` id="sw-bh-${esc(k.id)}"`)}
       ${quadrate(k)}${k.stand ? `<p class="sw-stand">${esc(k.stand)}</p>` : ''}</div>
   </div>
-  ${punkte ? `<ul class="sw-punkte">${punkte}</ul>` : ''}${ausbauHtml}
+  <ul class="sw-punkte">${punkte}</ul>
 </section>`);
   });
+
+  /* ---------- 6a Erfolgsfaktoren der Branche ---------- */
+  const ef = liste(syn.erfolgsfaktoren).filter(e => e && e.begriff).slice(0, 5);
+  if (ef.length) {
+    teile.push(`<section class="sw-plakat sw-stein sw-erfolg" aria-labelledby="sw-ef-h">
+  <div class="sw-kopf sw-kopf2">
+    <div><p class="sw-marke-klein">${t('Branche', 'Industry')}${kl.branche ? ` · ${esc(kl.branche)}` : ''}</p>${h(2, 'sw-titel-m sw-abstand', t('Worauf es in deiner Branche ankommt', 'What matters in your industry'), ' id="sw-ef-h"')}</div>
+    ${br.einordnung ? `<p class="sw-text">${esc(br.einordnung)}</p>` : ''}
+  </div>
+  <ol class="sw-ef">${ef.map((e, i) => `<li><span class="sw-ef-nr" aria-hidden="true">${i + 1}</span><div>${h(3, 'sw-h3', esc(e.begriff))}${e.erklaerung ? `<p class="sw-ef-e">${esc(e.erklaerung)}</p>` : ''}</div><p>${esc(e.warum || '')}</p><div>${stat(e.stand, BEW)}${e.befund ? `<p class="sw-ef-e">${esc(e.befund)}</p>` : ''}</div></li>`).join('')}</ol>
+</section>`);
+  }
 
   /* ---------- 6b Branchen-Prüfpunkte ---------- */
   const bp = liste(br.pruefpunkte).filter(p => p && p.titel);
@@ -843,7 +893,7 @@ function swissHtml(daten, opt) {
   /* ---------- Gliederung: Kapitelnummern (Web und PDF) ---------- */
   const kapitel = [];
   teile.forEach((tl, i) => {
-    const m = /^<section class="sw-plakat(?![^"]*sw-cover)[^"]*"[^>]*aria-labelledby="([^"]+)"/.exec(tl);
+    const m = /^<section class="(?:sw-zwei|sw-plakat(?![^"]*sw-cover)[^"]*)"[^>]*aria-labelledby="([^"]+)"/.exec(tl);
     if (!m) return;
     const hm = new RegExp('<h[1-6][^>]*id="' + m[1] + '"[^>]*>([\\s\\S]*?)</h[1-6]>').exec(tl);
     const titel = hm ? hm[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').trim() : '';
@@ -854,6 +904,7 @@ function swissHtml(daten, opt) {
     k.nr = String(j + 1).padStart(2, '0');
     teile[k.i] = teile[k.i].replace(/^(<section[^>]*>)/, `$1<p class="sw-kapitel" aria-hidden="true"><b>${k.nr}</b><span>/ ${gesamt}</span><i>${esc(k.titel)}</i></p>`);
   });
+  if (opt.seiten) return teile.filter(x => x.indexOf('<section') === 0).map(x => ohneStriche(x, EN)); // für die Slides: jede Seite einzeln
   return ohneStriche(`<div class="sw${DRUCK ? ' sw-druck' : ''}">${teile.join('\n')}</div>`, EN);
 }
 

@@ -627,10 +627,9 @@
 @container sw (max-width:700px){.sw .sw-inhalt-liste{grid-template-columns:minmax(0,1fr)}.sw .sw-kapitel i{display:none}}
 @media print{
   .sw .sw-plakat:not(.sw-cover){break-before:page;box-sizing:border-box}
-  .sw .sw-plakat.sw-stein.sw-umsatz:not(.sw-cover){break-before:auto;break-inside:avoid;padding-top:5mm;padding-bottom:4mm;min-height:0}
   .sw .sw-umsatz .sw-titel-m{font-size:16pt}
   .sw .sw-plakat.sw-navy.sw-wideen-plakat:not(.sw-cover){min-height:0;padding-bottom:6mm}
-  .sw .sw-plakat.sw-navy.sw-loes-plakat:not(.sw-cover){break-before:auto;min-height:0;padding-top:6mm;break-inside:avoid}
+
   .sw .sw-umsatz .sw-sz-annahmen dd{font-size:13pt}
   .sw .sw-umsatz .sw-sz-annahmen>div{padding:2mm 2mm 2mm 0}
   .sw .sw-umsatz .sw-titel-s.sw-oben{margin-top:4mm}
@@ -936,4 +935,45 @@
   .sw .sw-kf{padding:5mm;gap:3.5mm}.sw .sw-kf-t{font-size:16pt}.sw .sw-kf header p{font-size:8pt}.sw .sw-kf-wer{font-size:10.5pt}
   .sw .sw-kf dl{gap:2.2mm}.sw .sw-kf dl>div{grid-template-columns:25mm minmax(0,1fr);gap:2mm;padding-top:2mm}.sw .sw-kf dt{font-size:8pt}.sw .sw-kf dd{font-size:8.5pt}
   .sw .sw-kf footer{font-size:8pt;gap:1.5mm;padding-top:2.5mm}.sw .sw-kf-hinweis{margin-top:4mm;font-size:8pt}
+}
+
+/* Umsatzvergleich, Erfolgsfaktoren, Stärken und Bremsen als ganze Seite */
+.sw .sw-uv{border-top:2px solid var(--sw-navy)}
+.sw .sw-uv li{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,5fr) minmax(0,3.4fr) 96px;gap:24px;align-items:center;padding:20px 0;border-bottom:1px solid var(--sw-hell);break-inside:avoid}
+.sw .sw-uv-n b{display:block;font-weight:800;font-size:18px;line-height:1.2}
+.sw .sw-uv-n small{display:block;margin-top:5px;font-size:13.5px;line-height:1.4;color:var(--sw-grau)}
+.sw .sw-uv-b{position:relative;display:block;height:26px;background:var(--sw-stein)}
+.sw .sw-uv-b i{position:absolute;top:0;bottom:0;background:var(--sw-navy);border-radius:0 4px 4px 0}
+.sw .sw-uv-b .sw-uv-riese{border-radius:0;clip-path:polygon(0 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,0 100%)}
+.sw .sw-uv-du .sw-uv-b i{background:var(--sw-mint-dunkel)}
+.sw .sw-uv-z{font:900 21px/1.15 var(--sw-grotesk);letter-spacing:-.035em;text-align:right;text-wrap:balance}
+.sw .sw-uv-x{font-weight:400;font-size:16px;letter-spacing:0;color:var(--sw-grau)}
+.sw .sw-uv-h{font-size:14px;font-weight:700}
+.sw .sw-uv-fuss{margin-top:18px}
+.sw .sw-ef{border-top:2px solid var(--sw-navy)}
+.sw .sw-ef li{display:grid;grid-template-columns:44px minmax(0,1.1fr) minmax(0,1.2fr) minmax(0,1.2fr);gap:24px;padding:22px 0;border-bottom:1px solid var(--sw-navy);font-size:16px;line-height:1.5;break-inside:avoid}
+.sw .sw-ef-nr{font:900 34px/1 var(--sw-grotesk);letter-spacing:-.04em}
+.sw .sw-ef-e{margin-top:6px;font-size:15px;color:var(--sw-grau)}
+.sw .sw-zwei{position:relative}
+.sw .sw-zwei>.sw-kapitel{position:absolute;left:var(--sw-rand);right:var(--sw-rand);top:clamp(24px,4cqi,48px);opacity:1;border-image:linear-gradient(90deg,var(--sw-navy) 50%,#fff 50%) 1}
+.sw .sw-zwei>.sw-kapitel b{color:inherit}
+.sw .sw-zwei>.sw-kapitel i{color:#fff}
+.sw .sw-zwei>div{padding-top:clamp(80px,10cqi,130px)}
+@container sw (max-width:860px){
+  .sw .sw-uv li{grid-template-columns:minmax(0,1fr) auto;gap:10px 16px}
+  .sw .sw-uv-n{grid-column:1/-1}.sw .sw-uv-b{grid-column:1/-1}.sw .sw-uv-z{text-align:left}
+  .sw .sw-ef li{grid-template-columns:36px minmax(0,1fr);gap:12px}
+  .sw .sw-ef li>*{grid-column:2}.sw .sw-ef li>.sw-ef-nr{grid-column:1}
+  .sw .sw-zwei>.sw-kapitel{border-image:none;border-color:var(--sw-navy)}
+}
+@media print{
+  .sw .sw-zwei{break-before:page;grid-template-columns:repeat(2,minmax(0,1fr));height:270mm;break-inside:avoid}
+  .sw .sw-zwei>div{padding-top:32mm}
+  .sw .sw-zwei>.sw-kapitel{top:9mm}
+  .sw .sw-zwei .sw-liste-gross li{font-size:11.5pt;padding:5mm 0}
+  .sw .sw-uv li{grid-template-columns:42mm minmax(0,1fr) 52mm 18mm;gap:4mm;padding:6mm 0}
+  .sw .sw-uv-n{grid-column:auto}.sw .sw-uv-b{grid-column:auto;height:7mm}
+  .sw .sw-uv-n b{font-size:11pt}.sw .sw-uv-n small{font-size:8pt}.sw .sw-uv-z{font-size:12pt;text-align:right}.sw .sw-uv-x{font-size:9.5pt}.sw .sw-uv-h{font-size:8.5pt}
+  .sw .sw-ef li{grid-template-columns:9mm minmax(0,1.1fr) minmax(0,1.2fr) minmax(0,1.2fr);gap:5mm;padding:5.5mm 0;font-size:9.5pt}
+  .sw .sw-ef li>*,.sw .sw-ef li>.sw-ef-nr{grid-column:auto}.sw .sw-ef-nr{font-size:18pt}.sw .sw-ef-e{font-size:8.5pt;margin-top:1mm}
 }
