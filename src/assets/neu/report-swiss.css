@@ -225,6 +225,20 @@
 .sw .sw-matrix .sw-q{font-size:20px}
 .sw .sw-matrix-wrap:focus-visible{outline-offset:2px}
 
+/* Geschäftsmodell-Kompass */
+.sw .sw-gmk{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(16px,3cqi,34px);align-items:start;border-top:2px solid var(--sw-navy);padding-top:clamp(14px,2cqi,22px);margin-bottom:clamp(18px,3cqi,30px)}
+.sw .sw-gmk-bild{min-width:0}
+.sw .sw-gmk-bild svg{display:block;width:100%;height:auto}
+.sw .sw-gmk-typ{font:700 clamp(17px,2.2cqi,21px)/1.2 var(--sw-grotesk);margin:2px 0 8px}
+.sw .sw-gmk-abstand{margin-top:clamp(14px,2cqi,22px)}
+.sw .sw-gmk-richtung{margin:10px 0 0;padding:0;border-top:1px solid var(--sw-hell)}
+.sw .sw-gmk-richtung div{display:grid;grid-template-columns:minmax(84px,auto) minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--sw-hell)}
+.sw .sw-gmk-richtung dt{font-weight:700}
+.sw .sw-gmk-richtung dd{margin:0;color:var(--sw-grau)}
+.sw .sw-gmk-quelle{margin-top:12px}
+@media (max-width:640px){.sw .sw-gmk{grid-template-columns:minmax(0,1fr)}}
+@media print{.sw .sw-gmk{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);break-inside:avoid;page-break-inside:avoid}.sw .sw-gmk-bild svg{max-width:100%}}
+
 /* Geschäftsmodell und Strategien */
 .sw .sw-hebel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--sw-navy)}
 .sw .sw-hebel li{padding:24px 24px 24px 0;border-bottom:1px solid var(--sw-navy)}
