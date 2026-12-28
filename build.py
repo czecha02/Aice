@@ -550,6 +550,14 @@ def erzeuge_swiss():
         raise SystemExit("report-swiss.mjs: Import von laien.mjs nicht gefunden")
     js = js.replace(imp.group(0), "const LAIEN_DE = window.AICE_LAIEN || {}, LAIEN_EN = window.AICE_LAIEN_EN || {},\n"
                     "  STATUS_EINFACH_DE = window.AICE_STATUS_EINFACH || {}, STATUS_EINFACH_EN = window.AICE_STATUS_EINFACH_EN || {};\n")
+    # Geschäftsmodell-Kompass: eigenes Modul, wird beim Bauen direkt vor den Renderer gesetzt
+    imp2 = re.search(r"^import \{[^}]*\} from '\./geschaeftsmodell\.mjs';\n", js, re.M)
+    if imp2:
+        gm = (ROOT / "lib" / "geschaeftsmodell.mjs").read_text(encoding="utf-8")
+        if re.search(r"^\s*import\b", gm, re.M):
+            raise SystemExit("geschaeftsmodell.mjs: unerwarteter import")
+        gm = re.sub(r"^export ", "", gm, flags=re.M)
+        js = js.replace(imp2.group(0), gm + "\n")
     js = re.sub(r"^export ", "", js, flags=re.M)
     if re.search(r"^\s*(import|export)\b", js, re.M):
         raise SystemExit("report-swiss.mjs: unerwartetes import/export")
