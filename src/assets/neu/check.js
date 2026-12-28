@@ -500,7 +500,25 @@
       '<p class="wc-term-fuss">' + n + ' / ' + KI_SCHRITTE.length + ' ' + T('Schritte erledigt', 'steps done') + '</p></div></div>';
   }
 
+  /* Interne Strecke (/intern/advanced): dieselben drei Fragen wie im Bestellformular, danach startet die Analyse */
+  function frageZuerst(platz, los) {
+    var vorlage = document.querySelector('#advanced .js-fragen');
+    if (!ADVANCED || !vorlage || !window.AICE_FRAGEN) return los('');
+    var rahmen = document.createElement('div'), box = vorlage.cloneNode(true);
+    rahmen.className = 'fragen-karte'; box.hidden = false;
+    box.querySelectorAll('[aria-pressed]').forEach(function (k) { k.setAttribute('aria-pressed', 'false'); });
+    rahmen.appendChild(box); platz.innerHTML = ''; platz.appendChild(rahmen);
+    window.AICE_FRAGEN(box, los);
+    setTimeout(function () { if (rahmen.isConnected) rahmen.scrollIntoView({ block: 'center' }); }, 400); // nach dem Aufbau des Ergebnisses
+  }
+
   function starteKi() {
+    var meins = z, platz = $('.js-wc-ki', el.ergebnis);
+    if (!platz || !meins.token || !meins.email) return;
+    frageZuerst(platz, function (code) { if (meins === z) starteAnalyse(code); });
+  }
+
+  function starteAnalyse(antworten) {
     var meins = z;
     var platz = $('.js-wc-ki', el.ergebnis);
     if (!platz || !meins.token || !meins.email) return;
@@ -512,7 +530,7 @@
       var weiter = null, ende = false;
       return fetch('/api/website-check/ki', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', signal: meins.ac.signal,
-        body: JSON.stringify({ token: meins.token, email: meins.email, phase: name, zugang: ADVANCED || undefined, zwischen: zwischen || undefined, sprache: SPRACHE }),
+        body: JSON.stringify({ token: meins.token, email: meins.email, phase: name, zugang: ADVANCED || undefined, antworten: name === 'recherche' && antworten || undefined, zwischen: zwischen || undefined, sprache: SPRACHE }),
       }).then(function (res) {
         if (!res.ok || !res.body) return res.json().catch(function () { return {}; }).then(function (d) { ende = true; kiFehler(meins, serverText(d.fehler) || T('Die KI-Analyse ist gerade nicht verfügbar.', 'The AI analysis is not available right now.')); });
         var reader = res.body.getReader(), dek = new TextDecoder(), puffer = '';

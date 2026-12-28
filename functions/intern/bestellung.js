@@ -1,5 +1,6 @@
 /* /intern/bestellung?id=<Stripe-Session>: bezahltes Screening prüfen und an die Kundschaft freigeben.
    GET zeigt die Bestellung, ?datei=1 lädt den Entwurf, POST verschickt. Anmeldung wie bei den anderen internen Seiten. */
+import { antwortListe } from '../../lib/fragen.mjs';
 import { admin } from '../../lib/intern-login.mjs';
 import { ladeBestellung, ladeEntwurf, gibFrei, maskiereMail, orderKv } from '../../lib/bestellung.mjs';
 
@@ -27,7 +28,7 @@ function seite(inhalt, status = 200) {
 
 function ansicht(o, hinweis = '') {
   const daten = `<dl><dt>Status</dt><dd><b>${esc(STATUS[o.status] || o.status)}</b></dd><dt>Bestellt</dt><dd>${esc(zeit(o.erstellt))}</dd><dt>Kundschaft</dt><dd>${esc(maskiereMail(o.email) || 'keine Adresse')}</dd>
-<dt>Betrag</dt><dd>${esc(((o.betrag || 0) / 100).toFixed(2).replace('.', ','))} ${esc(String(o.waehrung).toUpperCase())}</dd><dt>Zustimmung</dt><dd>${o.zustimmung ? esc(zeit(o.zustimmung)) + ' <small>(Häkchen im Bestellformular)</small>' : 'nicht erfasst'}</dd><dt>Stripe</dt><dd><small>${esc(o.id)}</small></dd></dl>`;
+<dt>Betrag</dt><dd>${esc(((o.betrag || 0) / 100).toFixed(2).replace('.', ','))} ${esc(String(o.waehrung).toUpperCase())}</dd><dt>Zustimmung</dt><dd>${o.zustimmung ? esc(zeit(o.zustimmung)) + ' <small>(Häkchen im Bestellformular)</small>' : 'nicht erfasst'}</dd>${antwortListe(o.antworten, 'de').map(x => `<dt>${esc(x.thema)}</dt><dd>${esc(x.antwort)}</dd>`).join('')}<dt>Stripe</dt><dd><small>${esc(o.id)}</small></dd></dl>`;
   const form = o.status !== 'freigabe' ? '' : `<p><a class="k" href="?id=${esc(o.id)}&amp;datei=1">Report herunterladen und prüfen</a></p>
 <form method="post" action="/intern/bestellung?id=${esc(o.id)}">
 <label>Persönliche Einschätzung <small>(erscheint im Report auf der Seite mit den 3 Maßnahmen, höchstens 1500 Zeichen)</small><textarea name="einschaetzung" maxlength="1500"></textarea></label>

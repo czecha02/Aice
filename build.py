@@ -690,11 +690,30 @@ def advanced_html(ort="kopf"):
             f'<button type="button" class="btn btn-gross btn-hell" data-oeffnet="advanced" aria-haspopup="dialog">Get it</button></div>')
 
 
+def fragen_html():
+    """Die drei Fragen vor dem Advanced Report aus lib/fragen.mjs. Ohne JavaScript bleiben sie verborgen und das Formular geht direkt."""
+    import json, re
+    m = re.search(r"export const FRAGEN = (\[.*?^\]);", (ROOT / "lib" / "fragen.mjs").read_text(encoding="utf-8"), re.S | re.M)
+    if not m:
+        raise SystemExit("fragen.mjs: FRAGEN nicht gefunden")
+    fragen, n = json.loads(m.group(1)), 0
+    teile = []
+    for i, f in enumerate(fragen):
+        knoepfe = "".join(f'<button type="button" data-wahl="{j}" aria-pressed="false">{E(D(*a))}</button>' for j, a in enumerate(f["antworten"], 1))
+        teile.append(f'<div class="frage" role="group" aria-label="{E(D(*f["frage"]))}"{" hidden" if i else ""}><p class="frage-nr">{D("Frage", "Question")} {i + 1} {D("von", "of")} {len(fragen)}</p>'
+                     f'<p class="frage-text" tabindex="-1">{E(D(*f["frage"]))}</p><div class="frage-wahl">{knoepfe}</div></div>')
+    return (f'<link rel="stylesheet" href="/assets/neu/fragen.css?v={asset_v("neu/fragen.css")}"><div class="fragen js-fragen" hidden><div class="frage-balken" aria-hidden="true"><i></i></div>{"".join(teile)}'
+            f'<div class="frage-nav"><button type="button" class="wc-link js-frage-zurueck" hidden>{D("Zurück", "Back")}</button>'
+            f'<button type="button" class="wc-link js-frage-weiter">{D("Überspringen", "Skip")}</button></div></div>')
+
+
 def bestellformular():
     """Bestellung des Advanced Screenings (Bestellfenster und /screening). Logik: src/assets/neu/bestellung.js"""
     agb = f'<a href="{D("/agb.html", "/en/terms.html")}" target="_blank" rel="noopener">{D("AGB", "terms and conditions")}</a>'
     ds = f'<a href="{D("/datenschutz.html", "/en/privacy.html")}" target="_blank" rel="noopener">{D("Datenschutzerklärung", "privacy policy")}</a>'
     return f'''<form class="js-advanced" data-stripe="{E(stripe_link())}">
+      {fragen_html()}
+      <div class="js-bestellfelder"><p class="frage-fertig js-frage-fertig" hidden><span></span> <button type="button" class="wc-link js-frage-aendern">{D("Antworten ändern", "Change answers")}</button></p>
       <div class="felder">
         <label class="feld"><span>{D("Domain deiner Website", "Your website’s domain")}</span><input type="text" name="Website" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" maxlength="300" placeholder="{D("dein-shop.de", "your-shop.com")}" required></label>
         <label class="feld"><span>{D("E-Mail für den Report", "Email for the report")}</span><input type="email" name="Email" autocomplete="email" maxlength="254" placeholder="{D("name@firma.de", "name@company.com")}" required></label>
@@ -702,7 +721,7 @@ def bestellformular():
       <label class="advanced-haken"><input type="checkbox" name="Bestaetigung" required><span>{D(f"Ich bestelle für mein Unternehmen oder meine selbstständige Tätigkeit, nicht als Verbraucher, und akzeptiere die {agb}.", f"I am ordering for my business or self-employed work, not as a consumer, and accept the {agb}.")}</span></label>
       <label class="advanced-haken"><input type="checkbox" name="Widerruf" required><span>{D("Ich stimme der sofortigen Ausführung zu und weiß, dass mein Widerrufsrecht mit Beginn der Ausführung erlischt.", "I agree to immediate performance and know that my right of withdrawal expires once performance begins.")}</span></label>
       <div class="schritt-nav"><button type="submit" class="btn btn-primary btn-gross btn-navy">{D("49 € bezahlen", "Pay €49")} <span aria-hidden="true">→</span></button></div>
-      <p class="mini">{D(f"Du zahlst auf der sicheren Seite von Stripe. Erst dort bestellst du verbindlich. Mehr in der {ds}.", f"You pay on Stripe’s secure page. Your order only becomes binding there. More in the {ds}.")}</p>
+      <p class="mini">{D(f"Du zahlst auf der sicheren Seite von Stripe. Erst dort bestellst du verbindlich. Mehr in der {ds}.", f"You pay on Stripe’s secure page. Your order only becomes binding there. More in the {ds}.")}</p></div>
     </form>'''
 
 

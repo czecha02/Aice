@@ -152,3 +152,14 @@ test('Sperre: gleichzeitige Bearbeitung wird übersprungen', async () => {
   await melde(env, session(id)); await env.CHECK_ARCHIVE_KV.put('order:' + id + ':lock', '1');
   assert.deepEqual(await schritt(env), { code: 200, bearbeitet: false, offen: true });
 });
+
+test('Antworten auf die drei Fragen kommen bis in die Bestellung und den Entwurf', async () => {
+  reset(); const env = umgebung(), id = 'cs_test_fragen12345', ref = 'lang_aice_test__' + Math.floor(Date.now() / 1000).toString(36) + '__de__133';
+  assert.equal(await melde(env, session(id, { client_reference_id: ref })), 200);
+  assert.equal((await ladeBestellung(env, id)).antworten, '133');
+  for (let i = 0; i < 6; i++) assert.equal((await schritt(env)).ok, true);
+  const o = await ladeBestellung(env, id); assert.equal(o.status, 'freigabe');
+  const s = JSON.parse(env.CHECK_ARCHIVE_KV.m.get('order:' + id + ':state').v);
+  assert.equal(s.daten.ki.antworten[1].antwort, '11 bis 50');
+  assert.ok(mails.some(m => JSON.stringify(m).includes('Zu viel Handarbeit im Alltag')));
+});

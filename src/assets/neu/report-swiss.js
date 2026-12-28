@@ -283,11 +283,13 @@ function swissHtml(daten, opt) {
   const alleSchritte = liste(syn.naechste_schritte).filter(x => x && x.titel);
   const top3 = alleSchritte.slice(0, 3);
   const persoenlich = String(opt.einschaetzung || '').trim();
+  const eigene = liste(ki.antworten).filter(x => x && x.thema && x.antwort).slice(0, 3); // Antworten auf die drei Fragen vor dem Report
   if (top3.length) {
     teile.push(`<section class="sw-plakat sw-mint sw-top3" aria-labelledby="sw-t3-h">
   <div class="sw-raster sw-kopf">
     <div class="sw-s-links"><p class="sw-marke-klein">${t('Das Wichtigste zuerst', 'Most important first')}</p>${h(2, 'sw-titel sw-abstand', top3.length === 3 ? t('Deine 3 wichtigsten Maßnahmen', 'Your 3 most important actions') : t('Deine wichtigsten Maßnahmen', 'Your most important actions'), ' id="sw-t3-h"')}</div>
   </div>
+  ${eigene.length ? `<dl class="sw-eigene"><dt>${t('Ausgerichtet auf deine Antworten', 'Tailored to your answers')}</dt>${eigene.map(x => `<dd><span>${esc(x.thema)}</span> ${esc(x.antwort)}</dd>`).join('')}</dl>` : ''}
   <ol class="sw-t3">${top3.map((x, i) => `<li><span class="sw-t3-nr" aria-hidden="true">${i + 1}</span><div class="sw-t3-text">${h(3, 'sw-h3', esc(x.titel))}<p>${esc(x.text)}</p></div>
     <div class="sw-t3-los">${x.erster_schritt ? `<p><b>${t('Erster Schritt', 'First step')}</b>${esc(x.erster_schritt)}</p>` : ''}<p class="sw-t3-meta"><span>${esc(WIRKUNG[x.wirkung] || '')}</span>${x.aufwand ? `<span>${t('Aufwand', 'Effort')}: ${esc({ hoch: t('hoch', 'high'), mittel: t('mittel', 'medium'), niedrig: t('niedrig', 'low') }[x.aufwand])}</span>` : ''}</p></div></li>`).join('')}</ol>
   ${persoenlich ? `<div class="sw-persoenlich">${h(3, 'sw-h-klein', t('Persönliche Einschätzung von AICE', 'Personal assessment by AICE'))}${persoenlich.split(/\n+/).filter(Boolean).map(x => `<p>${esc(x)}</p>`).join('')}</div>` : ''}
@@ -339,7 +341,7 @@ function swissHtml(daten, opt) {
   const bvAlle = liste(syn.benchmark_vergleich);
   if (us && (us.von || us.bis)) {
     const SICH = { hoch: [3, t('Hohe Sicherheit', 'High confidence')], mittel: [2, t('Mittlere Sicherheit', 'Medium confidence')], niedrig: [1, t('Grobe Schätzung', 'Rough estimate')] };
-    const UH = { quelle: t('Quelle', 'Source'), website: t('Von deiner Seite', 'From your site'), benchmark: t('Branchenwert', 'Industry figure'), annahme: t('Annahme', 'Assumption') };
+    const UH = { quelle: t('Quelle', 'Source'), website: t('Von deiner Seite', 'From your site'), benchmark: t('Branchenwert', 'Industry figure'), annahme: t('Annahme', 'Assumption'), angabe: t('Deine Angabe', 'Your answer') };
     const si = SICH[us.sicherheit] || SICH.niedrig;
     const spanne = us.von && us.bis ? `${esc(us.von)}${t(' bis ', ' to ')}${esc(us.bis)}` : esc(us.von || us.bis);
     // Zahl oder Spanne aus einem Text lesen: „1,5 bis 2,5 %“ wird [0.015, 0.025]
@@ -377,7 +379,7 @@ function swissHtml(daten, opt) {
     <p class="sw-ue-t">${us.bestellungen ? `${t('Bestellungen oder Aufträge', 'Orders or jobs')}: ${esc(ohneCa(us.bestellungen))}. ` : ''}${esc(si[1])}.</p>
   </div>
   ${kpis.length ? `${h(3, 'sw-titel-s sw-uk-titel', t('Branchenwerte, die deine Verkäufe bestimmen', 'Industry figures that drive your sales'))}<ul class="sw-uk sw-n${kpis.length}">${kpis.map(b => { const p = anteil(b.branchenwert); return `<li><p class="sw-uk-n">${esc(b.kennzahl)}</p><p class="sw-uk-z${grK}">${esc(b.branchenwert)}</p><span class="sw-uk-b${p == null ? ' sw-uk-leer' : ''}" aria-hidden="true"><i style="width:${p == null ? 0 : Math.max(1, Math.round(p))}%"></i></span><p class="sw-uk-t">${esc(b.einordnung || b.erklaerung || '')}</p>${duDa ? `<p class="sw-uk-du"><b>${t('Du', 'You')}:</b> ${b.du ? esc(b.du) : t('nicht öffentlich sichtbar', 'not publicly visible')}</p>` : ''}</li>`; }).join('')}</ul>` : ''}
-  <p class="sw-klein sw-sz-hinweis">${esc(us.methode ? us.methode + ' ' : '')}${t('Eine Schätzung aus öffentlichen Signalen, keine Kenntnis deiner echten Zahlen. Mit deinen Zahlen aus Shop oder Buchhaltung wird es genau.', 'An estimate from public signals, without knowing your real figures. With your numbers from the shop or accounting it becomes exact.')}</p>
+  <p class="sw-klein sw-sz-hinweis">${esc(us.methode ? us.methode + ' ' : '')}${kaesten.some(x => x.herkunft === 'angabe') ? t('Eine Schätzung aus deiner Angabe und öffentlichen Signalen. Mit deinen Zahlen aus Shop oder Buchhaltung wird es genau.', 'An estimate from your answer and public signals. With your numbers from the shop or accounting it becomes exact.') : t('Eine Schätzung aus öffentlichen Signalen, keine Kenntnis deiner echten Zahlen. Mit deinen Zahlen aus Shop oder Buchhaltung wird es genau.', 'An estimate from public signals, without knowing your real figures. With your numbers from the shop or accounting it becomes exact.')}</p>
 </section>`);
   }
 

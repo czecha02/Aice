@@ -937,6 +937,13 @@
   .sw .sw-kf footer{font-size:8pt;gap:1.5mm;padding-top:2.5mm}.sw .sw-kf-hinweis{margin-top:4mm;font-size:8pt}
 }
 
+/* Eigene Antworten über den drei Maßnahmen */
+.sw .sw-eigene{display:flex;flex-wrap:wrap;gap:8px 28px;margin-bottom:26px;font-size:16px;line-height:1.4}
+.sw .sw-eigene dt{flex-basis:100%;font-weight:800;font-size:15px}
+.sw .sw-eigene dd{font-weight:700}
+.sw .sw-eigene dd span{display:block;font-weight:400;font-size:14px}
+@media print{.sw .sw-eigene{gap:1.5mm 8mm;margin-bottom:5mm;font-size:9.5pt}.sw .sw-eigene dt{font-size:9pt}.sw .sw-eigene dd span{font-size:8pt}}
+
 /* Umsatzvergleich, Erfolgsfaktoren, Stärken und Bremsen als ganze Seite */
 .sw .sw-uv{border-top:2px solid var(--sw-navy)}
 .sw .sw-uv li{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,5fr) minmax(0,3.4fr) 96px;gap:24px;align-items:center;padding:20px 0;border-bottom:1px solid var(--sw-hell);break-inside:avoid}

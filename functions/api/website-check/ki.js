@@ -1,5 +1,5 @@
 import { checkEreignis, messungAktiv, usageSammler } from '../../../lib/check-usage.mjs';
-/* POST /api/website-check/ki  {"token": "…", "email": "…", "phase": "kurz"|"recherche"|"test"|"detail"|"bericht", "zwischen": "…", "zugang": "…", "sprache": "de"|"en"}
+/* POST /api/website-check/ki  {"token": "…", "email": "…", "phase": "kurz"|"recherche"|"test"|"detail"|"bericht", "zwischen": "…", "zugang": "…", "antworten": "130", "sprache": "de"|"en"}
    KI-Analyse nach der Freischaltung. Kostenloses Screening: eine kleine Anfrage, Phase „kurz“ (Standard).
    Advanced: vier Phasen (je eine Anfrage, damit keine das Zeitlimit von Cloudflare erreicht), nur mit Zugang aus /intern/advanced.
    Antwort im NDJSON-Format:
@@ -16,6 +16,7 @@ import { oeffnen, versiegeln, pruefeEmail, antwortJson, leseAnfrage } from '../.
 import { hatAdvancedZugang } from '../../../lib/advanced-zugang.mjs';
 import { kiKurz, kiKurzBeispiel, kiDetail, kiRecherche, kiTest, kiBericht, KiFehler, waehleAnbieter } from '../../../lib/ki-analyse.mjs';
 import { kiBeispiel } from '../../../lib/ki-beispiel.mjs';
+import { leseAntworten, antwortListe } from '../../../lib/fragen.mjs';
 import { spracheAus, serverText } from '../../../lib/website-check.mjs';
 
 const FENSTER_MS = 60 * 60 * 1000;
@@ -58,21 +59,21 @@ const warte = (ms) => new Promise(ok => setTimeout(ok, ms));
 
 /* Zwischenspeicher: dasselbe KI-Ergebnis pro Domain und Sprache 24 h wiederverwenden (Cloudflare Cache, nur Analyse der öffentlichen Seite, keine E-Mail) */
 const CACHE_SEK = 7 * 24 * 60 * 60; // 7 Tage: dieselbe Seite kostet in dieser Zeit keinen weiteren KI-Aufruf
-function cacheSchluessel(request, report, sprache, kurz) {
+function cacheSchluessel(request, report, sprache, kurz, antworten) {
   const dom = String(report.domain || '').toLowerCase().replace(/^www\./, '');
-  return new Request(new URL('/__ki-cache/v5/' + (kurz ? 'kurz3' : 'advanced3') + '/' + sprache + '/' + encodeURIComponent(dom), request.url).toString());
+  return new Request(new URL('/__ki-cache/v5/' + (kurz ? 'kurz3' : 'advanced4') + '/' + sprache + '/' + encodeURIComponent(dom) + (antworten ? '/' + antworten : ''), request.url).toString());
 }
-async function ausCache(request, report, sprache, kurz) {
+async function ausCache(request, report, sprache, kurz, antworten) {
   try {
     if (typeof caches === 'undefined') return null;
-    const r = await caches.default.match(cacheSchluessel(request, report, sprache, kurz));
+    const r = await caches.default.match(cacheSchluessel(request, report, sprache, kurz, antworten));
     return r ? await r.json() : null;
   } catch (e) { return null; }
 }
-async function inCache(request, report, sprache, ki, kurz) {
+async function inCache(request, report, sprache, ki, kurz, antworten) {
   try {
     if (typeof caches === 'undefined') return;
-    await caches.default.put(cacheSchluessel(request, report, sprache, kurz), new Response(JSON.stringify({ ki, zeit: new Date().toISOString() }), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=' + CACHE_SEK } }));
+    await caches.default.put(cacheSchluessel(request, report, sprache, kurz, antworten), new Response(JSON.stringify({ ki, zeit: new Date().toISOString() }), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=' + CACHE_SEK } }));
   } catch (e) { /* ohne Cache weiter */ }
 }
 
@@ -93,6 +94,8 @@ export async function onRequestPost({ request, env }) {
 
   const phase = ['recherche', 'test', 'detail', 'bericht'].includes(body.phase) ? body.phase : 'kurz';
   const kurz = phase === 'kurz';
+  // Drei freiwillige Fragen vor dem Advanced Report: nur beim Start übergeben, danach stehen sie im versiegelten Zwischenstand
+  const antworten = phase === 'recherche' ? leseAntworten(body.antworten) : '';
   // Die ausführliche Analyse ist der kostenpflichtige Teil: Sperre auf dem Server, nicht nur in der Oberfläche
   if (!kurz && !await hatAdvancedZugang(body.zugang, env)) return antwortJson(403, { fehler: S(body.zugang ? 'Der Advanced-Zugang ist abgelaufen. Bitte unter /intern/advanced neu starten.' : 'Der ausführliche Report gehört zum Advanced Business Screening.') });
   const test = lokalTest(request, env, report);
@@ -107,7 +110,7 @@ export async function onRequestPost({ request, env }) {
     }
     stand = z.report.stand;
   } else if (!test) {
-    const gemerkt = await ausCache(request, report, sprache, kurz);
+    const gemerkt = await ausCache(request, report, sprache, kurz, antworten);
     if (gemerkt && gemerkt.ki) {
       await checkEreignis(env, report, { art:'ki', status:'cache', phase });
       // Gleiche Seite in den letzten 7 Tagen schon analysiert: kein neuer KI-Aufruf
@@ -140,7 +143,7 @@ export async function onRequestPost({ request, env }) {
       await sende({ e: 'start' });
       // Lebenszeichen: Cloudflare trennt Antworten, die länger als ~100 s nichts senden
       puls = setInterval(() => { sende({ e: 'puls' }); }, 20000);
-      const opt = { signal: abbruch.signal, sprache, onUsage:messung?.add, onSchritt: (id) => { sende({ e: 'schritt', id }); } };
+      const opt = { signal: abbruch.signal, sprache, antworten, onUsage:messung?.add, onSchritt: (id) => { sende({ e: 'schritt', id }); } };
       const SCHRITTE = { kurz: ['kurz', 'fragen', 'vergleich'], recherche: ['profil'], test: ['fragen', 'wettbewerb'], detail: ['detail'], bericht: ['strategie'] };
       if (kurz) {
         let ki;
@@ -156,10 +159,10 @@ export async function onRequestPost({ request, env }) {
         let ki;
         if (test) {
           await sende({ e: 'schritt', id: 'strategie' }); await warte(700);
-          ki = kiBeispiel(report, sprache); ki.beispiel = false; ki.testdaten = true;
+          ki = kiBeispiel(report, sprache); ki.beispiel = false; ki.testdaten = true; ki.antworten = antwortListe(stand.antworten, sprache);
         } else {
           ki = await kiBericht(report, stand, env, opt);
-          await inCache(request, report, sprache, ki);
+          await inCache(request, report, sprache, ki, false, stand.antworten);
         }
         const token = await versiegeln({ ...daten, ki }, env);
         await sende({ e: 'fertig', ki, token });
@@ -167,7 +170,7 @@ export async function onRequestPost({ request, env }) {
         let neu;
         if (test) {
           for (const id of SCHRITTE[phase]) { await sende({ e: 'schritt', id }); await warte(700); }
-          neu = { test: true };
+          neu = { ...stand, test: true, ...(antworten ? { antworten } : {}) };
         } else {
           neu = phase === 'recherche' ? await kiRecherche(report, env, opt) : phase === 'test' ? await kiTest(report, stand, env, opt) : await kiDetail(report, stand, env, opt);
         }
