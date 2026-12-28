@@ -4,7 +4,7 @@
 .sw.swk .swk-cover-zahl{margin-top:18px;font:700 clamp(18px,2cqi,24px)/1.2 var(--sw-grotesk)}
 .sw.swk .swk-kats{border-top:2px solid var(--sw-navy)}
 .sw.swk .swk-kats li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--sw-navy)}
-.sw.swk .swk-kats b,.sw.swk .swk-wett b{font:800 clamp(18px,2cqi,23px)/1.15 var(--sw-grotesk);letter-spacing:-.02em;overflow-wrap:anywhere}
+.sw.swk .swk-kats b{font:800 clamp(18px,2cqi,23px)/1.15 var(--sw-grotesk);letter-spacing:-.02em;overflow-wrap:anywhere}
 .sw.swk .swk-kats .sw-quadrate{font-size:19px;gap:5px}
 .sw.swk .swk-kat-zahl{font:900 clamp(28px,3.4cqi,40px)/.9 var(--sw-grotesk);letter-spacing:-.05em;min-width:2.4em;text-align:right;white-space:nowrap}
 .sw.swk .swk-kat-zahl small{font-size:.5em;letter-spacing:0;margin-left:.1em}
@@ -19,12 +19,16 @@
 .sw.swk .swk-tab td:nth-child(2){width:142px}
 .sw.swk .swk-tab .sw-stat{font-size:14px}
 .sw.swk .swk-tab .swk-tab-kat th{font:800 18px/1.2 var(--sw-grotesk);padding-top:18px;border-top:2px solid var(--sw-navy)}
-.sw.swk .swk-wett{border-top:2px solid var(--sw-navy)}
-.sw.swk .swk-wett li{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto;gap:20px;align-items:center;padding:14px 12px;border-bottom:1px solid var(--sw-navy)}
-.sw.swk .swk-wett p{font-size:14.5px;line-height:1.4;color:var(--sw-grau);margin-top:3px}
-.sw.swk .swk-du{background:var(--sw-mint)}
-.sw.swk .swk-balken{height:16px;background:rgba(11,24,48,.14)}
-.sw.swk .swk-balken i{display:block;height:100%;background:var(--sw-navy)}
+.sw.swk .swk-matrix-wrap{margin-top:26px}
+.sw.swk .swk-matrix{table-layout:fixed}
+.sw.swk .swk-matrix thead th:first-child{width:36%;font-weight:700}
+.sw.swk .swk-matrix .sw-m-name{font-size:15px;hyphens:auto}
+.sw.swk .swk-rang .sw-r-zahl{font-size:clamp(28px,3cqi,40px)}
+.sw.swk .swk-rang .sw-r-name{font-size:clamp(17px,2cqi,23px)}
+.sw.swk .swk-rang .sw-r-frage{white-space:nowrap}
+.sw.swk .swk-rang .swk-r-ja td{background:var(--sw-mint)}
+.sw.swk .swk-kifragen{margin-top:32px}
+.sw.swk .swk-kifragen li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;padding:9px 0;border-top:1px solid #b8c1d0;font-size:16px;line-height:1.4}
 .sw.swk .swk-ki{margin-top:36px;padding-top:20px;border-top:2px solid var(--sw-navy)}
 .sw.swk .swk-ki-text{font:400 clamp(21px,2.5cqi,29px)/1.25 var(--sw-serif);margin-bottom:14px}
 .sw.swk .swk-google{padding:22px 24px;border:2px solid var(--sw-navy);background:#fff;font-size:16px;line-height:1.5;overflow-wrap:anywhere}
@@ -51,9 +55,18 @@
 .sw.swk .swk-hinweis{padding:16px var(--sw-rand);background:var(--sw-stein);font-size:16px}
 @media screen{
 @container sw (max-width:620px){
-  .sw.swk .swk-kats li,.sw.swk .swk-wett li{grid-template-columns:minmax(0,1fr) auto}
+  .sw.swk .swk-kats li{grid-template-columns:minmax(0,1fr) auto}
+  .sw.swk .swk-rang :is(.sw-r-domain,.sw-r-balken){display:none}
+  .sw.swk .swk-matrix{min-width:0}
+  .sw.swk .swk-matrix :is(th,td){padding:9px 2px;font-size:13.5px}
+  .sw.swk .swk-matrix thead th:first-child{width:42%}
+  .sw.swk .swk-matrix thead th:not(:first-child){padding-top:12px}
+  .sw.swk .swk-matrix .sw-m-name{writing-mode:vertical-rl;transform:rotate(180deg);margin:0 auto;max-height:120px;font-size:13.5px;text-align:left}
+  .sw.swk .swk-matrix .sw-m-wert{font-size:19px}
+  .sw.swk .swk-matrix .sw-q{font-size:17px}
+  .sw.swk .swk-rang .sw-r-zahl{font-size:30px}
+  .sw.swk .swk-kifragen li{grid-template-columns:minmax(0,1fr);gap:2px}
   .sw.swk .swk-kats .sw-quadrate{grid-column:1/-1;grid-row:2}
-  .sw.swk .swk-balken{display:none}
   .sw.swk :is(.swk-danach li,.swk-fragen li,.swk-zwei){grid-template-columns:minmax(0,1fr)}
   .sw.swk .swk-prios li{grid-template-columns:40px minmax(0,1fr)}
   .sw.swk .swk-prios li>span{font-size:38px}
@@ -75,6 +88,22 @@
 .sw.swk.sw-druck .swk-fragen li{padding:2.4mm 0}
 .sw.swk.sw-druck .swk-zwei{margin-top:7mm}
 .sw.swk.sw-druck .swk-zwei li{padding:1.8mm 0}
+.sw.swk.sw-druck .swk-matrix{min-width:0}
+.sw.swk.sw-druck .swk-matrix :is(th,td){padding:1.45mm 2mm;font-size:9.4pt}
+.sw.swk.sw-druck .swk-matrix :is(th,td):first-child{padding-left:0}
+.sw.swk.sw-druck .swk-matrix thead th{padding:2.5mm 1.5mm 3mm}
+.sw.swk.sw-druck .swk-matrix .sw-m-name{font-size:9.6pt}
+.sw.swk.sw-druck .swk-matrix .sw-m-wert{font-size:21pt;margin-top:1.5mm}
+.sw.swk.sw-druck .swk-matrix .sw-q{font-size:10.5pt}
+.sw.swk.sw-druck .swk-ki{margin-top:7mm;padding-top:4mm}
+.sw.swk.sw-druck .swk-ki-text{font-size:14pt;margin-bottom:2.5mm}
+.sw.swk.sw-druck .swk-rang td{padding-top:1.7mm;padding-bottom:1.7mm}
+.sw.swk.sw-druck .swk-rang :is(th,.sw-r-frage,.sw-r-domain){font-size:9.4pt}
+.sw.swk.sw-druck .swk-rang .sw-r-zahl{font-size:16pt}
+.sw.swk.sw-druck .swk-rang .sw-r-name{font-size:12pt}
+.sw.swk.sw-druck .swk-rang .sw-balken{height:4mm}
+.sw.swk.sw-druck .swk-rang :is(td,th){white-space:nowrap}
+.sw.swk.sw-druck .swk-rang .sw-r-balken{width:18%}
 .sw.swk.sw-druck .swk-tab{font-size:8.6pt;line-height:1.25}
 .sw.swk.sw-druck .swk-tab :is(th,td){padding:.95mm 3mm .95mm 0}
 .sw.swk.sw-druck .swk-tab .sw-stat{font-size:8.4pt;gap:5px}

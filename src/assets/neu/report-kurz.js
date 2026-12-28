@@ -3,9 +3,9 @@
 'use strict';
 const LAIEN_DE = window.AICE_LAIEN || {}, LAIEN_EN = window.AICE_LAIEN_EN || {},
   STATUS_EINFACH_DE = window.AICE_STATUS_EINFACH || {}, STATUS_EINFACH_EN = window.AICE_STATUS_EINFACH_EN || {};
-/* Kostenloses Business Screening: Kurzreport mit höchstens 7 A4-Seiten im Swiss-Stil.
-   1 Titel · 2 Technik auf einen Blick · 3 alle Prüfpunkte · 4 Google-Vorschau und nächste Schritte · 5 Wettbewerb und KI · 6 Fragen der Kundschaft · 7 Methode und Advanced.
-   5 und 6 entfallen ohne KI-Ergebnis.
+/* Kostenloses Business Screening: Kurzreport mit höchstens 8 A4-Seiten im Swiss-Stil.
+   1 Titel · 2 Technik auf einen Blick · 3 alle Prüfpunkte · 4 Google-Vorschau und nächste Schritte · 5 Vergleichstabelle und KI-Einschätzung · 6 Rangliste der KI-Nennungen · 7 Fragen der Kundschaft · 8 Methode und Advanced.
+   5 bis 7 entfallen ohne KI-Ergebnis.
    - kurzHtml(daten, opt) liefert Web- und Druckfassung; opt: { sprache, druck, knoepfe, hinweis }.
    - Baut auf den Stilen aus report-swiss.mjs auf (Wurzel .sw), eigene Regeln stehen in KURZ_CSS unter .swk.
    - Reine Funktion ohne DOM-Zugriff; build.py erzeugt daraus src/assets/neu/report-kurz.js und .css.
@@ -91,20 +91,48 @@ function kurzHtml(daten, opt) {
       ${punkte.length ? h(3, 'sw-titel-s swk-zuerst', weitere.length ? t('Danach kommt das', 'What comes next') : t('Das ist schon gut', 'What already works')) + `<ul class="swk-danach">${punkte.map(([a, b, c]) => `<li>${h(4, 'sw-h3', esc(kurz(a, 70)))}<div><p>${esc(kurz(b, 230))}</p>${c ? `<p><b>${t('So geht es', 'How to do it')}:</b> ${esc(kurz(c, 200))}</p>` : ''}</div></li>`).join('')}</ul>` : ''}`]);
   }
 
-  /* 5 Wettbewerb und KI, bewusst klein */
+  /* 5 Vergleich mit Mitbewerbern Punkt für Punkt, dazu die kurze KI-Einschätzung */
   if (k) {
-    const sp = liste(ki.vergleich && ki.vergleich.spalten).slice(0, 4);
-    const warum = d => { const w = liste(k.wettbewerber).find(x => x.domain === d); return w ? w.warum : ''; };
-    seiten.push(['sw-stein', 'swk-h4', kopf(t('Wettbewerb und KI', 'Competition and AI'), t('Ein kurzer Blick nach draußen', 'A quick look outside'), 'swk-h4', esc(kurz(k.branche, 90))) +
-      (sp.length > 1 ? `<ul class="swk-wett">${sp.map(x => `<li${x.eigen ? ' class="swk-du"' : ''}><div><b>${esc(kurz(x.eigen ? t('Du', 'You') + ' · ' + x.name : x.name, 60))}</b>${x.eigen ? '' : `<p>${esc(kurz(warum(x.domain), 105))}</p>`}</div>
-        <span class="swk-balken" aria-hidden="true"><i style="width:${x.gezaehlt ? Math.round(x.erfuellt / x.gezaehlt * 100) : 0}%"></i></span><span class="swk-kat-zahl">${x.gezaehlt ? `${esc(x.erfuellt)}<small>/${esc(x.gezaehlt)}</small>` : '–'}</span></li>`).join('')}</ul>
-        <p class="sw-klein sw-ruhig">${t('Verglichen werden dieselben technischen Grundlagen auf der Startseite. „–“ heißt: Seite war nicht prüfbar.', 'The same technical basics on the home page are compared. “–” means the page could not be checked.')}</p>`
+    const vg = ki.vergleich || {}, sp = liste(vg.spalten).slice(0, 4);
+    const kopfZelle = x => `<th scope="col"${x.eigen ? ' class="sw-m-eigen"' : ''}><span class="sw-m-name">${esc(kurz(x.eigen ? t('Du', 'You') : x.name, 34))}</span><span class="sw-m-wert">${x.gezaehlt ? `${esc(x.erfuellt)}<small>/${esc(x.gezaehlt)}</small>` : '–'}</span></th>`;
+    const zelle = (st, i2) => `<td${sp[i2].eigen ? ' class="sw-m-eigen"' : ''}>${EINFACH[st] && st !== 'fehler' && st !== 'nicht_geprueft' ? `${q(st)}<span class="sw-vh">${esc(EINFACH[st][1])}</span>` : `<span aria-hidden="true">–</span><span class="sw-vh">${t('nicht geprüft', 'not checked')}</span>`}</td>`;
+    const tabelle = sp.length > 1 && liste(vg.zeilen).length;
+    seiten.push(['', 'swk-h4', kopf(t('Wettbewerb', 'Competition'), t('Du im direkten Vergleich', 'You in direct comparison'), 'swk-h4', esc(kurz(k.branche, 90))) +
+      (tabelle ? `<p class="sw-legende">${['ok', 'hinweis', 'fehlt', 'manuell'].map(x => `<span>${q(x)}${esc((EINFACH[x] || ['', x])[1])}</span>`).join('')}</p>
+        <div class="sw-tabelle-wrap swk-matrix-wrap"${DRUCK ? '' : ` tabindex="0" role="region" aria-label="${t('Vergleichstabelle', 'Comparison table')}"`}><table class="sw-matrix swk-matrix"><thead><tr><th scope="col">${t('Prüfpunkt', 'Checkpoint')}</th>${sp.map(kopfZelle).join('')}</tr></thead>
+        <tbody>${liste(vg.zeilen).map(z => `<tr><th scope="row">${esc(name(z.id, z.titel))}</th>${sp.map((_x, i2) => zelle(liste(z.werte)[i2], i2)).join('')}</tr>`).join('')}</tbody></table></div>
+        <p class="sw-klein sw-ruhig swk-g-werte">${t('Verglichen wird die Startseite. „–“ heißt: nicht prüfbar.', 'The home pages are compared. “–” means not checkable.')}</p>`
         : `<p>${t('Es konnte kein passender Wettbewerber geprüft werden.', 'No suitable competitor could be checked.')}</p>`) +
       `<div class="swk-ki">${h(3, 'sw-h-klein', t('Kurze KI-Einschätzung', 'Short AI assessment'))}<p class="swk-ki-text">${esc(kurz(k.einschaetzung, 340))}</p>${k.tipp ? `<p><b>${t('Ein Tipp', 'One tip')}:</b> ${esc(kurz(k.tipp, 190))}</p>` : ''}
         <p class="sw-klein sw-ruhig">${t('Erstellt mit KI und Websuche. Bitte prüfen.', 'Created with AI and web search. Please check.')}</p></div>`]);
   }
 
-  /* 6 Fragen der Kundschaft (fehlt bei älteren gespeicherten Ergebnissen) */
+  /* 6 Rangliste: wen die KI bei drei Kundenfragen nennt */
+  const sicht = (k && ki.sichtbarkeit) || {}, kf = liste(sicht.fragen).slice(0, 3);
+  const getestet = kf.filter(f => f.genannt === true || f.genannt === false).length, genannt = kf.filter(f => f.genannt === true).length;
+  const zaehl = new Map();
+  kf.forEach((f, fi) => liste(f.stattdessen).forEach((a, pos) => {
+    if (!a || !(a.name || a.domain)) return;
+    const key = String(a.domain || a.name).toLowerCase().replace(/^www\./, '');
+    const e = zaehl.get(key) || { name: a.name || a.domain, domain: a.domain || '', fragen: [], pos: 0, erst: zaehl.size };
+    if (!e.fragen.includes(fi + 1)) { e.fragen.push(fi + 1); e.pos += pos; }
+    zaehl.set(key, e);
+  }));
+  const reihe = [...zaehl.values()].sort((a, b) => b.fragen.length - a.fragen.length || a.pos / a.fragen.length - b.pos / b.fragen.length || a.erst - b.erst).slice(0, 10);
+  if (getestet && reihe.length) {
+    const maxN = Math.max(genannt, reihe[0].fragen.length, 1);
+    const eng = (x, n) => { const w = String(x || '').trim(); return w.length <= n ? w : w.slice(0, n - 1).trim() + '…'; };
+    const balken = n => `<td class="sw-r-balken"><div class="sw-balken" style="width:${Math.round(n / maxN * 100)}%"></div></td>`;
+    seiten.push(['', 'swk-h8', `<div class="sw-kopf"><p class="sw-marke-klein">${t('Rangliste', 'Ranking')}</p>${h(2, 'sw-titel-m sw-abstand', genannt ? t('Wen die KI nennt', 'Who the AI names') : t('Wen die KI statt dir nennt', 'Who the AI names instead of you'), ' id="swk-h8"')}
+      <p class="sw-ruhig swk-g-werte">${t('Sortiert nach der Zahl der Antworten, in denen der Name fiel. Bei Gleichstand zählt, wie früh er genannt wurde.', 'Sorted by the number of answers that named them. On a tie, what counts is how early the name came up.')}</p></div>
+      <table class="sw-rang swk-rang"><thead><tr><th scope="col">${t('Nennungen', 'Mentions')}</th><th scope="col">${t('Anbieter', 'Provider')}</th><th scope="col" class="sw-r-domain">Website</th><th scope="col">In</th><th scope="col" class="sw-r-balken"><span class="sw-vh">${t('Anteil', 'Share')}</span></th></tr></thead><tbody>
+      <tr class="sw-r-du${genannt ? ' swk-r-ja' : ''}"><td class="sw-r-zahl">${genannt}</td><td><span class="sw-r-name">${t('Du', 'You')}</span></td><td class="sw-r-domain">${esc(eng(domain, 28))}</td><td class="sw-r-frage">${genannt ? t(`${genannt} von ${getestet}`, `${genannt} of ${getestet}`) : t('keine', 'none')}</td>${balken(genannt)}</tr>
+      ${reihe.map(x => `<tr><td class="sw-r-zahl">${x.fragen.length}</td><td><span class="sw-r-name">${esc(eng(x.name, 25))}</span></td><td class="sw-r-domain">${esc(eng(x.domain, 28))}</td><td class="sw-r-frage">${x.fragen.length === 1 ? t('Frage', 'Question') : t('Frage', 'Questions')} ${x.fragen.join(', ')}</td>${balken(x.fragen.length)}</tr>`).join('')}</tbody></table>
+      <div class="swk-kifragen">${h(3, 'sw-h-klein', t('Das wurde gefragt', 'What was asked'))}<ol>${kf.map((f, i2) => `<li><b>${t('Frage', 'Question')} ${i2 + 1}</b><span>${esc(kurz(f.frage, 130))}${f.genannt === null ? ' ' + t('(nicht getestet)', '(not tested)') : ''}</span></li>`).join('')}</ol>
+      <p class="sw-klein sw-ruhig swk-g-werte">${t('Einmal gefragt, mit Websuche. KI-Antworten ändern sich, eine andere Frage kann andere Namen bringen.', 'Asked once, with web search. AI answers change, and a different question may bring up other names.')}</p></div>`]);
+  }
+
+  /* 7 Fragen der Kundschaft (fehlt bei älteren gespeicherten Ergebnissen) */
   const fragen = k ? liste(k.fragen).slice(0, 5) : [];
   if (fragen.length) {
     const ANT = { ja: ['ok', t('Beantwortet', 'Answered')], teilweise: ['hinweis', t('Teilweise', 'Partly')], nein: ['fehlt', t('Fehlt', 'Missing')] };
@@ -115,9 +143,9 @@ function kurzHtml(daten, opt) {
       <p class="sw-klein sw-ruhig swk-g-werte">${t('Erstellt mit KI anhand der gelesenen Seiten. Unterseiten können fehlen. Bitte prüfen.', 'Created with AI based on the pages read. Subpages may be missing. Please check.')}</p>`]);
   }
 
-  /* 7 Methode und Advanced */
-  const mehr = EN ? ['The 3 most important actions, with effort and first step', 'Personal assessment by AICE', 'Competitors in detail: strategy, prices, marketing', 'Test whether AI assistants recommend you', 'Industry, revenue estimate and growth ideas']
-    : ['Die 3 wichtigsten Maßnahmen, mit Aufwand und erstem Schritt', 'Persönliche Einschätzung von AICE', 'Wettbewerber im Detail: Strategie, Preise, Marketing', 'Test, ob KI-Assistenten dich empfehlen', 'Branche, Umsatzschätzung und Wachstumsideen'];
+  /* 8 Methode und Advanced */
+  const mehr = EN ? ['The 3 most important actions, with effort and first step', 'Personal assessment by AICE', 'Competitors in detail: strategy, prices, marketing', 'AI test in detail, with every answer to read', 'Industry, revenue estimate and growth ideas']
+    : ['Die 3 wichtigsten Maßnahmen, mit Aufwand und erstem Schritt', 'Persönliche Einschätzung von AICE', 'Wettbewerber im Detail: Strategie, Preise, Marketing', 'KI-Test im Detail, mit allen Antworten zum Nachlesen', 'Branche, Umsatzschätzung und Wachstumsideen'];
   const quellen = liste(ki.quellen).filter(x => x && /^https?:\/\//i.test(x.url || '')).slice(0, 5);
   seiten.push(['sw-navy', 'swk-h5', kopf('Advanced Business Screening', t('Wenn du es genauer wissen willst', 'If you want to know more'), 'swk-h5', t('49 €, einmalig. Für Unternehmen und Selbstständige.', '€49, one-off. For businesses and the self-employed.')) +
     `<ul class="swk-mehr">${mehr.map(x => `<li>${q('ok')}<span>${esc(x)}</span></li>`).join('')}</ul>

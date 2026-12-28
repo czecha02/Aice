@@ -60,7 +60,7 @@ const warte = (ms) => new Promise(ok => setTimeout(ok, ms));
 const CACHE_SEK = 7 * 24 * 60 * 60; // 7 Tage: dieselbe Seite kostet in dieser Zeit keinen weiteren KI-Aufruf
 function cacheSchluessel(request, report, sprache, kurz) {
   const dom = String(report.domain || '').toLowerCase().replace(/^www\./, '');
-  return new Request(new URL('/__ki-cache/v5/' + (kurz ? 'kurz2' : 'advanced') + '/' + sprache + '/' + encodeURIComponent(dom), request.url).toString());
+  return new Request(new URL('/__ki-cache/v5/' + (kurz ? 'kurz3' : 'advanced') + '/' + sprache + '/' + encodeURIComponent(dom), request.url).toString());
 }
 async function ausCache(request, report, sprache, kurz) {
   try {
@@ -141,7 +141,7 @@ export async function onRequestPost({ request, env }) {
       // Lebenszeichen: Cloudflare trennt Antworten, die länger als ~100 s nichts senden
       puls = setInterval(() => { sende({ e: 'puls' }); }, 20000);
       const opt = { signal: abbruch.signal, sprache, onUsage:messung?.add, onSchritt: (id) => { sende({ e: 'schritt', id }); } };
-      const SCHRITTE = { kurz: ['kurz', 'vergleich'], recherche: ['profil'], test: ['fragen', 'wettbewerb'], detail: ['detail'], bericht: ['strategie'] };
+      const SCHRITTE = { kurz: ['kurz', 'fragen', 'vergleich'], recherche: ['profil'], test: ['fragen', 'wettbewerb'], detail: ['detail'], bericht: ['strategie'] };
       if (kurz) {
         let ki;
         if (test) {

@@ -451,6 +451,7 @@
   var KI_SCHRITTE = !ADVANCED ? [
     { id: 'technik', name: T('Technischer Check der Seite', 'Technical check of the page') },
     { id: 'kurz', name: T('Angebot und Wettbewerber ansehen', 'Looking at your offer and competitors') },
+    { id: 'fragen', name: T('Drei Kundenfragen an eine KI mit Websuche stellen', 'Asking three customer questions to an AI with web search') },
     { id: 'vergleich', name: T('Technik kurz vergleichen', 'Quick technical comparison') },
   ] : EN ? [
     { id: 'technik', name: 'Technical check of the page' },
