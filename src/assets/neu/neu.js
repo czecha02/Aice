@@ -388,8 +388,11 @@
       if (bekannt && !feld.value) feld.value = bekannt;
     });
     $('.js-advanced-beispiel').addEventListener('click', function () {
+      // Läuft gerade ein Check oder ist ein Report offen, bleibt er stehen: Beispiel im neuen Tab
+      if ($('.js-wc-start').hidden) { window.open(location.pathname + '#beispiel', '_blank', 'noopener'); return; }
+      // Erst nach dem Schließen öffnen: Das Fenster stellt beim Schließen Fokus und Scrollposition wieder her
+      $('#advanced').addEventListener('close', function () { setTimeout(function () { $('.js-wc-beispiel').click(); }, 30); }, { once: true });
       Dialoge.schliessen({ fokusZurueck: false });
-      $('.js-wc-beispiel').click();
     });
   })();
 

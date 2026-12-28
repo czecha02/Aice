@@ -74,7 +74,7 @@ TEXTE = {
         "start": "Start", "brotkrumen": "Brotkrumen", "startseite": "AICE Startseite", "hauptmenue": "Hauptmenü",
         "buchen": "Erstgespräch buchen", "einschaetzung": "Kostenlose Einschätzung", "menue_auf": "Menü öffnen",
         "skip": "Zum Inhalt springen", "fuss_text": "Beratung und fertige Lösungen aus Wien und Mainz: Online-Stores, Software, KI, Paid Ads und SEO für Marken und Betriebe in Deutschland, Österreich und der Schweiz.",
-        "orte": "Wien und Mainz", "impressum": "Impressum", "datenschutz": "Datenschutz", "agb": "AGB", "alle_seiten": "Alle Seiten",
+        "orte": "Wien und Mainz", "impressum": "Impressum", "datenschutz": "Datenschutz", "agb": "AGB", "cookies": "Cookie-Einstellungen", "alle_seiten": "Alle Seiten",
         "cta_h": "Was hast du vor?", "cta_p": "15 Minuten am Telefon, kostenlos. Danach weißt du, was der nächste Schritt ist.",
         "cta_btn": "Erstgespräch buchen", "weiter": "Weiterlesen →", "blog": "Blog", "ratgeber": "Ratgeber",
         "wissen": "Wissen", "passend": "Passend dazu: Ratgeber und Lösungen.", "alle_blog": "Alle Blogartikel →", "alle_ratgeber": "Alle Ratgeber →",
@@ -84,7 +84,7 @@ TEXTE = {
         "start": "Home", "brotkrumen": "Breadcrumb", "startseite": "AICE home", "hauptmenue": "Main menu",
         "buchen": "Book a call", "einschaetzung": "Free assessment", "menue_auf": "Open menu",
         "skip": "Skip to content", "fuss_text": "Advice and finished solutions from Vienna and Mainz: online stores, software, AI, paid ads and SEO for brands and businesses in Germany, Austria and Switzerland.",
-        "orte": "Vienna and Mainz", "impressum": "Legal notice", "datenschutz": "Privacy", "agb": "Terms", "alle_seiten": "All pages",
+        "orte": "Vienna and Mainz", "impressum": "Legal notice", "datenschutz": "Privacy", "agb": "Terms", "cookies": "Cookie settings", "alle_seiten": "All pages",
         "cta_h": "What are you planning?", "cta_p": "15 minutes on the phone, free. Afterwards you’ll know what the next step is.",
         "cta_btn": "Book a call", "weiter": "Read more →", "blog": "Blog", "ratgeber": "Guide",
         "wissen": "Knowledge", "passend": "Related guides and solutions.", "alle_blog": "All blog posts →", "alle_ratgeber": "All guides →",
@@ -399,7 +399,7 @@ def footer_html():
   </div>
   {cols}
 </div>
-<div class="foot-bottom"><span>© {date.today().year} AICE · {T("orte")}{kontakt_zeile()}</span><span><a href="{L("/impressum.html")}">{T("impressum")}</a> · <a href="{L("/datenschutz.html")}">{T("datenschutz")}</a> · <a href="{L("/agb.html")}">{T("agb")}</a></span></div>
+<div class="foot-bottom"><span>© {date.today().year} AICE · {T("orte")}{kontakt_zeile()}</span><span><a href="{L("/impressum.html")}">{T("impressum")}</a> · <a href="{L("/datenschutz.html")}">{T("datenschutz")}</a> · <a href="{L("/agb.html")}">{T("agb")}</a>{consent_link()}</span></div>
 </div></footer>'''
 
 
@@ -669,11 +669,11 @@ def advanced_html(ort="kopf"):
     """Hinweis mit Button: ort 'kopf' (Startseite oben) oder 'mail' (E-Mail-Schritt im Check)."""
     if not stripe_link():
         return ""
-    text = D("Persönlich geprüft, mit den 3 wichtigsten Maßnahmen. Für Unternehmen und Selbstständige.",
-             "Checked by a person, with the 3 most important actions. For businesses and the self-employed.")
+    text = D("Tiefgehende Marktforschung, Strategien und die 3 wichtigsten Maßnahmen. Startet sofort, persönlich geprüft.",
+             "In-depth market research, strategies and the 3 most important actions. Starts right away, checked by a person.")
     if ort == "mail":
-        punkte = D(["Persönlich geprüft", "Die 3 wichtigsten Maßnahmen", "PDF in 3 Werktagen"],
-                   ["Checked by a person", "The 3 most important actions", "PDF within 3 working days"])
+        punkte = D(["Marktforschung und Strategien", "Die 3 wichtigsten Maßnahmen", "Startet sofort, persönlich geprüft"],
+                   ["Market research and strategies", "The 3 most important actions", "Starts right away, checked by a person"])
         return (f'<div class="adv-band"><div class="adv-text"><p class="adv-marke">{D("Mehr Tiefe", "More depth")}</p>'
                 f'<p class="adv-titel">Advanced Business Screening</p>'
                 f'<ul>{"".join(f"<li>{E(x)}</li>" for x in punkte)}</ul></div>'
@@ -703,12 +703,14 @@ def advanced_dialog():
     url = stripe_link()
     if not url:
         return ""
-    punkte = D(["Ausführlicher Report zu Technik, Markt und Wettbewerb",
+    punkte = D(["Tiefgehende Marktforschung: Mitbewerber, Preise und Lücken im Markt",
+                "Strategien für dein Wachstum, passend zu deiner Branche",
                 "Die 3 wichtigsten Maßnahmen, mit Aufwand und erstem Schritt",
-                "Von AICE persönlich geprüft und eingeordnet", "Als PDF per E-Mail, innerhalb von 3 Werktagen"],
-               ["Detailed report on technology, market and competitors",
+                "Startet sofort nach der Zahlung, persönlich geprüft, als PDF per E-Mail"],
+               ["In-depth market research: competitors, prices and gaps in the market",
+                "Growth strategies that fit your industry",
                 "The 3 most important actions, with effort and first step",
-                "Checked and put into context by AICE in person", "As a PDF by email, within 3 working days"])
+                "Starts right after payment, checked by a person, as a PDF by email"])
     return f'''<dialog id="advanced" class="panel panel-projekt panel-funnel panel-advanced" aria-labelledby="advanced-titel">
   <div class="panel-in">
     <div class="panel-kopf">
@@ -848,8 +850,30 @@ def fuss_neu_html():
   <p>{T("fuss_text")}</p></div>
   <nav class="fuss-spalten" aria-label="{T("alle_seiten")}">{spalten}</nav>
 </div>
-<div class="fuss-unten"><span>© {date.today().year} AICE · {T("orte")}{kontakt_zeile()}</span><span><a href="{L("/impressum.html")}">{T("impressum")}</a> · <a href="{L("/datenschutz.html")}">{T("datenschutz")}</a> · <a href="{L("/agb.html")}">{T("agb")}</a></span></div>
+<div class="fuss-unten"><span>© {date.today().year} AICE · {T("orte")}{kontakt_zeile()}</span><span><a href="{L("/impressum.html")}">{T("impressum")}</a> · <a href="{L("/datenschutz.html")}">{T("datenschutz")}</a> · <a href="{L("/agb.html")}">{T("agb")}</a>{consent_link()}</span></div>
 </div></footer>'''
+
+
+def google_ads_tag():
+    """Google-Ads-Kennung aus site.json. Leer: kein Tag, kein Banner, kein Link im Footer."""
+    tag = SITE.get("google_ads_tag", "").strip()
+    if tag and not re.fullmatch(r"AW-\d+", tag):
+        raise SystemExit("google_ads_tag muss die Form AW-123456789 haben")
+    return tag
+
+
+def consent_head():
+    """Consent Mode v2: Standardwerte vor jedem anderen Skript. Das Tag selbst lädt erst assets/consent.js nach der Einwilligung."""
+    if not google_ads_tag():
+        return ""
+    return ("<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}"
+            "gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});"
+            f"window.AICE_ADS='{google_ads_tag()}'</script>\n"
+            f'<link rel="stylesheet" href="/assets/consent.css?v={asset_v("consent.css")}">\n')
+
+
+def consent_link():
+    return f' · <button type="button" class="consent-link js-consent">{T("cookies")}</button>' if google_ads_tag() else ""
 
 
 def hreflang_html(p):
@@ -922,12 +946,13 @@ def render(p, pages, partials_je):
     alt_scripts = f'<script src="/assets/main.js?v={asset_v("main.js")}" defer></script>'
     neu_scripts = "\n".join(
         f'<script src="/assets/neu/{n}?v={asset_v("neu/" + n)}" defer></script>' for n in ("demo-report.js", "laien.js", "report-swiss.js", "report-kurz.js", "report-slides.js", "report.js", "neu.js", "bestellung.js", "check.js"))
+    consent_script = f'<script src="/assets/consent.js?v={asset_v("consent.js")}" defer></script>\n' if google_ads_tag() else ""
     return f'''<!DOCTYPE html>
 <html lang="{p["lang"]}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{title}</title>
+{consent_head()}<title>{title}</title>
 <meta name="description" content="{desc}">
 <meta name="robots" content="{robots}">
 <link rel="canonical" href="{canonical(p)}">
@@ -949,13 +974,13 @@ def render(p, pages, partials_je):
 </head>
 <body{body_cls}>
 <a class="skip" href="#inhalt">{T("skip")}</a>
-{"" if p.get("header") == "none" else nav_html(p.get("nav", ""), p.get("header") == "minimal", wahl)}
+{partials["consent"] if google_ads_tag() else ""}{"" if p.get("header") == "none" else nav_html(p.get("nav", ""), p.get("header") == "minimal", wahl)}
 <main id="inhalt">
 {body}
 </main>
 {fuss_neu_html() if neu_look else footer_html()}
 {neu_scripts if neu_look else alt_scripts}
-</body>
+{consent_script}</body>
 </html>
 '''
 

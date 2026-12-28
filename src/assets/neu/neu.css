@@ -1755,7 +1755,8 @@ html[lang="en"] .wc .wc-start-haupt .eyebrow::after{content:"Free"}
 .wrap-breit{max-width:1680px;padding-left:clamp(18px,4vw,64px);padding-right:clamp(18px,4vw,64px)}
 .wrap-mittel{max-width:1320px}
 .wc.wc-breit{background:var(--wc-flaeche);border-top:1px solid var(--wc-linie);border-bottom:1px solid var(--wc-linie)}
-.wc-breit .wc-start{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(28px,6vw,120px)}
+.wc-breit .wc-start{gap:clamp(28px,6vw,120px)}
+@media(min-width:901px){.wc-breit .wc-start{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
 .wc-breit .wc-start h2{font-size:clamp(38px,5.4vw,78px);max-width:13ch}
 .wc-breit .wc-vorschau{align-self:stretch}
 /* Du entscheidest: etwas größer */
@@ -1837,3 +1838,4 @@ html[lang="en"] .wc .wc-start-haupt .eyebrow::after{content:"Free"}
 .wc-einschaetzung textarea{width:100%;padding:12px;border:2px solid #0b1830;border-radius:0;font:16px/1.5 var(--sans);resize:vertical}
 .advanced-preis .wc-link{margin-left:10px}
 @media (min-width:620px){.panel-advanced .felder{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel-advanced .advanced-liste{margin-bottom:12px}}
+.js-wc-ergebnis{scroll-margin-top:76px}

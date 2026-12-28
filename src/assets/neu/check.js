@@ -228,6 +228,7 @@
     } else if (ev.e === 'fertig' && typeof ev.token === 'string') {
       SCHRITTE.forEach(function (x) { z.erreicht[x.id] = true; });
       z.token = ev.token; z.status = ev.status;
+      if (ev.token && !ADVANCED && window.aiceConversion) window.aiceConversion('AW-18658341005/1SXsCOLdstUdEI3h_sBF'); // Google Ads: Screening abgeschlossen, interne Läufe zählen nicht
       setzeFortschritt();
       el.lauUeber.textContent = ev.status === 'teilreport' ? T('Teilreport fertig', 'Partial report ready') : T('Prüfung abgeschlossen', 'Check complete');
       el.abbrechen.hidden = true; el.neuLauf.hidden = false;
@@ -671,7 +672,13 @@
     if (z) z.ac.abort();
     z = neuerZustand();
     zeigeErgebnis(bsp, { echt: false });
+    el.ergebnis.scrollIntoView({ behavior: 'instant', block: 'start' });
   });
 
   z = neuerZustand();
+
+  // Link von anderen Seiten (/#beispiel) öffnet direkt den Beispielreport
+  function ausHash() { if (location.hash === '#beispiel') el.beispiel.click(); }
+  if (document.readyState === 'complete') ausHash(); else addEventListener('load', ausHash);
+  addEventListener('hashchange', ausHash);
 })();

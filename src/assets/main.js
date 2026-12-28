@@ -46,6 +46,7 @@ document.querySelectorAll("form[data-netlify]:not([data-quiz]), form[data-endpoi
       try {
         const res = await sendForm(form);
         if (!res.ok) throw new Error(res.status);
+        if (form.getAttribute("name") === "kontakt" && window.aiceConversion) window.aiceConversion("AW-18658341005/rgkFCN_dstUdEI3h_sBF"); // Google Ads: Kontakt
       } catch {
         btn.disabled = false;
         alert("Senden fehlgeschlagen. Bitte versuche es erneut.");
