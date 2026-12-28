@@ -31,20 +31,16 @@
 .sw.swk .swk-kifragen li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;padding:9px 0;border-top:1px solid #b8c1d0;font-size:16px;line-height:1.4}
 .sw.swk .swk-ki{margin-top:36px;padding-top:20px;border-top:2px solid var(--sw-navy)}
 .sw.swk .swk-ki-text{font:400 clamp(21px,2.5cqi,29px)/1.25 var(--sw-serif);margin-bottom:14px}
-.sw.swk .swk-google{padding:22px 24px;border:2px solid var(--sw-navy);background:#fff;font-size:16px;line-height:1.5;overflow-wrap:anywhere}
-.sw.swk .swk-g-url{font-size:14px;color:var(--sw-grau)}
-.sw.swk .swk-g-titel{font:700 clamp(20px,2.3cqi,26px)/1.25 var(--sw-grotesk);margin:4px 0 6px}
 .sw.swk .swk-g-werte{margin-top:12px}
-.sw.swk .swk-danach li{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:8px 24px;padding:14px 0;border-top:1px solid var(--sw-navy)}
-.sw.swk .swk-danach p{font-size:15.5px;line-height:1.45}
-.sw.swk .swk-danach p+p{margin-top:5px}
+.sw.swk .swk-bilanz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:0}
+.sw.swk .swk-bilanz>div{padding:clamp(36px,6cqi,72px) var(--sw-rand)}
+.sw.swk .swk-bilanz .sw-liste-gross b{font-weight:700}
+.sw.swk .swk-bilanz .sw-liste-gross p{margin-top:3px;font-size:15px;line-height:1.45}
+.sw.swk .swk-bilanz .sw-navy p:not(.sw-ziffer){color:var(--sw-hell)}
 .sw.swk .swk-fragen{border-top:2px solid var(--sw-navy)}
 .sw.swk .swk-fragen li{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:8px 20px;align-items:center;padding:13px 0;border-bottom:1px solid var(--sw-navy)}
 .sw.swk .swk-fragen b{font:800 clamp(17px,1.9cqi,21px)/1.2 var(--sw-grotesk);letter-spacing:-.01em}
 .sw.swk .swk-fragen p{font-size:15px;line-height:1.4;color:var(--sw-grau);margin-top:3px}
-.sw.swk .swk-zwei{display:grid;grid-template-columns:1fr 1fr;gap:28px 36px;margin-top:36px}
-.sw.swk .swk-zwei li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;align-items:baseline;padding:9px 0;border-top:1px solid #b8c1d0;font-size:16px;line-height:1.4}
-.sw.swk .swk-zwei .sw-q{font-size:13px}
 .sw.swk .swk-mehr{border-top:2px solid var(--sw-mint)}
 .sw.swk .swk-mehr li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:14px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--sw-navy-line);font:700 clamp(18px,2cqi,22px)/1.25 var(--sw-grotesk)}
 .sw.swk .swk-mehr .sw-q{font-size:15px}
@@ -56,6 +52,7 @@
 @media screen{
 @container sw (max-width:620px){
   .sw.swk .swk-kats li{grid-template-columns:minmax(0,1fr) auto}
+  .sw.swk .swk-bilanz{grid-template-columns:minmax(0,1fr)}
   .sw.swk .swk-rang .swk-r-ja{background:var(--sw-mint)}
   .sw.swk .swk-matrix{min-width:0}
   .sw.swk .swk-matrix :is(th,td){padding:9px 2px;font-size:13.5px}
@@ -66,7 +63,7 @@
   .sw.swk .swk-matrix .sw-q{font-size:17px}
   .sw.swk .swk-kifragen li{grid-template-columns:minmax(0,1fr);gap:2px}
   .sw.swk .swk-kats .sw-quadrate{grid-column:1/-1;grid-row:2}
-  .sw.swk :is(.swk-danach li,.swk-fragen li,.swk-zwei){grid-template-columns:minmax(0,1fr)}
+  .sw.swk .swk-fragen li{grid-template-columns:minmax(0,1fr)}
   .sw.swk .swk-prios li{grid-template-columns:40px minmax(0,1fr)}
   .sw.swk .swk-prios li>span{font-size:38px}
   .sw.swk .swk-tab :is(tbody,tr,th,td){display:block;width:auto!important;border:0;padding:0}
@@ -82,11 +79,17 @@
 .sw.swk.sw-druck .sw-titel-m{font-size:27pt}
 .sw.swk.sw-druck .sw-cover-domain{font-size:54pt}
 .sw.swk.sw-druck .swk-cover-unten .sw-ziffer{font-size:120pt}
-.sw.swk.sw-druck :is(.swk-danach p,.swk-fragen p,.swk-zwei li){font-size:9.6pt}
-.sw.swk.sw-druck .swk-danach li{padding:3mm 0}
+.sw.swk.sw-druck .swk-fragen p{font-size:9.6pt}
+.sw.swk.sw-druck .swk-bilanz{padding:0}
+.sw.swk.sw-druck .swk-bilanz>div{height:297mm;padding:17mm 10mm 18mm 15mm}
+.sw.swk.sw-druck .swk-bilanz>div+div{padding:17mm 15mm 18mm 10mm}
+.sw.swk.sw-druck .swk-bilanz .sw-kopf-zahl{margin-bottom:7mm;min-height:20mm}
+.sw.swk.sw-druck .swk-bilanz .sw-liste-gross li{padding:4.6mm 0;font-size:12pt;line-height:1.35}
+.sw.swk.sw-druck .swk-bilanz .sw-liste-gross p{font-size:10pt;line-height:1.4}
+.sw.swk.sw-druck .swk-bilanz .swk-fuss{color:var(--sw-navy)}
+.sw.swk.sw-druck .swk-bilanz .swk-fuss span:first-child{max-width:80mm;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw.swk.sw-druck .swk-bilanz .swk-fuss span:last-child{color:var(--sw-hell)}
 .sw.swk.sw-druck .swk-fragen li{padding:2.4mm 0}
-.sw.swk.sw-druck .swk-zwei{margin-top:7mm}
-.sw.swk.sw-druck .swk-zwei li{padding:1.8mm 0}
 .sw.swk.sw-druck .swk-matrix{min-width:0}
 .sw.swk.sw-druck .swk-matrix :is(th,td){padding:1.45mm 2mm;font-size:9.4pt}
 .sw.swk.sw-druck .swk-matrix :is(th,td):first-child{padding-left:0}

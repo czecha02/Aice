@@ -4,7 +4,7 @@
 const LAIEN_DE = window.AICE_LAIEN || {}, LAIEN_EN = window.AICE_LAIEN_EN || {},
   STATUS_EINFACH_DE = window.AICE_STATUS_EINFACH || {}, STATUS_EINFACH_EN = window.AICE_STATUS_EINFACH_EN || {};
 /* Kostenloses Business Screening: Kurzreport mit höchstens 8 A4-Seiten im Swiss-Stil.
-   1 Titel · 2 Technik auf einen Blick · 3 alle Prüfpunkte · 4 Google-Vorschau und nächste Schritte · 5 Vergleichstabelle und KI-Einschätzung · 6 Rangliste der KI-Nennungen · 7 Fragen der Kundschaft · 8 Methode und Advanced.
+   1 Titel · 2 Technik auf einen Blick · 3 alle Prüfpunkte · 4 Was trägt, was bremst · 5 Vergleichstabelle und KI-Einschätzung · 6 Rangliste der KI-Nennungen · 7 Fragen der Kundschaft · 8 Methode und Advanced.
    5 bis 7 entfallen ohne KI-Ergebnis.
    - kurzHtml(daten, opt) liefert Web- und Druckfassung; opt: { sprache, druck, knoepfe, hinweis }.
    - Baut auf den Stilen aus report-swiss.mjs auf (Wurzel .sw), eigene Regeln stehen in KURZ_CSS unter .swk.
@@ -76,19 +76,21 @@ function kurzHtml(daten, opt) {
     `<table class="swk-tab"><thead class="sw-vh"><tr><th scope="col">${t('Prüfpunkt', 'Checkpoint')}</th><th scope="col">Status</th><th scope="col">${t('Gesehen', 'Seen')}</th></tr></thead>
     ${kats.map(x => `<tbody><tr class="swk-tab-kat"><th scope="colgroup" colspan="3">${esc(x.titel)}</th></tr>${liste(x.befunde).map(b => `<tr><th scope="row">${esc(name(b.id, b.titel))}</th><td>${stat(b.status)}</td><td>${esc(beobachtung(b))}</td></tr>`).join('')}</tbody>`).join('')}</table>`]);
 
-  /* 4 So sieht Google die Seite, danach die Punkte nach den ersten drei */
-  const v = r.vergleich || {};
-  const wert = x => { const w = String((v[x] && v[x].wert) || '').trim(); return w === '–' ? '' : w; };
-  const gTitel = wert('titel'), gText = wert('description');
-  const laenge = (txt, von, bis) => { const n = [...txt].length; return !n ? t('fehlt', 'missing') : `${n} ${t('Zeichen', 'characters')}, ${n < von ? t('eher kurz', 'rather short') : n > bis ? t('wird vermutlich gekürzt', 'will probably be cut') : t('passt', 'fits')}`; };
-  const weitere = liste(r.prioritaeten).slice(3, 7);
-  const gut = kats.flatMap(x => liste(x.befunde)).filter(b => b.status === 'ok' && LAIEN[b.id]).slice(0, 4);
-  const punkte = weitere.length ? weitere.map(p => { const l = LAIEN[p.id] || [p.titel, p.grund, p.naechster_schritt]; return [l[0], l[1] || p.grund, l[2] || p.naechster_schritt]; }) : gut.map(b => [LAIEN[b.id][0], LAIEN[b.id][1], '']);
-  if (v.titel || v.description) {
-    seiten.push(['', 'swk-h6', kopf(t('Sichtbarkeit', 'Visibility'), t('So könnte Google dich zeigen', 'How Google might show you'), 'swk-h6', t('Vorschau aus dem Titel und der Kurzbeschreibung deiner Seite. Google kann beides ändern.', 'Preview based on the title and short description of your page. Google can change both.')) +
-      `<div class="swk-google"><p class="swk-g-url">${esc(kurz(domain, 70))}</p><p class="swk-g-titel">${esc(kurz(gTitel, 62)) || t('Kein Titel gefunden', 'No title found')}</p><p>${esc(kurz(gText, 158)) || t('Keine Kurzbeschreibung gefunden. Google wählt selbst einen Text von deiner Seite.', 'No short description found. Google picks a text from your page itself.')}</p></div>
-      <p class="sw-klein sw-ruhig swk-g-werte">${t('Titel', 'Title')}: ${laenge(gTitel, 25, 62)} · ${t('Kurzbeschreibung', 'Short description')}: ${laenge(gText, 80, 160)}</p>
-      ${punkte.length ? h(3, 'sw-titel-s swk-zuerst', weitere.length ? t('Danach kommt das', 'What comes next') : t('Das ist schon gut', 'What already works')) + `<ul class="swk-danach">${punkte.map(([a, b, c]) => `<li>${h(4, 'sw-h3', esc(kurz(a, 70)))}<div><p>${esc(kurz(b, 230))}</p>${c ? `<p><b>${t('So geht es', 'How to do it')}:</b> ${esc(kurz(c, 200))}</p>` : ''}</div></li>`).join('')}</ul>` : ''}`]);
+  /* 4 Was trägt, was bremst: Beobachtungen der KI zum Inhalt, danach die Technik (ohne KI nur Technik) */
+  // Bei „bremst“ steht das Gesehene, sonst liest sich ein Punkt wie „Für Google freigegeben“ falsch herum
+  const satz = x => { const m = /^.*?[.!?](?= |$)/.exec(String(x || '')); return kurz(m ? m[0] : x, 150); };
+  const befunde = kats.flatMap(x => liste(x.befunde)), rang = liste(r.prioritaeten).map(p => p.id);
+  const ort = b => (rang.indexOf(b.id) < 0 ? 99 : rang.indexOf(b.id));
+  const technik = (stufen, n) => befunde.filter(b => stufen.includes(b.status)).sort((x, y) => ort(x) - ort(y) || stufen.indexOf(x.status) - stufen.indexOf(y.status)).slice(0, n)
+    .map(b => [b.status, name(b.id, b.titel), b.status === 'ok' && LAIEN[b.id] ? satz(LAIEN[b.id][1]) : kurz(b.beobachtung, 130)]);
+  const inhalt = (l, st) => liste(l).filter(Boolean).slice(0, 3).map(x => [st, kurz(x, 120), '']);
+  const plus = inhalt(k && k.staerken, 'ok'), minus = inhalt(k && k.luecken, 'fehlt');
+  plus.push(...technik(['ok'], 7 - plus.length)); minus.push(...technik(['fehlt', 'hinweis'], 7 - minus.length));
+  const haelfte = (cls, titel, l, leer) => `<div class="${cls}"><div class="sw-kopf-zahl">${h(3, 'sw-titel', titel)}<p class="sw-ziffer${cls === 'sw-navy' ? ' sw-ziffer-mint' : ''}" aria-hidden="true">${l.length}</p></div>${l.length ? `<ul class="sw-liste-gross">${l.map(([st, a, b]) => `<li>${q(st)}<div><b>${esc(a)}</b>${b ? `<p>${esc(b)}</p>` : ''}</div></li>`).join('')}</ul>` : `<p>${leer}</p>`}</div>`;
+  if (plus.length || minus.length) {
+    seiten.push(['swk-bilanz', 'swk-h6', h(2, 'sw-vh', t('Was trägt und was bremst', 'What works and what holds you back'), ' id="swk-h6"') +
+      haelfte('sw-mint', t('Was trägt', 'What works'), plus, t('Keiner der geprüften Punkte ist schon erfüllt.', 'None of the points checked are met yet.')) +
+      haelfte('sw-navy', t('Was bremst', 'What holds you back'), minus, t('Bei den geprüften Punkten ist nichts aufgefallen.', 'Nothing stood out in the points checked.'))]);
   }
 
   /* 5 Vergleich mit Mitbewerbern Punkt für Punkt, dazu die kurze KI-Einschätzung */
@@ -136,10 +138,8 @@ function kurzHtml(daten, opt) {
   const fragen = k ? liste(k.fragen).slice(0, 5) : [];
   if (fragen.length) {
     const ANT = { ja: ['ok', t('Beantwortet', 'Answered')], teilweise: ['hinweis', t('Teilweise', 'Partly')], nein: ['fehlt', t('Fehlt', 'Missing')] };
-    const spalte = (titel, l, st) => (liste(l).length ? `<div>${h(3, 'sw-h-klein', titel)}<ul>${liste(l).slice(0, 3).map(x => `<li>${q(st)}<span>${esc(kurz(x, 105))}</span></li>`).join('')}</ul></div>` : '');
     seiten.push(['', 'swk-h7', kopf(t('Inhalt', 'Content'), t('Was deine Kundschaft wissen will', 'What your customers want to know'), 'swk-h7', t('Typische Fragen in deiner Branche und ob deine Website sie beantwortet.', 'Typical questions in your industry and whether your website answers them.')) +
       `<ul class="swk-fragen">${fragen.map(f => { const a = ANT[f.beantwortet] || ANT.teilweise; return `<li><div><b>${esc(kurz(f.frage, 110))}</b><p>${esc(kurz(f.hinweis, 130))}</p></div><span class="sw-stat">${q(a[0])}${a[1]}</span></li>`; }).join('')}</ul>
-      <div class="swk-zwei">${spalte(t('Das macht deine Seite gut', 'What your site does well'), k.staerken, 'ok')}${spalte(t('Das fehlt noch', 'What is still missing'), k.luecken, 'fehlt')}</div>
       <p class="sw-klein sw-ruhig swk-g-werte">${t('Erstellt mit KI anhand der gelesenen Seiten. Unterseiten können fehlen. Bitte prüfen.', 'Created with AI based on the pages read. Subpages may be missing. Please check.')}</p>`]);
   }
 
