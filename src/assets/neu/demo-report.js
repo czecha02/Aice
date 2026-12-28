@@ -56,7 +56,7 @@ window.AICE_BEISPIEL = {
         "status": "hinweis",
         "beobachtung": "3 Überschriften, davon 1 H2; 1 Sprung/Sprünge in der Hierarchie (z. B. H1 → H3).",
         "beleg": "H1 › H3 › H2",
-        "quelle": "<h1>–<h6> in Dokumentreihenfolge",
+        "quelle": "<h1> bis <h6> in Dokumentreihenfolge",
         "naechster_schritt": "Abschnitte mit H2/H3 in fortlaufender Ebene gliedern.",
         "grund": "Klare Abschnitte machen Inhalte für Menschen und KI-Assistenten leichter zitierbar.",
         "prio": 58
@@ -77,7 +77,7 @@ window.AICE_BEISPIEL = {
         "titel": "Thema und Angebot erkennbar",
         "status": "manuell",
         "beobachtung": "Automatisch nicht bewertbar. Titel, H1 und Beschreibung zum Gegenlesen:",
-        "beleg": "Titel: „Beispiel-Shop – Naturkosmetik“ · H1: „Naturkosmetik, die zu dir passt“ · Beschreibung: „–“",
+        "beleg": "Titel: „Beispiel-Shop | Naturkosmetik“ · H1: „Naturkosmetik, die zu dir passt“ · Beschreibung: „fehlt“",
         "quelle": "<title>, <h1>, Meta-Description",
         "naechster_schritt": "Prüfen: Nennen diese drei Stellen konkret, was angeboten wird, für wen und wo?",
         "grund": "Je klarer diese Stellen sind, desto eher können Menschen und KI-Assistenten das Angebot zuordnen. Ob KI-Dienste die Seite tatsächlich nennen, misst dieser Check nicht.",
@@ -120,7 +120,7 @@ window.AICE_BEISPIEL = {
         "beobachtung": "Keine Meta-Description gefunden.",
         "beleg": "0 von 1 erwarteten Angaben",
         "quelle": "<meta name=\"description\">",
-        "naechster_schritt": "Kurzbeschreibung (ca. 120–160 Zeichen) mit Angebot und Nutzen ergänzen.",
+        "naechster_schritt": "Kurzbeschreibung (ca. 120 bis 160 Zeichen) mit Angebot und Nutzen ergänzen.",
         "grund": "Ohne Beschreibung wählen Suchmaschinen selbst einen Textausschnitt.",
         "prio": 20
        },
@@ -184,7 +184,7 @@ window.AICE_BEISPIEL = {
         "titel": "Seitentitel",
         "status": "ok",
         "beobachtung": "Titel vorhanden (29 Zeichen).",
-        "beleg": "„Beispiel-Shop – Naturkosmetik“",
+        "beleg": "„Beispiel-Shop | Naturkosmetik“",
         "quelle": "<title> im HTML",
         "naechster_schritt": "Keine Aktion nötig.",
         "grund": "Zu kurze oder sehr lange Titel werden in Suchergebnissen oft gekürzt oder ersetzt.",
@@ -336,7 +336,7 @@ window.AICE_BEISPIEL = {
       "status": "fehlt",
       "kategorie": "Technik & Struktur",
       "grund": "Ohne Beschreibung wählen Suchmaschinen selbst einen Textausschnitt.",
-      "naechster_schritt": "Kurzbeschreibung (ca. 120–160 Zeichen) mit Angebot und Nutzen ergänzen.",
+      "naechster_schritt": "Kurzbeschreibung (ca. 120 bis 160 Zeichen) mit Angebot und Nutzen ergänzen.",
       "prio": 20,
       "rang": 2
      },
@@ -411,11 +411,11 @@ window.AICE_BEISPIEL = {
       "status": "fehlt"
      },
      "titel": {
-      "wert": "Beispiel-Shop – Naturkosmetik",
+      "wert": "Beispiel-Shop | Naturkosmetik",
       "status": "ok"
      },
      "description": {
-      "wert": "–",
+      "wert": "fehlt",
       "status": "fehlt"
      },
      "canonical": {
@@ -534,7 +534,7 @@ window.AICE_BEISPIEL = {
         "status": "hinweis",
         "beobachtung": "1 Überschriften, davon 0 H2; 0 Sprung/Sprünge in der Hierarchie (z. B. H1 → H3).",
         "beleg": "H1",
-        "quelle": "<h1>–<h6> in Dokumentreihenfolge",
+        "quelle": "<h1> bis <h6> in Dokumentreihenfolge",
         "naechster_schritt": "Abschnitte mit H2/H3 in fortlaufender Ebene gliedern.",
         "grund": "Klare Abschnitte machen Inhalte für Menschen und KI-Assistenten leichter zitierbar.",
         "prio": 58
@@ -555,7 +555,7 @@ window.AICE_BEISPIEL = {
         "titel": "Thema und Angebot erkennbar",
         "status": "manuell",
         "beobachtung": "Automatisch nicht bewertbar. Titel, H1 und Beschreibung zum Gegenlesen:",
-        "beleg": "Titel: „Vergleichsseite A – Töpferei Muster“ · H1: „Töpferei Muster“ · Beschreibung: „Töpferei Muster: Geschirr und Vasen aus eigener Herstellung, Versand innerhalb von Deutschland. Kurse für Anfänger am Wochenende.“",
+        "beleg": "Titel: „Vergleichsseite A: Töpferei Muster“ · H1: „Töpferei Muster“ · Beschreibung: „Töpferei Muster: Geschirr und Vasen aus eigener Herstellung, Versand innerhalb von Deutschland. Kurse für Anfänger am Wochenende.“",
         "quelle": "<title>, <h1>, Meta-Description",
         "naechster_schritt": "Prüfen: Nennen diese drei Stellen konkret, was angeboten wird, für wen und wo?",
         "grund": "Je klarer diese Stellen sind, desto eher können Menschen und KI-Assistenten das Angebot zuordnen. Ob KI-Dienste die Seite tatsächlich nennen, misst dieser Check nicht.",
@@ -651,7 +651,7 @@ window.AICE_BEISPIEL = {
         "titel": "Seitentitel",
         "status": "ok",
         "beobachtung": "Titel vorhanden (35 Zeichen).",
-        "beleg": "„Vergleichsseite A – Töpferei Muster“",
+        "beleg": "„Vergleichsseite A: Töpferei Muster“",
         "quelle": "<title> im HTML",
         "naechster_schritt": "Keine Aktion nötig.",
         "grund": "Zu kurze oder sehr lange Titel werden in Suchergebnissen oft gekürzt oder ersetzt.",
@@ -889,7 +889,7 @@ window.AICE_BEISPIEL = {
       "status": "fehlt"
      },
      "titel": {
-      "wert": "Vergleichsseite A – Töpferei Muster",
+      "wert": "Vergleichsseite A: Töpferei Muster",
       "status": "ok"
      },
      "description": {
@@ -897,7 +897,7 @@ window.AICE_BEISPIEL = {
       "status": "ok"
      },
      "canonical": {
-      "wert": "–",
+      "wert": "fehlt",
       "status": "hinweis"
      },
      "noindex": {
@@ -971,7 +971,7 @@ window.AICE_BEISPIEL = {
    "kurzbeschreibung": "Kleiner Onlineshop für handgemachte Keramik (erfundenes Beispiel).",
    "branche": "Wohnaccessoires",
    "standort": "Deutschland",
-   "preisniveau": "Mittleres Preissegment, 18–90 €",
+   "preisniveau": "Mittleres Preissegment, 18 bis 90 €",
    "zielgruppe": "Design-interessierte Haushalte, Geschenkkäufer",
    "geschaeftsmodell": "Direktverkauf über den eigenen Shop, kleine Serien.",
    "usp": "Handgemacht in kleinen Werkstätten, fair produziert.",
@@ -1054,7 +1054,7 @@ window.AICE_BEISPIEL = {
     },
     {
      "signal": "Preisspanne",
-     "wert": "18–90 €",
+     "wert": "18 bis 90 €",
      "quelle_url": ""
     },
     {
@@ -1066,7 +1066,7 @@ window.AICE_BEISPIEL = {
    "benchmarks": [
     {
      "kennzahl": "Conversion-Rate Wohnaccessoires",
-     "wert": "1,5–2,5 %",
+     "wert": "1,5 bis 2,5 %",
      "bezug": "DE, 2025, Beispielwert",
      "quelle_name": "Branchenstudie (Beispiel)",
      "quelle_url": "https://branchenstudie.example/conversion"
@@ -1423,7 +1423,7 @@ window.AICE_BEISPIEL = {
       "belegt": true
      },
      "lieferung": {
-      "wert": "2–3 Tage, 4,90 €",
+      "wert": "2 to 3 Tage, 4,90 €",
       "url": "https://beispiel-shop.example/",
       "belegt": true
      },
@@ -1505,7 +1505,7 @@ window.AICE_BEISPIEL = {
       "belegt": true
      },
      "lieferung": {
-      "wert": "1–2 Tage, 3,90 €",
+      "wert": "1 to 2 Tage, 3,90 €",
       "url": "https://mitbewerber-b.example/",
       "belegt": true
      },
@@ -1534,6 +1534,68 @@ window.AICE_BEISPIEL = {
     ]
    }
   ],
+  "kundschaft_je_feld": {
+   "plattform": {
+    "kundschaft": "Menschen, die eine Wohnung einrichten und an einem Abend viele Stile vergleichen wollen",
+    "suchen": "Große Auswahl, Bewertungen, ein Warenkorb und eine Lieferung",
+    "zahlen": "Einzelstücke und Sets; die Plattform behält eine Provision je Verkauf",
+    "erreichen": "Suchmaschinen, Pinterest und Einrichtungsmagazine",
+    "beleg": {
+     "text": "Die Hälfte der Befragten vergleicht vor dem Kauf mehrere Werkstätten (Beispielwert).",
+     "url": "https://branchenstudie.example/keramik"
+    },
+    "vorbild": {
+     "name": "Beispiel-Markt",
+     "was": "Verkauft Keramik vieler Werkstätten mit einer gemeinsamen Kasse.",
+     "url": "https://beispiel-markt.example/"
+    }
+   },
+   "loesung": {
+    "kundschaft": "Cafés, kleine Hotels und Restaurants, die regelmäßig Geschirr nachbestellen",
+    "suchen": "Gleicher Look über Jahre, schneller Ersatz, eine Ansprechperson",
+    "zahlen": "Erstausstattung und ein Jahresvertrag für die Nachlieferung",
+    "erreichen": "Gastronomiemessen und Büros für Innenarchitektur",
+    "beleg": {
+     "text": "Restaurants ersetzen jedes Jahr einen Teil ihres Geschirrs (Beispielwert).",
+     "url": "https://branchenstudie.example/keramik"
+    },
+    "vorbild": {
+     "name": "Beispiel-Tafel",
+     "was": "Stattet Restaurants mit Geschirr, Logo und Nachlieferung aus.",
+     "url": "https://beispiel-tafel.example/"
+    }
+   },
+   "produkt": {
+    "kundschaft": "Design-interessierte Haushalte und Menschen, die ein Geschenk suchen",
+    "suchen": "Schöne Einzelstücke, ein klarer Preis und schneller Versand",
+    "zahlen": "Becher und Sets zum festen Preis, einmalig",
+    "erreichen": "Instagram, Geschenkratgeber und dein Newsletter",
+    "beleg": {
+     "text": "Geschenke sind der häufigste Anlass für handgemachte Keramik (Beispielwert).",
+     "url": "https://branchenstudie.example/keramik"
+    },
+    "vorbild": {
+     "name": "Beispiel-Keramik",
+     "was": "Verkauft fertige Serien zu festen Preisen im eigenen Shop.",
+     "url": "https://beispiel-keramik.example/"
+    }
+   },
+   "projekt": {
+    "kundschaft": "Paare vor der Hochzeit und Firmen, die ein Jubiläum planen",
+    "suchen": "Eigene Farbe, Gravur und ein sicherer Liefertermin",
+    "zahlen": "Ein Angebot je Auftrag, mit Anzahlung",
+    "erreichen": "Hochzeitsportale, Eventagenturen und direkte Anfragen",
+    "beleg": {
+     "text": "Vor dem Sommer steigen Anfragen nach graviertem Geschirr (Beispielwert).",
+     "url": "https://branchenstudie.example/keramik"
+    },
+    "vorbild": {
+     "name": "Beispiel-Werkstatt",
+     "was": "Fertigt Geschirr auf Bestellung, mit Muster und Freigabe.",
+     "url": "https://beispiel-werkstatt.example/"
+    }
+   }
+  },
   "synthese": {
    "titel": "Gutes Produkt, aber Kundschaft findet dich noch zu selten",
    "kurzbefund": "Das Sortiment ist klar und die Seite technisch solide. Bei typischen Kundenfragen tauchen aber meist Mitbewerber auf, und Vertrauenssignale fehlen. Der größte Hebel liegt bei Inhalten zu Kundenfragen und sichtbaren Bewertungen.",
@@ -1596,7 +1658,45 @@ window.AICE_BEISPIEL = {
      "frontend": "Eine Seite „Für Firmen“ mit Beispielsets, Gravur und Anfrageformular.",
      "backend": "Feste Vorlagen, Kapazitätsplan und ein Ablauf für Angebot, Freigabe und Nachlieferung.",
      "monetarisierung": "Paketpreise je Set, dazu Nachbestellungen und Pflege als jährlicher Rahmenauftrag."
-    }
+    },
+    "wege": [
+     {
+      "typ": "produkt",
+      "titel": "Mehr Serien online",
+      "nutzen": "Mehr Auswahl und neue Stücke, die schneller im Shop stehen.",
+      "ki_loesung": "Aus Fotos entstehen Titel, Beschreibung, Maße und die englische Fassung. Du prüfst und gibst frei.",
+      "erster_test": "Zehn Artikel so einstellen und die Zeit je Artikel messen.",
+      "aufwand": "niedrig",
+      "risiko": "Falsche Angaben zu Material oder Maßen"
+     },
+     {
+      "typ": "plattform",
+      "titel": "Marktplatz für Werkstätten",
+      "nutzen": "Keramik vieler kleiner Werkstätten an einem Ort, mit einem Warenkorb.",
+      "ki_loesung": "Werkstätten laden ihre Stücke selbst hoch. Die KI prüft Angaben und Fotos und fragt Fehlendes nach. Wer aufgenommen wird, entscheidest du.",
+      "erster_test": "Drei Werkstätten mit je fünf Stücken aufnehmen und Rückfragen zählen.",
+      "aufwand": "mittel",
+      "risiko": "Uneinheitliche Qualität und Lieferzeiten"
+     },
+     {
+      "typ": "projekt",
+      "titel": "Geschirr nach Wunsch",
+      "nutzen": "Farbe, Form und Gravur passen genau zum eigenen Tisch.",
+      "ki_loesung": "Ein Assistent fragt Stückzahl, Farbe und Termin ab und schreibt den Entwurf für das Angebot. Preis und Zusage kommen von dir.",
+      "erster_test": "Fünf Anfragen annehmen und Aufwand gegen Preis rechnen.",
+      "aufwand": "mittel",
+      "risiko": "Viele Absprachen für kleine Aufträge"
+     },
+     {
+      "typ": "loesung",
+      "titel": "Ausstattung für Gastronomie",
+      "nutzen": "Geschirr, Logo, Ersatzteile und Nachlieferung aus einer Hand.",
+      "ki_loesung": "Die KI führt je Betrieb eine Bestandsliste, erkennt Nachbestellungen und bereitet die Lieferung vor. Du bestätigst jede Bestellung.",
+      "erster_test": "Mit einem Café drei Monate lang Nachlieferung testen.",
+      "aufwand": "hoch",
+      "risiko": "Abhängigkeit von wenigen großen Kunden"
+     }
+    ]
    },
    "wettbewerb": {
     "einordnung": "Mitbewerber A gewinnt über lokale Sichtbarkeit, Mitbewerber B über Preis und Sortiment. Dein Vorteil ist Handarbeit und Fairness, der aber kaum kommuniziert wird.",
@@ -1626,7 +1726,7 @@ window.AICE_BEISPIEL = {
        "titel": "Preise, Versand & Rückgabe",
        "bewertung": "ausbaufaehig",
        "befund": "Preise sind sichtbar, Versandkosten und Rückgabe erst im Checkout.",
-       "verbesserung": "Eine Zeile „Versand in 2–3 Tagen, 30 Tage Rückgabe“ direkt unter den Preis setzen.",
+       "verbesserung": "Eine Zeile „Versand in 2 bis 3 Tagen, 30 Tage Rückgabe“ direkt unter den Preis setzen.",
        "technik": []
       },
       {
@@ -1664,7 +1764,7 @@ window.AICE_BEISPIEL = {
       {
        "titel": "Versand und Rückgabe direkt unter dem Preis",
        "warum": "Unsicherheit beim Versand ist ein häufiger Abbruchgrund im Checkout.",
-       "erster_schritt": "Eine Zeile „Versand in 2–3 Tagen, 30 Tage Rückgabe“ unter jeden Preis setzen.",
+       "erster_schritt": "Eine Zeile „Versand in 2 bis 3 Tagen, 30 Tage Rückgabe“ unter jeden Preis setzen.",
        "wirkung": "hoch"
       },
       {
@@ -1864,7 +1964,7 @@ window.AICE_BEISPIEL = {
        "titel": "Erster Eindruck & Nutzenversprechen",
        "bewertung": "ausbaufaehig",
        "befund": "Die Hauptüberschrift beschreibt das Sortiment, nicht den Nutzen; Handarbeit und Fairness stehen erst weiter unten.",
-       "verbesserung": "Nutzen nach oben: „Handgemachte Keramik für jeden Tag – fair aus Europa“.",
+       "verbesserung": "Nutzen nach oben: „Handgemachte Keramik für jeden Tag, fair aus Europa“.",
        "technik": []
       },
       {
@@ -1916,7 +2016,7 @@ window.AICE_BEISPIEL = {
       {
        "titel": "Nutzen in die Hauptüberschrift",
        "warum": "Besucher entscheiden in Sekunden, ob sie bleiben.",
-       "erster_schritt": "Überschrift auf „Handgemachte Keramik für jeden Tag – fair aus Europa“ testen.",
+       "erster_schritt": "Überschrift auf „Handgemachte Keramik für jeden Tag, fair aus Europa“ testen.",
        "wirkung": "hoch"
       },
       {
@@ -2051,7 +2151,7 @@ window.AICE_BEISPIEL = {
      "kennzahl": "Conversion-Rate Wohnaccessoires",
      "fachbegriff": "Conversion Rate (CR)",
      "erklaerung": "Anteil der Besuche, die kaufen",
-     "branchenwert": "1,5–2,5 %",
+     "branchenwert": "1,5 bis 2,5 %",
      "quelle": "Branchenstudie (Beispiel)",
      "du": "≈ 1,5 %",
      "einordnung": "Ohne Messung nicht vergleichbar; fehlende Versandinfos am Preis sprechen eher für einen Wert darunter.",
@@ -2141,25 +2241,28 @@ window.AICE_BEISPIEL = {
     "von": "20.000 €",
     "bis": "40.000 €",
     "zeitraum": "pro Jahr (Beispiel)",
-    "bestellungen": "25–40 pro Monat",
+    "bestellungen": "25 bis 40 pro Monat",
     "methode": "Geschätzt aus Besuchen, Branchen-Conversion und Warenkorb aus den Shop-Preisen.",
-    "rechnung": "2.000 Besuche × 1,5–2,5 % × 65 € × 12 ≈ 23.000–39.000 €, vorsichtig gerundet",
+    "rechnung": "2.000 Besuche × 1,5 bis 2,5 % × 65 € × 12 ≈ 23.000 bis 39.000 €, vorsichtig gerundet",
     "annahmen": [
      {
       "groesse": "Besuche pro Monat",
-      "wert": "ca. 2.000",
+      "wert": "2.000",
+      "grund": "Schätzung eines Traffic-Tools",
       "herkunft": "quelle",
       "quelle_url": "https://traffic-tool.example/beispiel-shop"
      },
      {
-      "groesse": "Conversion-Rate",
-      "wert": "1,5–2,5 %",
+      "groesse": "Kaufquote",
+      "wert": "1,5 bis 2,5 %",
+      "grund": "Üblich bei Wohnaccessoires",
       "herkunft": "benchmark",
       "quelle_url": "https://branchenstudie.example/conversion"
      },
      {
-      "groesse": "Warenkorb",
+      "groesse": "Je Bestellung",
       "wert": "65 €",
+      "grund": "Mitte deiner Preise im Shop",
       "herkunft": "website",
       "quelle_url": ""
      }
@@ -2212,7 +2315,7 @@ window.AICE_BEISPIEL = {
      "wirkung_grund": "Viele Bewertungen und die meisten KI-Nennungen deuten auf ein Vorgehen, das trägt.",
      "lernen": "Google-Profil mit aktuellen Fotos und Antworten pflegen.",
      "usp": "Jede Serie mit Namen der Töpferin",
-     "preis": "hoch · 35–140 €",
+     "preis": "hoch · 35 bis 140 €",
      "umsatz_von": "150.000 €",
      "umsatz_bis": "300.000 €",
      "umsatz_herkunft": "schaetzung",
@@ -2238,7 +2341,7 @@ window.AICE_BEISPIEL = {
      "wirkung_grund": "Gute Auswahl, aber wenig sichtbare Bindung an die Marke.",
      "lernen": "Versandkostenfrei-Grenze zeigen, damit der Warenkorb wächst.",
      "usp": "Fertige Sets für jeden Anlass",
-     "preis": "niedrig · 15–60 €",
+     "preis": "niedrig · 15 bis 60 €",
      "umsatz_von": "400.000 €",
      "umsatz_bis": "700.000 €",
      "umsatz_herkunft": "quelle",
@@ -2247,7 +2350,7 @@ window.AICE_BEISPIEL = {
      "schwaeche": "Massenware, kaum Handwerk"
     }
    ],
-   "du_preis": "mittel · 18–90 €",
+   "du_preis": "mittel · 18 bis 90 €",
    "erfolgsfaktoren": [
     {
      "begriff": "Social Proof",
@@ -2530,7 +2633,7 @@ window.AICE_BEISPIEL_EN = {
         "status": "hinweis",
         "beobachtung": "3 headings, 1 of them H2; 1 skip(s) in the hierarchy (e.g. H1 → H3).",
         "beleg": "H1 › H3 › H2",
-        "quelle": "<h1>–<h6> in document order",
+        "quelle": "<h1> to <h6> in document order",
         "naechster_schritt": "Structure sections with H2/H3 in consecutive levels.",
         "grund": "Clear sections make content easier to quote for people and AI assistants.",
         "prio": 58
@@ -2551,7 +2654,7 @@ window.AICE_BEISPIEL_EN = {
         "titel": "Topic and offer recognisable",
         "status": "manuell",
         "beobachtung": "Cannot be rated automatically. Title, H1 and description for you to read:",
-        "beleg": "Title: “Example Shop – Natural Cosmetics” · H1: “Natural cosmetics that suit you” · Description: “–”",
+        "beleg": "Title: “Example Shop | Natural Cosmetics” · H1: “Natural cosmetics that suit you” · Description: “missing”",
         "quelle": "<title>, <h1>, meta description",
         "naechster_schritt": "Check: do these three places clearly say what is offered, for whom and where?",
         "grund": "The clearer these places are, the easier it is for people and AI assistants to understand the offer. This check does not measure whether AI services actually mention the page.",
@@ -2594,7 +2697,7 @@ window.AICE_BEISPIEL_EN = {
         "beobachtung": "No meta description found.",
         "beleg": "0 of 1 expected entries",
         "quelle": "<meta name=\"description\">",
-        "naechster_schritt": "Add a short description (about 120–160 characters) with your offer and its benefit.",
+        "naechster_schritt": "Add a short description (about 120 to 160 characters) with your offer and its benefit.",
         "grund": "Without a description, search engines pick a text snippet themselves.",
         "prio": 20
        },
@@ -2658,7 +2761,7 @@ window.AICE_BEISPIEL_EN = {
         "titel": "Page title",
         "status": "ok",
         "beobachtung": "Title present (32 characters).",
-        "beleg": "“Example Shop – Natural Cosmetics”",
+        "beleg": "“Example Shop | Natural Cosmetics”",
         "quelle": "<title> in the HTML",
         "naechster_schritt": "No action needed.",
         "grund": "Titles that are too short or very long are often cut off or replaced in search results.",
@@ -2810,7 +2913,7 @@ window.AICE_BEISPIEL_EN = {
       "status": "fehlt",
       "kategorie": "Technology & structure",
       "grund": "Without a description, search engines pick a text snippet themselves.",
-      "naechster_schritt": "Add a short description (about 120–160 characters) with your offer and its benefit.",
+      "naechster_schritt": "Add a short description (about 120 to 160 characters) with your offer and its benefit.",
       "prio": 20,
       "rang": 2
      },
@@ -2885,11 +2988,11 @@ window.AICE_BEISPIEL_EN = {
       "status": "fehlt"
      },
      "titel": {
-      "wert": "Example Shop – Natural Cosmetics",
+      "wert": "Example Shop | Natural Cosmetics",
       "status": "ok"
      },
      "description": {
-      "wert": "–",
+      "wert": "fehlt",
       "status": "fehlt"
      },
      "canonical": {
@@ -3009,7 +3112,7 @@ window.AICE_BEISPIEL_EN = {
         "status": "hinweis",
         "beobachtung": "1 headings, 0 of them H2; 0 skip(s) in the hierarchy (e.g. H1 → H3).",
         "beleg": "H1",
-        "quelle": "<h1>–<h6> in document order",
+        "quelle": "<h1> to <h6> in document order",
         "naechster_schritt": "Structure sections with H2/H3 in consecutive levels.",
         "grund": "Clear sections make content easier to quote for people and AI assistants.",
         "prio": 58
@@ -3030,7 +3133,7 @@ window.AICE_BEISPIEL_EN = {
         "titel": "Topic and offer recognisable",
         "status": "manuell",
         "beobachtung": "Cannot be rated automatically. Title, H1 and description for you to read:",
-        "beleg": "Title: “Comparison page A – Sample Pottery” · H1: “Sample Pottery” · Description: “Sample Pottery: tableware and vases made in our own workshop, shipping within Germany. Beginner courses at the weekend.”",
+        "beleg": "Title: “Comparison page A: Sample Pottery” · H1: “Sample Pottery” · Description: “Sample Pottery: tableware and vases made in our own workshop, shipping within Germany. Beginner courses at the weekend.”",
         "quelle": "<title>, <h1>, meta description",
         "naechster_schritt": "Check: do these three places clearly say what is offered, for whom and where?",
         "grund": "The clearer these places are, the easier it is for people and AI assistants to understand the offer. This check does not measure whether AI services actually mention the page.",
@@ -3126,7 +3229,7 @@ window.AICE_BEISPIEL_EN = {
         "titel": "Page title",
         "status": "ok",
         "beobachtung": "Title present (34 characters).",
-        "beleg": "“Comparison page A – Sample Pottery”",
+        "beleg": "“Comparison page A: Sample Pottery”",
         "quelle": "<title> in the HTML",
         "naechster_schritt": "No action needed.",
         "grund": "Titles that are too short or very long are often cut off or replaced in search results.",
@@ -3364,7 +3467,7 @@ window.AICE_BEISPIEL_EN = {
       "status": "fehlt"
      },
      "titel": {
-      "wert": "Comparison page A – Sample Pottery",
+      "wert": "Comparison page A: Sample Pottery",
       "status": "ok"
      },
      "description": {
@@ -3372,7 +3475,7 @@ window.AICE_BEISPIEL_EN = {
       "status": "ok"
      },
      "canonical": {
-      "wert": "–",
+      "wert": "fehlt",
       "status": "hinweis"
      },
      "noindex": {
@@ -3447,7 +3550,7 @@ window.AICE_BEISPIEL_EN = {
    "kurzbeschreibung": "Small online shop for handmade ceramics (invented example).",
    "branche": "Home accessories",
    "standort": "Germany",
-   "preisniveau": "Mid-price range, €18–90",
+   "preisniveau": "Mid-price range, €18 to 90",
    "zielgruppe": "Design-minded households, gift buyers",
    "geschaeftsmodell": "Direct sales through its own shop, small batches.",
    "usp": "Handmade in small workshops, fairly produced.",
@@ -3530,7 +3633,7 @@ window.AICE_BEISPIEL_EN = {
     },
     {
      "signal": "Price range",
-     "wert": "€18–90",
+     "wert": "€18 to 90",
      "quelle_url": ""
     },
     {
@@ -3542,7 +3645,7 @@ window.AICE_BEISPIEL_EN = {
    "benchmarks": [
     {
      "kennzahl": "Conversion rate, home accessories",
-     "wert": "1.5–2.5%",
+     "wert": "1.5 to 2.5%",
      "bezug": "DE, 2025, sample value",
      "quelle_name": "Industry study (example)",
      "quelle_url": "https://industry-study.example/conversion"
@@ -3899,7 +4002,7 @@ window.AICE_BEISPIEL_EN = {
       "belegt": true
      },
      "lieferung": {
-      "wert": "2–3 days, €4.90",
+      "wert": "2 to 3 days, €4.90",
       "url": "https://example-shop.example/",
       "belegt": true
      },
@@ -3981,7 +4084,7 @@ window.AICE_BEISPIEL_EN = {
       "belegt": true
      },
      "lieferung": {
-      "wert": "1–2 days, €3.90",
+      "wert": "1 to 2 days, €3.90",
       "url": "https://competitor-b.example/",
       "belegt": true
      },
@@ -4010,6 +4113,68 @@ window.AICE_BEISPIEL_EN = {
     ]
    }
   ],
+  "kundschaft_je_feld": {
+   "plattform": {
+    "kundschaft": "People furnishing a home who want to compare many styles in one evening",
+    "suchen": "Large choice, reviews, one cart and one delivery",
+    "zahlen": "Single pieces and sets; the platform keeps a commission per sale",
+    "erreichen": "Search engines, Pinterest and interior magazines",
+    "beleg": {
+     "text": "Half of the buyers surveyed compare several workshops before ordering (sample figure).",
+     "url": "https://branchenstudie.example/keramik"
+    },
+    "vorbild": {
+     "name": "Sample Market",
+     "was": "Sells ceramics from many workshops with one shared checkout.",
+     "url": "https://beispiel-markt.example/"
+    }
+   },
+   "loesung": {
+    "kundschaft": "Cafés, small hotels and restaurants that reorder tableware regularly",
+    "suchen": "Same look over years, fast replacements, one contact",
+    "zahlen": "Initial equipment plus an annual agreement for restocking",
+    "erreichen": "Trade fairs for hospitality and interior designers",
+    "beleg": {
+     "text": "Restaurants replace part of their tableware every year (sample figure).",
+     "url": "https://branchenstudie.example/keramik"
+    },
+    "vorbild": {
+     "name": "Sample Table",
+     "was": "Equips restaurants with tableware, logo and restocking service.",
+     "url": "https://beispiel-tafel.example/"
+    }
+   },
+   "produkt": {
+    "kundschaft": "Design-minded households and people looking for a gift",
+    "suchen": "Beautiful single pieces, a clear price and fast shipping",
+    "zahlen": "Mugs and sets at a fixed price, one-off",
+    "erreichen": "Instagram, gift guides and your newsletter",
+    "beleg": {
+     "text": "Gifts are the most common reason to buy handmade ceramics (sample figure).",
+     "url": "https://branchenstudie.example/keramik"
+    },
+    "vorbild": {
+     "name": "Sample Ceramics",
+     "was": "Sells finished series at fixed prices in its own shop.",
+     "url": "https://beispiel-keramik.example/"
+    }
+   },
+   "projekt": {
+    "kundschaft": "Couples before their wedding and companies planning an anniversary",
+    "suchen": "Their own colour, engraving and a safe delivery date",
+    "zahlen": "A quote per job, with a deposit",
+    "erreichen": "Wedding directories, event agencies and direct enquiries",
+    "beleg": {
+     "text": "Requests for engraved tableware rise before the summer (sample figure).",
+     "url": "https://branchenstudie.example/keramik"
+    },
+    "vorbild": {
+     "name": "Sample Workshop",
+     "was": "Makes tableware to order, with a sample and approval.",
+     "url": "https://beispiel-werkstatt.example/"
+    }
+   }
+  },
   "synthese": {
    "titel": "A good product, but customers still find you too rarely",
    "kurzbefund": "The range is clear and the site is technically solid. For typical customer questions, however, competitors usually come up, and signs of trust are missing. The biggest lever is content for customer questions and visible reviews.",
@@ -4072,7 +4237,45 @@ window.AICE_BEISPIEL_EN = {
      "frontend": "A “For companies” page with sample sets, engraving and an enquiry form.",
      "backend": "Fixed templates, a capacity plan and a process for quote, approval and replacements.",
      "monetarisierung": "Package prices per set, plus reorders and care as an annual agreement."
-    }
+    },
+    "wege": [
+     {
+      "typ": "produkt",
+      "titel": "More series online",
+      "nutzen": "More choice and new pieces that reach the shop faster.",
+      "ki_loesung": "Photos turn into title, description, dimensions and the German version. You check and approve.",
+      "erster_test": "List ten items this way and measure the time per item.",
+      "aufwand": "niedrig",
+      "risiko": "Wrong details on material or dimensions"
+     },
+     {
+      "typ": "plattform",
+      "titel": "Marketplace for workshops",
+      "nutzen": "Ceramics from many small workshops in one place, with one cart.",
+      "ki_loesung": "Workshops upload their own pieces. The AI checks details and photos and asks for what is missing. You decide who gets in.",
+      "erster_test": "Add three workshops with five pieces each and count the queries.",
+      "aufwand": "mittel",
+      "risiko": "Uneven quality and delivery times"
+     },
+     {
+      "typ": "projekt",
+      "titel": "Tableware on request",
+      "nutzen": "Colour, shape and engraving match the customer’s own table.",
+      "ki_loesung": "An assistant asks for quantity, colour and date and drafts the quote. Price and confirmation come from you.",
+      "erster_test": "Accept five requests and compare effort with price.",
+      "aufwand": "mittel",
+      "risiko": "A lot of coordination for small jobs"
+     },
+     {
+      "typ": "loesung",
+      "titel": "Supplying restaurants",
+      "nutzen": "Tableware, logo, replacements and restocking from one source.",
+      "ki_loesung": "The AI keeps a stock list per restaurant, spots reorders and prepares the delivery. You confirm every order.",
+      "erster_test": "Test restocking with one café for three months.",
+      "aufwand": "hoch",
+      "risiko": "Dependence on a few large customers"
+     }
+    ]
    },
    "wettbewerb": {
     "einordnung": "Competitor A wins through local visibility, Competitor B through price and range. Your advantage is handmade, fair production, but you hardly communicate it.",
@@ -4102,7 +4305,7 @@ window.AICE_BEISPIEL_EN = {
        "titel": "Prices, shipping & returns",
        "bewertung": "ausbaufaehig",
        "befund": "Prices are visible, shipping costs and returns only at checkout.",
-       "verbesserung": "Put a line such as “Shipping in 2–3 days, 30-day returns” directly below the price.",
+       "verbesserung": "Put a line such as “Shipping in 2 to 3 days, 30-day returns” directly below the price.",
        "technik": []
       },
       {
@@ -4140,7 +4343,7 @@ window.AICE_BEISPIEL_EN = {
       {
        "titel": "Shipping and returns right below the price",
        "warum": "Uncertainty about shipping is a common reason for abandoning checkout.",
-       "erster_schritt": "Put a line such as “Shipping in 2–3 days, 30-day returns” below every price.",
+       "erster_schritt": "Put a line such as “Shipping in 2 to 3 days, 30-day returns” below every price.",
        "wirkung": "hoch"
       },
       {
@@ -4340,7 +4543,7 @@ window.AICE_BEISPIEL_EN = {
        "titel": "First impression & value proposition",
        "bewertung": "ausbaufaehig",
        "befund": "The main heading describes the range, not the benefit; handmade and fair production only come further down.",
-       "verbesserung": "Move the benefit to the top: “Handmade ceramics for every day – fairly made in Europe”.",
+       "verbesserung": "Move the benefit to the top: “Handmade ceramics for every day, fairly made in Europe”.",
        "technik": []
       },
       {
@@ -4392,7 +4595,7 @@ window.AICE_BEISPIEL_EN = {
       {
        "titel": "Put the benefit in the main heading",
        "warum": "Visitors decide within seconds whether to stay.",
-       "erster_schritt": "Test the heading “Handmade ceramics for every day – fairly made in Europe”.",
+       "erster_schritt": "Test the heading “Handmade ceramics for every day, fairly made in Europe”.",
        "wirkung": "hoch"
       },
       {
@@ -4527,7 +4730,7 @@ window.AICE_BEISPIEL_EN = {
      "kennzahl": "Conversion rate, home accessories",
      "fachbegriff": "Conversion Rate (CR)",
      "erklaerung": "Share of visits that buy",
-     "branchenwert": "1.5–2.5%",
+     "branchenwert": "1.5 to 2.5%",
      "quelle": "Industry study (example)",
      "du": "≈ 1.5%",
      "einordnung": "Not comparable without measurement; missing shipping info at the price suggests a lower value.",
@@ -4617,25 +4820,28 @@ window.AICE_BEISPIEL_EN = {
     "von": "€20,000",
     "bis": "€40,000",
     "zeitraum": "per year (example)",
-    "bestellungen": "25–40 per month",
+    "bestellungen": "25 to 40 per month",
     "methode": "Estimated from visits, industry conversion and order value from the shop prices.",
-    "rechnung": "2,000 visits × 1.5–2.5% × €65 × 12 ≈ €23,000–39,000, cautiously rounded",
+    "rechnung": "2,000 visits × 1.5 to 2.5% × €65 × 12 ≈ €23,000 to 39,000, cautiously rounded",
     "annahmen": [
      {
       "groesse": "Visits per month",
-      "wert": "approx. 2,000",
+      "wert": "2,000",
+      "grund": "Estimate from a traffic tool",
       "herkunft": "quelle",
       "quelle_url": "https://traffic-tool.example/beispiel-shop"
      },
      {
-      "groesse": "Conversion rate",
-      "wert": "1.5–2.5%",
+      "groesse": "Purchase rate",
+      "wert": "1.5 to 2.5%",
+      "grund": "Usual for home accessories",
       "herkunft": "benchmark",
       "quelle_url": "https://branchenstudie.example/conversion"
      },
      {
-      "groesse": "Order value",
+      "groesse": "Per order",
       "wert": "€65",
+      "grund": "Middle of your shop prices",
       "herkunft": "website",
       "quelle_url": ""
      }
@@ -4688,7 +4894,7 @@ window.AICE_BEISPIEL_EN = {
      "wirkung_grund": "Many reviews and the most AI mentions point to an approach that works.",
      "lernen": "Keep the Google profile up to date with photos and replies.",
      "usp": "Every series named after its potter",
-     "preis": "high · €35–140",
+     "preis": "high · €35 to 140",
      "umsatz_von": "€150,000",
      "umsatz_bis": "€300,000",
      "umsatz_herkunft": "schaetzung",
@@ -4714,7 +4920,7 @@ window.AICE_BEISPIEL_EN = {
      "wirkung_grund": "Good range, but little visible attachment to the brand.",
      "lernen": "Show a free-shipping threshold so orders grow.",
      "usp": "Ready-made sets for every occasion",
-     "preis": "low · €15–60",
+     "preis": "low · €15 to 60",
      "umsatz_von": "€400,000",
      "umsatz_bis": "€700,000",
      "umsatz_herkunft": "quelle",
@@ -4723,7 +4929,7 @@ window.AICE_BEISPIEL_EN = {
      "schwaeche": "Mass-produced, little craft"
     }
    ],
-   "du_preis": "mid · €18–90",
+   "du_preis": "mid · €18 to 90",
    "erfolgsfaktoren": [
     {
      "begriff": "Social proof",

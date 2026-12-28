@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 const LAIEN_DE = window.AICE_LAIEN || {}, LAIEN_EN = window.AICE_LAIEN_EN || {},
-  STATUS_EINFACH_DE = window.AICE_STATUS_EINFACH || {}, STATUS_EINFACH_EN = window.AICE_STATUS_EINFACH_EN || {};
+  STATUS_EINFACH_DE = window.AICE_STATUS_EINFACH || {}, STATUS_EINFACH_EN = window.AICE_STATUS_EINFACH_EN || {}, ohneStriche = window.AICE_OHNE_STRICHE || (h => h);
 /* Geschäftsmodell-Kompass: Schaubild als eingebettetes SVG, ohne Skript, Bilder oder Webfonts.
    Einordnung nach Linz/Müller-Stewens/Zimmermann (2020): waagerecht standardisiert bis individualisiert,
    senkrecht fokussiert bis inklusiv. Reine Funktionen: laufen im Worker (PDF) und, von build.py in
@@ -29,89 +29,130 @@ function gmAchsen(a, typ) {
   return { individualisierung: seite(x, typ === 'projekt' || typ === 'loesung'), inklusivitaet: seite(y, typ === 'plattform' || typ === 'loesung') };
 }
 
-function gmKompassSvg(gm, opt) {
-  const o = opt || {}, EN = o.sprache === 'en', N = GM_NAMEN[EN ? 'en' : 'de'];
-  if (!gm || (gm.typ !== 'unklar' && GM_TYPEN.indexOf(gm.typ) < 0)) return '';
-  const e = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const kurz = (v, n) => { const z = Array.from(String(v || '').trim()); return z.length > n ? z.slice(0, n - 1).join('').trim() + '…' : z.join(''); };
-  const NAVY = '#0b1830', ROT = '#e0330b', GRAU = '#7a8496';
-  const B = 440, L = 30, O = 8, S = 400, M = S / 2, R = v => Math.round(v * 10) / 10;
-  const unklar = gm.typ === 'unklar';
+/* Kurze Erklärung je Feld, zweizeilig */
+const GM_ERKLAERT = {
+  de: { plattform: ['Standard, viele Leistungen', 'an einem Ort'], loesung: ['Nach Maß, alles', 'aus einer Hand'], produkt: ['Fertiges Angebot,', 'klar umrissen'], projekt: ['Nach Maß, ein', 'Auftrag nach dem anderen'] },
+  en: { plattform: ['Standard, many services', 'in one place'], loesung: ['Made to measure,', 'everything from one source'], produkt: ['Finished offer,', 'clearly defined'], projekt: ['Made to measure,', 'one job after another'] },
+};
+const gmErklaert = (typ, sprache) => (GM_ERKLAERT[sprache === 'en' ? 'en' : 'de'][typ] || []).join(' ');
+const GM_FARBE = { navy: '#0b1830', signal: '#ff4a1c', grau: '#4a5568', feld: '#f3f5fa', hier: '#d5f7f0', mint: '#5eead4' };
+const GM_SCHRIFT = 'Inter Tight,Helvetica Neue,Helvetica,Arial,sans-serif';
+/* Felder von oben links nach unten rechts: [Typ, Spalte, Zeile] */
+const GM_FELDER = [['plattform', 0, 0], ['loesung', 1, 0], ['produkt', 0, 1], ['projekt', 1, 1]];
+const gmEsc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  /* Punkte: kleiner Rand zum Rahmen, im eigenen Feld, mit Mindestabstand zueinander */
+/* Große Karte. opt.eng: schmale Fassung für das Handy, ohne Erklärungen in den Feldern. */
+function gmKompassSvg(gm, opt) {
+  const o = opt || {}, EN = o.sprache === 'en', N = GM_NAMEN[EN ? 'en' : 'de'], E = GM_ERKLAERT[EN ? 'en' : 'de'], eng = !!o.eng;
+  if (!gm || (gm.typ !== 'unklar' && GM_TYPEN.indexOf(gm.typ) < 0)) return '';
+  const e = gmEsc, F = GM_FARBE;
+  const kurz = (v, n) => { const z = Array.from(String(v || '').trim()); return z.length > n ? z.slice(0, n - 1).join('').trim() + '…' : z.join(''); };
+  const B = eng ? 520 : 1000, H = eng ? 620 : 640, L = 40, SX = B - L, SY = H - 46, MX = SX / 2, MY = SY / 2, R = v => Math.round(v * 10) / 10;
+  const unklar = gm.typ === 'unklar', FG = eng ? 20 : 23, FK = 18;
+
+  /* Feldnamen sitzen fest in den äußeren Ecken; Punkte und Beschriftungen weichen ihnen aus */
+  const belegt = [];
+  const felder = GM_FELDER.map(([id, sp, ze]) => {
+    const x = sp ? B - 24 : L + 24, an = sp ? 'end' : 'start', y = ze ? SY - (eng ? 22 : 64) : 44, b = eng ? N[id].length * 16 : 235, h = eng ? 34 : 84;
+    belegt.push([sp ? x - b : x, y - 28, sp ? x : x + b, y - 28 + h]);
+    return `<rect x="${L + sp * (MX + 2)}" y="${ze * (MY + 2)}" width="${MX - 2}" height="${MY - 2}" fill="${id === gm.typ ? F.hier : F.feld}"/>`
+      + `<text x="${x}" y="${y}" text-anchor="${an}" font-size="30" font-weight="800" letter-spacing="-1" fill="${F.navy}">${e(N[id])}</text>`
+      + (eng ? '' : E[id].map((z, i) => `<text x="${x}" y="${y + 25 + i * 21}" text-anchor="${an}" font-size="17" fill="${F.grau}">${e(z)}</text>`).join(''));
+  }).join('');
+
   const punkte = [];
   let strecke = null; // Pfeil von der Firma zum Ziel; Wettbewerber halten Abstand
   const abstand = (p, [a, b]) => { const dx = b.x - a.x, dy = b.y - a.y, w = Math.max(0, Math.min(1, ((p[0] - a.x) * dx + (p[1] - a.y) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(p[0] - a.x - w * dx, p[1] - a.y - w * dy); };
+  const imNamen = (p, r) => belegt.some(k => p[0] + r > k[0] && p[0] - r < k[2] && p[1] + r > k[1] && p[1] - r < k[3]);
   const setze = (roh, typ, r, art, name) => {
-    const a = gmAchsen(roh, typ), rand = r + 8, fest = GM_TYPEN.indexOf(typ) > -1;
+    const a = gmAchsen(roh, typ), rand = r + 14, fest = GM_TYPEN.indexOf(typ) > -1;
     const rechts = a.individualisierung > 50, oben = a.inklusivitaet > 50;
-    const x0 = L + (fest && rechts ? M : 0) + rand, x1 = L + (fest && !rechts ? M : S) - rand;
-    const y0 = O + (fest && !oben ? M : 0) + rand, y1 = O + (fest && oben ? M : S) - rand;
+    const x0 = L + (fest && rechts ? MX : 0) + rand, x1 = L + (fest && !rechts ? MX : SX) - rand;
+    const y0 = (fest && !oben ? MY : 0) + rand, y1 = (fest && oben ? MY : SY) - rand;
     const klemm = (x, y) => [Math.max(x0, Math.min(x1, x)), Math.max(y0, Math.min(y1, y))];
-    const start = klemm(L + a.individualisierung / 100 * S, O + S - a.inklusivitaet / 100 * S);
-    const frei = p => punkte.every(q => Math.hypot(q.x - p[0], q.y - p[1]) >= (art === 'ziel' ? 64 : q.art === 'wettbewerb' ? 26 : 38)) && (!strecke || abstand(p, strecke) >= r + 9);
+    const start = klemm(L + a.individualisierung / 100 * SX, SY - a.inklusivitaet / 100 * SY);
+    const frei = p => !imNamen(p, r + 4) && punkte.every(q => Math.hypot(q.x - p[0], q.y - p[1]) >= (art === 'ziel' ? 96 : q.art === 'wettbewerb' ? 40 : 58)) && (!strecke || abstand(p, strecke) >= r + 14);
     let p = start;
-    for (let d = 8; !frei(p) && d <= 120; d += 8) {
-      for (let w = 0; w < 12 && !frei(p); w++) { const v = klemm(start[0] + d * Math.cos(w * Math.PI / 6 - Math.PI / 4), start[1] + d * Math.sin(w * Math.PI / 6 - Math.PI / 4)); if (frei(v)) p = v; }
+    for (let d = 10; !frei(p) && d <= 260; d += 10) {
+      for (let w = 0; w < 16 && !frei(p); w++) { const v = klemm(start[0] + d * Math.cos(w * Math.PI / 8 - Math.PI / 4), start[1] + d * Math.sin(w * Math.PI / 8 - Math.PI / 4)); if (frei(v)) p = v; }
     }
     const neu = { x: p[0], y: p[1], r, art, name };
     punkte.push(neu);
     return neu;
   };
-  const firma = setze(gm.achsen, gm.typ, 10, 'firma', kurz(o.firma || (EN ? 'You' : 'Du'), 20));
-  const ziel = !unklar && gm.ziel && GM_TYPEN.indexOf(gm.ziel.typ) > -1 ? setze(gm.ziel.achsen, gm.ziel.typ, 10, 'ziel', EN ? 'Target' : 'Ziel') : null;
+  const firma = setze(gm.achsen, gm.typ, 17, 'firma', kurz(o.firma || (EN ? 'You' : 'Du'), 20));
+  const ziel = !unklar && gm.ziel && GM_TYPEN.indexOf(gm.ziel.typ) > -1 ? setze(gm.ziel.achsen, gm.ziel.typ, 17, 'ziel', EN ? 'Target' : 'Ziel') : null;
   if (ziel) strecke = [firma, ziel];
   (Array.isArray(gm.wettbewerber) ? gm.wettbewerber : []).filter(w => w && w.name && GM_TYPEN.indexOf(w.typ) > -1).slice(0, 3)
-    .forEach(w => setze(w.achsen, w.typ, 5.5, 'wettbewerb', kurz(w.name, 20)));
+    .forEach(w => setze(w.achsen, w.typ, 9, 'wettbewerb', kurz(w.name, 20)));
 
-  /* Belegte Flächen [x0,y0,x1,y1]: Punkte und Pfeil, dann Feldnamen, dann Beschriftungen */
-  const belegt = punkte.map(p => [p.x - p.r - 3, p.y - p.r - 3, p.x + p.r + 3, p.y + p.r + 3]);
+  punkte.forEach(p => belegt.push([p.x - p.r - 4, p.y - p.r - 4, p.x + p.r + 4, p.y + p.r + 4]));
   let pfeil = '';
   if (ziel) {
     const dx = ziel.x - firma.x, dy = ziel.y - firma.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
-    const ax = firma.x + ux * 14, ay = firma.y + uy * 14, sx = ziel.x - ux * 14, sy = ziel.y - uy * 14, bx = sx - ux * 11, by = sy - uy * 11;
-    pfeil = `<line x1="${R(ax)}" y1="${R(ay)}" x2="${R(bx)}" y2="${R(by)}" stroke="${ROT}" stroke-width="2.5"/><polygon points="${R(sx)},${R(sy)} ${R(bx - uy * 6)},${R(by + ux * 6)} ${R(bx + uy * 6)},${R(by - ux * 6)}" fill="${ROT}"/>`;
-    for (let i = 14; i < d - 10; i += 6) belegt.push([firma.x + ux * i - 4, firma.y + uy * i - 4, firma.x + ux * i + 4, firma.y + uy * i + 4]);
+    const ax = firma.x + ux * 25, ay = firma.y + uy * 25, sx = ziel.x - ux * 22, sy = ziel.y - uy * 22, bx = sx - ux * 20, by = sy - uy * 20;
+    pfeil = `<line x1="${R(ax)}" y1="${R(ay)}" x2="${R(bx)}" y2="${R(by)}" stroke="${F.signal}" stroke-width="6"/><polygon points="${R(sx)},${R(sy)} ${R(bx - uy * 12)},${R(by + ux * 12)} ${R(bx + uy * 12)},${R(by - ux * 12)}" fill="${F.signal}"/>`;
+    for (let i = 24; i < d - 18; i += 8) belegt.push([firma.x + ux * i - 7, firma.y + uy * i - 7, firma.x + ux * i + 7, firma.y + uy * i + 7]);
   }
   const ueber = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
-  const raus = a => Math.max(0, L + 3 - a[0]) + Math.max(0, a[2] - L - S + 3) + Math.max(0, O + 3 - a[1]) + Math.max(0, a[3] - O - S + 3);
+  const raus = a => Math.max(0, L + 4 - a[0]) + Math.max(0, a[2] - B + 4) + Math.max(0, 4 - a[1]) + Math.max(0, a[3] - SY + 4);
   /* Beste Stelle: ohne Überdeckung, möglichst nicht auf den Mittellinien, frühere Kandidaten bevorzugt */
-  const linien = [[L + M - 1, O, L + M + 1, O + S], [L, O + M - 1, L + S, O + M + 1]];
+  const linien = [[L + MX - 3, 0, L + MX + 3, SY], [L, MY - 3, B, MY + 3]];
   const waehle = kandidaten => {
     let gut = kandidaten[0], tief = Infinity;
     kandidaten.forEach((k, i) => { const w = belegt.reduce((n, b) => n + ueber(k.box, b), 0) * 10 + linien.reduce((n, b) => n + ueber(k.box, b), 0) + raus(k.box) * 2000 + i; if (w < tief) { tief = w; gut = k; } });
     return gut;
   };
   const beste = kandidaten => { const k = waehle(kandidaten); belegt.push(k.box); return k; };
-  const kasten = (x, y, b, h, anker) => { const x0 = anker === 'end' ? x - b : anker === 'middle' ? x - b / 2 : x; return { x, y, anker, box: [x0 - 2, y - h * 0.8, x0 + b + 2, y + h * 0.28] }; };
-
-  const felder = [['plattform', 0, 0], ['loesung', 1, 0], ['produkt', 0, 1], ['projekt', 1, 1]].map(([id, sp, ze]) => {
-    const l = L + sp * M + 12, r = L + (sp + 1) * M - 12, u = O + (ze + 1) * M - 13, ob = O + ze * M + 24, b = N[id].length * 9.6;
-    const aussen = sp ? [r, 'end'] : [l, 'start'], innen = sp ? [l, 'start'] : [r, 'end'], ya = ze ? u : ob, yi = ze ? ob : u;
-    const k = beste([[aussen, ya], [innen, ya], [aussen, yi], [innen, yi]].map(([[x, an], y]) => kasten(x, y, b, 16, an)));
-    return `<text x="${R(k.x)}" y="${R(k.y)}" text-anchor="${k.anker}" font-size="16" font-weight="700" fill="${NAVY}" fill-opacity=".62">${e(N[id])}</text>`;
-  }).join('');
-
+  const kasten = (x, y, b, h, anker) => { const x0 = anker === 'end' ? x - b : anker === 'middle' ? x - b / 2 : x; return { x, y, anker, box: [x0 - 3, y - h * 0.8, x0 + b + 3, y + h * 0.28] }; };
   const schilder = punkte.map(p => {
-    const gross = p.art !== 'wettbewerb', fs = gross ? 15 : 13, b = Array.from(p.name).length * fs * (gross ? 0.6 : 0.56), ab = p.r + 7, k = [];
-    (p.x > L + M ? [-1, 1] : [1, -1]).forEach(sr => [0, -14, 14, -24, 24].forEach(v => k.push(kasten(p.x + sr * (v ? ab - 3 : ab), p.y + fs * 0.35 + v, b, fs, sr > 0 ? 'start' : 'end'))));
-    [-(p.r + 8), p.r + fs + 3].forEach(v => [0, -b / 4, b / 4, -b / 2, b / 2].forEach(h => k.push(kasten(p.x + h, p.y + v, b, fs, 'middle'))));
+    const gross = p.art !== 'wettbewerb', fs = gross ? FG : FK, b = Array.from(p.name).length * fs * (gross ? 0.58 : 0.54), ab = p.r + 11, k = [];
+    (p.x > L + MX ? [-1, 1] : [1, -1]).forEach(sr => [0, -20, 20, -34, 34].forEach(v => k.push(kasten(p.x + sr * (v ? ab - 5 : ab), p.y + fs * 0.35 + v, b, fs, sr > 0 ? 'start' : 'end'))));
+    [-(p.r + 11), p.r + fs + 5].forEach(v => [0, -b / 4, b / 4, -b / 2, b / 2].forEach(h => k.push(kasten(p.x + h, p.y + v, b, fs, 'middle'))));
     return { p, fs, gross, k, wahl: null };
   });
   /* zwei Durchgänge: im zweiten kennt jede Beschriftung alle anderen */
   for (let n = 0; n < 2; n++) schilder.forEach(t => { if (t.wahl) belegt.splice(belegt.indexOf(t.wahl.box), 1); t.wahl = beste(t.k); });
-  const namen = schilder.map(({ p, fs, gross, wahl: t }) => `<text x="${R(t.x)}" y="${R(t.y)}" text-anchor="${t.anker}" font-size="${fs}" font-weight="${gross ? 700 : 500}" fill="${p.art === 'wettbewerb' ? NAVY : unklar ? '#4a5568' : ROT}" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${e(p.name)}</text>`).join('');
-
-  const kreise = punkte.map(p => p.art === 'ziel' ? `<circle cx="${R(p.x)}" cy="${R(p.y)}" r="${p.r - 1.5}" fill="#fff" stroke="${ROT}" stroke-width="3"/>`
-    : `<circle cx="${R(p.x)}" cy="${R(p.y)}" r="${p.r}" fill="${p.art === 'firma' ? (unklar ? GRAU : ROT) : NAVY}"/>`).join('');
-  const achse = (x, y, an, text, dreh) => `<text x="${x}" y="${y}" text-anchor="${an}" font-size="13" fill="${NAVY}"${dreh ? ` transform="rotate(-90 ${x} ${y})"` : ''}>${text}</text>`;
+  const namen = schilder.map(({ p, fs, gross, wahl: t }) => `<text x="${R(t.x)}" y="${R(t.y)}" text-anchor="${t.anker}" font-size="${fs}" font-weight="${gross ? 800 : 600}" fill="${F.navy}">${e(p.name)}</text>`).join('');
+  const kreise = punkte.map(p => p.art === 'ziel' ? `<circle cx="${R(p.x)}" cy="${R(p.y)}" r="${p.r - 3}" fill="#fff" stroke="${F.signal}" stroke-width="6"/>`
+    : `<circle cx="${R(p.x)}" cy="${R(p.y)}" r="${p.r}" fill="${p.art === 'firma' ? (unklar ? '#7a8496' : F.signal) : F.navy}"/>`).join('');
+  const achse = (x, y, an, text, fett, dreh) => `<text x="${x}" y="${y}" text-anchor="${an}" font-size="${fett ? 18 : 17}"${fett ? ' font-weight="700"' : ''} fill="${fett ? F.navy : F.grau}"${dreh ? ` transform="rotate(-90 ${x} ${y})"` : ''}>${text}</text>`;
   const alt = unklar ? (EN ? 'Classification not clear' : 'Einordnung nicht eindeutig')
     : `${firma.name}: ${N[gm.typ]}${ziel ? `, ${EN ? 'target' : 'Ziel'}: ${N[gm.ziel.typ]}` : ''}`;
-  return `<svg class="sw-gm-svg" xmlns="http://www.w3.org/2000/svg" width="${B}" height="${B}" viewBox="0 0 ${B} ${B}" role="img" aria-label="${e((EN ? 'Business model compass. ' : 'Geschäftsmodell-Kompass. ') + alt)}" font-family="Helvetica Neue,Helvetica,Arial,sans-serif">`
-    + `<rect width="${B}" height="${B}" fill="#fff"/><g fill="none" stroke="${NAVY}" stroke-width="1"><rect x="${L}" y="${O}" width="${S}" height="${S}"/><path d="M${L + M} ${O}V${O + S}M${L} ${O + M}H${L + S}"/></g>`
-    + achse(L, O + S + 20, 'start', EN ? 'standardised' : 'standardisiert') + achse(L + S, O + S + 20, 'end', EN ? 'customised' : 'individualisiert')
-    + achse(18, O + S, 'start', EN ? 'focused' : 'fokussiert', true) + achse(18, O, 'end', EN ? 'inclusive' : 'inklusiv', true)
-    + felder + namen + pfeil + kreise + '</svg>';
+  return `<svg class="sw-gm-svg ${eng ? 'sw-gm-eng' : 'sw-gm-breit'}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${B} ${H}" ${eng ? 'aria-hidden="true"' : `role="img" aria-label="${e((EN ? 'Business model compass. ' : 'Geschäftsmodell-Kompass. ') + alt)}"`} font-family="${GM_SCHRIFT}">${felder}`
+    + achse(L + 4, H - 10, 'start', 'Standard') + achse(L + MX, H - 10, 'middle', EN ? 'made to measure →' : 'nach Maß →', true) + achse(B - 4, H - 10, 'end', EN ? 'individual' : 'individuell')
+    + achse(24, SY - 4, 'start', EN ? 'single' : 'einzeln', false, true) + achse(24, MY, 'middle', EN ? 'more services →' : 'mehr Leistung →', true, true) + achse(24, 4, 'end', EN ? 'comprehensive' : 'umfassend', false, true)
+    + pfeil + kreise + namen + '</svg>';
+}
+
+/* Richtung eines Weges auf der Karte, vom heutigen Typ zum Zieltyp */
+function gmRichtung(von, nach, sprache) {
+  const EN = sprache === 'en', f = t => GM_FELDER.find(x => x[0] === t) || GM_FELDER[2], a = f(von), b = f(nach), dx = b[1] - a[1], dy = a[2] - b[2];
+  if (!dx && !dy) return EN ? 'Stay' : 'Bleiben';
+  if (dx && dy) return 'Diagonal';
+  return dx ? (dx > 0 ? (EN ? 'To the right' : 'Nach rechts') : (EN ? 'To the left' : 'Nach links')) : (dy > 0 ? (EN ? 'Upwards' : 'Nach oben') : (EN ? 'Downwards' : 'Nach unten'));
+}
+
+/* Kleine Karte zu einem einzelnen Weg: Pfeil vom heutigen Punkt ins Zielfeld, beim Bleiben ein Ring */
+function gmWegSvg(typ, achsen, nach, sprache) {
+  const F = GM_FARBE, N = GM_NAMEN[sprache === 'en' ? 'en' : 'de'], S = 300, M = 150, R = v => Math.round(v * 10) / 10;
+  const p = gmAchsen(achsen, typ), innen = v => Math.max(16, Math.min(84, v)), z = GM_FELDER.find(f => f[0] === nach), v = GM_FELDER.find(f => f[0] === typ);
+  if (!z || !v) return '';
+  /* Punkt nicht auf den Feldnamen in den Ecken */
+  const mitte = (w, seite) => (seite ? Math.max(62, Math.min(80, w)) : Math.max(20, Math.min(38, w)));
+  const x = innen(mitte(p.individualisierung, v[1])) / 100 * S, y = S - innen(mitte(p.inklusivitaet, v[2] === 0)) / 100 * S;
+  const zx = z[1] === v[1] ? x : z[1] * M + M / 2, zy = z[2] === v[2] ? y : z[2] * M + M / 2;
+  let s = `<svg class="sw-weg-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${S} ${S}" aria-hidden="true" font-family="${GM_SCHRIFT}">`;
+  GM_FELDER.forEach(([id, sp, ze]) => {
+    s += `<rect x="${sp * (M + 2)}" y="${ze * (M + 2)}" width="${M - 2}" height="${M - 2}" fill="${id === nach ? F.mint : id === typ ? F.hier : F.feld}"/>`
+      + `<text x="${sp ? S - 11 : 11}" y="${ze ? S - 12 : 24}" text-anchor="${sp ? 'end' : 'start'}" font-size="16" font-weight="${id === nach ? 800 : 600}" fill="${id === nach ? F.navy : F.grau}">${gmEsc(N[id])}</text>`;
+  });
+  if (typ === nach) s += `<circle cx="${R(x)}" cy="${R(y)}" r="23" fill="none" stroke="${F.signal}" stroke-width="4"/>`;
+  else {
+    const d = Math.hypot(zx - x, zy - y), ux = (zx - x) / d, uy = (zy - y) / d, bx = zx - ux * 19, by = zy - uy * 19;
+    s += `<line x1="${R(x + ux * 17)}" y1="${R(y + uy * 17)}" x2="${R(bx)}" y2="${R(by)}" stroke="${F.signal}" stroke-width="6"/><polygon points="${R(zx)},${R(zy)} ${R(bx - uy * 12)},${R(by + ux * 12)} ${R(bx + uy * 12)},${R(by - ux * 12)}" fill="${F.signal}"/>`;
+  }
+  return s + `<circle cx="${R(x)}" cy="${R(y)}" r="11" fill="${F.signal}"/></svg>`;
 }
 
 
@@ -300,21 +341,42 @@ function swissHtml(daten, opt) {
     const SICH = { hoch: [3, t('Hohe Sicherheit', 'High confidence')], mittel: [2, t('Mittlere Sicherheit', 'Medium confidence')], niedrig: [1, t('Grobe Schätzung', 'Rough estimate')] };
     const UH = { quelle: t('Quelle', 'Source'), website: t('Von deiner Seite', 'From your site'), benchmark: t('Branchenwert', 'Industry figure'), annahme: t('Annahme', 'Assumption') };
     const si = SICH[us.sicherheit] || SICH.niedrig;
-    const spanne = us.von && us.bis ? `${esc(us.von)}<i>–</i>${esc(us.bis)}` : esc(us.von || us.bis);
-    const kpis = bvAlle.filter(b => b && b.kennzahl && b.branchenwert).slice(0, 4);
+    const spanne = us.von && us.bis ? `${esc(us.von)}${t(' bis ', ' to ')}${esc(us.bis)}` : esc(us.von || us.bis);
+    // Zahl oder Spanne aus einem Text lesen: „1,5 bis 2,5 %“ wird [0.015, 0.025]
+    const lies = v => {
+      const txt = String(v || ''), f = /%/.test(txt) ? 0.01 : /\b(Mio|million|mn)\b/i.test(txt) ? 1e6 : /\b(Tsd|tausend|thousand)\b/i.test(txt) ? 1e3 : 1;
+      const z = (txt.match(/\d+(?:[.,]\d+)*/g) || []).map(x => parseFloat(x.replace(/[.,](?=\d{3}(?!\d))/g, '').replace(',', '.')) * f).filter(isFinite);
+      return z.length ? [z[0], z.length > 1 ? z[1] : z[0]] : null;
+    };
+    const ohneCa = v => String(v || '').replace(/^\s*(ca\.|circa|etwa|rund|approx\.?|about|≈|~)\s*/i, '');
+    // Ältere Reports haben Zahl und Begründung in einem Feld
+    const kaesten = liste(us.annahmen).slice(0, 4).map(a0 => { const w = ohneCa(a0.wert), m = !a0.grund && w.length > 20 ? /^(.*?\d[^,;(:]*?)\s*[,;(:]\s*(\D.*)$/.exec(w) : null;
+      return { name: a0.groesse, wert: m ? m[1] : w, grund: a0.grund || (m ? m[2].replace(/\)$/, '') : ''), herkunft: a0.herkunft, url: a0.quelle_url }; });
+    // „×“ nur zeigen, wenn die Kästen malgenommen wirklich die Spanne ergeben; fehlen nur die 12 Monate, kommen sie dazu
+    const werte = kaesten.map(x => lies(x.wert)), von = lies(us.von || us.bis), bisZ = lies(us.bis || us.von);
+    let mal = false;
+    if (kaesten.length > 1 && werte.every(Boolean) && von && bisZ && von[0] > 0 && bisZ[0] > 0) {
+      const u = werte.reduce((n, x) => n * x[0], 1), o = werte.reduce((n, x) => n * x[1], 1), passt = f => [u * f / von[0], o * f / bisZ[0]].every(v => v > 0.6 && v < 1.7);
+      if (passt(1)) mal = true;
+      else if (kaesten.length < 4 && passt(12)) { mal = true; kaesten.push({ name: t('Monate', 'Months'), wert: '12', grund: t('Ein ganzes Jahr', 'A full year'), herkunft: 'fest' }); }
+    }
+    UH.fest = t('Fest', 'Fixed');
+    const gr = l => { const n = Math.max(0, ...l.map(v => ohneStriche('>' + String(v) + '<', EN).length - 2)); return n > 26 ? ' sw-uz-xs' : n > 13 ? ' sw-uz-s' : n > 8 ? ' sw-uz-m' : ''; };
+    const kpis = bvAlle.filter(b => b && b.kennzahl && b.branchenwert).slice(0, 3);
+    const anteil = v => { const m = /(\d+)\s*(?:von|of|out of)\s*(\d+)/i.exec(v); if (m) return +m[2] ? Math.min(100, m[1] / m[2] * 100) : null; const z = /%/.test(v) ? lies(v) : null; return z ? Math.min(100, (z[0] + z[1]) / 2 * 100) : null; };
+    const duDa = kpis.some(b => b.du), grU = gr(kaesten.map(x => x.wert)), grK = gr(kpis.map(b => b.branchenwert)); // alle Zahlen einer Reihe gleich groß
     teile.push(`<section class="sw-plakat sw-stein sw-umsatz" aria-labelledby="sw-us-h">
-  <div class="sw-raster sw-kopf">
-    <div class="sw-s-links"><p class="sw-marke-klein">${t('Umsatz und Verkäufe · Schätzung', 'Revenue and sales · estimate')}</p>${h(2, 'sw-titel-m sw-abstand', t('Was du wahrscheinlich umsetzt', 'What you probably turn over'), ' id="sw-us-h"')}
-      ${us.einordnung ? `<p class="sw-text sw-us-text">${esc(us.einordnung)}</p>` : ''}</div>
-    <div class="sw-s-rechts sw-unten">
-      <p class="sw-us-spanne">${spanne}</p><p class="sw-us-zeit">${esc(us.zeitraum || t('pro Jahr', 'per year'))}</p>
-      ${us.bestellungen ? `<p class="sw-us-best"><b>≈ ${esc(us.bestellungen)}</b> ${t('Bestellungen oder Aufträge', 'orders or jobs')}</p>` : ''}
-      <p class="sw-us-sicher"><span class="sw-us-sig" aria-hidden="true">${[1, 2, 3].map(b => `<i class="${b <= si[0] ? 'an' : ''}"></i>`).join('')}</span>${esc(si[1])}</p>
-    </div>
+  <div class="sw-kopf sw-kopf2">
+    <div><p class="sw-marke-klein">${t('Umsatz und Verkäufe · Schätzung', 'Revenue and sales · estimate')}</p>${h(2, 'sw-titel-m sw-abstand', t('So viel Umsatz ist heute plausibel', 'How much revenue is plausible today'), ' id="sw-us-h"')}</div>
+    ${us.einordnung ? `<p class="sw-text">${esc(us.einordnung)}</p>` : ''}
   </div>
-  ${us.rechnung ? `<p class="sw-us-rechnung">${esc(us.rechnung)}</p>` : ''}
-  ${liste(us.annahmen).length ? `<dl class="sw-sz-annahmen sw-us-annahmen">${liste(us.annahmen).map(a => `<div><dt>${esc(a.groesse)}</dt><dd>${esc(a.wert)}<span class="sw-us-h sw-us-h-${esc(a.herkunft)}">${a.quelle_url ? link(a.quelle_url, UH[a.herkunft] || a.herkunft) : esc(UH[a.herkunft] || a.herkunft)}</span></dd></div>`).join('')}</dl>` : ''}
-  ${kpis.length ? `${h(3, 'sw-titel-s sw-oben', t('Kennzahlen, die deine Verkäufe bestimmen', 'Key figures that drive your sales'))}<ul class="sw-uk">${kpis.map(b => `<li><p class="sw-uk-n">${esc(b.kennzahl)}</p><p class="sw-uk-w"><span><small>${t('Du', 'You')}</small>${b.du ? esc(b.du) : '–'}</span><span><small>${t('Branche', 'Industry')}</small>${esc(b.branchenwert)}</span></p></li>`).join('')}</ul>` : ''}
+  ${kaesten.length ? `<ol class="sw-ug sw-n${kaesten.length}${mal ? ' sw-ug-mal' : ''}">${kaesten.map(x => `<li><p class="sw-ug-n">${esc(x.name)}</p><p class="sw-ug-w${grU}">${esc(x.wert)}</p><p class="sw-ug-g">${esc(x.grund)}</p><p class="sw-ug-h sw-ug-${esc(x.herkunft)}">${x.url ? link(x.url, UH[x.herkunft] || x.herkunft) : esc(UH[x.herkunft] || x.herkunft)}</p></li>`).join('')}</ol>` : ''}
+  <div class="sw-ue">
+    <p class="sw-ue-n">${t('Geschätzter Umsatz', 'Estimated revenue')} ${esc(us.zeitraum || t('pro Jahr', 'per year'))}</p>
+    <p class="sw-ue-w">${spanne}</p>
+    <p class="sw-ue-t">${us.bestellungen ? `${t('Bestellungen oder Aufträge', 'Orders or jobs')}: ${esc(ohneCa(us.bestellungen))}. ` : ''}${esc(si[1])}.</p>
+  </div>
+  ${kpis.length ? `${h(3, 'sw-titel-s sw-uk-titel', t('Branchenwerte, die deine Verkäufe bestimmen', 'Industry figures that drive your sales'))}<ul class="sw-uk sw-n${kpis.length}">${kpis.map(b => { const p = anteil(b.branchenwert); return `<li><p class="sw-uk-n">${esc(b.kennzahl)}</p><p class="sw-uk-z${grK}">${esc(b.branchenwert)}</p><span class="sw-uk-b${p == null ? ' sw-uk-leer' : ''}" aria-hidden="true"><i style="width:${p == null ? 0 : Math.max(1, Math.round(p))}%"></i></span><p class="sw-uk-t">${esc(b.einordnung || b.erklaerung || '')}</p>${duDa ? `<p class="sw-uk-du"><b>${t('Du', 'You')}:</b> ${b.du ? esc(b.du) : t('nicht öffentlich sichtbar', 'not publicly visible')}</p>` : ''}</li>`; }).join('')}</ul>` : ''}
   <p class="sw-klein sw-sz-hinweis">${esc(us.methode ? us.methode + ' ' : '')}${t('Eine Schätzung aus öffentlichen Signalen, keine Kenntnis deiner echten Zahlen. Mit deinen Zahlen aus Shop oder Buchhaltung wird es genau.', 'An estimate from public signals, without knowing your real figures. With your numbers from the shop or accounting it becomes exact.')}</p>
 </section>`);
   }
@@ -521,29 +583,32 @@ function swissHtml(daten, opt) {
   if (ws.length || wRoh.length) {
     const wett2 = syn.wettbewerb || {};
     const WIRK = { stark: t('Wirkt stark', 'Works well'), mittel: t('Wirkt teilweise', 'Works partly'), schwach: t('Wirkt kaum', 'Barely works'), unklar: t('Wirkung unklar', 'Effect unclear') };
-    const mitUmsatz = akteure.some(a => a.umsatz);
-    const zeilen = akteure.map(a => { const st = sterneZahl(a.bewertung), aktiv = a.kanaele.filter(k => k && (k.stufe === 'aktiv' || k.stufe === 'gelegentlich')).length; return `<tr class="${a.du ? 'sw-vg-du' : ''}"><th scope="row">${esc(a.name)}</th>
-      <td><span class="sw-vg-zahl">${st == null ? '–' : esc(a.bewertung.sterne) + ' ★'}</span>${balken(st || 0, 5)}<span class="sw-vg-klein">${st == null ? t('keine Angabe', 'not found') : `${a.bewertung.anzahl ? esc(a.bewertung.anzahl) + ' · ' : ''}${link(a.bewertung.quelle_url, a.bewertung.plattform || t('Quelle', 'Source'))}`}</span></td>
-      <td><span class="sw-vg-zahl">${a.ki == null ? '–' : `${a.ki}/${getestet}`}</span>${balken(a.ki || 0, getestet, 'sw-vb-signal')}<span class="sw-vg-klein">${t('KI-Antworten', 'AI answers')}</span></td>
-      <td><span class="sw-vg-zahl">${a.sp && a.sp.gezaehlt ? `${a.sp.erfuellt}/${a.sp.gezaehlt}` : '–'}</span>${balken(a.sp ? a.sp.erfuellt : 0, a.sp ? a.sp.gezaehlt : 0, 'sw-vb-grau')}<span class="sw-vg-klein">${t('Website-Check', 'Website check')}</span></td>
-      <td><span class="sw-vg-zahl">${a.kanaele.length ? aktiv : '–'}</span><span class="sw-vg-punkte">${KANAL_ALLE.map(k => { const x = stufeVon(a, k); return `<i class="${x && (x.stufe === 'aktiv' || x.stufe === 'gelegentlich') ? 'an' : ''}"></i>`; }).join('')}</span><span class="sw-vg-klein">${t('aktive Kanäle', 'active channels')}</span></td>
-      ${mitUmsatz ? `<td><span class="sw-vg-zahl">${a.umsatz ? esc(a.umsatz.umsatz) : '–'}</span><span class="sw-vg-klein">${a.umsatz ? `${esc(a.umsatz.umsatz_jahr || '')} · ${link(a.umsatz.umsatz_quelle_url, t('Quelle', 'Source'))}` : t('nicht öffentlich', 'not public')}</span></td>` : ''}</tr>`; }).join('');
-    const vergleich = `<div class="sw-tabelle-wrap"><table class="sw-vg"><thead><tr><th scope="col"><span class="sw-vh">${t('Anbieter', 'Provider')}</span></th><th scope="col">${t('Bewertungen', 'Reviews')}</th><th scope="col">${t('Von der KI genannt', 'Named by AI')}</th><th scope="col">${t('Website', 'Website')}</th><th scope="col">${t('Kanäle', 'Channels')}</th>${mitUmsatz ? `<th scope="col">${t('Umsatz', 'Revenue')}</th>` : ''}</tr></thead><tbody>${zeilen}</tbody></table></div>`;
-    const karten = ws.length ? `<div class="sw-wk-raster">${ws.map(w => `<article class="sw-wk">
-      <header class="sw-wk-kopf">${h(3, 'sw-wk-name', esc(w.name))}<span class="sw-pill sw-pill-${esc(w.wirkung || 'unklar')}">${esc(WIRK[w.wirkung] || WIRK.unklar)}</span></header>
-      ${w.positionierung ? `<p class="sw-wk-pos">${esc(w.positionierung)}</p>` : ''}
-      ${liste(w.schwerpunkte).length ? `<div class="sw-wk-block"><p class="sw-wk-label">${t('Strategie', 'Strategy')}</p><ul class="sw-chips2">${liste(w.schwerpunkte).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
-      ${liste(w.massnahmen).length ? `<div class="sw-wk-block"><p class="sw-wk-label">Marketing</p><ul class="sw-wk-mass">${liste(w.massnahmen).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
-      ${w.wirkung_grund ? `<p class="sw-wk-grund">${esc(w.wirkung_grund)}</p>` : ''}
-      ${w.lernen ? `<p class="sw-wk-lernen"><b>${t('Übernehmen', 'Adopt')}</b>${esc(w.lernen)}</p>` : ''}
-    </article>`).join('')}</div>` : '';
+    const klein = v => String(v || '').toLowerCase().trim();
+    const strat = a => (a.du ? null : ws.find(w => klein(w.name) === klein(a.name)) || null);
+    // Mitbewerber, die nur in den Strategien stehen, bekommen ebenfalls eine Spalte
+    const sp5 = akteure.concat(ws.filter(w => !akteure.some(a => klein(a.name) === klein(w.name))).map(w => ({ name: w.name, kanaele: [], ki: null }))).slice(0, 5);
+    const grau = x => `<span class="sw-vt-x">${x}</span>`;
+    const gross = (v, n) => `<strong>${esc(v)}</strong> / ${esc(n)}`;
+    const aktive = a => a.kanaele.filter(k => k && (k.stufe === 'aktiv' || k.stufe === 'gelegentlich'));
+    const reihe = (titel, zelle, cls) => { const z = sp5.map(zelle); return z.some(Boolean) ? `<tr${cls ? ` class="${cls}"` : ''}><th scope="row">${titel}</th>${z.map((v, i) => `<td${sp5[i].du ? ' class="sw-vt-du"' : ''}>${v || grau(t('nicht gefunden', 'not found'))}</td>`).join('')}</tr>` : ''; };
+    const zuerst = (wIdeen[0] || {}).titel;
+    const vergleich = `<div class="sw-tabelle-wrap"><table class="sw-vt" style="--vt:${112 + sp5.length * 145}px"><thead><tr><th scope="col" class="sw-vt-l"><span class="sw-vh">${t('Vergleich', 'Comparison')}</span></th>${sp5.map(a => `<th scope="col"${a.du ? ' class="sw-vt-du"' : ''}>${esc(a.name)}</th>`).join('')}</tr></thead><tbody>
+    ${getestet ? reihe(t('Von der KI genannt', 'Named by AI'), a => (a.ki == null ? '' : gross(a.ki, getestet))) : ''}
+    ${reihe(t('Website-Check', 'Website check'), a => (a.sp && a.sp.gezaehlt ? gross(a.sp.erfuellt, a.sp.gezaehlt) : sp5.some(x => x.sp && x.sp.gezaehlt) ? grau(t('nicht prüfbar', 'not checkable')) : ''))}
+    ${reihe(t('Bewertungen', 'Reviews'), a => { const st = sterneZahl(a.bewertung); return st == null ? '' : `${gross(a.bewertung.sterne, 5)}<small>${a.bewertung.anzahl ? esc(a.bewertung.anzahl) + ' · ' : ''}${link(a.bewertung.quelle_url, a.bewertung.plattform || t('Quelle', 'Source'))}</small>`; })}
+    ${reihe(t('Aktive Kanäle', 'Active channels'), a => (a.kanaele.length ? gross(aktive(a).length, KANAL_ALLE.length) : ''))}
+    ${reihe(t('Umsatz', 'Revenue'), a => (a.umsatz ? `<b>${esc(a.umsatz.umsatz)}</b><small>${a.umsatz.umsatz_jahr ? esc(a.umsatz.umsatz_jahr) + ' · ' : ''}${link(a.umsatz.umsatz_quelle_url, t('Quelle', 'Source'))}</small>` : sp5.some(x => x.umsatz) ? grau(t('nicht öffentlich', 'not public')) : ''))}
+    ${ws.length ? `${reihe(t('Wofür sie stehen', 'What they stand for'), a => esc(a.du ? (ki.profil || {}).usp || '' : ((strat(a) || {}).positionierung || (strat(a) || {}).usp || '')))}
+    ${reihe(t('Wie sie werben', 'How they advertise'), a => (a.du ? esc(aktive(a).map(k => k.kanal).join(', ')) : esc(liste((strat(a) || {}).massnahmen).slice(0, 3).join(', '))))}
+    ${reihe(t('Was davon wirkt', 'What works'), a => { const w = strat(a); return a.du ? grau(t('siehe nächste Schritte', 'see next steps')) : w ? `<b class="sw-vt-w sw-vt-${esc(w.wirkung || 'unklar')}">${esc(WIRK[w.wirkung] || WIRK.unklar)}</b>${w.wirkung_grund ? `<small>${esc(w.wirkung_grund)}</small>` : ''}` : ''; })}
+    ${reihe(t('Was du davon übernimmst', 'What you adopt'), a => (a.du ? (zuerst ? `<b>${t('Zuerst', 'First')}: ${esc(zuerst)}</b>` : grau(t('siehe rechts', 'see right'))) : esc((strat(a) || {}).lernen || '')), 'sw-vt-nimm')}` : ''}
+    </tbody></table></div>`;
     teile.push(`<section class="sw-plakat sw-strat" aria-labelledby="sw-st-h">
-  <div class="sw-raster sw-kopf">
-    <div class="sw-s-links"><p class="sw-marke-klein">${t('Wettbewerb im Detail', 'Competition in detail')}</p>${h(2, 'sw-titel-m sw-abstand', t('Was deine Mitbewerber machen und was davon wirkt', 'What your competitors do and what works'), ' id="sw-st-h"')}</div>
-    ${wett2.einordnung ? `<p class="sw-s-rechts sw-unten sw-ruhig">${esc(wett2.einordnung)}</p>` : ''}
+  <div class="sw-kopf sw-kopf2">
+    <div><p class="sw-marke-klein">${t('Wettbewerb im Detail', 'Competition in detail')}</p>${h(2, 'sw-titel-m sw-abstand', t('Du im Vergleich', 'How you compare'), ' id="sw-st-h"')}</div>
+    ${wett2.einordnung ? `<p class="sw-text">${esc(wett2.einordnung)}</p>` : ''}
   </div>
   ${vergleich}
-  ${karten}
 </section>`);
 
     /* ---------- 8a3 Angebot und Preise nebeneinander ---------- */
@@ -610,25 +675,58 @@ function swissHtml(daten, opt) {
   /* ---------- 9 Geschäftsmodell-Kompass; ältere Snapshots ohne typ zeigen nur den bisherigen Text ---------- */
   const gm = syn.geschaeftsmodell || {};
   const hebel = liste(gm.hebel);
-  const kompass = gmKompassSvg(gm, { sprache: EN ? 'en' : 'de', firma: (ki.profil && ki.profil.firma) || r.domain });
+  const SPR = EN ? 'en' : 'de', gmOpt = { sprache: SPR, firma: (ki.profil && ki.profil.firma) || r.domain };
+  const kompass = gmKompassSvg(gm, gmOpt);
+  const wege = kompass && gm.typ !== 'unklar' ? liste(gm.wege).filter(w => w && w.titel) : [];
+  const felder = kompass ? ki.kundschaft_je_feld || {} : {};
   if (kompass || gm.einordnung || hebel.length) {
-    const typ = x => gmTypName(x, EN ? 'en' : 'de'), z = kompass && gm.typ !== 'unklar' ? gm.ziel : null, gw = kompass ? liste(gm.wettbewerber).slice(0, 3) : [];
-    const zeile = (k, v) => (v ? `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>` : '');
+    const typ = x => gmTypName(x, SPR), z = kompass && gm.typ !== 'unklar' ? gm.ziel : null, gw = kompass ? liste(gm.wettbewerber).slice(0, 3) : [];
+    const drei = z ? [[t('Was die Kundschaft sieht', 'What customers see'), z.frontend], [t('Was intern anders läuft', 'What changes internally'), z.backend], [t('Womit du Geld verdienst', 'How you earn money'), z.monetarisierung]].filter(x => x[1]) : [];
     teile.push(`<section class="sw-plakat sw-kompass${kompass ? '' : ' sw-kompass-alt'}" aria-labelledby="sw-gm-h">
-  <div class="sw-raster sw-kopf">
-    <div class="sw-s-links"><p class="sw-marke-klein">${t('Geschäftsmodell', 'Business model')}</p>${h(2, 'sw-titel-m sw-abstand', kompass ? t('Geschäftsmodell-Kompass', 'Business model compass') : t('Wo mehr drin ist', 'Where there is more'), ' id="sw-gm-h"')}</div>
-    ${gm.einordnung ? `<p class="sw-s-rechts sw-unten sw-text">${esc(gm.einordnung)}</p>` : ''}
+  <div class="sw-kopf sw-kopf2">
+    <div><p class="sw-marke-klein">${t('Geschäftsmodell-Kompass', 'Business model compass')}</p>${h(2, 'sw-titel-m sw-abstand', kompass ? t('Wo dein Geschäft steht', 'Where your business stands') : t('Wo mehr drin ist', 'Where there is more'), ' id="sw-gm-h"')}</div>
+    ${gm.einordnung ? `<p class="sw-text">${esc(gm.einordnung)}</p>` : ''}
   </div>
-  ${kompass ? `<div class="sw-gm-raster">
-    <figure class="sw-gm-bild">${kompass}<figcaption>${t('Links Standard, rechts nach Maß. Unten ein klar umrissenes Angebot, oben ein umfassendes.', 'Left standard, right made to measure. At the bottom a clearly defined offer, at the top a comprehensive one.')}<span>${esc(gmQuelle(EN ? 'en' : 'de'))}</span></figcaption></figure>
-    <div class="sw-gm-text">
-      <div>${h(3, 'sw-h3', gm.typ === 'unklar' ? t('Einordnung nicht eindeutig', 'Classification not clear') : `${t('Heute', 'Today')}: ${typ(gm.typ)}`)}${gm.begruendung ? `<p>${esc(gm.begruendung)}</p>` : ''}</div>
-      ${z ? `<div class="sw-gm-ziel">${h(3, 'sw-h3', `${t('Richtung', 'Direction')}: ${typ(z.typ)}`)}<p>${esc(z.begruendung)}</p>
-        <dl>${zeile(t('Front-end: was die Kundschaft sieht', 'Front end: what customers see'), z.frontend)}${zeile(t('Back-end: was intern anders läuft', 'Back end: what changes internally'), z.backend)}${zeile(t('Monetarisierung: womit du Geld verdienst', 'Monetisation: how you earn money'), z.monetarisierung)}</dl></div>` : ''}
-    </div>
-  </div>` : ''}
-  ${gw.length ? `<ul class="sw-gm-wett">${gw.map(w => `<li><b>${esc(w.name)}</b><em>${typ(w.typ)}</em><span>${esc(w.begruendung)}</span></li>`).join('')}</ul>` : ''}
-  ${hebel.length ? `<ul class="sw-hebel">${hebel.slice(0, 4).map(x => `<li>${h(3, 'sw-h3', esc(x.titel))}<p class="sw-text">${esc(x.text)}</p></li>`).join('')}</ul>` : ''}
+  ${kompass ? `<div class="sw-gm-bild">${kompass}${gmKompassSvg(gm, { ...gmOpt, eng: true })}</div>
+  <div class="sw-gm-zwei sw-n${z ? 2 : 1}">
+    <div>${h(3, 'sw-h3', gm.typ === 'unklar' ? t('Einordnung nicht eindeutig', 'Classification not clear') : `${t('Heute', 'Today')}: ${typ(gm.typ)}`)}${gm.begruendung ? `<p>${esc(gm.begruendung)}</p>` : ''}</div>
+    ${z ? `<div class="sw-gm-ziel">${h(3, 'sw-h3', `${t('Richtung', 'Direction')}: ${typ(z.typ)}`)}<p>${esc(z.begruendung)}</p></div>` : ''}
+  </div>
+  ${drei.length ? `<div class="sw-gm-drei sw-n${drei.length}">${drei.map(x => `<div>${h(3, 'sw-h-klein', x[0])}<p>${esc(x[1])}</p></div>`).join('')}</div>` : ''}
+  ${gw.length ? `<div class="sw-gm-drei sw-n${gw.length}">${gw.map(w => `<div>${h(3, 'sw-h-klein', `${esc(w.name)}: ${typ(w.typ)}`)}<p>${esc(w.begruendung)}</p></div>`).join('')}</div>` : ''}
+  <p class="sw-gm-quelle">${t('Die Lage der Punkte ist eine Einschätzung.', 'The position of the points is an assessment.')} ${esc(gmQuelle(SPR))}</p>` : ''}
+  ${hebel.length && !wege.length ? `<ul class="sw-hebel">${hebel.slice(0, 4).map(x => `<li>${h(3, 'sw-h3', esc(x.titel))}<p class="sw-text">${esc(x.text)}</p></li>`).join('')}</ul>` : ''}
+</section>`);
+
+    /* ---------- 9a Vier Wege mit KI, je mit eigener Karte ---------- */
+    const AUFW = { hoch: t('Hoch', 'High'), mittel: t('Mittel', 'Medium'), niedrig: t('Gering', 'Low') };
+    if (wege.length) teile.push(`<section class="sw-plakat sw-wege" aria-labelledby="sw-wg-h">
+  <div class="sw-kopf sw-kopf2">
+    <div><p class="sw-marke-klein">${t('Ausbauen mit KI', 'Developing with AI')}</p>${h(2, 'sw-titel-m sw-abstand', t('Vier Wege, dein Geschäft auszubauen', 'Four ways to develop your business'), ' id="sw-wg-h"')}</div>
+    <p class="sw-text">${t('Nach oben heißt mehr Leistung, nach rechts mehr nach Maß. Der Ring zeigt: Du bleibst, wo du bist, und schaffst mehr.', 'Up means more services, right means more made to measure. The ring shows: you stay where you are and get more done.')}</p>
+  </div>
+  <div class="sw-wg-raster">${wege.map(w => `<article class="sw-wg">
+    <header>${gmWegSvg(gm.typ, gm.achsen, w.typ, SPR)}<div><p class="sw-wg-r">${gmRichtung(gm.typ, w.typ, SPR)}</p>${h(3, 'sw-wg-t', esc(w.titel))}<p class="sw-wg-n">${esc(w.nutzen)}</p></div></header>
+    <div class="sw-wg-ki"><b>${t('Das übernimmt die KI', 'What the AI does')}</b><p>${esc(w.ki_loesung)}</p></div>
+    <div class="sw-wg-test"><b>${t('Erster Test', 'First test')}</b><p>${esc(w.erster_test)}</p></div>
+    <div class="sw-wg-fuss"><div><b>${t('Aufwand', 'Effort')}</b><p>${esc(AUFW[w.aufwand] || w.aufwand)}</p></div><div><b>${t('Darauf achten', 'Watch out for')}</b><p>${esc(w.risiko)}</p></div></div>
+  </article>`).join('')}</div>
+</section>`);
+
+    /* ---------- 9a2 Kundschaft je Feld, angeordnet wie auf der Karte ---------- */
+    const fl = ['plattform', 'loesung', 'produkt', 'projekt'].filter(k => felder[k] && felder[k].kundschaft);
+    if (fl.length === 4) teile.push(`<section class="sw-plakat sw-navy sw-kunden" aria-labelledby="sw-kf-h">
+  <div class="sw-kopf sw-kopf2">
+    <div><p class="sw-marke-klein">${t('Kundschaft je Feld', 'Customers per field')}</p>${h(2, 'sw-titel-m sw-abstand', t('Wer in den anderen Feldern kauft', 'Who buys in the other fields'), ' id="sw-kf-h"')}</div>
+    <p class="sw-text">${t('Angeordnet wie auf der Karte. Mint ist dein Feld heute.', 'Arranged like the map. Mint is your field today.')}</p>
+  </div>
+  <div class="sw-kf-raster">${fl.map(k => { const f = felder[k], z2 = (n, v) => `<div><dt>${n}</dt><dd>${esc(v)}</dd></div>`; return `<article class="sw-kf${k === gm.typ ? ' sw-kf-du' : ''}">
+    <header>${h(3, 'sw-kf-t', typ(k))}<p>${esc(gmErklaert(k, SPR))}</p></header>
+    <p class="sw-kf-wer">${esc(f.kundschaft)}</p>
+    <dl>${z2(t('Was sie suchen', 'What they look for'), f.suchen)}${z2(t('Wofür sie zahlen', 'What they pay for'), f.zahlen)}${z2(t('Wo du sie triffst', 'Where you meet them'), f.erreichen)}</dl>
+    <footer>${f.vorbild ? `<p><b>${t('Vorbild', 'Example')}: ${link(f.vorbild.url, f.vorbild.name)}</b> ${esc(f.vorbild.was)}</p>` : ''}${f.beleg ? `<p>${esc(f.beleg.text)} ${link(f.beleg.url, t('Quelle', 'Source'))}</p>` : ''}</footer>
+  </article>`; }).join('')}</div>
+  <p class="sw-kf-hinweis">${t('Kundschaft und Kanäle sind aus der Recherche abgeleitet. Vorbilder und Quellen sind verlinkt.', 'Customers and channels are inferred from the research. Examples and sources are linked.')}</p>
 </section>`);
   }
 
@@ -756,7 +854,7 @@ function swissHtml(daten, opt) {
     k.nr = String(j + 1).padStart(2, '0');
     teile[k.i] = teile[k.i].replace(/^(<section[^>]*>)/, `$1<p class="sw-kapitel" aria-hidden="true"><b>${k.nr}</b><span>/ ${gesamt}</span><i>${esc(k.titel)}</i></p>`);
   });
-  return `<div class="sw${DRUCK ? ' sw-druck' : ''}">${teile.join('\n')}</div>`;
+  return ohneStriche(`<div class="sw${DRUCK ? ' sw-druck' : ''}">${teile.join('\n')}</div>`, EN);
 }
 
 /* Alle Stile des Berichts. Nur Selektoren unter .sw, damit nichts mit der Website kollidiert.

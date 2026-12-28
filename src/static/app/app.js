@@ -15,7 +15,7 @@
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
   }
   function datum(ms, mitZeit) {
-    if (!ms) return '–';
+    if (!ms) return 'k. A.';
     var d = new Date(ms);
     return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) + (mitZeit ? ', ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '');
   }
@@ -132,7 +132,7 @@
   function listeAnsicht() {
     var zeilen = ich.projekte.map(function (p) {
       return '<a class="m-projekt" href="#projekt/' + p.id + '"><span><b>' + esc(p.name) + '</b><small>' + esc(p.domain) + (p.aktiv ? '' : ' · pausiert') + '</small></span>' +
-        '<span class="m-projekt-wert">' + (p.laeuft ? 'läuft …' : p.wert == null ? '–' : Math.round(p.wert) + ' %') + '</span></a>';
+        '<span class="m-projekt-wert">' + (p.laeuft ? 'läuft …' : p.wert == null ? 'k. A.' : Math.round(p.wert) + ' %') + '</span></a>';
     }).join('');
     zeige('<div class="m-kopfzeile"><h1>Deine Projekte</h1><a class="m-btn" href="#neu">Neues Projekt</a></div><div class="m-liste">' + zeilen + '</div>');
   }
@@ -259,7 +259,7 @@
     var diff = letzter && vorher ? letzter.wert - vorher.wert : null;
     var wert = letzter ? '<p class="m-wert">' + letzter.wert + '<span>%</span></p><p class="m-wert-text">In <b>' + letzter.genannt + ' von ' + letzter.gesamt + '</b> KI-Antworten genannt' +
       (diff == null ? '' : diff > 0 ? ' · <b class="m-plus">+' + diff + ' Punkte</b>' : diff < 0 ? ' · <b class="m-minus">' + diff + ' Punkte</b>' : ' · unverändert') + '</p><p class="m-klein">Stand ' + esc(datum(letzter.ende || letzter.start, true)) + '</p>' :
-      '<p class="m-wert m-wert-leer">–</p><p class="m-wert-text">Noch kein Lauf abgeschlossen.</p>';
+      '<p class="m-wert m-wert-leer">k. A.</p><p class="m-wert-text">Noch kein Lauf abgeschlossen.</p>';
     var lauf = d.laufend ? '<div class="m-lauf"><p><b>Lauf läuft:</b> <span id="m-lauf-text">' + d.laufend.erledigt + ' von ' + d.laufend.alle + ' Antworten geprüft</span></p><div class="m-fortschritt"><i id="m-lauf-bar" style="width:' + Math.round((d.laufend.erledigt / Math.max(d.laufend.alle, 1)) * 100) + '%"></i></div><p class="m-klein">Du kannst die Seite offen lassen oder schließen. Wir schicken dir das Ergebnis per Mail.</p></div>' : '';
     zeige(
       '<div class="m-kopfzeile"><div><p class="m-eyebrow">' + esc(p.domain) + (p.aktiv ? '' : ' · pausiert') + '</p><h1>' + esc(p.name) + '</h1></div>' +
@@ -354,7 +354,7 @@
         return '<tr><td>' + esc(n.email) + '</td><td><span class="m-badge ' + (n.status === 'aktiv' ? 'm-badge-ok' : n.status === 'warte' ? 'm-badge-warn' : 'm-badge-bad') + '">' + esc(STATUS[n.status] || n.status) + '</span></td><td>' + n.projekte + '</td><td>' + esc(datum(n.erstellt)) + '</td><td class="m-rechts">' + aktionen + '</td></tr>';
       }).join('');
       var laeufe = a.laeufe.map(function (l) {
-        return '<tr><td>' + esc(datum(l.start, true)) + '</td><td><a href="#projekt/' + l.projekt_id + '">' + esc(l.name) + '</a> <span class="m-dom">' + esc(l.domain) + '</span></td><td>' + (l.status === 'fertig' ? (l.gesamt ? Math.round(l.genannt * 100 / l.gesamt) + ' % (' + l.genannt + '/' + l.gesamt + ')' : '–') : 'läuft') + '</td></tr>';
+        return '<tr><td>' + esc(datum(l.start, true)) + '</td><td><a href="#projekt/' + l.projekt_id + '">' + esc(l.name) + '</a> <span class="m-dom">' + esc(l.domain) + '</span></td><td>' + (l.status === 'fertig' ? (l.gesamt ? Math.round(l.genannt * 100 / l.gesamt) + ' % (' + l.genannt + '/' + l.gesamt + ')' : 'k. A.') : 'läuft') + '</td></tr>';
       }).join('');
       var warten = a.nutzer.filter(function (n) { return n.status === 'warte'; }).length;
       zeige('<div class="m-kopfzeile"><h1>Admin</h1></div>' +

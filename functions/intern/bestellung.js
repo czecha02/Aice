@@ -10,7 +10,7 @@ const headers = {
   'X-Robots-Tag': 'noindex, nofollow', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin',
   'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
 };
-const zeit = v => (v ? new Intl.DateTimeFormat('de-AT', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Vienna' }).format(new Date(v)) : '–');
+const zeit = v => (v ? new Intl.DateTimeFormat('de-AT', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Vienna' }).format(new Date(v)) : 'k. A.');
 const STATUS = { neu: 'Neu', in_arbeit: 'In Arbeit', freigabe: 'Wartet auf deine Freigabe', versendet: 'Versendet', manuell: 'Braucht einen Handgriff' };
 
 async function gesperrt(request, env) {

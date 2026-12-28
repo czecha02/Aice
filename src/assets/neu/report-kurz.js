@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 const LAIEN_DE = window.AICE_LAIEN || {}, LAIEN_EN = window.AICE_LAIEN_EN || {},
-  STATUS_EINFACH_DE = window.AICE_STATUS_EINFACH || {}, STATUS_EINFACH_EN = window.AICE_STATUS_EINFACH_EN || {};
+  STATUS_EINFACH_DE = window.AICE_STATUS_EINFACH || {}, STATUS_EINFACH_EN = window.AICE_STATUS_EINFACH_EN || {}, ohneStriche = window.AICE_OHNE_STRICHE || (h => h);
 /* Kostenloses Business Screening: Kurzreport mit höchstens 8 A4-Seiten im Swiss-Stil.
    1 Titel · 2 Technik auf einen Blick · 3 alle Prüfpunkte · 4 Was trägt, was bremst · 5 Vergleichstabelle und KI-Einschätzung · 6 Rangliste der KI-Nennungen · 7 Fragen der Kundschaft · 8 Methode und Advanced.
    5 bis 7 entfallen ohne KI-Ergebnis.
@@ -103,7 +103,7 @@ function kurzHtml(daten, opt) {
       (tabelle ? `<p class="sw-legende">${['ok', 'hinweis', 'fehlt', 'manuell'].map(x => `<span>${q(x)}${esc((EINFACH[x] || ['', x])[1])}</span>`).join('')}</p>
         <div class="sw-tabelle-wrap swk-matrix-wrap"${DRUCK ? '' : ` tabindex="0" role="region" aria-label="${t('Vergleichstabelle', 'Comparison table')}"`}><table class="sw-matrix swk-matrix"><thead><tr><th scope="col">${t('Prüfpunkt', 'Checkpoint')}</th>${sp.map(kopfZelle).join('')}</tr></thead>
         <tbody>${liste(vg.zeilen).map(z => `<tr><th scope="row">${esc(name(z.id, z.titel))}</th>${sp.map((_x, i2) => zelle(liste(z.werte)[i2], i2)).join('')}</tr>`).join('')}</tbody></table></div>
-        <p class="sw-klein sw-ruhig swk-g-werte">${t('Verglichen wird die Startseite. „–“ heißt: nicht prüfbar.', 'The home pages are compared. “–” means not checkable.')}</p>`
+        <p class="sw-klein sw-ruhig swk-g-werte">${t('Verglichen wird die Startseite. „k. A.“ heißt: nicht prüfbar.', 'The home pages are compared. “n/a” means not checkable.')}</p>`
         : `<p>${t('Es konnte kein passender Wettbewerber geprüft werden.', 'No suitable competitor could be checked.')}</p>`) +
       `<div class="swk-ki">${h(3, 'sw-h-klein', t('Kurze KI-Einschätzung', 'Short AI assessment'))}<p class="swk-ki-text">${esc(kurz(k.einschaetzung, 340))}</p>${k.tipp ? `<p><b>${t('Ein Tipp', 'One tip')}:</b> ${esc(kurz(k.tipp, 190))}</p>` : ''}
         <p class="sw-klein sw-ruhig">${t('Erstellt mit KI und Websuche. Bitte prüfen.', 'Created with AI and web search. Please check.')}</p></div>`]);
@@ -155,8 +155,8 @@ function kurzHtml(daten, opt) {
       ${quellen.length ? `<p class="sw-ruhig">${t('Quellen der KI', 'AI sources')}: ${quellen.map(x => `<a href="${esc(x.url)}"${DRUCK ? '' : ' target="_blank" rel="noopener noreferrer nofollow"'}>${esc(new URL(x.url).hostname.replace(/^www\./, ''))}</a>`).join(', ')}</p>` : ''}</div>`]);
 
   const leiste = !DRUCK && opt.knoepfe ? `<div class="sw-leiste"><p class="sw-leiste-marke">AICE <span>Business Screening</span></p><div class="sw-knoepfe">${opt.knoepfe}</div></div>` : '';
-  return `<div class="sw swk${DRUCK ? ' sw-druck' : ''}">${leiste}${!DRUCK && opt.hinweis ? `<div class="swk-hinweis" role="alert">${opt.hinweis}</div>` : ''}${seiten.map(([cls, id, inhalt], i) =>
-    `<section class="sw-plakat swk-seite ${cls}" aria-labelledby="${id}">${inhalt}${DRUCK && i ? `<p class="swk-fuss"><span>AICE Business Screening · ${esc(domain)}</span><span>${i + 1} / ${seiten.length}</span></p>` : ''}</section>`).join('\n')}</div>`;
+  return ohneStriche(`<div class="sw swk${DRUCK ? ' sw-druck' : ''}">${leiste}${!DRUCK && opt.hinweis ? `<div class="swk-hinweis" role="alert">${opt.hinweis}</div>` : ''}${seiten.map(([cls, id, inhalt], i) =>
+    `<section class="sw-plakat swk-seite ${cls}" aria-labelledby="${id}">${inhalt}${DRUCK && i ? `<p class="swk-fuss"><span>AICE Business Screening · ${esc(domain)}</span><span>${i + 1} / ${seiten.length}</span></p>` : ''}</section>`).join('\n')}</div>`, EN);
 }
 
 /* Nur Selektoren unter .swk. Keine Backticks, Backslashes und kein Dollar-Klammer (build.py). */

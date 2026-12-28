@@ -484,10 +484,11 @@ def erzeuge_laien():
     # Englische Fassung für Seiten mit <html lang="en"> (check.js wählt anhand der Seitensprache)
     laien_en = re.search(r"export const LAIEN_EN = (\{.*?\n\});", q, re.S).group(1)
     status_en = re.search(r"export const STATUS_EINFACH_EN = (\{.*?\});", q, re.S).group(1)
+    striche = re.search(r"export const ohneStriche = (.*?\n\});", q, re.S).group(1)
     ziel = SRC / "assets" / "neu" / "laien.js"
     inhalt = ("/* Automatisch erzeugt von build.py aus lib/laien.mjs – nicht von Hand ändern. */\n"
               f"window.AICE_LAIEN = {laien};\nwindow.AICE_STATUS_EINFACH = {status};\n"
-              f"window.AICE_LAIEN_EN = {laien_en};\nwindow.AICE_STATUS_EINFACH_EN = {status_en};\n")
+              f"window.AICE_LAIEN_EN = {laien_en};\nwindow.AICE_STATUS_EINFACH_EN = {status_en};\nwindow.AICE_OHNE_STRICHE = {striche};\n")
     if not ziel.exists() or ziel.read_text(encoding="utf-8") != inhalt:
         ziel.write_text(inhalt, encoding="utf-8")
 
@@ -501,6 +502,7 @@ def erzeuge_slides():
         raise SystemExit("report-slides.mjs: SLIDES_CSS nicht gefunden oder nicht rein statisch")
     css = m.group(1).strip() + "\n"
     js = re.sub(r"^export ", "", q[:m.start()] + q[m.end():], flags=re.M)
+    js = js.replace("import { ohneStriche } from './laien.mjs';\n", "const ohneStriche = window.AICE_OHNE_STRICHE || (h => h);\n")
     if re.search(r"^\s*(import|export)\b", js, re.M):
         raise SystemExit("report-slides.mjs: unerwartetes import/export")
     kopf = "/* Automatisch erzeugt von build.py aus lib/report-slides.mjs – nicht von Hand ändern. */\n"
@@ -526,7 +528,7 @@ def erzeuge_kurz():
         raise SystemExit("report-kurz.mjs: unerwartetes import/export")
     kopf = "/* Automatisch erzeugt von build.py aus lib/report-kurz.mjs – nicht von Hand ändern. */\n"
     laien = ("const LAIEN_DE = window.AICE_LAIEN || {}, LAIEN_EN = window.AICE_LAIEN_EN || {},\n"
-             "  STATUS_EINFACH_DE = window.AICE_STATUS_EINFACH || {}, STATUS_EINFACH_EN = window.AICE_STATUS_EINFACH_EN || {};\n")
+             "  STATUS_EINFACH_DE = window.AICE_STATUS_EINFACH || {}, STATUS_EINFACH_EN = window.AICE_STATUS_EINFACH_EN || {}, ohneStriche = window.AICE_OHNE_STRICHE || (h => h);\n")
     for ziel, inhalt in {
         SRC / "assets" / "neu" / "report-kurz.js": kopf + "(function () {\n'use strict';\n" + laien + js.strip() + "\nwindow.AICE_KURZ = { html: kurzHtml };\n})();\n",
         SRC / "assets" / "neu" / "report-kurz.css": kopf + m.group(1).strip() + "\n",
@@ -549,7 +551,7 @@ def erzeuge_swiss():
     if not imp:
         raise SystemExit("report-swiss.mjs: Import von laien.mjs nicht gefunden")
     js = js.replace(imp.group(0), "const LAIEN_DE = window.AICE_LAIEN || {}, LAIEN_EN = window.AICE_LAIEN_EN || {},\n"
-                    "  STATUS_EINFACH_DE = window.AICE_STATUS_EINFACH || {}, STATUS_EINFACH_EN = window.AICE_STATUS_EINFACH_EN || {};\n")
+                    "  STATUS_EINFACH_DE = window.AICE_STATUS_EINFACH || {}, STATUS_EINFACH_EN = window.AICE_STATUS_EINFACH_EN || {}, ohneStriche = window.AICE_OHNE_STRICHE || (h => h);\n")
     # Schaubild des Geschäftsmodell-Kompasses mit einbetten
     gm = (ROOT / "lib" / "geschaeftsmodell.mjs").read_text(encoding="utf-8")
     js, n = re.subn(r"^import \{[^}]*\} from './geschaeftsmodell\.mjs';\n", lambda _: re.sub(r"^export \{[^}]*\};\n?", "", gm, flags=re.M), js, count=1, flags=re.M)
@@ -758,8 +760,8 @@ def team_personen():
     out = []
     for t in SITE.get("team", []):
         text = E(t.get("text_en") if SP == "en" and t.get("text_en") else t["text"]) if t.get("text") else (
-            D("[2–3 Sätze: Wer du bist, wie du zu E-Commerce gekommen bist und was du bei AICE machst.]",
-              "[2–3 sentences: who you are, how you got into e-commerce and what you do at AICE.]")
+            D("[2 bis 3 Sätze: Wer du bist, wie du zu E-Commerce gekommen bist und was du bei AICE machst.]",
+              "[2 to 3 sentences: who you are, how you got into e-commerce and what you do at AICE.]")
             + '</p><p style="margin-top:12px"><span class="ph">' + D("Platzhalter: Text in site.json", "Placeholder: text in site.json") + '</span>')
         out.append(f'<div class="person reveal"><div class="photo">{_foto(t)}</div><div class="body">'
                    f'<h3>{E(t.get("name") or "[Name]")}</h3><div class="role">{E(D(t.get("rolle", ""), ROLLE_EN.get(t.get("rolle", ""), t.get("rolle", ""))))} · {E(D(t.get("stadt", ""), ROLLE_EN.get(t.get("stadt", ""), t.get("stadt", ""))))}</div>'

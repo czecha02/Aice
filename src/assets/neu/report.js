@@ -70,7 +70,7 @@
       h('header', { class: 'befund-kopf' }, h('h5', { text: b.titel }), pill(b.status)),
       h('p', { class: 'befund-beob', text: b.beobachtung }),
       h('dl', { class: 'befund-daten' },
-        h('div', null, h('dt', { text: T('Beleg', 'Evidence') }), h('dd', { class: 'beleg', text: b.beleg || '–' })),
+        h('div', null, h('dt', { text: T('Beleg', 'Evidence') }), h('dd', { class: 'beleg', text: b.beleg || T('keine Angabe', 'not specified') })),
         h('div', null, h('dt', { text: T('Quelle', 'Source') }), h('dd', { text: b.quelle })),
         b.status !== 'ok' && b.status !== 'na' ? h('div', null, h('dt', { text: T('Nächster Schritt', 'Next step') }), h('dd', { text: b.naechster_schritt })) : null,
         b.grund && b.status !== 'ok' ? h('div', null, h('dt', { text: T('Warum', 'Why') }), h('dd', { text: b.grund })) : null

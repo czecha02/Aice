@@ -79,7 +79,7 @@ function openMail(form) {
     (werte[k] = werte[k] || []).push(String(v).trim());
   }
   const zeilen = Object.keys(FELDER).filter(k => werte[k]).map(k => FELDER[k] + ": " + werte[k].join(", "));
-  const betreff = (data.get("_subject") || "Anfrage über myaice.de") + (werte.ziel ? " – " + werte.ziel[0] : "");
+  const betreff = (data.get("_subject") || "Anfrage über myaice.de") + (werte.ziel ? ": " + werte.ziel[0] : "");
   const text = "Hallo AICE,\n\nhier meine Anfrage:\n\n" + zeilen.join("\n") + "\n\nViele Grüße\n" + (werte.name ? werte.name[0] : "");
   location.href = "mailto:" + form.dataset.mailto + "?subject=" + encodeURIComponent(betreff) + "&body=" + encodeURIComponent(text);
   track("mail_geoeffnet");

@@ -23,15 +23,15 @@ const archivLink = (key) => {
 function archivZeile(entry) {
   const v=entry.metadata;
   if (!ARCHIV_KEY.test(entry.name||'') || !Number.isFinite(Date.parse(v?.zeit))) return '';
-  return `<tr><td>${esc(fmtTime.format(new Date(v.zeit)))}<small>${esc(v.id)}</small></td><td>${esc(v.host||'–')}</td><td>${v.typ==='deep_dive'?'Advanced':v.typ==='kurz'?'Screening':'Technik-Check'}</td><td>${archivLink(entry.name)}</td></tr>`;
+  return `<tr><td>${esc(fmtTime.format(new Date(v.zeit)))}<small>${esc(v.id)}</small></td><td>${esc(v.host||'k. A.')}</td><td>${v.typ==='deep_dive'?'Advanced':v.typ==='kurz'?'Screening':'Technik-Check'}</td><td>${archivLink(entry.name)}</td></tr>`;
 }
 
 const BESTELL_STATUS={neu:'Neu',in_arbeit:'In Arbeit',freigabe:'Wartet auf Freigabe',versendet:'Versendet',manuell:'Handgriff nötig'};
 function bestellZeile(o) {
-  const betrag=Number.isFinite(o.betrag) ? `${(o.betrag/100).toFixed(2).replace('.',',')} ${String(o.waehrung||'').toUpperCase()}` : '–';
+  const betrag=Number.isFinite(o.betrag) ? `${(o.betrag/100).toFixed(2).replace('.',',')} ${String(o.waehrung||'').toUpperCase()}` : 'k. A.';
   const schritt=o.status==='in_arbeit' ? ` (${o.schritt})` : '';
   const pruefen=`<a href="/intern/bestellung?id=${encodeURIComponent(o.id)}">${o.status==='freigabe'?'Prüfen und freigeben':'Ansehen'}</a>`;
-  return `<tr><td>${Number.isFinite(Date.parse(o.erstellt))?esc(fmtTime.format(new Date(o.erstellt))):'–'}</td><td>${esc(o.domain||'fehlt')}<small>${esc(o.mail)}</small></td><td><b>${esc((BESTELL_STATUS[o.status]||o.status)+schritt)}</b>${o.fehler?`<small>${esc(o.fehler)}</small>`:''}</td><td>${esc(betrag)}</td><td><small style="overflow-wrap:anywhere">${esc(o.id)}</small></td><td>${[pruefen,archivLink(o.archiv)].filter(Boolean).join('<br>')}</td></tr>`;
+  return `<tr><td>${Number.isFinite(Date.parse(o.erstellt))?esc(fmtTime.format(new Date(o.erstellt))):'k. A.'}</td><td>${esc(o.domain||'fehlt')}<small>${esc(o.mail)}</small></td><td><b>${esc((BESTELL_STATUS[o.status]||o.status)+schritt)}</b>${o.fehler?`<small>${esc(o.fehler)}</small>`:''}</td><td>${esc(betrag)}</td><td><small style="overflow-wrap:anywhere">${esc(o.id)}</small></td><td>${[pruefen,archivLink(o.archiv)].filter(Boolean).join('<br>')}</td></tr>`;
 }
 
 function historischZeile(entry) {
@@ -73,7 +73,7 @@ function zeile(row,rates) {
   const ausgaben=row.events.map(e=>e.archiv).filter(Boolean);
   const links=[...new Set(ausgaben.filter(x=>x.status==='gespeichert').map(x=>x.key))].map(archivLink).filter(Boolean).join(' · ');
   const fehler=ausgaben.some(x=>!['gespeichert','aus'].includes(x.status));
-  return `<tr><td>${esc(fmtTime.format(new Date(row.zeit)))}<small>${esc(row.id)}</small></td><td>${esc(check?.host||'–')}</td><td>${esc(mode)}<small>${cachedRun?'Cache-Treffer':complete?'Neu berechnet':''}${print.length?` · ${print.length} Druckansicht(en)`:''}</small></td><td>${esc(tokens)}<small>${esc(price)}</small></td><td>${esc(attachment)}<small>${esc(m?.filename||'')}</small>${links?`<small>${links}</small>`:''}${fehler?'<small>Mindestens eine Datei konnte nicht archiviert werden.</small>':''}</td></tr>`;
+  return `<tr><td>${esc(fmtTime.format(new Date(row.zeit)))}<small>${esc(row.id)}</small></td><td>${esc(check?.host||'k. A.')}</td><td>${esc(mode)}<small>${cachedRun?'Cache-Treffer':complete?'Neu berechnet':''}${print.length?` · ${print.length} Druckansicht(en)`:''}</small></td><td>${esc(tokens)}<small>${esc(price)}</small></td><td>${esc(attachment)}<small>${esc(m?.filename||'')}</small>${links?`<small>${links}</small>`:''}${fehler?'<small>Mindestens eine Datei konnte nicht archiviert werden.</small>':''}</td></tr>`;
 }
 
 export async function onRequestGet({request,env}) {

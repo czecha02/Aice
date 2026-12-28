@@ -258,7 +258,7 @@
         var b = $('input[name="budget"]:checked', form), z = $('input[name="zeitraum"]:checked', form);
         var extra = $$('.nachfrage:not([hidden]) input:checked, .nachfrage:not([hidden]) input[type="text"]', form)
           .map(function (i) { return i.value.trim(); }).filter(Boolean);
-        $('.js-zf-leistung', form).textContent = (leistung.join(', ') || '–') + (extra.length ? ' · ' + extra.join(' · ') : '');
+        $('.js-zf-leistung', form).textContent = (leistung.join(', ') || T('Keine Angabe', 'Not specified')) + (extra.length ? ' · ' + extra.join(' · ') : '');
         $('.js-zf-budget', form).textContent = b ? b.value : T('Keine Angabe', 'Not specified');
         $('.js-zf-zeitraum', form).textContent = z ? z.value : T('Noch offen', 'Still open');
         var rueckruf = form.elements.rueckruf.checked;

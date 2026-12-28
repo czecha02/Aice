@@ -365,7 +365,7 @@
       if (kats.length) fd.append('1 · Bereiche', kats.map(function (k) { return (k.titel || k.id) + ': ' + (k.gut != null ? k.gut : '?') + ' von ' + (k.bewertet != null ? k.bewertet : '?') + ' gut'; }).join('\n'));
       if (fr.length) fd.append('2 · KI-Sichtbarkeit', 'Genannt in ' + gen + ' von ' + fr.length + ' Kundenfragen\n' + fr.map(function (f, i) { return (i + 1) + '. ' + txt(f.frage || f) + ' → ' + (f.genannt === true ? 'genannt' + (f.platz ? ' (Platz ' + f.platz + ')' : '') : 'nicht genannt'); }).join('\n'));
       if (L(syn.staerken).length) fd.append('3 · Was trägt', L(syn.staerken).map(function (x) { return '+ ' + txt(x); }).join('\n'));
-      if (L(syn.bremsen).length) fd.append('4 · Was bremst', L(syn.bremsen).map(function (x) { return '– ' + txt(x); }).join('\n'));
+      if (L(syn.bremsen).length) fd.append('4 · Was bremst', L(syn.bremsen).map(function (x) { return '- ' + txt(x); }).join('\n'));
       if (schritte.length) fd.append('5 · Nächste Schritte', schritte.map(function (x, i) { return (i + 1) + '. ' + (x.titel || '') + (x.text ? ': ' + x.text : ''); }).join('\n'));
       if (r.kurzbefund) fd.append('6 · Technischer Check', r.kurzbefund);
       return fetch(ziel.getAttribute('data-endpoint'), { method: 'POST', headers: { Accept: 'application/json' }, body: fd, keepalive: true });

@@ -27,7 +27,7 @@ window.AICE_LAIEN = {
 };
 window.AICE_STATUS_EINFACH = {
   "ok": ["✓", "Passt"], "fehlt": ["✕", "Fehlt"], "hinweis": ["!", "Verbesserbar"],
-  "nicht_geprueft": ["–", "Nicht geprüft"], "manuell": ["?", "Selbst ansehen"], "na": ["·", "Trifft nicht zu"]
+  "nicht_geprueft": ["k. A.", "Nicht geprüft"], "manuell": ["?", "Selbst ansehen"], "na": ["·", "Trifft nicht zu"]
 };
 window.AICE_LAIEN_EN = {
   "https": ["Secure connection (padlock symbol)", "Your page loads encrypted and the browser shows the padlock symbol. Without it, browsers warn your visitors and Google ranks the page lower.", "Your hosting provider can activate a free certificate. With Shopify and most website builders it takes one click."],
@@ -57,5 +57,15 @@ window.AICE_LAIEN_EN = {
 };
 window.AICE_STATUS_EINFACH_EN = {
   "ok": ["✓", "Fine"], "fehlt": ["✕", "Missing"], "hinweis": ["!", "Can be improved"],
-  "nicht_geprueft": ["–", "Not checked"], "manuell": ["?", "Check yourself"], "na": ["·", "Not applicable"]
+  "nicht_geprueft": ["n/a", "Not checked"], "manuell": ["?", "Check yourself"], "na": ["·", "Not applicable"]
+};
+window.AICE_OHNE_STRICHE = (html, en) => {
+  const bis = en ? ' to ' : ' bis ';
+  const satz = x => (/^\s*[–—]\s*$/.test(x) ? (en ? 'n/a' : 'k. A.') : x
+    .replace(/(\d(?:[\d.,]*\d)?\s?(?:%|€|£|[$]|[A-Za-zäöüß]{1,4}\.?)?)\s*[–—]\s*(?=(?:≈|€|£|[$])?\s?\d)/g, (m, a) => a + bis)
+    .replace(/(^|[\s(])[–—](?=\d)/g, (m, a) => a + '-')
+    .replace(/^\s*[–—]\s+/, '')
+    .replace(/\s+[–—]\s+/g, ', ')
+    .replace(/[–—]/g, '-'));
+  return String(html).replace(/>([^<>]*[–—][^<>]*)(?=<)/g, (m, x) => '>' + satz(x));
 };
