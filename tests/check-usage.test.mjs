@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { webcrypto } from 'node:crypto';
 if (!globalThis.crypto) globalThis.crypto=webcrypto;
-import { checkEreignis, eingabeHost, messungAktiv, providerMessung, usageSammler, kostenUsd } from '../lib/check-usage.mjs';
+import { checkEreignis, eingabeHost, messungAktiv, providerMessung, usageSammler, kostenUsd, kostenEur, tarifeLesen, kursUsdJeEur } from '../lib/check-usage.mjs';
 import { archivieren } from '../lib/check-archive.mjs';
 import { onRequestGet } from '../functions/intern/check-usage.js';
 import { interneBlindkopie } from '../lib/aice-mail-kopie.mjs';
@@ -53,7 +53,7 @@ test('private dashboard: no KV reads before auth, preview with report ID and neu
   assert.equal(res.status,200);
   assert.equal(res.headers.get('cache-control'),'private, no-store');
   const html=await res.text();
-  assert.match(html,/1234abcd5678/); assert.match(html,/AICE-Report-example\.com\.pdf/); assert.match(html,/0 USD zusätzliche KI-Kosten/);
+  assert.match(html,/1234abcd5678/); assert.match(html,/AICE-Report-example\.com\.pdf/); assert.match(html,/0 € zusätzliche KI-Kosten/);
   assert(!html.includes(env.CHECK_USAGE_ADMIN_SECRET));
 
 });
@@ -149,4 +149,35 @@ test('system mail copy stays optional and skips an identical recipient', ()=>{
   assert.deepEqual(interneBlindkopie({},primary),{});
   assert.deepEqual(interneBlindkopie({AICE_SYSTEM_MAIL_COPY_TO:' OPERATIONS@example.invalid '},primary),{});
   assert.deepEqual(interneBlindkopie({AICE_SYSTEM_MAIL_COPY_TO:' second@example.invalid '},primary),{bcc:['second@example.invalid']});
+});
+
+test('standard rates from the price lists, euro conversion, own rates win', () => {
+  const t=tarifeLesen({});
+  const opus={provider:'claude',model:'claude-opus-5-5',input:1e6,output:0,cached:0,cacheWrite:0,searches:0,unklar:false};
+  assert.equal(kostenUsd(opus,t),4);                                  // 1 Mio. Input zu 4 USD
+  assert.equal(kostenUsd({...opus,model:'claude-haiku-5-5'},t),0.1);
+  const sol={provider:'openai',model:'gpt-6.2-sol',input:1e6,output:1e6,cached:0,cacheWrite:0,searches:0,unklar:false};
+  assert.equal(kostenUsd(sol,t),12);                                  // 2 + 10 USD
+  assert.equal(kostenUsd({provider:'openai',model:'gpt-6-luna',input:0,output:0,cached:0,cacheWrite:0,searches:1000,unklar:false},t),10); // 1.000 Suchen
+  assert.equal(kostenUsd({...opus,model:'unbekannt'},t),null);
+  assert.equal(kostenUsd(opus,tarifeLesen({CHECK_USAGE_RATES_JSON:'{"claude:claude-opus-5-5":{"input":1,"output":1}}'})),1);
+  assert(Math.abs(kostenEur(opus,t,1.0695)-4/1.0695)<1e-12);
+  assert.equal(kostenEur({...opus,unklar:true},t,1.0695),null);
+  assert.equal(kursUsdJeEur({}),1.0695);
+  assert.equal(kursUsdJeEur({CHECK_USAGE_USD_PER_EUR:'1.2'}),1.2);
+  assert.equal(kursUsdJeEur({CHECK_USAGE_USD_PER_EUR:'0'}),1.0695);
+});
+
+test('dashboard shows euro per check and a sum', async () => {
+  const map2=new Map();
+  const env2={...env,CHECK_USAGE_KV:kv(map2)};
+  const r={id:'aaaabbbbcccc',erstellt:'2026-12-23T01:34:56Z'};
+  await checkEreignis(env2,r,{art:'check',status:'vollstaendig',host:'example.com'});
+  await checkEreignis(env2,r,{art:'ki',phase:'auswertung',status:'fertig',fehlend:0,
+    modelle:[{provider:'claude',model:'claude-opus-5-5',input:1000,output:500,cached:0,cacheWrite:0,searches:0,calls:1,unklar:false}]});
+  const request=new Request('https://example.com/intern/check-usage',{headers:{Authorization:`Basic ${btoa(`aik:${env.CHECK_USAGE_ADMIN_SECRET}`)}`}});
+  const html=await (await onRequestGet({request,env:env2})).text();
+  assert.match(html,/Schätzung €[\s\u00a0]0,013/);          // 1000*4/1e6 + 500*20/1e6 = 0.014 USD
+  assert.match(html,/Summe aus 1 von 1 Checks: <b>€[\s\u00a0]0,013/);
+  assert.match(html,/EZB-Referenzkurs 24\.12\.2026/);
 });
