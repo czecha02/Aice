@@ -867,13 +867,28 @@ def google_ads_tag():
     return tag
 
 
+def google_ads_label_kauf():
+    """Label der Kauf-Conversion (Form AW-123456789/AbC-d_ef) aus site.json. Leer: kein Kauf-Event."""
+    label = SITE.get("google_ads_label_kauf", "").strip()
+    if not label:
+        return ""
+    if not re.fullmatch(r"AW-\d+/[A-Za-z0-9_-]{3,64}", label):
+        raise SystemExit("google_ads_label_kauf muss die Form AW-123456789/AbC-d_ef haben")
+    if label.split("/")[0] != google_ads_tag():
+        raise SystemExit("google_ads_label_kauf gehört nicht zu google_ads_tag")
+    return label
+
+
 def consent_head():
     """Consent Mode v2: Standardwerte vor jedem anderen Skript. Das Tag selbst lädt erst assets/consent.js nach der Einwilligung."""
     if not google_ads_tag():
         return ""
+    kauf = google_ads_label_kauf()
     return ("<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}"
             "gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});"
-            f"window.AICE_ADS='{google_ads_tag()}'</script>\n"
+            f"window.AICE_ADS='{google_ads_tag()}'"
+            + (f";window.AICE_ADS_KAUF='{kauf}'" if kauf else "")
+            + "</script>\n"
             f'<link rel="stylesheet" href="/assets/consent.css?v={asset_v("consent.css")}">\n')
 
 
