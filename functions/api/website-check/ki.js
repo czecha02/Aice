@@ -60,7 +60,7 @@ const warte = (ms) => new Promise(ok => setTimeout(ok, ms));
 const CACHE_SEK = 7 * 24 * 60 * 60; // 7 Tage: dieselbe Seite kostet in dieser Zeit keinen weiteren KI-Aufruf
 function cacheSchluessel(request, report, sprache, kurz) {
   const dom = String(report.domain || '').toLowerCase().replace(/^www\./, '');
-  return new Request(new URL('/__ki-cache/v5/' + (kurz ? 'kurz3' : 'advanced') + '/' + sprache + '/' + encodeURIComponent(dom), request.url).toString());
+  return new Request(new URL('/__ki-cache/v5/' + (kurz ? 'kurz3' : 'advanced2') + '/' + sprache + '/' + encodeURIComponent(dom), request.url).toString());
 }
 async function ausCache(request, report, sprache, kurz) {
   try {

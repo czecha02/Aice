@@ -550,6 +550,11 @@ def erzeuge_swiss():
         raise SystemExit("report-swiss.mjs: Import von laien.mjs nicht gefunden")
     js = js.replace(imp.group(0), "const LAIEN_DE = window.AICE_LAIEN || {}, LAIEN_EN = window.AICE_LAIEN_EN || {},\n"
                     "  STATUS_EINFACH_DE = window.AICE_STATUS_EINFACH || {}, STATUS_EINFACH_EN = window.AICE_STATUS_EINFACH_EN || {};\n")
+    # Schaubild des Geschäftsmodell-Kompasses mit einbetten
+    gm = (ROOT / "lib" / "geschaeftsmodell.mjs").read_text(encoding="utf-8")
+    js, n = re.subn(r"^import \{[^}]*\} from './geschaeftsmodell\.mjs';\n", lambda _: re.sub(r"^export \{[^}]*\};\n?", "", gm, flags=re.M), js, count=1, flags=re.M)
+    if n != 1:
+        raise SystemExit("report-swiss.mjs: Import von geschaeftsmodell.mjs nicht gefunden")
     js = re.sub(r"^export ", "", js, flags=re.M)
     if re.search(r"^\s*(import|export)\b", js, re.M):
         raise SystemExit("report-swiss.mjs: unerwartetes import/export")
@@ -678,9 +683,9 @@ def advanced_html(ort="kopf"):
                 f'<p class="adv-titel">Advanced Business Screening</p>'
                 f'<ul>{"".join(f"<li>{E(x)}</li>" for x in punkte)}</ul></div>'
                 f'<div class="adv-kauf"><p class="adv-preis"><b>{D("49 €", "€49")}</b><span>{D("einmalig, für Unternehmen und Selbstständige", "one-off, for businesses and the self-employed")}</span></p>'
-                f'<button type="button" class="wc-btn" data-oeffnet="advanced" aria-haspopup="dialog">Get it <span aria-hidden="true">→</span></button></div></div>')
+                f'<button type="button" class="wc-btn" data-oeffnet="advanced" aria-haspopup="dialog">Get it</button></div></div>')
     return (f'<div class="advanced"><p><b>Advanced Business Screening · {D("49 €", "€49")}</b><span>{text}</span></p>'
-            f'<button type="button" class="btn advanced-knopf" data-oeffnet="advanced" aria-haspopup="dialog">Get it →</button></div>')
+            f'<button type="button" class="btn btn-gross btn-hell" data-oeffnet="advanced" aria-haspopup="dialog">Get it</button></div>')
 
 
 def bestellformular():

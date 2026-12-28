@@ -1809,10 +1809,6 @@ html[lang="en"] .wc .wc-start-haupt .eyebrow::after{content:"Free"}
 .advanced b,.advanced span{display:block}
 .advanced span{font-size:14px;color:rgba(255,255,255,.76)}
 @media (max-width:560px){.advanced .btn{width:100%}}
-.advanced .btn.advanced-knopf.advanced-knopf{min-height:56px;min-width:150px;justify-content:center;padding:0 28px;border:2px solid #5eead4;border-radius:0;background:#5eead4;color:#0f2a52;font:700 17px/1 Inter,system-ui,sans-serif;letter-spacing:-.01em;box-shadow:none}
-.advanced .btn.advanced-knopf.advanced-knopf::before,.advanced .advanced-knopf::after{content:none}
-.advanced .btn.advanced-knopf.advanced-knopf:hover{background:#fff;border-color:#fff;color:#0f2a52}
-.advanced .btn.advanced-knopf.advanced-knopf:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .advanced p{flex:1 1 220px}
 .advanced-preis{margin:0;color:var(--muted)}
 .advanced-preis b{font-size:34px;letter-spacing:-.03em;color:var(--navy);margin-right:6px}
@@ -1843,3 +1839,15 @@ html[lang="en"] .wc .wc-start-haupt .eyebrow::after{content:"Free"}
 .advanced-preis .wc-link{margin-left:10px}
 @media (min-width:620px){.panel-advanced .felder{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel-advanced .advanced-liste{margin-bottom:12px}}
 .js-wc-ergebnis{scroll-margin-top:76px}
+/* Knöpfe überall gleich: eine Rundung, eine Schrift, kein Punkt davor. Hell auf Dunkel mint, sonst marineblau. */
+.btn,.wc-btn,.kopf-aktionen>.btn,.kopf-aktionen>.sprachwahl-kopf,.hero-check .btn,.wc .wc-lauf .wc-mail .wc-btn,.wc .adv-kauf .wc-btn{border-radius:10px;font-family:var(--sans)!important;font-weight:600;letter-spacing:0;text-transform:none}
+.btn-mint::before,.btn-navy::before{content:none}
+.buehne .btn{min-height:54px;padding:0 26px;font-size:16px}
+.pfad-fuss .btn{width:100%}
+.buehne-kopf{grid-template-columns:1fr}
+.advanced .btn{min-width:150px}
+.wc .wc-lauf .wc-mail input,.wc-einschaetzung textarea{border-radius:10px}
+.wc .wc-lauf,.wc .wc-ki-lauf{border-radius:var(--r);overflow:hidden}
+.wc .wc-lauf .wc-fehlerbox{border-radius:10px}
+.js-wc-ergebnis .sw{border-radius:var(--r);overflow:clip}
+.wc-ergebnis .sw.swk .swk-get{min-height:54px;min-width:150px;padding:0 26px;font-size:16px}

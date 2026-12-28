@@ -1559,7 +1559,44 @@ window.AICE_BEISPIEL = {
       "titel": "Nachkauf erleichtern",
       "text": "Einzelteile von Sets nachbestellbar machen und per E-Mail erinnern."
      }
-    ]
+    ],
+    "typ": "produkt",
+    "begruendung": "Du verkaufst fertige Keramik zu festen Preisen über den eigenen Shop. Sonderanfertigungen oder Zusatzleistungen bietet die Website nicht an.",
+    "achsen": {
+     "individualisierung": 30,
+     "inklusivitaet": 22
+    },
+    "wettbewerber": [
+     {
+      "name": "Mitbewerber A",
+      "typ": "projekt",
+      "achsen": {
+       "individualisierung": 68,
+       "inklusivitaet": 34
+      },
+      "begruendung": "Fertigt auf Anfrage und berät persönlich in der Werkstatt."
+     },
+     {
+      "name": "Mitbewerber B",
+      "typ": "produkt",
+      "achsen": {
+       "individualisierung": 14,
+       "inklusivitaet": 38
+      },
+      "begruendung": "Verkauft fertige Sets in großer Auswahl zum festen Preis."
+     }
+    ],
+    "ziel": {
+     "typ": "loesung",
+     "achsen": {
+      "individualisierung": 72,
+      "inklusivitaet": 68
+     },
+     "begruendung": "Einzelkäufe tragen den Umsatz, wiederkehrende Aufträge fehlen. Firmen und Gastronomie brauchen Geschirr, Gravur und Nachlieferung aus einer Hand, und deine Werkstatt kann das leisten.",
+     "frontend": "Eine Seite „Für Firmen“ mit Beispielsets, Gravur und Anfrageformular.",
+     "backend": "Feste Vorlagen, Kapazitätsplan und ein Ablauf für Angebot, Freigabe und Nachlieferung.",
+     "monetarisierung": "Paketpreise je Set, dazu Nachbestellungen und Pflege als jährlicher Rahmenauftrag."
+    }
    },
    "wettbewerb": {
     "einordnung": "Mitbewerber A gewinnt über lokale Sichtbarkeit, Mitbewerber B über Preis und Sortiment. Dein Vorteil ist Handarbeit und Fairness, der aber kaum kommuniziert wird.",
@@ -3998,7 +4035,44 @@ window.AICE_BEISPIEL_EN = {
       "titel": "Make repeat purchases easier",
       "text": "Let customers reorder single pieces from sets and remind them by email."
      }
-    ]
+    ],
+    "typ": "produkt",
+    "begruendung": "You sell finished ceramics at fixed prices through your own shop. The website offers no custom work or additional services.",
+    "achsen": {
+     "individualisierung": 30,
+     "inklusivitaet": 22
+    },
+    "wettbewerber": [
+     {
+      "name": "Competitor A",
+      "typ": "projekt",
+      "achsen": {
+       "individualisierung": 68,
+       "inklusivitaet": 34
+      },
+      "begruendung": "Makes pieces on request and advises in person at the workshop."
+     },
+     {
+      "name": "Competitor B",
+      "typ": "produkt",
+      "achsen": {
+       "individualisierung": 14,
+       "inklusivitaet": 38
+      },
+      "begruendung": "Sells a wide range of finished sets at fixed prices."
+     }
+    ],
+    "ziel": {
+     "typ": "loesung",
+     "achsen": {
+      "individualisierung": 72,
+      "inklusivitaet": 68
+     },
+     "begruendung": "One-off purchases carry the revenue, and recurring orders are missing. Companies and restaurants need tableware, engraving and replacements from one source, and your workshop can provide that.",
+     "frontend": "A “For companies” page with sample sets, engraving and an enquiry form.",
+     "backend": "Fixed templates, a capacity plan and a process for quote, approval and replacements.",
+     "monetarisierung": "Package prices per set, plus reorders and care as an annual agreement."
+    }
    },
    "wettbewerb": {
     "einordnung": "Competitor A wins through local visibility, Competitor B through price and range. Your advantage is handmade, fair production, but you hardly communicate it.",
