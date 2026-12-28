@@ -3,8 +3,9 @@
 'use strict';
 const LAIEN_DE = window.AICE_LAIEN || {}, LAIEN_EN = window.AICE_LAIEN_EN || {},
   STATUS_EINFACH_DE = window.AICE_STATUS_EINFACH || {}, STATUS_EINFACH_EN = window.AICE_STATUS_EINFACH_EN || {};
-/* Kostenloses Business Screening: Kurzreport mit höchstens 5 A4-Seiten im Swiss-Stil.
-   1 Titel · 2 Technik auf einen Blick · 3 alle Prüfpunkte · 4 Wettbewerb und KI (entfällt ohne KI-Ergebnis) · 5 Methode und Advanced.
+/* Kostenloses Business Screening: Kurzreport mit höchstens 7 A4-Seiten im Swiss-Stil.
+   1 Titel · 2 Technik auf einen Blick · 3 alle Prüfpunkte · 4 Google-Vorschau und nächste Schritte · 5 Wettbewerb und KI · 6 Fragen der Kundschaft · 7 Methode und Advanced.
+   5 und 6 entfallen ohne KI-Ergebnis.
    - kurzHtml(daten, opt) liefert Web- und Druckfassung; opt: { sprache, druck, knoepfe, hinweis }.
    - Baut auf den Stilen aus report-swiss.mjs auf (Wurzel .sw), eigene Regeln stehen in KURZ_CSS unter .swk.
    - Reine Funktion ohne DOM-Zugriff; build.py erzeugt daraus src/assets/neu/report-kurz.js und .css.
@@ -75,7 +76,22 @@ function kurzHtml(daten, opt) {
     `<table class="swk-tab"><thead class="sw-vh"><tr><th scope="col">${t('Prüfpunkt', 'Checkpoint')}</th><th scope="col">Status</th><th scope="col">${t('Gesehen', 'Seen')}</th></tr></thead>
     ${kats.map(x => `<tbody><tr class="swk-tab-kat"><th scope="colgroup" colspan="3">${esc(x.titel)}</th></tr>${liste(x.befunde).map(b => `<tr><th scope="row">${esc(name(b.id, b.titel))}</th><td>${stat(b.status)}</td><td>${esc(beobachtung(b))}</td></tr>`).join('')}</tbody>`).join('')}</table>`]);
 
-  /* 4 Wettbewerb und KI, bewusst klein */
+  /* 4 So sieht Google die Seite, danach die Punkte nach den ersten drei */
+  const v = r.vergleich || {};
+  const wert = x => { const w = String((v[x] && v[x].wert) || '').trim(); return w === '–' ? '' : w; };
+  const gTitel = wert('titel'), gText = wert('description');
+  const laenge = (txt, von, bis) => { const n = [...txt].length; return !n ? t('fehlt', 'missing') : `${n} ${t('Zeichen', 'characters')}, ${n < von ? t('eher kurz', 'rather short') : n > bis ? t('wird vermutlich gekürzt', 'will probably be cut') : t('passt', 'fits')}`; };
+  const weitere = liste(r.prioritaeten).slice(3, 7);
+  const gut = kats.flatMap(x => liste(x.befunde)).filter(b => b.status === 'ok' && LAIEN[b.id]).slice(0, 4);
+  const punkte = weitere.length ? weitere.map(p => { const l = LAIEN[p.id] || [p.titel, p.grund, p.naechster_schritt]; return [l[0], l[1] || p.grund, l[2] || p.naechster_schritt]; }) : gut.map(b => [LAIEN[b.id][0], LAIEN[b.id][1], '']);
+  if (v.titel || v.description) {
+    seiten.push(['', 'swk-h6', kopf(t('Sichtbarkeit', 'Visibility'), t('So könnte Google dich zeigen', 'How Google might show you'), 'swk-h6', t('Vorschau aus dem Titel und der Kurzbeschreibung deiner Seite. Google kann beides ändern.', 'Preview based on the title and short description of your page. Google can change both.')) +
+      `<div class="swk-google"><p class="swk-g-url">${esc(kurz(domain, 70))}</p><p class="swk-g-titel">${esc(kurz(gTitel, 62)) || t('Kein Titel gefunden', 'No title found')}</p><p>${esc(kurz(gText, 158)) || t('Keine Kurzbeschreibung gefunden. Google wählt selbst einen Text von deiner Seite.', 'No short description found. Google picks a text from your page itself.')}</p></div>
+      <p class="sw-klein sw-ruhig swk-g-werte">${t('Titel', 'Title')}: ${laenge(gTitel, 25, 62)} · ${t('Kurzbeschreibung', 'Short description')}: ${laenge(gText, 80, 160)}</p>
+      ${punkte.length ? h(3, 'sw-titel-s swk-zuerst', weitere.length ? t('Danach kommt das', 'What comes next') : t('Das ist schon gut', 'What already works')) + `<ul class="swk-danach">${punkte.map(([a, b, c]) => `<li>${h(4, 'sw-h3', esc(kurz(a, 70)))}<div><p>${esc(kurz(b, 230))}</p>${c ? `<p><b>${t('So geht es', 'How to do it')}:</b> ${esc(kurz(c, 200))}</p>` : ''}</div></li>`).join('')}</ul>` : ''}`]);
+  }
+
+  /* 5 Wettbewerb und KI, bewusst klein */
   if (k) {
     const sp = liste(ki.vergleich && ki.vergleich.spalten).slice(0, 4);
     const warum = d => { const w = liste(k.wettbewerber).find(x => x.domain === d); return w ? w.warum : ''; };
@@ -88,7 +104,18 @@ function kurzHtml(daten, opt) {
         <p class="sw-klein sw-ruhig">${t('Erstellt mit KI und Websuche. Bitte prüfen.', 'Created with AI and web search. Please check.')}</p></div>`]);
   }
 
-  /* 5 Methode und Advanced */
+  /* 6 Fragen der Kundschaft (fehlt bei älteren gespeicherten Ergebnissen) */
+  const fragen = k ? liste(k.fragen).slice(0, 5) : [];
+  if (fragen.length) {
+    const ANT = { ja: ['ok', t('Beantwortet', 'Answered')], teilweise: ['hinweis', t('Teilweise', 'Partly')], nein: ['fehlt', t('Fehlt', 'Missing')] };
+    const spalte = (titel, l, st) => (liste(l).length ? `<div>${h(3, 'sw-h-klein', titel)}<ul>${liste(l).slice(0, 3).map(x => `<li>${q(st)}<span>${esc(kurz(x, 105))}</span></li>`).join('')}</ul></div>` : '');
+    seiten.push(['', 'swk-h7', kopf(t('Inhalt', 'Content'), t('Was deine Kundschaft wissen will', 'What your customers want to know'), 'swk-h7', t('Typische Fragen in deiner Branche und ob deine Website sie beantwortet.', 'Typical questions in your industry and whether your website answers them.')) +
+      `<ul class="swk-fragen">${fragen.map(f => { const a = ANT[f.beantwortet] || ANT.teilweise; return `<li><div><b>${esc(kurz(f.frage, 110))}</b><p>${esc(kurz(f.hinweis, 130))}</p></div><span class="sw-stat">${q(a[0])}${a[1]}</span></li>`; }).join('')}</ul>
+      <div class="swk-zwei">${spalte(t('Das macht deine Seite gut', 'What your site does well'), k.staerken, 'ok')}${spalte(t('Das fehlt noch', 'What is still missing'), k.luecken, 'fehlt')}</div>
+      <p class="sw-klein sw-ruhig swk-g-werte">${t('Erstellt mit KI anhand der gelesenen Seiten. Unterseiten können fehlen. Bitte prüfen.', 'Created with AI based on the pages read. Subpages may be missing. Please check.')}</p>`]);
+  }
+
+  /* 7 Methode und Advanced */
   const mehr = EN ? ['The 3 most important actions, with effort and first step', 'Personal assessment by AICE', 'Competitors in detail: strategy, prices, marketing', 'Test whether AI assistants recommend you', 'Industry, revenue estimate and growth ideas']
     : ['Die 3 wichtigsten Maßnahmen, mit Aufwand und erstem Schritt', 'Persönliche Einschätzung von AICE', 'Wettbewerber im Detail: Strategie, Preise, Marketing', 'Test, ob KI-Assistenten dich empfehlen', 'Branche, Umsatzschätzung und Wachstumsideen'];
   const quellen = liste(ki.quellen).filter(x => x && /^https?:\/\//i.test(x.url || '')).slice(0, 5);

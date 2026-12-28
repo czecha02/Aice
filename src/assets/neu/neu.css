@@ -1809,6 +1809,10 @@ html[lang="en"] .wc .wc-start-haupt .eyebrow::after{content:"Free"}
 .advanced b,.advanced span{display:block}
 .advanced span{font-size:14px;color:rgba(255,255,255,.76)}
 @media (max-width:560px){.advanced .btn{width:100%}}
+.advanced .btn.advanced-knopf.advanced-knopf{min-height:56px;min-width:150px;justify-content:center;padding:0 28px;border:2px solid #5eead4;border-radius:0;background:#5eead4;color:#0f2a52;font:700 17px/1 Inter,system-ui,sans-serif;letter-spacing:-.01em;box-shadow:none}
+.advanced .btn.advanced-knopf.advanced-knopf::before,.advanced .advanced-knopf::after{content:none}
+.advanced .btn.advanced-knopf.advanced-knopf:hover{background:#fff;border-color:#fff;color:#0f2a52}
+.advanced .btn.advanced-knopf.advanced-knopf:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .advanced p{flex:1 1 220px}
 .advanced-preis{margin:0;color:var(--muted)}
 .advanced-preis b{font-size:34px;letter-spacing:-.03em;color:var(--navy);margin-right:6px}

@@ -680,7 +680,7 @@ def advanced_html(ort="kopf"):
                 f'<div class="adv-kauf"><p class="adv-preis"><b>{D("49 €", "€49")}</b><span>{D("einmalig, für Unternehmen und Selbstständige", "one-off, for businesses and the self-employed")}</span></p>'
                 f'<button type="button" class="wc-btn" data-oeffnet="advanced" aria-haspopup="dialog">Get it <span aria-hidden="true">→</span></button></div></div>')
     return (f'<div class="advanced"><p><b>Advanced Business Screening · {D("49 €", "€49")}</b><span>{text}</span></p>'
-            f'<button type="button" class="btn btn-umriss-hell" data-oeffnet="advanced" aria-haspopup="dialog">Get it</button></div>')
+            f'<button type="button" class="btn advanced-knopf" data-oeffnet="advanced" aria-haspopup="dialog">Get it →</button></div>')
 
 
 def bestellformular():
