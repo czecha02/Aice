@@ -43,9 +43,9 @@ function kurzHtml(daten, opt) {
   const punkt = domain.lastIndexOf('.');
   const domainHtml = punkt > 0 ? esc(domain.slice(0, punkt)) + '<span>' + esc(domain.slice(punkt)) + '</span>' : esc(domain || t('Deine Website', 'Your website'));
   const erf = kats.reduce((a, x) => a + (x.erfuellt || 0), 0), gep = kats.reduce((a, x) => a + (x.geprueft || 0), 0);
-  // Im Druck muss die Tabelle auf ein Blatt passen: bei vielen langen Beobachtungen einzeilig kürzen
+  // Die Tabelle muss im PDF auf ein Blatt passen: bei vielen langen Beobachtungen einzeilig kürzen. Gilt auch im Web, damit beide gleich sind.
   const lange = kats.reduce((a, x) => a + liste(x.befunde).filter(b => String(b.beobachtung || '').length > 58).length, 0);
-  const beobachtung = b => kurz(b.beobachtung, DRUCK && lange > 4 ? 56 : 95);
+  const beobachtung = b => kurz(b.beobachtung, lange > 8 ? 56 : 95);
   const adresse = v => { const a = String(v || ''); return a.length > 120 ? a.slice(0, 119) + '…' : a; };
   const marke = ki.testdaten ? t('Lokale Testdaten · keine echte KI-Analyse', 'Local test data · not a real AI analysis') : '';
 

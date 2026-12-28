@@ -57,9 +57,8 @@ function swissHtml(daten, opt) {
   const laie = id => LAIEN[id] || null;
   const laienName = (id, titel) => (laie(id) ? laie(id)[0] : titel);
   const zahl = (a, b) => (b ? `${esc(a)}<small>/${esc(b)}</small>` : '–');
-  const klapp = (titel, inhalt, cls) => (DRUCK
-    ? `<div class="sw-klapp sw-offen ${cls || ''}"><p class="sw-klapp-titel">${titel}</p><div class="sw-klapp-inhalt">${inhalt}</div></div>`
-    : `<details class="sw-klapp ${cls || ''}"><summary>${titel}</summary><div class="sw-klapp-inhalt">${inhalt}</div></details>`);
+  // Web und PDF zeigen denselben Inhalt: nichts ist eingeklappt
+  const klapp = (titel, inhalt, cls) => `<div class="sw-klapp sw-offen ${cls || ''}"><p class="sw-klapp-titel">${titel}</p><div class="sw-klapp-inhalt">${inhalt}</div></div>`;
   function datum(iso, mitZeit) {
     const d = new Date(iso);
     if (!iso || isNaN(d)) return '';
@@ -107,7 +106,7 @@ function swissHtml(daten, opt) {
   const chip = x => (x ? `<li>${esc(x)}</li>` : '');
 
   const teile = [];
-  const anh = []; /* Details: im Web als aufklappbarer Anhang, im PDF weggelassen */
+  const anh = []; /* Details, die weder im Web noch im PDF erscheinen (beide Fassungen haben denselben Inhalt) */
 
   /* ---------- Leiste mit Knöpfen (nur Web) ---------- */
   if (!DRUCK && opt.knoepfe) {
@@ -165,7 +164,7 @@ function swissHtml(daten, opt) {
     : (genannt === getestet ? t('Du wurdest in jeder Antwort genannt.', 'You were mentioned in every answer.')
       : (genannt ? t(`Bei ${getestet - genannt} von ${getestet} Fragen kamst du nicht vor.`, `You did not come up in ${getestet - genannt} of ${getestet} questions.`)
         : t('In keiner Antwort kamst du vor.', 'You did not come up in any answer.')));
-  if (!DRUCK || !(syn.umsatz_schaetzung && (syn.umsatz_schaetzung.von || syn.umsatz_schaetzung.bis))) teile.push(`<section class="sw-plakat sw-zahlen" aria-labelledby="sw-zahlen-h">${h(2, 'sw-vh', t('Auf einen Blick', 'At a glance'), ' id="sw-zahlen-h"')}
+  if (!(syn.umsatz_schaetzung && (syn.umsatz_schaetzung.von || syn.umsatz_schaetzung.bis))) teile.push(`<section class="sw-plakat sw-zahlen" aria-labelledby="sw-zahlen-h">${h(2, 'sw-vh', t('Auf einen Blick', 'At a glance'), ' id="sw-zahlen-h"')}
   <div class="sw-zahlen-raster">
     <div class="sw-zahl sw-zahl-mint"><p class="sw-ziffer">${zahl(techErf, techGep)}</p><p class="sw-zahl-text">${t('Technische Grundlagen erfüllt', 'Technical basics met')}<span>${esc(r.kurzbefund || '')}</span></p></div>
     <div class="sw-zahl sw-zahl-weiss"><p class="sw-ziffer">${zahl(gutSum, bewSum)}</p><p class="sw-zahl-text">${t(`Prüfpunkte ${inBereichen} gut`, `Checkpoints rated good ${inBereichen}`)}<span>${!bewSum ? t('Die KI konnte keine Punkte bewerten.', 'The AI could not rate any points.') : (gutSum === bewSum ? t('Alle bewerteten Punkte sind gut.', 'All rated points are good.') : t('Der Rest ist ausbaufähig, fehlt oder ist nicht erkennbar.', 'The rest could be better, is missing or is not recognisable.'))}</span></p></div>
@@ -204,7 +203,7 @@ function swissHtml(daten, opt) {
   </div>
   ${us.rechnung ? `<p class="sw-us-rechnung">${esc(us.rechnung)}</p>` : ''}
   ${liste(us.annahmen).length ? `<dl class="sw-sz-annahmen sw-us-annahmen">${liste(us.annahmen).map(a => `<div><dt>${esc(a.groesse)}</dt><dd>${esc(a.wert)}<span class="sw-us-h sw-us-h-${esc(a.herkunft)}">${a.quelle_url ? link(a.quelle_url, UH[a.herkunft] || a.herkunft) : esc(UH[a.herkunft] || a.herkunft)}</span></dd></div>`).join('')}</dl>` : ''}
-  ${kpis.length ? `${h(3, 'sw-titel-s sw-oben', t('Kennzahlen, die deine Verkäufe bestimmen', 'Key figures that drive your sales'))}<ul class="sw-uk">${kpis.map(b => `<li><p class="sw-uk-n">${esc(b.kennzahl)}</p><p class="sw-uk-w"><span><small>${t('Du', 'You')}</small>${b.du ? esc(b.du) : '–'}</span><span><small>${t('Branche', 'Industry')}</small>${esc(b.branchenwert)}</span></p>${b.einordnung ? `<p class="sw-uk-t">${esc(b.einordnung)}</p>` : ''}</li>`).join('')}</ul>` : ''}
+  ${kpis.length ? `${h(3, 'sw-titel-s sw-oben', t('Kennzahlen, die deine Verkäufe bestimmen', 'Key figures that drive your sales'))}<ul class="sw-uk">${kpis.map(b => `<li><p class="sw-uk-n">${esc(b.kennzahl)}</p><p class="sw-uk-w"><span><small>${t('Du', 'You')}</small>${b.du ? esc(b.du) : '–'}</span><span><small>${t('Branche', 'Industry')}</small>${esc(b.branchenwert)}</span></p></li>`).join('')}</ul>` : ''}
   <p class="sw-klein sw-sz-hinweis">${esc(us.methode ? us.methode + ' ' : '')}${t('Eine Schätzung aus öffentlichen Signalen, keine Kenntnis deiner echten Zahlen. Mit deinen Zahlen aus Shop oder Buchhaltung wird es genau.', 'An estimate from public signals, without knowing your real figures. With your numbers from the shop or accounting it becomes exact.')}</p>
 </section>`);
   }
@@ -274,9 +273,9 @@ function swissHtml(daten, opt) {
       const balken = n2 => `<td class="sw-r-balken"><div class="sw-balken" style="width:${Math.round(n2 / maxN * 100)}%"></div></td>`;
       const zeilen = `<tr class="sw-r-du"><td class="sw-r-zahl">${genannt}</td><td><span class="sw-r-name">${t('Du', 'You')}</span></td><td class="sw-r-domain">${esc(domain)}</td><td class="sw-r-frage">${!getestet ? t('nicht getestet', 'not tested') : (genannt ? t(`${genannt} von ${getestet}`, `${genannt} of ${getestet}`) : t('keine', 'none'))}</td>${balken(genannt)}</tr>` +
         reihe.map(x => `<tr><td class="sw-r-zahl">${x.n}</td><td><span class="sw-r-name">${esc(x.name)}</span></td><td class="sw-r-domain">${esc(x.domain)}</td><td class="sw-r-frage">${t('Frage', x.fragen.length === 1 ? 'Question' : 'Questions')} ${x.fragen.join(', ')}</td>${balken(x.n)}</tr>`).join('');
-      anh.push(`<section class="sw-plakat sw-rang-plakat" aria-labelledby="sw-rang-h">
+      teile.push(`<section class="sw-plakat sw-rang-plakat" aria-labelledby="sw-rang-h">
   <div class="sw-raster">
-    <div class="sw-s-schmal"><p class="sw-marke-klein">${t('Rangliste', 'Ranking')}</p>${h(2, 'sw-titel-m sw-abstand', t('Wen die KI statt dir nennt', 'Who the AI names instead of you'), ' id="sw-rang-h"')}
+    <div class="sw-s-schmal"><p class="sw-marke-klein">${t('Rangliste', 'Ranking')}</p>${h(2, 'sw-titel-m sw-abstand', genannt ? t('Wen die KI nennt', 'Who the AI names') : t('Wen die KI statt dir nennt', 'Who the AI names instead of you'), ' id="sw-rang-h"')}
       <p class="sw-ruhig sw-klein">${t(`Sortiert nach der Zahl der Antworten, in denen der Name fiel. Bei Gleichstand zählt, wie früh er genannt wurde.`, `Sorted by the number of answers that named them. On a tie, what counts is how early the name came up.`)}</p></div>
     <div class="sw-s-breit"><table class="sw-rang"><thead><tr><th scope="col">${t('Nennungen', 'Mentions')}</th><th scope="col">${t('Anbieter', 'Provider')}</th><th scope="col" class="sw-r-domain">${t('Website', 'Website')}</th><th scope="col">${t('In', 'In')}</th><th scope="col" class="sw-r-balken"><span class="sw-vh">${t('Anteil', 'Share')}</span></th></tr></thead><tbody>${zeilen}</tbody></table></div>
   </div>
@@ -302,7 +301,7 @@ function swissHtml(daten, opt) {
   kats.forEach(k => {
     const punkte = liste(k.punkte).map(p => {
       p = p || {};
-      const tech = DRUCK ? [] : liste(p.technik).map(id => befundNach[id]).filter(Boolean);
+      const tech = liste(p.technik).map(id => befundNach[id]).filter(Boolean);
       const techHtml = tech.length ? `<div class="sw-punkt-technik">${klapp(t('Technische Details', 'Technical details') + ` (${tech.length})`, tech.map(b =>
         `<div class="sw-befund-zeile">${q(b.status)}<div><b>${esc(laienName(b.id, b.titel))}: ${esc(TST[b.status] || b.status)}</b>${esc(b.beobachtung)}</div></div>`).join(''))}</div>` : '';
       return `<li class="sw-punkt">
@@ -591,8 +590,7 @@ function swissHtml(daten, opt) {
   const pr = ki.profil || {};
   const profilFelder = [[t('Unternehmen', 'Company'), 'firma'], [t('Kurzbeschreibung', 'Summary'), 'kurzbeschreibung'], [t('Branche', 'Industry'), 'branche'], [t('Standort', 'Location'), 'standort'], [t('Zielgruppe', 'Target group'), 'zielgruppe'],
     [t('Geschäftsmodell', 'Business model'), 'geschaeftsmodell'], [t('Was dich abhebt', 'What sets you apart'), 'usp'], [t('Preisniveau', 'Price level'), 'preisniveau']].filter(f => pr[f[1]]);
-  const angebot = DRUCK ? [] : liste(pr.angebot).filter(a => a && a.name);
-  const profilHtml = profilFelder.length || angebot.length ? `<dl class="sw-profil">${profilFelder.map(f => `<div><dt>${f[0]}</dt><dd>${esc(pr[f[1]])}</dd></div>`).join('')}${angebot.length ? `<div class="sw-profil-voll"><dt>${t('Angebot', 'Offer')}</dt><dd><ul class="sw-angebot">${angebot.map(a => `<li><b>${esc(a.name)}</b>${a.preis ? ` <span class="sw-ruhig">· ${esc(a.preis)}</span>` : ''}${a.beschreibung ? `<br>${esc(a.beschreibung)}` : ''}</li>`).join('')}</ul></dd></div>` : ''}</dl>` : '';
+  const profilHtml = profilFelder.length ? `<dl class="sw-profil">${profilFelder.map(f => `<div><dt>${f[0]}</dt><dd>${esc(pr[f[1]])}</dd></div>`).join('')}</dl>` : '';
   const quellen = liste(ki.quellen).filter(s => s && s.url);
   const kiZeile = beispiel ? t('Erfundene Beispieldaten, keine echte KI-Analyse.', 'Invented sample data, not a real AI analysis.')
     : (testdaten ? t('Lokale Testdaten, keine echte KI-Analyse.', 'Local test data, not a real AI analysis.')
@@ -623,7 +621,7 @@ function swissHtml(daten, opt) {
   { const iL = teile.findIndex(x => x.indexOf('<section class="sw-plakat sw-navy sw-loes-plakat"') === 0);
     if (iL > -1) { const block = teile.splice(iL, 1)[0]; const iI = teile.findIndex(x => x.indexOf('<section class="sw-plakat sw-navy sw-wideen-plakat"') === 0); teile.splice(iI > -1 ? iI + 1 : iL, 0, block); } }
 
-  /* ---------- Gliederung: Kapitelnummern und Inhaltsverzeichnis (Web und PDF) ---------- */
+  /* ---------- Gliederung: Kapitelnummern (Web und PDF) ---------- */
   const kapitel = [];
   teile.forEach((tl, i) => {
     const m = /^<section class="sw-plakat(?![^"]*sw-cover)[^"]*"[^>]*aria-labelledby="([^"]+)"/.exec(tl);
@@ -637,18 +635,6 @@ function swissHtml(daten, opt) {
     k.nr = String(j + 1).padStart(2, '0');
     teile[k.i] = teile[k.i].replace(/^(<section[^>]*>)/, `$1<p class="sw-kapitel" aria-hidden="true"><b>${k.nr}</b><span>/ ${gesamt}</span><i>${esc(k.titel)}</i></p>`);
   });
-  const coverI = teile.findIndex(tl => tl.indexOf('sw-cover') > -1 && tl.indexOf('<section') === 0);
-  if (!DRUCK && kapitel.length > 2 && coverI > -1) {
-    teile.splice(coverI + 1, 0, `<nav class="sw-plakat sw-inhalt" aria-labelledby="sw-inhalt-h">
-  <div class="sw-raster sw-kopf"><div class="sw-s-links"><p class="sw-marke-klein">${t('Inhalt', 'Contents')}</p>${h(2, 'sw-titel-m sw-abstand', t('Aufbau des Reports', 'How this report is structured'), ' id="sw-inhalt-h"')}</div>
-  <p class="sw-s-rechts sw-lead sw-ruhig sw-unten">${t(`${kapitel.length} Kapitel, vom Überblick zu deinen nächsten Schritten.`, `${kapitel.length} chapters, from the overview to your next steps.`)}</p></div>
-  <ol class="sw-inhalt-liste">${kapitel.map(k => `<li><a href="#${esc(k.id)}"><b>${k.nr}</b><span>${esc(k.titel)}</span></a></li>`).join('')}</ol>
-</nav>`);
-  }
-
-  if (!DRUCK && anh.length) {
-    teile.push(`<details class="sw-anhang"><summary><span class="sw-marke-klein">${t('Anhang', 'Appendix')}</span><b>${t('Alle Details: Prüfpunkte, Technik, Branche, Markt', 'All details: checkpoints, technology, industry, market')}</b><i aria-hidden="true">+</i></summary>${anh.join('\n')}</details>`);
-  }
   return `<div class="sw${DRUCK ? ' sw-druck' : ''}">${teile.join('\n')}</div>`;
 }
 

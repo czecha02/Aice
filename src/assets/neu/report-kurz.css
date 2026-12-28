@@ -56,7 +56,7 @@
 @media screen{
 @container sw (max-width:620px){
   .sw.swk .swk-kats li{grid-template-columns:minmax(0,1fr) auto}
-  .sw.swk .swk-rang :is(.sw-r-domain,.sw-r-balken){display:none}
+  .sw.swk .swk-rang .swk-r-ja{background:var(--sw-mint)}
   .sw.swk .swk-matrix{min-width:0}
   .sw.swk .swk-matrix :is(th,td){padding:9px 2px;font-size:13.5px}
   .sw.swk .swk-matrix thead th:first-child{width:42%}
@@ -64,7 +64,6 @@
   .sw.swk .swk-matrix .sw-m-name{writing-mode:vertical-rl;transform:rotate(180deg);margin:0 auto;max-height:120px;font-size:13.5px;text-align:left}
   .sw.swk .swk-matrix .sw-m-wert{font-size:19px}
   .sw.swk .swk-matrix .sw-q{font-size:17px}
-  .sw.swk .swk-rang .sw-r-zahl{font-size:30px}
   .sw.swk .swk-kifragen li{grid-template-columns:minmax(0,1fr);gap:2px}
   .sw.swk .swk-kats .sw-quadrate{grid-column:1/-1;grid-row:2}
   .sw.swk :is(.swk-danach li,.swk-fragen li,.swk-zwei){grid-template-columns:minmax(0,1fr)}
@@ -105,7 +104,7 @@
 .sw.swk.sw-druck .swk-rang :is(td,th){white-space:nowrap}
 .sw.swk.sw-druck .swk-rang .sw-r-balken{width:18%}
 .sw.swk.sw-druck .swk-tab{font-size:8.6pt;line-height:1.25}
-.sw.swk.sw-druck .swk-tab :is(th,td){padding:.95mm 3mm .95mm 0}
+.sw.swk.sw-druck .swk-tab :is(th,td){padding:.75mm 3mm .75mm 0}
 .sw.swk.sw-druck .swk-tab .sw-stat{font-size:8.4pt;gap:5px}
 .sw.swk.sw-druck .swk-tab .sw-stat .sw-q{font-size:8pt}
 .sw.swk.sw-druck .swk-tab td:nth-child(2){width:30mm}
