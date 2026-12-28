@@ -1,7 +1,7 @@
 import { admin } from '../../lib/intern-login.mjs';
 import { archivAktiv, ARCHIV_KEY } from '../../lib/check-archive.mjs';
 import { listeBestellungen } from '../../lib/bestellung.mjs';
-import { messungAktiv, kostenUsd, tarifeLesen, eingabeHost } from '../../lib/check-usage.mjs';
+import { messungAktiv, kostenUsd, kostenEur, tarifeLesen, kursUsdJeEur, eingabeHost, EZB_KURS, TARIFE_QUELLEN } from '../../lib/check-usage.mjs';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const headers = {
@@ -13,6 +13,7 @@ const headers = {
 const fmtTime=new Intl.DateTimeFormat('de-AT',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Vienna'});
 const ints=new Intl.NumberFormat('de-AT');
 const usd=new Intl.NumberFormat('de-AT',{style:'currency',currency:'USD',minimumFractionDigits:3,maximumFractionDigits:6});
+const eur=new Intl.NumberFormat('de-AT',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:3});
 
 const archivLink = (key) => {
   if (!ARCHIV_KEY.test(key||'')) return '';
@@ -51,7 +52,7 @@ function historieImport(raw) {
     .map(e=>({name:e.key,metadata:e.metadata}));
 }
 
-function zeile(row,rates) {
+function zeile(row,rates,kurs) {
   const check=row.events.find(x=>x.art==='check');
   const ki=row.events.filter(x=>x.art==='ki');
   const print=row.events.filter(x=>x.art==='druck');
@@ -64,8 +65,9 @@ function zeile(row,rates) {
   const cachedRun=ki.some(x=>x.status==='cache');
   const ratesFor=measured.map(x=>kostenUsd(x,rates));
   const hasGaps=ki.some(x=>x.fehlend>0 || x.status==='abgebrochen') || (measured.length>0 && !complete);
-  const estimate=measured.length && !ratesFor.includes(null) ? usd.format(ratesFor.reduce((a,b)=>a+b,0)) : null;
-  const price=estimate ? `${hasGaps?'Teilsumme':'Schätzung'} ${estimate}` : measured.length ? 'kein vollständiger Tarif hinterlegt' : cachedRun ? '0 USD zusätzliche KI-Kosten (Cache)' : ki.length ? 'nicht messbar' : 'kein KI-Aufruf erfasst';
+  const usdSum=measured.length && !ratesFor.includes(null) ? ratesFor.reduce((a,b)=>a+b,0) : null;
+  const estimate=usdSum!==null ? `${eur.format(usdSum/kurs)} (${usd.format(usdSum)})` : null;
+  const price=estimate ? `${hasGaps?'Teilsumme':'Schätzung'} ${estimate}` : measured.length ? 'kein vollständiger Tarif hinterlegt' : cachedRun ? '0 € zusätzliche KI-Kosten (Cache)' : ki.length ? 'nicht messbar' : 'kein KI-Aufruf erfasst';
   let attachment=(m?.status==='angenommen') ? `${m.format.toUpperCase()} an Resend übergeben` : m ? 'Versand fehlgeschlagen' : 'kein Mailanhang erfasst';
   if (m?.renderMs !== null && m?.renderMs !== undefined) attachment += ` · Render-Anfrage ${ints.format(m.renderMs)} ms`;
   const mode=complete || cachedRun || print.some(x=>x.status==='deep_dive') ? 'KI-Report' : ki.length ? 'KI gestartet' : check?.status==='teilreport' ? 'Teilreport' : check?.status==='fehler' ? 'Check fehlgeschlagen' : 'Technik-Check';
@@ -73,7 +75,8 @@ function zeile(row,rates) {
   const ausgaben=row.events.map(e=>e.archiv).filter(Boolean);
   const links=[...new Set(ausgaben.filter(x=>x.status==='gespeichert').map(x=>x.key))].map(archivLink).filter(Boolean).join(' · ');
   const fehler=ausgaben.some(x=>!['gespeichert','aus'].includes(x.status));
-  return `<tr><td>${esc(fmtTime.format(new Date(row.zeit)))}<small>${esc(row.id)}</small></td><td>${esc(check?.host||'k. A.')}</td><td>${esc(mode)}<small>${cachedRun?'Cache-Treffer':complete?'Neu berechnet':''}${print.length?` · ${print.length} Druckansicht(en)`:''}</small></td><td>${esc(tokens)}<small>${esc(price)}</small></td><td>${esc(attachment)}<small>${esc(m?.filename||'')}</small>${links?`<small>${links}</small>`:''}${fehler?'<small>Mindestens eine Datei konnte nicht archiviert werden.</small>':''}</td></tr>`;
+  const html=`<tr><td>${esc(fmtTime.format(new Date(row.zeit)))}<small>${esc(row.id)}</small></td><td>${esc(check?.host||'k. A.')}</td><td>${esc(mode)}<small>${cachedRun?'Cache-Treffer':complete?'Neu berechnet':''}${print.length?` · ${print.length} Druckansicht(en)`:''}</small></td><td>${esc(tokens)}<small>${esc(price)}</small></td><td>${esc(attachment)}<small>${esc(m?.filename||'')}</small>${links?`<small>${links}</small>`:''}${fehler?'<small>Mindestens eine Datei konnte nicht archiviert werden.</small>':''}</td></tr>`;
+  return {html,usd:usdSum,teilsumme:usdSum!==null&&hasGaps};
 }
 
 export async function onRequestGet({request,env}) {
@@ -112,8 +115,12 @@ export async function onRequestGet({request,env}) {
     if (!rows.has(e.id)) rows.set(e.id,{id:e.id,zeit:e.zeit,events:[]});
     rows.get(e.id).events.push(e);
   }
-  const rates=tarifeLesen(env);
-  const body=[...rows.values()].filter(x=>x.events.some(e=>e.art==='check')).sort((a,b)=>b.zeit.localeCompare(a.zeit)).map(x=>zeile(x,rates)).join('');
+  const rates=tarifeLesen(env), kurs=kursUsdJeEur(env);
+  const gezaehlt=[...rows.values()].filter(x=>x.events.some(e=>e.art==='check')).sort((a,b)=>b.zeit.localeCompare(a.zeit)).map(x=>zeile(x,rates,kurs));
+  const body=gezaehlt.map(z=>z.html).join('');
+  const mitPreis=gezaehlt.filter(z=>z.usd!==null);
+  const summeUsd=mitPreis.reduce((a,z)=>a+z.usd,0);
+  const summe=`Summe aus ${ints.format(mitPreis.length)} von ${ints.format(gezaehlt.length)} Checks: <b>${eur.format(summeUsd/kurs)}</b> (${usd.format(summeUsd)})${mitPreis.some(z=>z.teilsumme)?', teils unvollständig':''}`;
   const historie=new Map(historieImport(uiImport).map(e=>[e.name,e]));
   for (const e of historisch.keys) if (e.metadata) historie.set(e.name,e);
   const historischHtml=[...historie.values()].sort((a,b)=>String(b.metadata?.zeit).localeCompare(String(a.metadata?.zeit))).map(historischZeile).join('');
@@ -124,11 +131,11 @@ export async function onRequestGet({request,env}) {
     *{box-sizing:border-box}body{font:16px system-ui,sans-serif;margin:0;background:#f5f7fb;color:#16253a}main{max-width:1250px;margin:auto;padding:32px 20px 48px}h2{margin:33px 0 8px;font-size:23px}a{color:#174eac;font-weight:600}h1{margin:0 0 8px;font-size:clamp(23px,4vw,34px)}p{max-width:80ch;color:#334965;margin:8px 0 20px;line-height:1.55}.table{overflow-x:auto;background:white;border:1px solid #d4dfef;border-radius:14px}table{border-collapse:collapse;width:100%;min-width:790px;text-align:left;font-size:14px}th,td{padding:13px 15px;vertical-align:top}thead{background:#e6eefb}tr+tr{border-top:1px solid #e4e9f2}small{display:block;color:#415873;margin-top:4px}footer{margin-top:18px}
   </style><main><h1>Website-Check · Nutzung</h1><p><a href="/intern/advanced">Advanced Screening erstellen</a></p><section id="bestellungen"><h2>Bezahlte Screenings</h2><p>Die neuesten 100 Bestellungen über Stripe. Ein Report geht erst nach deiner Freigabe an die Kundschaft.</p>
   <div class="table"><table><thead><tr><th>Datum</th><th>Domain</th><th>Status</th><th>Betrag</th><th>Stripe-Session</th><th>Report</th></tr></thead><tbody>${bestellHtml||'<tr><td colspan="6">Noch keine Bestellungen.</td></tr>'}</tbody></table></div></section>
-  <h2>Website-Checks</h2><p>Jüngste erfasste Checks, Uhrzeit Wien. Verbrauchseinträge laufen nach 14 Tagen aus. Das private Dateiarchiv ist getrennt.</p><div class="table"><table><thead><tr><th>Zeit / Report-ID</th><th>Eingegebene Domain</th><th>Report</th><th>KI-Verbrauch / Kosten</th><th>Mailanhang / Rendering</th></tr></thead><tbody>${body||'<tr><td colspan="5">Noch keine Checks erfasst.</td></tr>'}</tbody></table></div>
+  <h2>Website-Checks</h2><p>Jüngste erfasste Checks, Uhrzeit Wien. Verbrauchseinträge laufen nach 14 Tagen aus. Das private Dateiarchiv ist getrennt.</p><div class="table"><table><thead><tr><th>Zeit / Report-ID</th><th>Eingegebene Domain</th><th>Report</th><th>KI-Verbrauch / Kosten</th><th>Mailanhang / Rendering</th></tr></thead><tbody>${body||'<tr><td colspan="5">Noch keine Checks erfasst.</td></tr>'}</tbody>${mitPreis.length?`<tfoot><tr><td colspan="5">${summe}</td></tr></tfoot>`:''}</table></div>
   <section id="archiv"><h2>Privates Dateiarchiv</h2><p>Erzeugte Reportdateien ohne automatisches Ablaufdatum. Nur für den angemeldeten Zugriff.</p>
   <div class="table"><table><thead><tr><th>Zeit / Report-ID</th><th>Domain</th><th>Report</th><th>Datei</th></tr></thead><tbody>${archivHtml||'<tr><td colspan="4">Keine Dateien auf dieser Seite.</td></tr>'}</tbody></table></div>${weiter}</section>
   <section><h2>Historische Mailereignisse</h2><p>Vor Beginn der Messung aus FormSubmit. Zeit = Maileingang, nicht Prüfungsbeginn. Freischaltungs- und Report-Mails können zum selben Check gehören. Keine ursprünglichen Dateien oder Tokenwerte.</p>
-  <div class="table"><table><thead><tr><th>Maileingang</th><th>Domain</th><th>Ereignis</th><th>Kosten</th></tr></thead><tbody>${historischHtml||'<tr><td colspan="4">Keine historischen Ereignisse importiert.</td></tr>'}</tbody></table></div></section><footer><p>Nur die neuesten 250 Messereignisse. Kosten sind USD-Schätzungen aus erfassten Provider-Antworten; abgebrochene Anfragen können unvollständig sein. Renderzeit ist keine Kostenabrechnung. „An Resend übergeben“ bestätigt keine Zustellung; eine Druckansicht bestätigt keinen Download.</p></footer></main></html>`,{headers});
+  <div class="table"><table><thead><tr><th>Maileingang</th><th>Domain</th><th>Ereignis</th><th>Kosten</th></tr></thead><tbody>${historischHtml||'<tr><td colspan="4">Keine historischen Ereignisse importiert.</td></tr>'}</tbody></table></div></section><footer><p>Nur die neuesten 250 Messereignisse. Kosten sind Schätzungen aus erfassten Provider-Antworten; abgebrochene Anfragen können unvollständig sein. Umrechnung mit 1 EUR = ${kurs.toFixed(4)} USD (EZB-Referenzkurs ${EZB_KURS.stand}), überschreibbar mit CHECK_USAGE_USD_PER_EUR. Tarife: ${TARIFE_QUELLEN.map(q=>`${q.anbieter} (${q.stand})`).join(', ')}. Renderzeit ist keine Kostenabrechnung. „An Resend übergeben“ bestätigt keine Zustellung; eine Druckansicht bestätigt keinen Download.</p></footer></main></html>`,{headers});
 }
 
 export function onRequest() { return new Response(null,{status:405,headers:{...headers,Allow:'GET'}}); }
