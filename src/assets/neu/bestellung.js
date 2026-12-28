@@ -26,6 +26,17 @@
     });
   });
 
+  /* Kauf-Conversion: feuert einmal je Stripe-Session, sobald die Danke-Seite mit gültiger session_id lädt.
+     Label aus site.json (google_ads_label_kauf); ohne Label oder ohne Einwilligung passiert nichts. */
+  function kaufZaehlen(id) {
+    var ziel = window.AICE_ADS_KAUF;
+    if (!ziel || typeof window.aiceConversion !== 'function') return;
+    var schluessel = 'aice-kauf-' + id, schon = false;
+    try { schon = !!sessionStorage.getItem(schluessel); } catch (e) { /* gesperrter Speicher: dann ohne Merker */ }
+    if (schon) return;
+    if (window.aiceConversion(ziel)) { try { sessionStorage.setItem(schluessel, '1'); } catch (e) { /* egal */ } }
+  }
+
   var danke = document.querySelector('.js-bestellstatus');
   if (danke) {
     var id = new URLSearchParams(location.search).get('session_id') || '';
@@ -43,6 +54,6 @@
         if (d.status === 'versendet' || d.status === 'manuell') clearInterval(timer);
       }).catch(function () { /* nächster Versuch in 10 Sekunden */ });
     };
-    if (/^cs_(test|live)_[A-Za-z0-9]+$/.test(id)) { timer = setInterval(frage, 10000); frage(); }
+    if (/^cs_(test|live)_[A-Za-z0-9]+$/.test(id)) { kaufZaehlen(id); timer = setInterval(frage, 10000); frage(); }
   }
 })();
