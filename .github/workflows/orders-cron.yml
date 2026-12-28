@@ -1,0 +1,39 @@
+# Bezahlte Screenings abarbeiten: ruft die API so lange auf, bis keine Bestellung mehr offen ist (ein Schritt pro Aufruf).
+# Start: direkt nach der Zahlung durch den Webhook (Cloudflare-Secret GITHUB_DISPATCH_TOKEN) und als Netz per Zeitplan.
+# GitHub erlaubt Zeitpläne höchstens alle 5 Minuten und startet sie oft deutlich später.
+# Einrichtung: Settings → Secrets and variables → Actions → ORDER_CRON_KEY (derselbe Wert wie in Cloudflare).
+# Dieses Repo ist öffentlich, die Logs auch: hier keine Antworten der API ausgeben.
+name: Bestellungen-Cron
+
+on:
+  schedule:
+    - cron: "3-58/5 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: bestellungen
+  cancel-in-progress: false
+
+jobs:
+  cron:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Bestellungen bearbeiten
+        env:
+          KEY: ${{ secrets.ORDER_CRON_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then echo "Secret ORDER_CRON_KEY fehlt, übersprungen."; exit 0; fi
+          fehler=0
+          for i in $(seq 1 60); do
+            if ! antwort=$(curl -sS --fail --max-time 300 -X POST -H "x-aice-key: $KEY" https://www.myaice.de/api/stripe/verarbeiten); then
+              fehler=$((fehler+1))
+              if [ "$fehler" -ge 3 ]; then echo "API dreimal nicht erreichbar."; exit 1; fi
+              sleep 30; continue
+            fi
+            [ "$(echo "$antwort" | jq -r '.offen')" = "true" ] || break
+            if [ "$(echo "$antwort" | jq -r '.bearbeitet')" = "true" ]; then sleep 2; else sleep 30; fi
+          done
+          echo "Fertig."

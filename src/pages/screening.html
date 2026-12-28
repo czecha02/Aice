@@ -1,0 +1,35 @@
+<!--
+title: Advanced Business Screening bestellen | AICE
+description: Ausführlicher Report zu Technik, Markt und Wettbewerb deiner Website, persönlich geprüft, mit den 3 wichtigsten Maßnahmen. Einmalig 49 €.
+crumbs: Advanced Business Screening
+noindex: yes
+cta: no
+-->
+<style>
+.bestell{max-width:640px}
+.bestell .felder{display:grid;gap:16px}
+.bestell .feld{display:grid;gap:6px;margin:0}
+.bestell .feld>span{font-size:15px;font-weight:600}
+.bestell .feld input{width:100%;min-height:50px;margin:0}
+.bestell .advanced-haken{display:flex;gap:12px;align-items:flex-start;margin:18px 0 0;font-weight:400;font-size:15px;line-height:1.5;cursor:pointer}
+.bestell .advanced-haken input{flex:none;width:20px;height:20px;margin:2px 0 0}
+.bestell .schritt-nav{margin:24px 0 12px}
+.bestell .mini{font-size:14px;color:var(--muted);margin:0}
+.bestell-liste{margin:0 0 28px;padding-left:20px}
+.bestell-liste li{margin:8px 0}
+</style>
+<header class="hero light"><div class="wrap">
+  {{crumbs}}
+  <h1>Advanced Business Screening</h1>
+  <p class="lead">49 € einmalig, kein Abo. Für Unternehmen und Selbstständige.</p>
+</div></header>
+<section class="section"><div class="wrap"><div class="bestell">
+  <ul class="bestell-liste">
+    <li>Ausführlicher Report zu Technik, Markt und Wettbewerb</li>
+    <li>Die 3 wichtigsten Maßnahmen, mit Aufwand und erstem Schritt</li>
+    <li>Persönlich geprüft und eingeordnet</li>
+    <li>Als PDF per E-Mail, innerhalb von 3 Werktagen</li>
+  </ul>
+  <div class="form-card">{{bestellformular}}</div>
+</div></div></section>
+{{bestellung_js}}

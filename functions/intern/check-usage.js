@@ -1,5 +1,6 @@
 import { admin } from '../../lib/intern-login.mjs';
 import { archivAktiv, ARCHIV_KEY } from '../../lib/check-archive.mjs';
+import { listeBestellungen } from '../../lib/bestellung.mjs';
 import { messungAktiv, kostenUsd, tarifeLesen, eingabeHost } from '../../lib/check-usage.mjs';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -23,6 +24,14 @@ function archivZeile(entry) {
   const v=entry.metadata;
   if (!ARCHIV_KEY.test(entry.name||'') || !Number.isFinite(Date.parse(v?.zeit))) return '';
   return `<tr><td>${esc(fmtTime.format(new Date(v.zeit)))}<small>${esc(v.id)}</small></td><td>${esc(v.host||'–')}</td><td>${v.typ==='deep_dive'?'Advanced':v.typ==='kurz'?'Screening':'Technik-Check'}</td><td>${archivLink(entry.name)}</td></tr>`;
+}
+
+const BESTELL_STATUS={neu:'Neu',in_arbeit:'In Arbeit',freigabe:'Wartet auf Freigabe',versendet:'Versendet',manuell:'Handgriff nötig'};
+function bestellZeile(o) {
+  const betrag=Number.isFinite(o.betrag) ? `${(o.betrag/100).toFixed(2).replace('.',',')} ${String(o.waehrung||'').toUpperCase()}` : '–';
+  const schritt=o.status==='in_arbeit' ? ` (${o.schritt})` : '';
+  const pruefen=`<a href="/intern/bestellung?id=${encodeURIComponent(o.id)}">${o.status==='freigabe'?'Prüfen und freigeben':'Ansehen'}</a>`;
+  return `<tr><td>${Number.isFinite(Date.parse(o.erstellt))?esc(fmtTime.format(new Date(o.erstellt))):'–'}</td><td>${esc(o.domain||'fehlt')}<small>${esc(o.mail)}</small></td><td><b>${esc((BESTELL_STATUS[o.status]||o.status)+schritt)}</b>${o.fehler?`<small>${esc(o.fehler)}</small>`:''}</td><td>${esc(betrag)}</td><td><small style="overflow-wrap:anywhere">${esc(o.id)}</small></td><td>${[pruefen,archivLink(o.archiv)].filter(Boolean).join('<br>')}</td></tr>`;
 }
 
 function historischZeile(entry) {
@@ -85,14 +94,15 @@ export async function onRequestGet({request,env}) {
       'Content-Disposition':`attachment; filename="AICE-Report-${id}-${typ}.${ext}"`,
       'Content-Security-Policy':"sandbox; default-src 'none'; frame-ancestors 'none'"}});
   }
-  let data, archiv, historisch, uiImport;
+  let data, archiv, historisch, uiImport, bestellungen;
   const cursor=query.get('archiv')||'';
   try {
-    [data,archiv,historisch,uiImport]=await Promise.all([
+    [data,archiv,historisch,uiImport,bestellungen]=await Promise.all([
       kv.list({prefix:'check:',limit:250}),
       archivAktiv(env) ? env.CHECK_ARCHIVE_KV.list({prefix:'archive:',limit:60,...(cursor&&cursor.length<2500?{cursor}:{})}) : {keys:[]},
       kv.list({prefix:'history:',limit:100}),
       kv.get('import:formsubmit:v1'),
+      listeBestellungen(env),
     ]);
   } catch { return new Response('Dashboard-Daten gerade nicht verfügbar',{status:503,headers}); }
   const rows=new Map();
@@ -107,11 +117,14 @@ export async function onRequestGet({request,env}) {
   const historie=new Map(historieImport(uiImport).map(e=>[e.name,e]));
   for (const e of historisch.keys) if (e.metadata) historie.set(e.name,e);
   const historischHtml=[...historie.values()].sort((a,b)=>String(b.metadata?.zeit).localeCompare(String(a.metadata?.zeit))).map(historischZeile).join('');
+  const bestellHtml=bestellungen.reverse().slice(0,100).map(bestellZeile).join('');
   const archivHtml=archiv.keys.map(archivZeile).join('');
   const weiter=archiv.list_complete===false && archiv.cursor ? `<p><a href="?archiv=${encodeURIComponent(archiv.cursor)}#archiv">Ältere Archivdateien</a> · <a href="?#archiv">Neueste</a></p>` : '';
   return new Response(`<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AICE Website-Check · Nutzung</title><style>
     *{box-sizing:border-box}body{font:16px system-ui,sans-serif;margin:0;background:#f5f7fb;color:#16253a}main{max-width:1250px;margin:auto;padding:32px 20px 48px}h2{margin:33px 0 8px;font-size:23px}a{color:#174eac;font-weight:600}h1{margin:0 0 8px;font-size:clamp(23px,4vw,34px)}p{max-width:80ch;color:#334965;margin:8px 0 20px;line-height:1.55}.table{overflow-x:auto;background:white;border:1px solid #d4dfef;border-radius:14px}table{border-collapse:collapse;width:100%;min-width:790px;text-align:left;font-size:14px}th,td{padding:13px 15px;vertical-align:top}thead{background:#e6eefb}tr+tr{border-top:1px solid #e4e9f2}small{display:block;color:#415873;margin-top:4px}footer{margin-top:18px}
-  </style><main><h1>Website-Check · Nutzung</h1><p><a href="/intern/advanced">Advanced Screening erstellen</a></p><p>Jüngste erfasste Checks, Uhrzeit Wien. Verbrauchseinträge laufen nach 14 Tagen aus. Das private Dateiarchiv ist getrennt.</p><div class="table"><table><thead><tr><th>Zeit / Report-ID</th><th>Eingegebene Domain</th><th>Report</th><th>KI-Verbrauch / Kosten</th><th>Mailanhang / Rendering</th></tr></thead><tbody>${body||'<tr><td colspan="5">Noch keine Checks erfasst.</td></tr>'}</tbody></table></div>
+  </style><main><h1>Website-Check · Nutzung</h1><p><a href="/intern/advanced">Advanced Screening erstellen</a></p><section id="bestellungen"><h2>Bezahlte Screenings</h2><p>Die neuesten 100 Bestellungen über Stripe. Ein Report geht erst nach deiner Freigabe an die Kundschaft.</p>
+  <div class="table"><table><thead><tr><th>Datum</th><th>Domain</th><th>Status</th><th>Betrag</th><th>Stripe-Session</th><th>Report</th></tr></thead><tbody>${bestellHtml||'<tr><td colspan="6">Noch keine Bestellungen.</td></tr>'}</tbody></table></div></section>
+  <h2>Website-Checks</h2><p>Jüngste erfasste Checks, Uhrzeit Wien. Verbrauchseinträge laufen nach 14 Tagen aus. Das private Dateiarchiv ist getrennt.</p><div class="table"><table><thead><tr><th>Zeit / Report-ID</th><th>Eingegebene Domain</th><th>Report</th><th>KI-Verbrauch / Kosten</th><th>Mailanhang / Rendering</th></tr></thead><tbody>${body||'<tr><td colspan="5">Noch keine Checks erfasst.</td></tr>'}</tbody></table></div>
   <section id="archiv"><h2>Privates Dateiarchiv</h2><p>Erzeugte Reportdateien ohne automatisches Ablaufdatum. Nur für den angemeldeten Zugriff.</p>
   <div class="table"><table><thead><tr><th>Zeit / Report-ID</th><th>Domain</th><th>Report</th><th>Datei</th></tr></thead><tbody>${archivHtml||'<tr><td colspan="4">Keine Dateien auf dieser Seite.</td></tr>'}</tbody></table></div>${weiter}</section>
   <section><h2>Historische Mailereignisse</h2><p>Vor Beginn der Messung aus FormSubmit. Zeit = Maileingang, nicht Prüfungsbeginn. Freischaltungs- und Report-Mails können zum selben Check gehören. Keine ursprünglichen Dateien oder Tokenwerte.</p>

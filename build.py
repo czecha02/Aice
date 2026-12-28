@@ -683,6 +683,22 @@ def advanced_html(ort="kopf"):
             f'<button type="button" class="btn btn-umriss-hell" data-oeffnet="advanced" aria-haspopup="dialog">Get it</button></div>')
 
 
+def bestellformular():
+    """Bestellung des Advanced Screenings (Bestellfenster und /screening). Logik: src/assets/neu/bestellung.js"""
+    agb = f'<a href="{D("/agb.html", "/en/terms.html")}" target="_blank" rel="noopener">{D("AGB", "terms and conditions")}</a>'
+    ds = f'<a href="{D("/datenschutz.html", "/en/privacy.html")}" target="_blank" rel="noopener">{D("Datenschutzerklärung", "privacy policy")}</a>'
+    return f'''<form class="js-advanced" data-stripe="{E(stripe_link())}">
+      <div class="felder">
+        <label class="feld"><span>{D("Domain deiner Website", "Your website’s domain")}</span><input type="text" name="Website" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" maxlength="300" placeholder="{D("dein-shop.de", "your-shop.com")}" required></label>
+        <label class="feld"><span>{D("E-Mail für den Report", "Email for the report")}</span><input type="email" name="Email" autocomplete="email" maxlength="254" placeholder="{D("name@firma.de", "name@company.com")}" required></label>
+      </div>
+      <label class="advanced-haken"><input type="checkbox" name="Bestaetigung" required><span>{D(f"Ich bestelle für mein Unternehmen oder meine selbstständige Tätigkeit, nicht als Verbraucher, und akzeptiere die {agb}.", f"I am ordering for my business or self-employed work, not as a consumer, and accept the {agb}.")}</span></label>
+      <label class="advanced-haken"><input type="checkbox" name="Widerruf" required><span>{D("Ich stimme der sofortigen Ausführung zu und weiß, dass mein Widerrufsrecht mit Beginn der Ausführung erlischt.", "I agree to immediate performance and know that my right of withdrawal expires once performance begins.")}</span></label>
+      <div class="schritt-nav"><button type="submit" class="btn btn-primary btn-gross btn-navy">{D("49 € bezahlen", "Pay €49")} <span aria-hidden="true">→</span></button></div>
+      <p class="mini">{D(f"Du zahlst auf der sicheren Seite von Stripe. Erst dort bestellst du verbindlich. Mehr in der {ds}.", f"You pay on Stripe’s secure page. Your order only becomes binding there. More in the {ds}.")}</p>
+    </form>'''
+
+
 def advanced_dialog():
     url = stripe_link()
     if not url:
@@ -693,8 +709,6 @@ def advanced_dialog():
                ["Detailed report on technology, market and competitors",
                 "The 3 most important actions, with effort and first step",
                 "Checked and put into context by AICE in person", "As a PDF by email, within 3 working days"])
-    agb = f'<a href="{D("/agb.html", "/en/terms.html")}" target="_blank" rel="noopener">{D("AGB", "terms and conditions")}</a>'
-    ds = f'<a href="{D("/datenschutz.html", "/en/privacy.html")}" target="_blank" rel="noopener">{D("Datenschutzerklärung", "privacy policy")}</a>'
     return f'''<dialog id="advanced" class="panel panel-projekt panel-funnel panel-advanced" aria-labelledby="advanced-titel">
   <div class="panel-in">
     <div class="panel-kopf">
@@ -703,17 +717,7 @@ def advanced_dialog():
     </div>
     <p class="advanced-preis"><b>{D("49 €", "€49")}</b> {D("einmalig, kein Abo", "one-off, no subscription")} <button type="button" class="wc-link js-advanced-beispiel">{D("Beispiel ansehen", "See a sample")}</button></p>
     <ul class="advanced-liste">{"".join(f"<li>{E(x)}</li>" for x in punkte)}</ul>
-    <form class="js-advanced" data-endpoint="{E(SITE.get("formular_endpoint", ""))}" data-stripe="{E(url)}">
-      <input type="hidden" name="_subject" value="{D("Advanced Screening: Bestellung begonnen (Zahlung in Stripe prüfen)", "Advanced screening: order started (check payment in Stripe)")}">
-      <div class="felder">
-        <label class="feld"><span>{D("Welche Website?", "Which website?")}</span><input type="text" name="Website" inputmode="url" autocomplete="url" spellcheck="false" placeholder="{D("dein-shop.de", "your-shop.com")}" pattern="\\s*(https?:\\/\\/)?[^\\s\\/.]+(\\.[^\\s\\/.]+)+(\\/\\S*)?\\s*" title="{D("z. B. dein-shop.de", "e.g. your-shop.com")}" required></label>
-        <label class="feld"><span>{D("Firma oder Name deines Business", "Company or business name")}</span><input type="text" name="Firma" autocomplete="organization" maxlength="120" required></label>
-      </div>
-      <label class="advanced-haken"><input type="checkbox" name="Bestaetigung" value="{D("Unternehmer, AGB akzeptiert", "Business customer, terms accepted")}" required><span>{D(f"Ich bestelle für mein Unternehmen oder meine selbstständige Tätigkeit, nicht als Verbraucher, und akzeptiere die {agb}.", f"I am ordering for my business or self-employed work, not as a consumer, and accept the {agb}.")}</span></label>
-      <div class="schritt-nav"><button type="submit" class="btn btn-gross btn-navy">Get it <span aria-hidden="true">→</span></button></div>
-      <p class="mini">{D(f"Weiter zur sicheren Zahlung bei Stripe, in einem neuen Tab. Erst dort bestellst du verbindlich. Deine Angaben gehen an uns, damit wir die Bestellung zuordnen können. Mehr in der {ds}.", f"Continues to secure payment with Stripe in a new tab. Your order only becomes binding there. Your details are sent to us so we can match the order. More in the {ds}.")}</p>
-      <p class="mini js-advanced-link" hidden><a href="{E(url)}" target="_blank" rel="noopener">{D("Stripe hat sich nicht geöffnet? Hier klicken.", "Stripe did not open? Click here.")}</a></p>
-    </form>
+    {bestellformular()}
   </div>
 </dialog>'''
 
@@ -877,6 +881,8 @@ def render(p, pages, partials_je):
                 .replace("{{advanced}}", advanced_html())
                 .replace("{{advanced_mail}}", advanced_html("mail"))
                 .replace("{{advanced_dialog}}", advanced_dialog())
+                .replace("{{bestellformular}}", bestellformular())
+                .replace("{{bestellung_js}}", f'<script src="/assets/neu/bestellung.js?v={asset_v("neu/bestellung.js")}" defer></script>')
                 .replace("{{stimmen}}", stimmen_html())
                 .replace("{{logo}}", LOGO))
     if "{{ratgeber_liste}}" in body:
@@ -915,7 +921,7 @@ def render(p, pages, partials_je):
         f'<link rel="stylesheet" href="/assets/neu/report-slides.css?v={asset_v("neu/report-slides.css")}">')
     alt_scripts = f'<script src="/assets/main.js?v={asset_v("main.js")}" defer></script>'
     neu_scripts = "\n".join(
-        f'<script src="/assets/neu/{n}?v={asset_v("neu/" + n)}" defer></script>' for n in ("demo-report.js", "laien.js", "report-swiss.js", "report-kurz.js", "report-slides.js", "report.js", "neu.js", "check.js"))
+        f'<script src="/assets/neu/{n}?v={asset_v("neu/" + n)}" defer></script>' for n in ("demo-report.js", "laien.js", "report-swiss.js", "report-kurz.js", "report-slides.js", "report.js", "neu.js", "bestellung.js", "check.js"))
     return f'''<!DOCTYPE html>
 <html lang="{p["lang"]}">
 <head>

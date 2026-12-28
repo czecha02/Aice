@@ -109,3 +109,15 @@ Code: `lib/monitor.mjs` (Logik), `functions/api/monitor/[[pfad]].js` (API), `src
 - Der Workflow „Monitor-Cron“ ruft dann alle 15 Minuten `/api/monitor/cron` auf. Er startet fällige Läufe und arbeitet offene Fragen ab. Unter *Actions* kannst du ihn auch von Hand starten.
 
 **Kosten:** Pro Lauf fällt ein KI-Aufruf mit Websuche je Frage und Anbieter an. Bei 15 Fragen, einem Anbieter und monatlichem Rhythmus sind das 15 Aufrufe pro Kunde und Monat. Den Verbrauch siehst du im OpenAI-Konto. Dort am besten ein Monatslimit setzen.
+
+## Bezahltes Advanced Business Screening (Stripe)
+
+Bestellformular (`/screening`, Bestellfenster) → Stripe Payment Link → `/check-danke`. Der Webhook `/api/stripe/webhook` legt die Bestellung in KV an, `.github/workflows/orders-cron.yml` ruft `/api/stripe/verarbeiten` Schritt für Schritt auf. Der fertige Report wartet unter `/intern/bestellung` auf die Freigabe und geht erst danach an die Kundschaft. Logik: `lib/bestellung.mjs`, Tests: `node --test tests/*.mjs`.
+
+| Wo | Name | Zweck |
+|---|---|---|
+| Cloudflare (Secret) | `STRIPE_WEBHOOK_SECRET` | Signatur des Webhooks |
+| Cloudflare (Secret) und GitHub Actions | `ORDER_CRON_KEY` | derselbe Wert an beiden Orten |
+| Cloudflare (Secret, empfohlen) | `GITHUB_DISPATCH_TOKEN` | startet die Bearbeitung sofort statt erst mit dem nächsten Zeitplan-Lauf |
+
+Speicher ist `ORDER_KV`, falls gebunden, sonst `CHECK_ARCHIVE_KV`.

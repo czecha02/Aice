@@ -377,7 +377,7 @@
   })();
 
   // Links von Unterseiten (/#termin, /#anfrage) öffnen direkt die Anfrage
-  /* ------------------------------------------------------------ Advanced Business Screening: Angaben an AICE, Zahlung bei Stripe */
+  /* ------------------------------------------------------------ Advanced Business Screening: Bestellfenster vorbereiten (Absenden: bestellung.js) */
   (function () {
     var form = $('.js-advanced'); if (!form) return;
     // Aus dem laufenden Check oder dem fertigen Kurzreport heraus ist die Website schon bekannt
@@ -390,18 +390,6 @@
     $('.js-advanced-beispiel').addEventListener('click', function () {
       Dialoge.schliessen({ fokusZurueck: false });
       $('.js-wc-beispiel').click();
-    });
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      if (!form.reportValidity()) return;
-      // Stripe erlaubt in der Referenz nur Buchstaben, Ziffern, - und _ : Punkte werden zu _
-      var domain = form.elements.Website.value.trim().replace(/^https?:\/\//i, '').split('/')[0].toLowerCase();
-      var ref = domain.replace(/\./g, '_').replace(/[^a-z0-9_-]/g, '-').slice(0, 200);
-      var ziel = form.getAttribute('data-stripe') + '?locale=' + T('de', 'en') + '&client_reference_id=' + ref;
-      $('.js-advanced-link a', form).href = ziel;
-      $('.js-advanced-link', form).hidden = false;
-      window.open(ziel, '_blank', 'noopener');
-      sende(form).catch(function () {}); // Die Zahlung hängt nicht an der Benachrichtigung, die Website steht auch in Stripe
     });
   })();
 
