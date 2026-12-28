@@ -14,9 +14,10 @@
   /* ---------------------------------------------------------------- Conversions: höchstens einmal pro Seitenaufruf */
   function sende(ziel) { gtag('event', 'conversion', { send_to: ziel }); }
   window.aiceConversion = function (ziel) {
-    if (!ziel || gesendet[ziel] || wahl === 'notwendig') return;
+    if (!ziel || gesendet[ziel] || wahl === 'notwendig') return false;
     gesendet[ziel] = true;
     if (wahl === 'alle') sende(ziel); else warteschlange.push(ziel);
+    return true;
   };
 
   function erlaube() {
