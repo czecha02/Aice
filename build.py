@@ -909,13 +909,35 @@ def google_ads_tag():
     return tag
 
 
+def google_ads_labels():
+    """Conversion-Labels aus site.json. Leer: das Ereignis wird nicht gesendet.
+    Form AW-123456789/Kurzform; das Tag muss zum google_ads_tag passen."""
+    tag = google_ads_tag()
+    labels = {}
+    for feld in ("kauf", "klick_check", "klick_kontakt"):
+        wert = SITE.get("google_ads_label_" + feld, "").strip()
+        if not wert:
+            continue
+        if not tag:
+            raise SystemExit(f"google_ads_label_{feld} gesetzt, aber kein google_ads_tag")
+        if not re.fullmatch(r"AW-\d+/[A-Za-z0-9_-]+", wert):
+            raise SystemExit(f"google_ads_label_{feld} muss die Form AW-123456789/AbC-d_ef haben")
+        if not wert.startswith(tag + "/"):
+            raise SystemExit(f"google_ads_label_{feld} gehoert nicht zum Tag {tag}")
+        labels[feld] = wert
+    return labels
+
+
 def consent_head():
     """Consent Mode v2: Standardwerte vor jedem anderen Skript. Das Tag selbst lädt erst assets/consent.js nach der Einwilligung."""
     if not google_ads_tag():
         return ""
+    labels = google_ads_labels()
+    label_js = ("window.AICE_ADS_LABELS=" + json.dumps(labels, ensure_ascii=False, sort_keys=True) + ";") if labels else ""
     return ("<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}"
             "gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});"
-            f"window.AICE_ADS='{google_ads_tag()}'</script>\n"
+            f"window.AICE_ADS='{google_ads_tag()}';{label_js}</script>\n"
+            f'<script defer src="/assets/neu/ads-events.js?v={asset_v("neu/ads-events.js")}"></script>\n'
             f'<link rel="stylesheet" href="/assets/consent.css?v={asset_v("consent.css")}">\n')
 
 
@@ -1032,7 +1054,58 @@ def render(p, pages, partials_je):
 '''
 
 
+ADS_EVENTS_JS = """/* Google Ads: Klick- und Kauf-Conversions, die nicht schon in den Formularen stecken.
+   Feuert nur nach Einwilligung ("Alle akzeptieren"); die Labels schreibt build.py aus site.json als window.AICE_ADS_LABELS.
+   Gesendet wird über window.aiceConversion aus assets/consent.js - dieselbe Stelle wie bei den bestehenden Conversions. */
+(function () {
+  'use strict';
+  var L = window.AICE_ADS_LABELS || {};
+
+  function erlaubt() { try { return localStorage.getItem('aice-consent-v1') === 'alle'; } catch (e) { return false; } }
+  function zaehle(ziel) { if (ziel && window.aiceConversion && erlaubt()) window.aiceConversion(ziel); }
+
+  /* 1) Klick auf "Website prüfen" - der Start des Website-Checks */
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('.js-wc-start-btn')) zaehle(L.klick_check);
+  }, true);
+
+  /* 2) Klick auf einen Link zum Kontaktformular (die Übergabe des Formulars zählt weiter separat) */
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('a[href$="kontakt.html"]')) zaehle(L.klick_kontakt);
+  }, true);
+
+  /* 3) Kauf auf /check-danke: erst wenn der Server die Stripe-Session kennt, einmal je Session */
+  var status = document.querySelector('.js-bestellstatus');
+  var id = '';
+  try { id = new URLSearchParams(location.search).get('session_id') || ''; } catch (e) { id = ''; }
+  if (status && L.kauf && /^cs_(test|live)_[A-Za-z0-9]+$/.test(id)) {
+    var merker = 'aice-kauf-' + id, schon = false;
+    try { schon = !!sessionStorage.getItem(merker); } catch (e) { /* gesperrter Speicher: dann zählt jeder Aufruf einmal */ }
+    if (!schon) {
+      fetch('/api/stripe/status?session_id=' + encodeURIComponent(id), { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d || !d.status) return;
+          zaehle(L.kauf);
+          try { sessionStorage.setItem(merker, '1'); } catch (e) { /* siehe oben */ }
+        })
+        .catch(function () { /* nächster Seitenaufruf versucht es erneut */ });
+    }
+  }
+})();
+"""
+
+
+def erzeuge_ads_events():
+    """Schreibt assets/neu/ads-events.js (Google Ads: Klick- und Kauf-Conversions) aus dem Code oben.
+    Liegt hier, damit die Datei nicht von Hand gepflegt werden muss; build.py bindet sie im Kopf ein."""
+    ziel = SRC / "assets" / "neu" / "ads-events.js"
+    if not ziel.exists() or ziel.read_text(encoding="utf-8") != ADS_EVENTS_JS:
+        ziel.write_text(ADS_EVENTS_JS, encoding="utf-8")
+
+
 def main():
+    erzeuge_ads_events()
     erzeuge_laien()
     erzeuge_kurz()
     erzeuge_swiss()
