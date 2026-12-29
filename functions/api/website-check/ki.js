@@ -59,21 +59,23 @@ const warte = (ms) => new Promise(ok => setTimeout(ok, ms));
 
 /* Zwischenspeicher: dasselbe KI-Ergebnis pro Domain und Sprache 24 h wiederverwenden (Cloudflare Cache, nur Analyse der öffentlichen Seite, keine E-Mail) */
 const CACHE_SEK = 7 * 24 * 60 * 60; // 7 Tage: dieselbe Seite kostet in dieser Zeit keinen weiteren KI-Aufruf
-function cacheSchluessel(request, report, sprache, kurz, antworten) {
+async function cacheSchluessel(request, report, sprache, kurz, antworten) {
+  // Eigene Texte nur als Prüfsumme, damit kein Klartext in einer Adresse steht
+  if (antworten && antworten.includes('~')) antworten = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(antworten)))].map(b => b.toString(16).padStart(2, '0')).join('');
   const dom = String(report.domain || '').toLowerCase().replace(/^www\./, '');
   return new Request(new URL('/__ki-cache/v5/' + (kurz ? 'kurz3' : 'advanced4') + '/' + sprache + '/' + encodeURIComponent(dom) + (antworten ? '/' + antworten : ''), request.url).toString());
 }
 async function ausCache(request, report, sprache, kurz, antworten) {
   try {
     if (typeof caches === 'undefined') return null;
-    const r = await caches.default.match(cacheSchluessel(request, report, sprache, kurz, antworten));
+    const r = await caches.default.match(await cacheSchluessel(request, report, sprache, kurz, antworten));
     return r ? await r.json() : null;
   } catch (e) { return null; }
 }
 async function inCache(request, report, sprache, ki, kurz, antworten) {
   try {
     if (typeof caches === 'undefined') return;
-    await caches.default.put(cacheSchluessel(request, report, sprache, kurz, antworten), new Response(JSON.stringify({ ki, zeit: new Date().toISOString() }), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=' + CACHE_SEK } }));
+    await caches.default.put(await cacheSchluessel(request, report, sprache, kurz, antworten), new Response(JSON.stringify({ ki, zeit: new Date().toISOString() }), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=' + CACHE_SEK } }));
   } catch (e) { /* ohne Cache weiter */ }
 }
 
@@ -94,7 +96,7 @@ export async function onRequestPost({ request, env }) {
 
   const phase = ['recherche', 'test', 'detail', 'bericht'].includes(body.phase) ? body.phase : 'kurz';
   const kurz = phase === 'kurz';
-  // Drei freiwillige Fragen vor dem Advanced Report: nur beim Start übergeben, danach stehen sie im versiegelten Zwischenstand
+  // Freiwillige Fragen vor dem Advanced Report (Auswahl und eigene Texte): nur beim Start übergeben, danach stehen sie im versiegelten Zwischenstand
   const antworten = phase === 'recherche' ? leseAntworten(body.antworten) : '';
   // Die ausführliche Analyse ist der kostenpflichtige Teil: Sperre auf dem Server, nicht nur in der Oberfläche
   if (!kurz && !await hatAdvancedZugang(body.zugang, env)) return antwortJson(403, { fehler: S(body.zugang ? 'Der Advanced-Zugang ist abgelaufen. Bitte unter /intern/advanced neu starten.' : 'Der ausführliche Report gehört zum Advanced Business Screening.') });

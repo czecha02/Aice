@@ -940,7 +940,7 @@
 /* Eigene Antworten über den drei Maßnahmen */
 .sw .sw-eigene{display:flex;flex-wrap:wrap;gap:8px 28px;margin-bottom:26px;font-size:16px;line-height:1.4}
 .sw .sw-eigene dt{flex-basis:100%;font-weight:800;font-size:15px}
-.sw .sw-eigene dd{font-weight:700}
+.sw .sw-eigene dd{font-weight:700;max-width:34em;overflow-wrap:anywhere}
 .sw .sw-eigene dd span{display:block;font-weight:400;font-size:14px}
 @media print{.sw .sw-eigene{gap:1.5mm 8mm;margin-bottom:5mm;font-size:9.5pt}.sw .sw-eigene dt{font-size:9pt}.sw .sw-eigene dd span{font-size:8pt}}
 

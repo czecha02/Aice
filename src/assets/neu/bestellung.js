@@ -1,5 +1,6 @@
 /* Advanced Business Screening bestellen (.js-advanced, im Bestellfenster und auf /screening) und Status auf /check-danke.
-   Beim Absenden geht nichts an uns: Die Angaben stehen nur in der Adresse der Stripe-Zahlungsseite.
+   Die Angaben stehen in der Adresse der Stripe-Zahlungsseite. Nur selbst geschriebene Antworten gehen vorher an
+   /api/stripe/antworten, Stripe bekommt dafür eine Zufallsnummer.
    Aufbau der Referenz und Gegenstück auf dem Server: leseReferenz() in lib/bestellung.mjs */
 (function () {
   'use strict';
@@ -24,8 +25,13 @@
     return typen[domain];
   }
 
-  /* Freiwillige Fragen, passend zur Art des Geschäfts. Je Antwort geht es von selbst weiter.
-     fertig(code, typ): code = Buchstabe der Art + je Frage eine Ziffer (0 = übersprungen), '' wenn nichts beantwortet. Bedeutung: lib/fragen.mjs */
+  function packe(texte) {
+    return btoa(unescape(encodeURIComponent(JSON.stringify(texte)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  /* Freiwillige Fragen, passend zur Art des Geschäfts. Ein Klick auf eine Antwort geht von selbst weiter, eigener Text mit „Weiter“ oder Enter.
+     fertig(code, typ): code = Buchstabe der Art + je Frage eine Ziffer, bei eigenen Texten dahinter ~ und die gepackten Texte,
+     '' wenn nichts beantwortet. Bedeutung: lib/fragen.mjs */
   function fragen(box, domain, fertig) {
     var boegen = Array.prototype.slice.call(box.querySelectorAll('.fs-bogen')), wahlFeld = box.querySelector('.js-fs-typ');
     var lade = box.querySelector('.js-fs-lade'), nav = box.querySelector('.frage-nav'), kopf = box.querySelector('.js-fs-domain');
@@ -33,21 +39,25 @@
     var typ = '', bogen = null, seiten = [], wahl = [], i = 0, warte = null, aktiv = true;
 
     function art() { return wahlFeld.options[wahlFeld.selectedIndex] ? wahlFeld.options[wahlFeld.selectedIndex].text : ''; }
+    function feld(j) { return seiten[j].querySelector('.js-fs-text'); }
+    function text(j) { return feld(j).value.trim(); }
+    function beschrifte() { weiter.firstChild.textContent = (wahl[i] || text(i) ? T('Weiter', 'Next') : T('Überspringen', 'Skip')) + ' '; }
     function zeige(n, fokus) {
       clearTimeout(warte); warte = null;
       i = n;
       seiten.forEach(function (s, j) { s.hidden = j !== n; });
       bogen.querySelectorAll('.fs-balken li').forEach(function (li, j) { li.className = j < n ? 'fertig' : j === n ? 'jetzt' : ''; });
       zurueck.hidden = n === 0;
-      weiter.firstChild.textContent = (wahl[n] ? T('Weiter', 'Next') : T('Überspringen', 'Skip')) + ' ';
+      beschrifte();
       if (fokus) seiten[n].querySelector('.frage-text').focus({ preventScroll: true });
     }
     function starte(t, fokus) {
+      var texte = bogen ? seiten.map(function (s, j) { return text(j); }) : []; // beim Wechsel der Art bleibt Geschriebenes stehen
       typ = t; wahlFeld.value = t;
       bogen = boegen.filter(function (b) { return b.getAttribute('data-typ') === t; })[0] || boegen[boegen.length - 1];
       boegen.forEach(function (b) { b.hidden = b !== bogen; });
       seiten = Array.prototype.slice.call(bogen.querySelectorAll('.frage'));
-      wahl = seiten.map(function () { return 0; });
+      wahl = seiten.map(function (s, j) { feld(j).value = texte[j] || ''; return 0; });
       bogen.querySelectorAll('[aria-pressed]').forEach(function (k) { k.setAttribute('aria-pressed', 'false'); });
       lade.hidden = true; nav.hidden = false; wahlFeld.disabled = false;
       zeige(0, fokus);
@@ -55,8 +65,8 @@
     function vor() {
       if (i < seiten.length - 1) return zeige(i + 1, true);
       clearTimeout(warte); warte = null; box.hidden = true;
-      var z = wahl.join('');
-      fertig(/[1-9]/.test(z) ? typ + z : '', typ, wahl.filter(Boolean).length, seiten.length, art());
+      var texte = seiten.map(function (s, j) { return text(j); }), n = wahl.filter(function (w, j) { return w || texte[j]; }).length;
+      fertig(n ? typ + wahl.join('') + (texte.join('') ? '~' + packe(texte) : '') : '', typ, n, seiten.length, art());
     }
 
     if (!box.getAttribute('data-bereit')) {
@@ -66,8 +76,20 @@
         if (!k || !box.aice || box.aice.warte()) return;
         box.aice.waehle(k);
       });
+      box.addEventListener('input', function (e) {
+        if (!e.target.classList.contains('js-fs-text')) return;
+        if (e.target.hasAttribute('data-menge')) e.target.value = e.target.value.replace(/[^\d.]/g, '');
+        box.aice.tippt();
+      });
+      box.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' || !e.target.classList.contains('js-fs-text')) return;
+        e.preventDefault(); // sonst schickt Enter das Bestellformular ab
+        if (!e.isComposing && !box.aice.warte()) box.aice.vor();
+      });
     }
     box.aice = {
+      vor: vor,
+      tippt: function () { clearTimeout(warte); warte = null; beschrifte(); }, // wer tippt, wird nicht weitergeschoben
       warte: function () { return !!warte; }, // Doppelklick zählt einmal
       waehle: function (k) {
         var j = seiten.indexOf(k.closest('.frage'));
@@ -89,7 +111,7 @@
     lade.hidden = false; box.hidden = false;
     (domain ? holeTyp(domain) : Promise.resolve('a')).then(function (t) { if (aktiv) starte(t, true); });
     return {
-      nochmal: function () { box.hidden = false; starte(typ || 'a', true); },
+      nochmal: function () { box.hidden = false; zeige(0, true); },
       stopp: function () { aktiv = false; clearTimeout(warte); warte = null; box.hidden = true; },
     };
   }
@@ -134,11 +156,25 @@
       if (mitFragen && felder.hidden) return starteFragen();
       var domain = domainAus(website.value);
       // Stripe erlaubt in der Referenz nur Buchstaben, Ziffern, - und _ (höchstens 200 Zeichen), sonst fällt sie still weg
-      var ref = domain.replace(/\./g, '_') + '__' + Math.floor(Date.now() / 1000).toString(36) + '__' + T('de', 'en') + (antworten ? '__' + antworten : '');
-      website.setCustomValidity(domain && ref.length <= 200 ? '' : FALSCH);
+      var teile = antworten.split('~'), code = /[1-9]/.test(teile[0]) ? teile[0] : '';
+      var ref = domain.replace(/\./g, '_') + '__' + Math.floor(Date.now() / 1000).toString(36) + '__' + T('de', 'en') + (code ? '__' + code : '');
+      website.setCustomValidity(domain && ref.length <= 170 ? '' : FALSCH);
       if (!form.reportValidity()) return;
-      location.href = form.getAttribute('data-stripe') + '?client_reference_id=' + encodeURIComponent(ref) + '&prefilled_email=' + encodeURIComponent(email.value.trim()) + '&locale=' + T('de', 'en');
+      if (!teile[1]) return zahle(ref);
+      // Eigene Texte zuerst sichern. Dauert das zu lange oder klappt es nicht, geht die Bestellung mit den angeklickten Antworten weiter.
+      var knopf = form.querySelector('[type=submit]'), ac = window.AbortController ? new AbortController() : null, uhr = setTimeout(function () { if (ac) ac.abort(); }, 6000);
+      if (knopf.disabled) return;
+      knopf.disabled = true;
+      fetch('/api/stripe/antworten', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ antworten: antworten }), signal: ac ? ac.signal : undefined })
+        .then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+        .then(function (d) {
+          clearTimeout(uhr); knopf.disabled = false;
+          zahle(/^[0-9a-f]{24}$/.test(d.id || '') ? (code ? ref : ref + '__' + teile[0]) + '-' + d.id : ref);
+        });
     });
+    function zahle(ref) {
+      location.href = form.getAttribute('data-stripe') + '?client_reference_id=' + encodeURIComponent(ref) + '&prefilled_email=' + encodeURIComponent(email.value.trim()) + '&locale=' + T('de', 'en');
+    }
   });
 
   var danke = document.querySelector('.js-bestellstatus');
