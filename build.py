@@ -1178,7 +1178,9 @@ def main():
         "/en/ai-workshop /en/ai-sparring 301\n/en/ai-workshop.html /en/ai-sparring 301\n", encoding="utf-8")
     (DIST / "_headers").write_text(
         "/*\n  X-Frame-Options: DENY\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n"
-        "/assets/*\n  Cache-Control: public, max-age=604800\n", encoding="utf-8")
+        "/assets/*\n  Cache-Control: public, max-age=604800\n"
+        # Skripte und Stile kurz halten: Direkt nach einem Deploy kann Cloudflare unter der neuen ?v=-Adresse noch die alte Datei liefern
+        "/assets/neu/*\n  ! Cache-Control\n  Cache-Control: public, max-age=600\n", encoding="utf-8")
 
     # Sitemap & robots.txt
     urls = "".join(
