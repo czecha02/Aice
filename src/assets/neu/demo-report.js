@@ -2178,65 +2178,6 @@ window.AICE_BEISPIEL = {
      "status": "schlechter"
     }
    ],
-   "aice_loesungen": [
-    {
-     "titel": "Werkstatt einreichen mit Vorbewertung",
-     "art": "website_funktion",
-     "problem": "Neue Werkstätten melden sich per E-Mail, Auswahl dauert Wochen.",
-     "loesung": "Formular mit Foto-Upload; ein KI-Agent prüft Stil und Preis und schlägt die besten vor.",
-     "ablauf": [
-      "Werkstatt lädt Fotos hoch",
-      "KI bewertet Stil und Preis",
-      "Top-Kandidaten im Postfach"
-     ],
-     "nutzen": "+2 Serien",
-     "nutzen_bezug": "neue Kollektionen pro Quartal",
-     "nutzen_herkunft": "annahme",
-     "quelle_url": "",
-     "aufwand": "niedrig",
-     "potenzial": "hoch",
-     "top": true,
-     "warum_top": "Mehr Sortiment ohne Mehraufwand; in zwei Wochen umsetzbar."
-    },
-    {
-     "titel": "KI-Assistent für Produktfragen",
-     "art": "chatbot",
-     "problem": "Fragen zu Pflege und Versand bleiben unbeantwortet, Kauf bricht ab.",
-     "loesung": "Assistent auf jeder Produktseite, beantwortet Pflege-, Versand- und Geschenkfragen.",
-     "ablauf": [
-      "Frage auf der Produktseite",
-      "Antwort aus Shopdaten",
-      "Link in den Warenkorb"
-     ],
-     "nutzen": "+10 %",
-     "nutzen_bezug": "mehr Käufe bei Fragenden",
-     "nutzen_herkunft": "annahme",
-     "quelle_url": "",
-     "aufwand": "mittel",
-     "potenzial": "mittel",
-     "top": false,
-     "warum_top": ""
-    },
-    {
-     "titel": "Bewertungen automatisch einsammeln",
-     "art": "automation",
-     "problem": "Der Shop zeigt keine Bewertungen.",
-     "loesung": "Nach der Lieferung automatische Bitte um Bewertung mit Foto, Antwort per KI-Entwurf.",
-     "ablauf": [
-      "Lieferung bestätigt",
-      "Mail mit Bewertungslink",
-      "Bewertung auf Produktseite"
-     ],
-     "nutzen": "9 von 10",
-     "nutzen_bezug": "lesen vor dem Kauf Bewertungen",
-     "nutzen_herkunft": "benchmark",
-     "quelle_url": "https://umfrage.example/bewertungen",
-     "aufwand": "niedrig",
-     "potenzial": "mittel",
-     "top": false,
-     "warum_top": ""
-    }
-   ],
    "umsatz_schaetzung": {
     "wahrscheinlich": "31.000 €",
     "von": "24.000 €",
@@ -4756,65 +4697,6 @@ window.AICE_BEISPIEL_EN = {
      "du": "",
      "einordnung": "The shop shows no reviews.",
      "status": "schlechter"
-    }
-   ],
-   "aice_loesungen": [
-    {
-     "titel": "Workshop submission with pre-check",
-     "art": "website_funktion",
-     "problem": "New workshops get in touch by email; selection takes weeks.",
-     "loesung": "Form with photo upload; an AI agent checks style and price and suggests the best.",
-     "ablauf": [
-      "Workshop uploads photos",
-      "AI rates style and price",
-      "Top candidates in your inbox"
-     ],
-     "nutzen": "+2 series",
-     "nutzen_bezug": "new collections per quarter",
-     "nutzen_herkunft": "annahme",
-     "quelle_url": "",
-     "aufwand": "niedrig",
-     "potenzial": "hoch",
-     "top": true,
-     "warum_top": "More range without more work; doable in two weeks."
-    },
-    {
-     "titel": "AI assistant for product questions",
-     "art": "chatbot",
-     "problem": "Questions on care and shipping go unanswered, purchases drop off.",
-     "loesung": "Assistant on every product page answering care, shipping and gift questions.",
-     "ablauf": [
-      "Question on product page",
-      "Answer from shop data",
-      "Link into the cart"
-     ],
-     "nutzen": "+10%",
-     "nutzen_bezug": "more purchases among askers",
-     "nutzen_herkunft": "annahme",
-     "quelle_url": "",
-     "aufwand": "mittel",
-     "potenzial": "mittel",
-     "top": false,
-     "warum_top": ""
-    },
-    {
-     "titel": "Collect reviews automatically",
-     "art": "automation",
-     "problem": "The shop shows no reviews.",
-     "loesung": "Automatic review request with photo after delivery, replies drafted by AI.",
-     "ablauf": [
-      "Delivery confirmed",
-      "Email with review link",
-      "Review on product page"
-     ],
-     "nutzen": "9 in 10",
-     "nutzen_bezug": "read reviews before buying",
-     "nutzen_herkunft": "benchmark",
-     "quelle_url": "https://umfrage.example/bewertungen",
-     "aufwand": "niedrig",
-     "potenzial": "mittel",
-     "top": false,
-     "warum_top": ""
     }
    ],
    "umsatz_schaetzung": {
