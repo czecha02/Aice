@@ -484,7 +484,7 @@
     kiZiel = n / KI_SCHRITTE.length * 100;
     kiDeckel = n < KI_SCHRITTE.length ? (n + .85) / KI_SCHRITTE.length * 100 : 100;
     if (!kiUhr) kiUhr = setInterval(kiTick, 120);
-    var dom = (z && z.daten && (z.daten.domain || z.daten.host)) || '';
+    var dom = domainVon(z && z.daten);
     var zeilen = KI_SCHRITTE.map(function (s, i) {
       var st = fertig[s.id] ? 'fertig' : (aktiv === s.id ? 'aktiv' : 'offen');
       var txt = st === 'fertig' ? T('erledigt', 'done') : (st === 'aktiv' ? T('läuft', 'running') : T('wartet', 'waiting'));
@@ -500,6 +500,12 @@
       '<p class="wc-term-fuss">' + n + ' / ' + KI_SCHRITTE.length + ' ' + T('Schritte erledigt', 'steps done') + '</p></div></div>';
   }
 
+  function domainVon(daten) {
+    var c = daten && daten.checks && daten.checks[0], r = (c && c.report) || {}, h = r.domain || '';
+    if (!h) try { h = new URL(r.final_url).hostname; } catch (e) { h = (c && c.eingabe) || ''; }
+    return h.replace(/^www\./, '');
+  }
+
   /* Interne Strecke (/intern/advanced): dieselben Fragen wie im Bestellformular, passend zur Art des Geschäfts, danach startet die Analyse */
   function frageZuerst(platz, los) {
     var vorlage = document.querySelector('#advanced .js-fragen');
@@ -508,7 +514,7 @@
     rahmen.className = 'fragen-karte'; box.hidden = false;
     box.removeAttribute('data-bereit');
     rahmen.appendChild(box); platz.innerHTML = ''; platz.appendChild(rahmen);
-    window.AICE_FRAGEN(box, (z && z.daten && (z.daten.domain || z.daten.host)) || '', los);
+    window.AICE_FRAGEN(box, domainVon(z && z.daten), los);
     setTimeout(function () { if (rahmen.isConnected) rahmen.scrollIntoView({ block: 'center' }); }, 400); // nach dem Aufbau des Ergebnisses
   }
 

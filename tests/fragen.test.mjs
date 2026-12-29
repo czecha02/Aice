@@ -1,7 +1,7 @@
 /* Fragen vor dem Advanced Report: Bögen je Art, Erkennung, Code, Stripe-Referenz, Prompt und Anzeige im Report */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FRAGEN, FRAGEBOEGEN, TYPEN, leseAntworten, antwortListe, antwortPrompt, typVon, erkenneTyp } from '../lib/fragen.mjs';
+import { FRAGEN, FRAGEBOEGEN, TYPEN, leseAntworten, antwortListe, antwortPrompt, typVon, erkenneTyp, hatMenge } from '../lib/fragen.mjs';
 import { leseReferenz } from '../lib/bestellung.mjs';
 import { beispielDaten } from '../lib/beispiel-daten.mjs';
 import { swissHtml } from '../lib/report-swiss.mjs';
@@ -48,6 +48,11 @@ test('Prompt nennt die bestätigte Art und rechnet je Art', () => {
     assert.doesNotMatch(antwortPrompt('130', sp), /Online/);
     assert.doesNotMatch(antwortPrompt('s2412', sp) + antwortPrompt('t3333', sp, 'markt'), /[–—]/);
   }
+});
+
+test('Eigene Mengenangabe wird in jedem Format an der richtigen Stelle erkannt', () => {
+  for (const x of ['s2412', 's0400', 't0100', 'p0505', 'a030', '133', '030']) assert.equal(hatMenge(x), true, x);
+  for (const x of ['s2012', 't1000', 'p3011', 'a103', '103', '', null, 's9999']) assert.equal(hatMenge(x), false, String(x));
 });
 
 test('Allgemeiner Bogen: drei Fragen, nur gültige Codes', () => {
