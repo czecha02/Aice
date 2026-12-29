@@ -500,15 +500,15 @@
       '<p class="wc-term-fuss">' + n + ' / ' + KI_SCHRITTE.length + ' ' + T('Schritte erledigt', 'steps done') + '</p></div></div>';
   }
 
-  /* Interne Strecke (/intern/advanced): dieselben drei Fragen wie im Bestellformular, danach startet die Analyse */
+  /* Interne Strecke (/intern/advanced): dieselben Fragen wie im Bestellformular, passend zur Art des Geschäfts, danach startet die Analyse */
   function frageZuerst(platz, los) {
     var vorlage = document.querySelector('#advanced .js-fragen');
     if (!ADVANCED || !vorlage || !window.AICE_FRAGEN) return los('');
     var rahmen = document.createElement('div'), box = vorlage.cloneNode(true);
     rahmen.className = 'fragen-karte'; box.hidden = false;
-    box.querySelectorAll('[aria-pressed]').forEach(function (k) { k.setAttribute('aria-pressed', 'false'); });
+    box.removeAttribute('data-bereit');
     rahmen.appendChild(box); platz.innerHTML = ''; platz.appendChild(rahmen);
-    window.AICE_FRAGEN(box, los);
+    window.AICE_FRAGEN(box, (z && z.daten && (z.daten.domain || z.daten.host)) || '', los);
     setTimeout(function () { if (rahmen.isConnected) rahmen.scrollIntoView({ block: 'center' }); }, 400); // nach dem Aufbau des Ergebnisses
   }
 

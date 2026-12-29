@@ -691,31 +691,49 @@ def advanced_html(ort="kopf"):
 
 
 def fragen_html():
-    """Die drei Fragen vor dem Advanced Report aus lib/fragen.mjs. Ohne JavaScript bleiben sie verborgen und das Formular geht direkt."""
+    """Fragen vor dem Advanced Report aus lib/fragen.mjs: ein Bogen je Art des Geschäfts, der Browser zeigt den passenden.
+    Ohne JavaScript bleiben sie verborgen und das Formular geht direkt. Logik: fragen() in src/assets/neu/bestellung.js"""
     import json, re
-    m = re.search(r"export const FRAGEN = (\[.*?^\]);", (ROOT / "lib" / "fragen.mjs").read_text(encoding="utf-8"), re.S | re.M)
+    m = re.search(r"export const FRAGEBOEGEN = (\{.*?^\});", (ROOT / "lib" / "fragen.mjs").read_text(encoding="utf-8"), re.S | re.M)
     if not m:
-        raise SystemExit("fragen.mjs: FRAGEN nicht gefunden")
-    fragen, n = json.loads(m.group(1)), 0
+        raise SystemExit("fragen.mjs: FRAGEBOEGEN nicht gefunden")
+    boegen = json.loads(m.group(1))
+    name = f'<span data-name>{D("deine Website", "your website")}</span>'
+    optionen = "".join(f'<option value="{typ}">{E(D(*b["name"]))}</option>' for typ, b in boegen.items())
     teile = []
-    for i, f in enumerate(fragen):
-        knoepfe = "".join(f'<button type="button" data-wahl="{j}" aria-pressed="false">{E(D(*a))}</button>' for j, a in enumerate(f["antworten"], 1))
-        teile.append(f'<div class="frage" role="group" aria-label="{E(D(*f["frage"]))}"{" hidden" if i else ""}><p class="frage-nr">{D("Frage", "Question")} {i + 1} {D("von", "of")} {len(fragen)}</p>'
-                     f'<p class="frage-text" tabindex="-1">{E(D(*f["frage"]))}</p><div class="frage-wahl">{knoepfe}</div></div>')
-    return (f'<link rel="stylesheet" href="/assets/neu/fragen.css?v={asset_v("neu/fragen.css")}"><div class="fragen js-fragen" hidden><div class="frage-balken" aria-hidden="true"><i></i></div>{"".join(teile)}'
-            f'<div class="frage-nav"><button type="button" class="wc-link js-frage-zurueck" hidden>{D("Zurück", "Back")}</button>'
-            f'<button type="button" class="wc-link js-frage-weiter">{D("Überspringen", "Skip")}</button></div></div>')
+    for typ, b in boegen.items():
+        n = len(b["fragen"])
+        seiten = []
+        for i, f in enumerate(b["fragen"]):
+            knoepfe = "".join(f'<button type="button" data-wahl="{j}" aria-pressed="false"><span class="fs-ziffer" aria-hidden="true">{j}</span><span>{E(D(*a))}</span></button>'
+                              for j, a in enumerate(f["antworten"], 1))
+            text = E(D(*f["frage"])).replace("{name}", name)
+            label = E(D(*f["frage"]).replace("{name}", D("deine Website", "your website")))
+            seiten.append(f'<div class="frage" role="group" aria-label="{label}"{" hidden" if i else ""}>'
+                          f'<p class="fs-nr"><span class="fs-vh">{D("Frage", "Question")} </span><b>{i + 1:02d}</b> / {n:02d}</p>'
+                          f'<p class="frage-text" tabindex="-1">{text}</p><div class="frage-wahl">{knoepfe}</div></div>')
+        teile.append(f'<div class="fs-bogen" data-typ="{typ}" hidden><ol class="fs-balken" aria-hidden="true">{"<li></li>" * n}</ol>{"".join(seiten)}</div>')
+    return (f'<link rel="stylesheet" href="/assets/neu/fragen.css?v={asset_v("neu/fragen.css")}">'
+            f'<div class="fs js-fragen" hidden><div class="fs-kopf"><p class="fs-marke js-fs-domain"></p>'
+            f'<label class="fs-art"><span>{D("Art", "Type")}</span><select class="js-fs-typ" aria-label="{D("Art des Geschäfts", "Type of business")}">{optionen}</select></label></div>'
+            f'<p class="fs-lade js-fs-lade" role="status"></p>{"".join(teile)}'
+            f'<div class="frage-nav" hidden><button type="button" class="fs-link js-frage-zurueck" hidden><span aria-hidden="true">←</span> {D("Zurück", "Back")}</button>'
+            f'<button type="button" class="fs-link js-frage-weiter">{D("Überspringen", "Skip")} <span aria-hidden="true">→</span></button></div></div>')
 
 
 def bestellformular():
-    """Bestellung des Advanced Screenings (Bestellfenster und /screening). Logik: src/assets/neu/bestellung.js"""
+    """Bestellung des Advanced Screenings (Bestellfenster und /screening). Ablauf: Domain → passende Fragen → E-Mail und Zahlung.
+    Logik: src/assets/neu/bestellung.js"""
     agb = f'<a href="{D("/agb.html", "/en/terms.html")}" target="_blank" rel="noopener">{D("AGB", "terms and conditions")}</a>'
     ds = f'<a href="{D("/datenschutz.html", "/en/privacy.html")}" target="_blank" rel="noopener">{D("Datenschutzerklärung", "privacy policy")}</a>'
     return f'''<form class="js-advanced" data-stripe="{E(stripe_link())}">
-      {fragen_html()}
-      <div class="js-bestellfelder"><p class="frage-fertig js-frage-fertig" hidden><span></span> <button type="button" class="wc-link js-frage-aendern">{D("Antworten ändern", "Change answers")}</button></p>
-      <div class="felder">
+      <div class="fs-domain">
         <label class="feld"><span>{D("Domain deiner Website", "Your website’s domain")}</span><input type="text" name="Website" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" maxlength="300" placeholder="{D("dein-shop.de", "your-shop.com")}" required></label>
+        <button type="button" class="fs-los js-domain-los" hidden>{D("Weiter", "Next")} <span aria-hidden="true">→</span></button>
+      </div>
+      {fragen_html()}
+      <div class="js-bestellfelder"><p class="fs-fertig js-frage-fertig" hidden><span></span> <button type="button" class="fs-link js-frage-aendern">{D("Antworten ändern", "Change answers")}</button></p>
+      <div class="felder">
         <label class="feld"><span>{D("E-Mail für den Report", "Email for the report")}</span><input type="email" name="Email" autocomplete="email" maxlength="254" placeholder="{D("name@firma.de", "name@company.com")}" required></label>
       </div>
       <label class="advanced-haken"><input type="checkbox" name="Bestaetigung" required><span>{D(f"Ich bestelle für mein Unternehmen oder meine selbstständige Tätigkeit, nicht als Verbraucher, und akzeptiere die {agb}.", f"I am ordering for my business or self-employed work, not as a consumer, and accept the {agb}.")}</span></label>

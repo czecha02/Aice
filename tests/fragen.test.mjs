@@ -1,12 +1,56 @@
-/* Drei Fragen vor dem Advanced Report: Code, Stripe-Referenz, Prompt und Anzeige im Report */
+/* Fragen vor dem Advanced Report: Bögen je Art, Erkennung, Code, Stripe-Referenz, Prompt und Anzeige im Report */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FRAGEN, leseAntworten, antwortListe, antwortPrompt } from '../lib/fragen.mjs';
+import { FRAGEN, FRAGEBOEGEN, TYPEN, leseAntworten, antwortListe, antwortPrompt, typVon, erkenneTyp } from '../lib/fragen.mjs';
 import { leseReferenz } from '../lib/bestellung.mjs';
 import { beispielDaten } from '../lib/beispiel-daten.mjs';
 import { swissHtml } from '../lib/report-swiss.mjs';
 
-test('Genau drei Fragen, nur gültige Codes', () => {
+test('Bögen: Shop, Termine, Projekte, allgemein; Mengenfrage beginnt mit „noch keine“', () => {
+  assert.deepEqual(TYPEN, ['s', 't', 'p', 'a']);
+  for (const [typ, b] of Object.entries(FRAGEBOEGEN)) {
+    assert.ok(b.fragen.length >= 3 && b.fragen.length <= 9, typ);
+    for (const f of b.fragen) {
+      assert.ok(f.antworten.length >= 2 && f.antworten.length <= 9, typ + ': ' + f.frage[0]);
+      for (const a of [...f.antworten, f.frage, f.kurz]) assert.ok(a[0] && a[1] && !/[–—]/.test(a.join(' ')), typ + ': ' + a[0]);
+    }
+    const m = b.fragen.filter(f => f.menge);
+    assert.equal(m.length, 1, typ);
+    assert.equal(m[0].antworten[0][0], 'Noch keine', typ);
+  }
+});
+
+test('Neue Codes mit Art, alte dreistellige bleiben gültig', () => {
+  assert.equal(leseAntworten('s2412'), 's2412'); assert.equal(typVon('s2412'), 's');
+  assert.equal(leseAntworten('t1000'), 't1000'); assert.equal(leseAntworten('p0505'), 'p0505'); assert.equal(leseAntworten('a130'), 'a130');
+  assert.equal(typVon('130'), 'a');
+  for (const x of ['s0000', 's241', 's24120', 's7412', 'x1111', 'S2412', 't1161', 'p 505', 's24_1']) assert.equal(leseAntworten(x), '', x);
+  assert.deepEqual(antwortListe('s2412', 'de').map(x => x.thema), ['Ziel', 'Bestellungen im Monat', 'Woher die Käufer kommen', 'Größte Bremse']);
+  assert.equal(antwortListe('t0030', 'en')[0].antwort, 'Through platforms like Treatwell, Doctolib or OpenTable');
+});
+
+test('Art des Geschäfts aus dem HTML', () => {
+  assert.equal(erkenneTyp('<script src="https://cdn.shopify.com/s.js"></script><button>In den Warenkorb</button>'), 's');
+  assert.equal(erkenneTyp('<body class="woocommerce"><a href="/cart">Warenkorb</a>'), 's');
+  assert.equal(erkenneTyp('<script type="application/ld+json">{"@type":"HairSalon"}</script>Termin buchen'), 't');
+  assert.equal(erkenneTyp('<a href="https://www.opentable.de/r/x">Tisch reservieren</a> Speisekarte'), 't');
+  assert.equal(erkenneTyp('<h2>Unsere Leistungen</h2><a>Angebot anfordern</a> Referenzen'), 'p');
+  assert.equal(erkenneTyp('{"@type": "LegalService"}'), 'p');
+  for (const x of ['', null, '<h1>Willkommen</h1>', '<p>checkout our blog</p>']) assert.equal(erkenneTyp(x), 'a', String(x));
+});
+
+test('Prompt nennt die bestätigte Art und rechnet je Art', () => {
+  for (const sp of ['de', 'en']) {
+    assert.match(antwortPrompt('s2412', sp), sp === 'en' ? /Online shop/ : /Online-Shop/);
+    assert.match(antwortPrompt('s2412', sp), /herkunft angabe/);
+    assert.match(antwortPrompt('p2300', sp), /annahme/);
+    assert.match(antwortPrompt('t0100', sp), /0 €|€0/);
+    assert.doesNotMatch(antwortPrompt('130', sp), /Online/);
+    assert.doesNotMatch(antwortPrompt('s2412', sp) + antwortPrompt('t3333', sp, 'markt'), /[–—]/);
+  }
+});
+
+test('Allgemeiner Bogen: drei Fragen, nur gültige Codes', () => {
   assert.equal(FRAGEN.length, 3);
   assert.equal(leseAntworten('130'), '130'); assert.equal(leseAntworten('455'), '455');
   for (const x of ['', null, undefined, '000', '13', '1300', '555', '160', 'abc', '1 0', {}, ['130', '1']]) assert.equal(leseAntworten(x), '', String(x));
@@ -19,6 +63,8 @@ test('Referenz: mit und ohne Antworten, nur erlaubte Zeichen', () => {
   assert.equal('antworten' in leseReferenz(alt), false);
   assert.equal(leseReferenz(neu).antworten, '231'); assert.equal(leseReferenz(neu).domain, 'dein-shop.de'); assert.equal(leseReferenz(neu).sprache, 'de');
   assert.equal('antworten' in leseReferenz(alt + '__999'), false);
+  assert.equal(leseReferenz(alt + '__s2412').antworten, 's2412');
+  assert.match(alt + '__s2412', /^[A-Za-z0-9_-]{1,200}$/);
 });
 
 test('Prompt: leer ohne Antworten, Umsatz rechnet mit der Angabe', () => {
