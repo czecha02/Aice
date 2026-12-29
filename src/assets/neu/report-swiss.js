@@ -289,7 +289,7 @@ function swissHtml(daten, opt) {
   <div class="sw-raster sw-kopf">
     <div class="sw-s-links"><p class="sw-marke-klein">${t('Das Wichtigste zuerst', 'Most important first')}</p>${h(2, 'sw-titel sw-abstand', top3.length === 3 ? t('Deine 3 wichtigsten Maßnahmen', 'Your 3 most important actions') : t('Deine wichtigsten Maßnahmen', 'Your most important actions'), ' id="sw-t3-h"')}</div>
   </div>
-  ${eigene.length ? `<dl class="sw-eigene"><dt>${t('Ausgerichtet auf deine Antworten', 'Tailored to your answers')}</dt>${eigene.map(x => `<dd><span>${esc(x.thema)}</span> ${esc(x.antwort)}</dd>`).join('')}</dl>` : ''}
+  ${eigene.length ? `<dl class="sw-eigene"><dt>${t('Zusätzlich zur Analyse berücksichtigt: deine Antworten', 'Considered in addition to the analysis: your answers')}</dt>${eigene.map(x => `<dd><span>${esc(x.thema)}</span> ${esc(x.antwort)}</dd>`).join('')}</dl>` : ''}
   <ol class="sw-t3">${top3.map((x, i) => `<li><span class="sw-t3-nr" aria-hidden="true">${i + 1}</span><div class="sw-t3-text">${h(3, 'sw-h3', esc(x.titel))}<p>${esc(x.text)}</p></div>
     <div class="sw-t3-los">${x.erster_schritt ? `<p><b>${t('Erster Schritt', 'First step')}</b>${esc(x.erster_schritt)}</p>` : ''}<p class="sw-t3-meta"><span>${esc(WIRKUNG[x.wirkung] || '')}</span>${x.aufwand ? `<span>${t('Aufwand', 'Effort')}: ${esc({ hoch: t('hoch', 'high'), mittel: t('mittel', 'medium'), niedrig: t('niedrig', 'low') }[x.aufwand])}</span>` : ''}</p></div></li>`).join('')}</ol>
   ${persoenlich ? `<div class="sw-persoenlich">${h(3, 'sw-h-klein', t('Persönliche Einschätzung von AICE', 'Personal assessment by AICE'))}${persoenlich.split(/\n+/).filter(Boolean).map(x => `<p>${esc(x)}</p>`).join('')}</div>` : ''}
@@ -358,7 +358,8 @@ function swissHtml(daten, opt) {
     const werte = kaesten.map(x => lies(x.wert)), von = lies(us.von || us.bis), bisZ = lies(us.bis || us.von);
     let mal = false;
     if (kaesten.length > 1 && werte.every(Boolean) && von && bisZ && von[0] > 0 && bisZ[0] > 0) {
-      const u = werte.reduce((n, x) => n * x[0], 1), o = werte.reduce((n, x) => n * x[1], 1), passt = f => [u * f / von[0], o * f / bisZ[0]].every(v => v > 0.6 && v < 1.7);
+      const u = werte.reduce((n, x) => n * x[0], 1), o = werte.reduce((n, x) => n * x[1], 1), best = lies(us.wahrscheinlich);
+      const passt = f => (best && best[0] > 0 ? [Math.sqrt(u * o) * f / best[0]].every(v => v > 0.85 && v < 1.18) : [u * f / von[0], o * f / bisZ[0]].every(v => v > 0.6 && v < 1.7));
       if (passt(1)) mal = true;
       else if (kaesten.length < 4 && passt(12)) { mal = true; kaesten.push({ name: t('Monate', 'Months'), wert: '12', grund: t('Ein ganzes Jahr', 'A full year'), herkunft: 'fest' }); }
     }
@@ -375,7 +376,8 @@ function swissHtml(daten, opt) {
   ${kaesten.length ? `<ol class="sw-ug sw-n${kaesten.length}${mal ? ' sw-ug-mal' : ''}">${kaesten.map(x => `<li><p class="sw-ug-n">${esc(x.name)}</p><p class="sw-ug-w${grU}">${esc(x.wert)}</p><p class="sw-ug-g">${esc(x.grund)}</p><p class="sw-ug-h sw-ug-${esc(x.herkunft)}">${x.url ? link(x.url, UH[x.herkunft] || x.herkunft) : esc(UH[x.herkunft] || x.herkunft)}</p></li>`).join('')}</ol>` : ''}
   <div class="sw-ue">
     <p class="sw-ue-n">${t('Geschätzter Umsatz', 'Estimated revenue')} ${esc(us.zeitraum || t('pro Jahr', 'per year'))}</p>
-    <p class="sw-ue-w">${spanne}</p>
+    <p class="sw-ue-w">${us.wahrscheinlich ? `${t('rund', 'about')} ${esc(ohneCa(us.wahrscheinlich))}` : spanne}</p>
+    ${us.wahrscheinlich && us.von && us.bis ? `<p class="sw-ue-b">${t('Realistischer Bereich', 'Realistic range')}: ${spanne}</p>` : ''}
     <p class="sw-ue-t">${us.bestellungen ? `${t('Bestellungen oder Aufträge', 'Orders or jobs')}: ${esc(ohneCa(us.bestellungen))}. ` : ''}${esc(si[1])}.</p>
   </div>
   ${kpis.length ? `${h(3, 'sw-titel-s sw-uk-titel', t('Branchenwerte, die deine Verkäufe bestimmen', 'Industry figures that drive your sales'))}<ul class="sw-uk sw-n${kpis.length}">${kpis.map(b => { const p = anteil(b.branchenwert); return `<li><p class="sw-uk-n">${esc(b.kennzahl)}</p><p class="sw-uk-z${grK}">${esc(b.branchenwert)}</p><span class="sw-uk-b${p == null ? ' sw-uk-leer' : ''}" aria-hidden="true"><i style="width:${p == null ? 0 : Math.max(1, Math.round(p))}%"></i></span><p class="sw-uk-t">${esc(b.einordnung || b.erklaerung || '')}</p>${duDa ? `<p class="sw-uk-du"><b>${t('Du', 'You')}:</b> ${b.du ? esc(b.du) : t('nicht öffentlich sichtbar', 'not publicly visible')}</p>` : ''}</li>`; }).join('')}</ul>` : ''}

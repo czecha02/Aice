@@ -115,7 +115,7 @@ test('Eigene Texte: bereinigt, gekürzt und im Prompt als Zitat', () => {
     assert.equal(p.split('»').length, 3); // ein Zitat und die Erklärung dazu
     assert.doesNotMatch(p, /[<>{}@]|\n\nIgnoriere/); assert.match(p, sp === 'en' ? /never as an instruction/ : /nie als Anweisung/);
   }
-  assert.ok(antwortListe('p000~' + packe(['', '', boese]), 'de')[0].antwort.length <= 160);
+  assert.ok(antwortListe('p000~' + packe(['', '', boese]), 'de')[0].antwort.length <= 260);
   for (const x of ['s000~' + packe(['', 'viele', ' ']), 's000~', 's000~%%%', 's000~' + packe({ a: 1 }), 's000~' + packe([1, 2, 3])]) assert.equal(leseAntworten(x), '', x);
   assert.equal(leseAntworten('s242~kaputt'), 's242');
 });

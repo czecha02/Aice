@@ -709,12 +709,14 @@ def fragen_html():
                               for j, a in enumerate(f["antworten"], 1))
             text = E(D(*f["frage"])).replace("{name}", name)
             feld = 'inputmode="numeric" maxlength="9" data-menge' if f.get("menge") else 'maxlength="160"'
+            wahl = f'<div class="frage-wahl">{knoepfe}</div>'
+            # Bei der Menge steht die genaue Zahl zuerst: Sie macht die Umsatzschätzung am genauesten
+            eigen = (f'<label class="fs-eigen"><span>{D("Genaue Zahl eingeben, dann wird die Schätzung am besten", "Enter the exact number for the best estimate") if f.get("menge") else D("Oder schreib es selbst", "Or write it yourself")}</span>'
+                     f'<input type="text" class="js-fs-text" autocomplete="off" placeholder="{E(D(*f["text"]))}" {feld}></label>')
             label = E(D(*f["frage"]).replace("{name}", D("deine Website", "your website")))
             seiten.append(f'<div class="frage" role="group" aria-label="{label}"{" hidden" if i else ""}>'
                           f'<p class="fs-nr"><span class="fs-vh">{D("Frage", "Question")} </span><b>{i + 1:02d}</b> / {n:02d}</p>'
-                          f'<p class="frage-text" tabindex="-1">{text}</p><div class="frage-wahl">{knoepfe}</div>'
-                          f'<label class="fs-eigen"><span>{D("Genaue Zahl, falls du sie kennst", "Exact number, if you know it") if f.get("menge") else D("Oder schreib es selbst", "Or write it yourself")}</span>'
-                          f'<input type="text" class="js-fs-text" autocomplete="off" placeholder="{E(D(*f["text"]))}" {feld}></label></div>')
+                          f'<p class="frage-text" tabindex="-1">{text}</p>{eigen + wahl if f.get("menge") else wahl + eigen}</div>')
         teile.append(f'<div class="fs-bogen" data-typ="{typ}" hidden><ol class="fs-balken" aria-hidden="true">{"<li></li>" * n}</ol>{"".join(seiten)}</div>')
     return (f'<link rel="stylesheet" href="/assets/neu/fragen.css?v={asset_v("neu/fragen.css")}">'
             f'<div class="fs js-fragen" hidden><div class="fs-kopf"><p class="fs-marke js-fs-domain"></p>'

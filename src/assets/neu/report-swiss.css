@@ -829,6 +829,7 @@
 .sw .sw-ue{margin-top:16px;background:var(--sw-navy);color:#fff;padding:32px 20px;text-align:center}
 .sw .sw-ue-n{font-weight:800;font-size:17px}
 .sw .sw-ue-w{font:900 clamp(30px,6.8cqi,84px)/1.05 var(--sw-grotesk);letter-spacing:-.05em;color:var(--sw-mint);margin:10px 0 12px;text-wrap:balance}
+.sw .sw-ue-b{font-weight:700;font-size:19px;margin-bottom:6px}
 .sw .sw-ue-t{font-size:16px}
 .sw .sw-uk-titel{margin-top:36px}
 .sw .sw-uk{display:grid;gap:16px;margin:0;padding:0}
@@ -914,7 +915,7 @@
   .sw .sw-ug-n{font-size:9.5pt}.sw .sw-ug-w{font-size:23pt}.sw .sw-ug-g,.sw .sw-ug-h{font-size:8pt}
   .sw .sw-uz-m{font-size:17pt!important}.sw .sw-uz-s{font-size:14pt!important}.sw .sw-uz-xs{font-size:10pt!important}
   .sw .sw-umsatz .sw-kopf{margin-bottom:0}.sw .sw-umsatz .sw-kopf+*{margin-top:4mm}.sw .sw-umsatz .sw-sz-hinweis{margin-top:3mm;font-size:8pt}
-  .sw .sw-ue{margin-top:3mm;padding:4mm;break-inside:avoid}.sw .sw-ue-n,.sw .sw-ue-t{font-size:10pt}.sw .sw-ue-w{font-size:36pt;margin:1mm 0 2mm}
+  .sw .sw-ue{margin-top:3mm;padding:4mm;break-inside:avoid}.sw .sw-ue-n,.sw .sw-ue-t{font-size:10pt}.sw .sw-ue-b{font-size:11.5pt;margin-bottom:1mm}.sw .sw-ue-w{font-size:36pt;margin:1mm 0 2mm}
   .sw .sw-umsatz .sw-uk-titel{margin:5mm 0 3mm}.sw .sw-uk{gap:4mm}.sw .sw-uk li{padding:4mm;gap:2mm;break-inside:avoid}
   .sw .sw-uk-n{font-size:9.5pt}.sw .sw-uk-z{font-size:19pt}.sw .sw-uk-b{height:3mm}.sw .sw-uk-t,.sw .sw-uk-du{font-size:8.5pt}
   .sw .sw-vt{min-width:0;border-spacing:1mm 0}.sw .sw-vt .sw-vt-l{width:22mm}

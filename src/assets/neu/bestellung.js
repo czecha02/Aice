@@ -13,16 +13,44 @@
     return /^[a-z0-9.-]{3,253}$/.test(d) && /^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z][a-z0-9-]+$/.test(d) ? d : '';
   }
 
-  /* Art des Geschäfts für eine Domain (lib/fragen.mjs, erkenneTyp). Je Domain nur ein Abruf; klappt etwas nicht, kommt der allgemeine Bogen. */
+  /* Art des Geschäfts und drei Fragen, die die KI auf die Startseite zuschneidet (/api/website-check/typ). Je Domain nur ein Abruf.
+     Dauert es zu lange oder klappt etwas nicht, kommen die festen Fragen aus dem HTML. */
   var typen = {};
-  function holeTyp(domain) {
+  function holeFragen(domain) {
     if (!typen[domain]) {
-      var ac = window.AbortController ? new AbortController() : null, uhr = setTimeout(function () { if (ac) ac.abort(); }, 8000);
-      typen[domain] = fetch('/api/website-check/typ', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: domain }), signal: ac ? ac.signal : undefined })
+      var ac = window.AbortController ? new AbortController() : null, uhr = setTimeout(function () { if (ac) ac.abort(); }, 20000);
+      typen[domain] = fetch('/api/website-check/typ', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: domain, sprache: T('de', 'en') }), signal: ac ? ac.signal : undefined })
         .then(function (r) { return r.ok ? r.json() : {}; })
-        .then(function (d) { clearTimeout(uhr); return /^[stpa]$/.test(d && d.typ) ? d.typ : 'a'; }, function () { clearTimeout(uhr); delete typen[domain]; return 'a'; });
+        .then(function (d) { clearTimeout(uhr); return { typ: /^[stpa]$/.test(d && d.typ) ? d.typ : 'a', fragen: d && Array.isArray(d.fragen) && d.fragen.length === 3 ? d.fragen : null }; },
+          function () { clearTimeout(uhr); delete typen[domain]; return { typ: 'a', fragen: null }; });
     }
     return typen[domain];
+  }
+
+  /* Setzt die Fragen der KI neben die festen und blendet diese aus; ohne Fragen wird alles zurückgesetzt */
+  function setzeKi(box, typ, fragen) {
+    box.querySelectorAll('.js-ki').forEach(function (n) { n.remove(); });
+    box.querySelectorAll('.frage-text,.frage-wahl').forEach(function (n) { n.hidden = false; });
+    box.querySelectorAll('[data-beispiel]').forEach(function (n) { n.placeholder = n.getAttribute('data-beispiel'); n.removeAttribute('data-beispiel'); });
+    var bogen = fragen && box.querySelector('.fs-bogen[data-typ="' + typ + '"]');
+    if (!bogen) return;
+    bogen.querySelectorAll('.frage').forEach(function (s, j) {
+      var f = fragen[j], alt = s.querySelector('.frage-text'), wahl = s.querySelector('.frage-wahl'), p = document.createElement('p'), art = document.createElement('span');
+      p.className = 'frage-text js-ki'; p.tabIndex = -1; p.textContent = f.frage;
+      alt.hidden = true; alt.after(p);
+      art.className = 'fs-ki js-ki'; art.textContent = T('KI-Vorschlag', 'AI suggestion'); s.querySelector('.fs-nr').appendChild(art);
+      if (!f.antworten) return;
+      var eigen = s.querySelector('.js-fs-text');
+      if (f.beispiel) { eigen.setAttribute('data-beispiel', eigen.placeholder); eigen.placeholder = T('z. B. ', 'e.g. ') + f.beispiel.replace(/^(z\. ?B\.|e\.g\.)\s*/i, ''); }
+      var neu = document.createElement('div'); neu.className = 'frage-wahl js-ki';
+      f.antworten.forEach(function (a, n) {
+        var k = document.createElement('button'), z = document.createElement('span'), x = document.createElement('span');
+        k.type = 'button'; k.setAttribute('data-wahl', n + 1); k.setAttribute('data-ki', a); k.setAttribute('aria-pressed', 'false');
+        z.className = 'fs-ziffer'; z.setAttribute('aria-hidden', 'true'); z.textContent = n + 1; x.textContent = a;
+        k.appendChild(z); k.appendChild(x); neu.appendChild(k);
+      });
+      wahl.hidden = true; wahl.after(neu);
+    });
   }
 
   function packe(texte) {
@@ -36,7 +64,7 @@
     var boegen = Array.prototype.slice.call(box.querySelectorAll('.fs-bogen')), wahlFeld = box.querySelector('.js-fs-typ');
     var lade = box.querySelector('.js-fs-lade'), nav = box.querySelector('.frage-nav'), kopf = box.querySelector('.js-fs-domain');
     var zurueck = box.querySelector('.js-frage-zurueck'), weiter = box.querySelector('.js-frage-weiter');
-    var typ = '', bogen = null, seiten = [], wahl = [], i = 0, warte = null, aktiv = true;
+    var typ = '', bogen = null, seiten = [], wahl = [], vorschlag = [], i = 0, warte = null, aktiv = true;
 
     function art() { return wahlFeld.options[wahlFeld.selectedIndex] ? wahlFeld.options[wahlFeld.selectedIndex].text : ''; }
     function feld(j) { return seiten[j].querySelector('.js-fs-text'); }
@@ -49,7 +77,7 @@
       bogen.querySelectorAll('.fs-balken li').forEach(function (li, j) { li.className = j < n ? 'fertig' : j === n ? 'jetzt' : ''; });
       zurueck.hidden = n === 0;
       beschrifte();
-      if (fokus) seiten[n].querySelector('.frage-text').focus({ preventScroll: true });
+      if (fokus) seiten[n].querySelector('.frage-text:not([hidden])').focus({ preventScroll: true });
     }
     function starte(t, fokus) {
       var texte = bogen ? seiten.map(function (s, j) { return text(j); }) : []; // beim Wechsel der Art bleibt Geschriebenes stehen
@@ -57,6 +85,7 @@
       bogen = boegen.filter(function (b) { return b.getAttribute('data-typ') === t; })[0] || boegen[boegen.length - 1];
       boegen.forEach(function (b) { b.hidden = b !== bogen; });
       seiten = Array.prototype.slice.call(bogen.querySelectorAll('.frage'));
+      vorschlag = [];
       wahl = seiten.map(function (s, j) { feld(j).value = texte[j] || ''; return 0; });
       bogen.querySelectorAll('[aria-pressed]').forEach(function (k) { k.setAttribute('aria-pressed', 'false'); });
       lade.hidden = true; nav.hidden = false; wahlFeld.disabled = false;
@@ -66,7 +95,10 @@
       if (i < seiten.length - 1) return zeige(i + 1, true);
       clearTimeout(warte); warte = null; box.hidden = true;
       var texte = seiten.map(function (s, j) { return text(j); }), n = wahl.filter(function (w, j) { return w || texte[j]; }).length;
-      fertig(n ? typ + wahl.join('') + (texte.join('') ? '~' + packe(texte) : '') : '', typ, n, seiten.length, art());
+      // Vorschläge der KI haben keine feste Nummer, sie reisen als Text
+      var ziffern = wahl.map(function (w, j) { return vorschlag[j] ? 0 : w; }).join('');
+      texte = texte.map(function (x, j) { return [vorschlag[j], x].filter(Boolean).join('. '); });
+      fertig(n ? typ + ziffern + (texte.join('') ? '~' + packe(texte) : '') : '', typ, n, seiten.length, art());
     }
 
     if (!box.getAttribute('data-bereit')) {
@@ -94,7 +126,7 @@
       waehle: function (k) {
         var j = seiten.indexOf(k.closest('.frage'));
         if (j < 0) return;
-        wahl[j] = Number(k.getAttribute('data-wahl'));
+        wahl[j] = Number(k.getAttribute('data-wahl')); vorschlag[j] = k.getAttribute('data-ki') || '';
         seiten[j].querySelectorAll('[data-wahl]').forEach(function (x) { x.setAttribute('aria-pressed', x === k ? 'true' : 'false'); });
         warte = setTimeout(vor, 280);
       },
@@ -107,9 +139,10 @@
     kopf.textContent = domain || '';
     boegen.forEach(function (b) { b.hidden = true; });
     nav.hidden = true; wahlFeld.disabled = true;
-    lade.textContent = T('Wir sehen uns ' + (domain || 'deine Website') + ' an …', 'Taking a look at ' + (domain || 'your website') + ' …');
+    lade.textContent = T('Die KI liest ' + (domain || 'deine Website') + ' und stellt gleich drei passende Fragen …', 'The AI is reading ' + (domain || 'your website') + ' to ask three fitting questions …');
     lade.hidden = false; box.hidden = false;
-    (domain ? holeTyp(domain) : Promise.resolve('a')).then(function (t) { if (aktiv) starte(t, true); });
+    setzeKi(box);
+    (domain ? holeFragen(domain) : Promise.resolve({ typ: 'a' })).then(function (d) { if (!aktiv) return; setzeKi(box, d.typ, d.fragen); starte(d.typ, true); });
     return {
       nochmal: function () { box.hidden = false; zeige(0, true); },
       stopp: function () { aktiv = false; clearTimeout(warte); warte = null; box.hidden = true; },
@@ -137,7 +170,7 @@
       aktiveDomain = d; los.hidden = true;
       ablauf = fragen(box, d, function (code, typ, n, von, art) {
         antworten = code;
-        info.firstElementChild.textContent = art + ' · ' + (n ? T(n + ' von ' + von + ' Fragen beantwortet. Der Report richtet sich danach.', n + ' of ' + von + ' questions answered. The report will be tailored to them.') : T('Keine Frage beantwortet.', 'No question answered.'));
+        info.firstElementChild.textContent = art + ' · ' + (n ? T(n + ' von ' + von + ' Fragen beantwortet. Der Report berücksichtigt sie zusätzlich zur Analyse.', n + ' of ' + von + ' questions answered. The report considers them in addition to the analysis.') : T('Keine Frage beantwortet.', 'No question answered.'));
         info.hidden = false; felder.hidden = false;
         email.focus({ preventScroll: true });
       });
@@ -165,8 +198,11 @@
       var knopf = form.querySelector('[type=submit]'), ac = window.AbortController ? new AbortController() : null, uhr = setTimeout(function () { if (ac) ac.abort(); }, 6000);
       if (knopf.disabled) return;
       knopf.disabled = true;
-      fetch('/api/stripe/antworten', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ antworten: antworten }), signal: ac ? ac.signal : undefined })
-        .then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+      var sichere = function () {
+        return fetch('/api/stripe/antworten', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ antworten: antworten }), signal: ac ? ac.signal : undefined })
+          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+      };
+      sichere().catch(sichere).catch(function () { return {}; })
         .then(function (d) {
           clearTimeout(uhr); knopf.disabled = false;
           zahle(/^[0-9a-f]{24}$/.test(d.id || '') ? (code ? ref : ref + '__' + teile[0]) + '-' + d.id : ref);

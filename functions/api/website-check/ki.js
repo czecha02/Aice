@@ -63,7 +63,7 @@ async function cacheSchluessel(request, report, sprache, kurz, antworten) {
   // Eigene Texte nur als Prüfsumme, damit kein Klartext in einer Adresse steht
   if (antworten && antworten.includes('~')) antworten = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(antworten)))].map(b => b.toString(16).padStart(2, '0')).join('');
   const dom = String(report.domain || '').toLowerCase().replace(/^www\./, '');
-  return new Request(new URL('/__ki-cache/v5/' + (kurz ? 'kurz3' : 'advanced4') + '/' + sprache + '/' + encodeURIComponent(dom) + (antworten ? '/' + antworten : ''), request.url).toString());
+  return new Request(new URL('/__ki-cache/v5/' + (kurz ? 'kurz3' : 'advanced5') + '/' + sprache + '/' + encodeURIComponent(dom) + (antworten ? '/' + antworten : ''), request.url).toString());
 }
 async function ausCache(request, report, sprache, kurz, antworten) {
   try {

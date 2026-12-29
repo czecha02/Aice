@@ -2238,12 +2238,13 @@ window.AICE_BEISPIEL = {
     }
    ],
    "umsatz_schaetzung": {
-    "von": "20.000 €",
+    "wahrscheinlich": "31.000 €",
+    "von": "24.000 €",
     "bis": "40.000 €",
     "zeitraum": "pro Jahr (Beispiel)",
-    "bestellungen": "25 bis 40 pro Monat",
+    "bestellungen": "etwa 40 pro Monat",
     "methode": "Geschätzt aus Besuchen, Branchen-Conversion und Warenkorb aus den Shop-Preisen.",
-    "rechnung": "2.000 Besuche × 1,5 bis 2,5 % × 65 € × 12 ≈ 23.000 bis 39.000 €, vorsichtig gerundet",
+    "rechnung": "2.000 Besuche × 2 % × 65 € × 12 ≈ 31.000 €",
     "annahmen": [
      {
       "groesse": "Besuche pro Monat",
@@ -2254,7 +2255,7 @@ window.AICE_BEISPIEL = {
      },
      {
       "groesse": "Kaufquote",
-      "wert": "1,5 bis 2,5 %",
+      "wert": "2 %",
       "grund": "Üblich bei Wohnaccessoires",
       "herkunft": "benchmark",
       "quelle_url": "https://branchenstudie.example/conversion"
@@ -4817,12 +4818,13 @@ window.AICE_BEISPIEL_EN = {
     }
    ],
    "umsatz_schaetzung": {
-    "von": "€20,000",
+    "wahrscheinlich": "€31,000",
+    "von": "€24,000",
     "bis": "€40,000",
     "zeitraum": "per year (example)",
-    "bestellungen": "25 to 40 per month",
+    "bestellungen": "about 40 per month",
     "methode": "Estimated from visits, industry conversion and order value from the shop prices.",
-    "rechnung": "2,000 visits × 1.5 to 2.5% × €65 × 12 ≈ €23,000 to 39,000, cautiously rounded",
+    "rechnung": "2,000 visits × 2% × €65 × 12 ≈ €31,000",
     "annahmen": [
      {
       "groesse": "Visits per month",
@@ -4833,7 +4835,7 @@ window.AICE_BEISPIEL_EN = {
      },
      {
       "groesse": "Purchase rate",
-      "wert": "1.5 to 2.5%",
+      "wert": "2%",
       "grund": "Usual for home accessories",
       "herkunft": "benchmark",
       "quelle_url": "https://branchenstudie.example/conversion"
